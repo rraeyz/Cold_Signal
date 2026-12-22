@@ -324,8 +324,15 @@ func _test_apartment_4b_world_and_occlusion() -> void:
 				sofa_loaded = true
 		_assert(sofa_loaded, "AssetSlot dynamically loaded real Poly Haven glTF for Sofa_01")
 
-	# Verify 3 shaders compile cleanly as Shader resources.
-	for spath in ["res://shaders/rain_window.gdshader", "res://shaders/uv_reveal.gdshader", "res://shaders/film_post.gdshader"]:
+	# Verify all 6 shaders compile cleanly as Shader resources.
+	for spath in [
+		"res://shaders/rain_window.gdshader",
+		"res://shaders/uv_reveal.gdshader",
+		"res://shaders/film_post.gdshader",
+		"res://shaders/crt_static.gdshader",
+		"res://shaders/mirror_fog.gdshader",
+		"res://shaders/photo_enhance.gdshader",
+	]:
 		var sh := load(spath) as Shader
 		_assert(sh != null and not sh.code.is_empty(), "Shader loads cleanly: %s" % spath)
 

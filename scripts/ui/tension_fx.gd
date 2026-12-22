@@ -11,6 +11,8 @@ var _blackout_rect: ColorRect = null
 
 var _tension_factor: float = 0.0
 var _surge_factor: float = 0.0
+var _cold_target: float = 0.0
+var _cold_val: float = 0.0
 var _viewfinder_target: float = 0.0
 var _viewfinder_val: float = 0.0
 var _flash_alpha: float = 0.0
@@ -42,6 +44,10 @@ func set_camera_viewfinder(enabled: bool) -> void:
 	_viewfinder_target = 1.0 if enabled else 0.0
 
 
+func set_cold_factor(val: float) -> void:
+	_cold_target = clampf(val, 0.0, 1.0)
+
+
 func trigger_flash() -> void:
 	_flash_alpha = 0.92
 
@@ -60,12 +66,14 @@ func _process(delta: float) -> void:
 
 	_tension_factor = lerpf(_tension_factor, target_tension, clampf(delta * 3.0, 0.0, 1.0))
 	_surge_factor = lerpf(_surge_factor, target_surge, clampf(delta * 6.0, 0.0, 1.0))
+	_cold_val = lerpf(_cold_val, _cold_target, clampf(delta * 2.5, 0.0, 1.0))
 	_viewfinder_val = lerpf(_viewfinder_val, _viewfinder_target, clampf(delta * 10.0, 0.0, 1.0))
 	_flash_alpha = maxf(0.0, _flash_alpha - delta * 4.2)
 
 	if _shader_mat != null:
 		_shader_mat.set_shader_parameter("tension_factor", _tension_factor)
 		_shader_mat.set_shader_parameter("surge_factor", _surge_factor)
+		_shader_mat.set_shader_parameter("cold_factor", _cold_val)
 		_shader_mat.set_shader_parameter("camera_viewfinder", _viewfinder_val)
 		_shader_mat.set_shader_parameter("flash_alpha", _flash_alpha)
 

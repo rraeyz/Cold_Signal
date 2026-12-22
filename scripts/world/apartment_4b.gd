@@ -23,7 +23,7 @@ const BASEBOARD_T := 0.025
 
 var _powered_lights: Array[Light3D] = []
 var _breaker_led_mat: StandardMaterial3D = null
-var _tv_screen_mat: StandardMaterial3D = null
+var _tv_screen_mat: ShaderMaterial = null
 var _tv_static_timer: float = 0.0
 var _flicker_timer: float = 0.0
 var _flicker_intensity: float = 0.0
@@ -72,9 +72,8 @@ func _process(delta: float) -> void:
 	if _tv_static_timer > 0.0:
 		_tv_static_timer = maxf(0.0, _tv_static_timer - delta)
 		if _tv_screen_mat != null:
-			var pulse := randf_range(0.55, 1.35) if _tv_static_timer > 0.0 else 0.0
-			_tv_screen_mat.emission_energy_multiplier = pulse
-			_tv_screen_mat.albedo_color = Color(0.75, 0.82, 0.90) if _tv_static_timer > 0.0 else Color(0.04, 0.05, 0.06)
+			var pwr := clampf(_tv_static_timer / 0.6, 0.0, 1.0) if _tv_static_timer > 0.0 else 0.0
+			_tv_screen_mat.set_shader_parameter("static_power", pwr)
 
 	if _flicker_timer > 0.0:
 		_flicker_timer = maxf(0.0, _flicker_timer - delta)
@@ -270,10 +269,8 @@ func _build_five_rooms_architecture() -> void:
 	mirror_glass.mesh = m_quad
 	mirror_glass.position = Vector3(-3.63, 1.48, -0.75)
 	mirror_glass.rotation_degrees = Vector3(0.0, 90.0, 0.0)
-	var m_mat := StandardMaterial3D.new()
-	m_mat.albedo_color = Color(0.72, 0.78, 0.80)
-	m_mat.metallic = 0.92
-	m_mat.roughness = 0.14
+	var m_mat := ShaderMaterial.new()
+	m_mat.shader = load("res://shaders/mirror_fog.gdshader") as Shader
 	mirror_glass.material_override = m_mat
 	arch.add_child(mirror_glass)
 
@@ -678,11 +675,9 @@ func _build_furniture_and_props_asset_slots() -> void:
 	tv_quad.mesh = tqm
 	tv_quad.position = Vector3(4.86, 1.07, -1.49)
 	tv_quad.rotation_degrees = Vector3(0.0, -18.0, 0.0)
-	_tv_screen_mat = StandardMaterial3D.new()
-	_tv_screen_mat.albedo_color = Color(0.04, 0.05, 0.06)
-	_tv_screen_mat.emission_enabled = true
-	_tv_screen_mat.emission = Color(0.75, 0.86, 1.0)
-	_tv_screen_mat.emission_energy_multiplier = 0.0
+	_tv_screen_mat = ShaderMaterial.new()
+	_tv_screen_mat.shader = load("res://shaders/crt_static.gdshader") as Shader
+	_tv_screen_mat.set_shader_parameter("static_power", 0.0)
 	tv_quad.material_override = _tv_screen_mat
 	props_root.add_child(tv_quad)
 
