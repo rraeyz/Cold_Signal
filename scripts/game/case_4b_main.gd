@@ -152,6 +152,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				_sync_input_lock()
 
 
+func _process(_delta: float) -> void:
+	if apartment != null and player != null and hud != null:
+		var rid := apartment.get_room_id_at(player.global_position)
+		var temp := apartment.get_ambient_temperature_c(player.global_position)
+		hud.update_room_and_temp(rid, temp)
+
+
 func _sync_input_lock() -> void:
 	var inspect_open := inspect_overlay != null and inspect_overlay.is_open
 	var board_open := evidence_board != null and evidence_board.visible

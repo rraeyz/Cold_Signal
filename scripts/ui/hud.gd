@@ -21,11 +21,15 @@ var _surge_lbl: Label = null
 var _toast_lbl: Label = null
 var _subtitle_panel: PanelContainer = null
 var _subtitle_lbl: Label = null
+var _room_watch_lbl: Label = null
+var _cold_spot_lbl: Label = null
 
 var _active_tool: int = FPSController.TOOL_INSPECT
 var _flashlight_on: bool = true
 var _uv_mode: bool = false
 var _emf_level: int = 1
+var _current_room_id: String = "hallway"
+var _current_temp_c: float = 16.8
 var _toast_timer: float = 0.0
 
 var _radio_playing: bool = false
@@ -45,6 +49,28 @@ func _build_hud() -> void:
 	root_ctl.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root_ctl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root_ctl)
+
+	# Top-left Diegetic Field Watch: Current Room | 03:14 | Ambient Temperature (°C).
+	var top_left_box := VBoxContainer.new()
+	top_left_box.anchor_left = 0.02
+	top_left_box.anchor_top = 0.025
+	top_left_box.anchor_right = 0.36
+	top_left_box.anchor_bottom = 0.14
+	top_left_box.add_theme_constant_override("separation", 4)
+	root_ctl.add_child(top_left_box)
+
+	_room_watch_lbl = Label.new()
+	_room_watch_lbl.name = "RoomWatchLabel"
+	_room_watch_lbl.add_theme_font_size_override("font_size", 15)
+	_room_watch_lbl.modulate = Color(0.84, 0.90, 0.96, 0.92)
+	top_left_box.add_child(_room_watch_lbl)
+
+	_cold_spot_lbl = Label.new()
+	_cold_spot_lbl.name = "ColdSpotLabel"
+	_cold_spot_lbl.add_theme_font_size_override("font_size", 13)
+	_cold_spot_lbl.modulate = Color(0.55, 0.85, 1.0, 0.95)
+	_cold_spot_lbl.visible = false
+	top_left_box.add_child(_cold_spot_lbl)
 
 	# Dynamic center crosshair.
 	_crosshair = ColorRect.new()
@@ -265,11 +291,36 @@ func show_toast(msg: String, is_alert: bool = false) -> void:
 	_toast_timer = 4.2
 
 
+func update_room_and_temp(room_id: String, temp_c: float) -> void:
+	_current_room_id = room_id
+	_current_temp_c = temp_c
+	_refresh_room_watch()
+
+
+func _refresh_room_watch() -> void:
+	var i18n := get_node_or_null("/root/I18n")
+	var gs := get_node_or_null("/root/GameSession")
+	if i18n == null or _room_watch_lbl == null:
+		return
+	var room_name := _current_room_id
+	if gs != null and gs.case_data != null:
+		var rdef: Dictionary = gs.case_data.get_room(_current_room_id)
+		if rdef.has("name_key"):
+			room_name = i18n.t(str(rdef["name_key"]))
+	var temp_str := "%.1f" % _current_temp_c
+	_room_watch_lbl.text = i18n.t("hud.room_clock", {"room": room_name, "temp": temp_str})
+	var is_cold := _current_temp_c <= 4.0
+	_cold_spot_lbl.visible = is_cold
+	if is_cold:
+		_cold_spot_lbl.text = i18n.t("hud.cold_spot", {"temp": temp_str})
+
+
 func refresh_all() -> void:
 	var i18n := get_node_or_null("/root/I18n")
 	var gs := get_node_or_null("/root/GameSession")
 	if i18n == null:
 		return
+	_refresh_room_watch()
 
 	if not _flashlight_on:
 		_flashlight_lbl.text = i18n.t("hud.flashlight_off")

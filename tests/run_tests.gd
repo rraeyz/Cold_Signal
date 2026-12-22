@@ -463,11 +463,17 @@ func _test_m5_full_case_playthrough_e2e() -> void:
 	breaker.interact()
 	_assert(gs.case_state.power_on, "E2E: Electrical breaker flipped ON")
 
-	# 2. Open all doors + Study commode drawer.
+	# 2. Open all doors + Study commode drawer (verify clue_receipt is gated while closed!).
+	var receipt_inter: Interactable = game.apartment.interactables["clue_receipt"] as Interactable
+	_assert(receipt_inter.collision_layer == 0, "E2E: clue_receipt collision gated (layer 0) while commode drawer closed")
 	for did in ["door_living", "door_bathroom", "door_study", "door_bedroom"]:
 		(game.apartment.interactables[did] as Interactable).interact()
 	(game.apartment.interactables["drawer_commode"] as Interactable).interact()
 	_assert(gs.case_state.is_drawer_open("drawer_commode"), "E2E: Study commode drawer opened")
+	_assert(receipt_inter.collision_layer == 2, "E2E: clue_receipt unlocked (layer 2) once commode drawer opens")
+	_assert(game.apartment.get_room_id_at(Vector3(4.35, 0.2, -4.45)) == "bedroom", "E2E: Room zone identifies bedroom accurately")
+	_assert(game.apartment.get_ambient_temperature_c(Vector3(4.35, 0.2, -4.45)) < 2.0, "E2E: Paranormal cold spot drops below 2C near KS-78 candleholder")
+	_assert(game.apartment.get_ambient_temperature_c(Vector3(0.0, 0.0, 1.4)) > 14.0, "E2E: Entry hallway temperature stays normal (>14C)")
 
 	# 3. Collect all 10 clues + all 6 bonus badges via real world Interactables + Camera PNG captures!
 	(game.apartment.interactables["clue_police_file"] as Interactable).interact()

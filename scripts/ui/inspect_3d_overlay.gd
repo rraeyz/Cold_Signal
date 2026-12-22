@@ -14,6 +14,7 @@ var _zoom_z: float = 1.05
 var _title_lbl: Label = null
 var _detail_lbl: RichTextLabel = null
 var _hint_lbl: Label = null
+var _close_btn: Button = null
 var _pivot: Node3D = null
 var _inspect_cam: Camera3D = null
 var _sub_vp: SubViewport = null
@@ -136,12 +137,11 @@ func _build_ui() -> void:
 	_hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(_hint_lbl)
 
-	var close_btn := Button.new()
-	close_btn.name = "CloseInspectBtn"
-	close_btn.text = "X"
-	close_btn.custom_minimum_size = Vector2(0, 40)
-	close_btn.pressed.connect(close_overlay)
-	vbox.add_child(close_btn)
+	_close_btn = Button.new()
+	_close_btn.name = "CloseInspectBtn"
+	_close_btn.custom_minimum_size = Vector2(0, 40)
+	_close_btn.pressed.connect(close_overlay)
+	vbox.add_child(_close_btn)
 
 
 func open_for_clue(clue_id: String) -> void:
@@ -200,6 +200,8 @@ func _refresh_text() -> void:
 	if i18n == null:
 		return
 	_hint_lbl.text = i18n.t("inspect.hint")
+	if _close_btn != null:
+		_close_btn.text = i18n.t("menu.back")
 	if _current_clue_id.is_empty() or gs == null or gs.case_data == null:
 		_title_lbl.text = i18n.t("inspect.title")
 		_detail_lbl.text = ""

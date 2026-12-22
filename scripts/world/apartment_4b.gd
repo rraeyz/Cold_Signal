@@ -58,11 +58,14 @@ func _ready() -> void:
 		var gs := get_node("/root/GameSession")
 		gs.ensure_active_case()
 		gs.power_changed.connect(_on_power_changed)
+		gs.drawer_changed.connect(_on_drawer_changed)
 		gs.tension_event.connect(_on_tension_event)
 		gs.surge_started.connect(_on_surge_started)
 		_on_power_changed(gs.case_state.power_on)
+		_on_drawer_changed("drawer_commode", gs.case_state.is_drawer_open("drawer_commode"))
 	else:
 		_on_power_changed(false)
+		_on_drawer_changed("drawer_commode", false)
 
 
 func _process(delta: float) -> void:
@@ -738,8 +741,8 @@ func _build_ten_clues_and_anomalies() -> void:
 	clues_root.name = "CluesAndAnomalies"
 	_world_root.add_child(clues_root)
 
-	# 1. clue_police_file (Study desk left)
-	_add_clue_trigger(clues_root, "clue_police_file", Vector3(-0.62, 0.80, -4.42), Vector3(0.35, 0.14, 0.35), false, "clue")
+	# 1. clue_police_file (Study desk left — readable dossier)
+	_add_clue_trigger(clues_root, "clue_police_file", Vector3(-0.62, 0.80, -4.42), Vector3(0.35, 0.14, 0.35), true, "clue")
 	# 2. clue_stopped_clocks (Living Room grandfather clock + Bedroom alarm clock)
 	_add_clue_trigger(clues_root, "clue_stopped_clocks", Vector3(1.65, 1.50, -1.78), Vector3(0.55, 0.70, 0.45), false, "clue")
 	_add_clue_trigger(clues_root, "clue_stopped_clocks", Vector3(3.22, 0.72, -5.52), Vector3(0.28, 0.28, 0.28), false, "clue", "clue_stopped_clocks_alarm")
@@ -778,14 +781,14 @@ func _build_ten_clues_and_anomalies() -> void:
 	drawer_inter.add_child(d_cs)
 	interactables["drawer_commode"] = drawer_inter
 
-	# Receipt clue moves with the drawer so pulling it out reveals it cleanly.
-	_add_clue_trigger(drawer_pivot, "clue_receipt", Vector3(0.06, 0.04, 0.0), Vector3(0.26, 0.14, 0.30), false, "clue")
+	# Receipt clue moves with the drawer and is gated (layer 0 while closed, layer 2 when open).
+	_add_clue_trigger(drawer_pivot, "clue_receipt", Vector3(0.06, 0.04, 0.0), Vector3(0.26, 0.14, 0.30), true, "clue")
 
 	# 6. clue_notebook (Study desk center — 3D inspect)
 	_add_clue_trigger(clues_root, "clue_notebook", Vector3(-0.28, 0.82, -4.38), Vector3(0.32, 0.16, 0.34), true, "clue")
 
-	# 7. clue_eviction_note (Hallway console)
-	_add_clue_trigger(clues_root, "clue_eviction_note", Vector3(0.86, 0.84, 0.82), Vector3(0.32, 0.12, 0.32), false, "clue")
+	# 7. clue_eviction_note (Hallway console — readable document)
+	_add_clue_trigger(clues_root, "clue_eviction_note", Vector3(0.86, 0.84, 0.82), Vector3(0.32, 0.12, 0.32), true, "clue")
 
 	# 8. clue_mirror_uv (Bathroom mirror — UV text + PhotoOnly silhouette!)
 	_add_clue_trigger(clues_root, "clue_mirror_uv", Vector3(-3.55, 1.48, -0.75), Vector3(0.25, 0.82, 0.62), false, "clue")
@@ -1051,6 +1054,37 @@ func play_radio_tape_audio() -> void:
 			add_child(p)
 			p.finished.connect(p.queue_free)
 			p.play()
+
+
+func _on_drawer_changed(drawer_id: String, is_open: bool) -> void:
+	if drawer_id == "drawer_commode" and interactables.has("clue_receipt"):
+		var receipt_inter := interactables["clue_receipt"] as Interactable
+		receipt_inter.collision_layer = 2 if is_open else 0
+
+
+func get_room_id_at(pos: Vector3) -> String:
+	if pos.x < -1.25:
+		return "bathroom"
+	if pos.z < -2.25:
+		return "bedroom" if pos.x >= 2.0 else "study"
+	return "living_room" if pos.x >= 1.25 else "hallway"
+
+
+func get_ambient_temperature_c(pos: Vector3) -> float:
+	## Paranormal cold-spot physics: drops sharply near the cursed KS-78 candleholder
+	## and bathroom mirror anomaly, giving an extra atmospheric horror cue.
+	var base_temp := 16.8
+	var candle_pos := Vector3(4.35, 0.22, -4.45)
+	var mirror_pos := Vector3(-3.55, 1.48, -0.75)
+	var d_candle := pos.distance_to(candle_pos)
+	var d_mirror := pos.distance_to(mirror_pos)
+	if d_candle < 4.5:
+		var t := clampf(1.0 - (d_candle / 4.5), 0.0, 1.0)
+		base_temp -= t * t * 19.2 # Drops down to ~ -2.4 C right beside KS-78!
+	if d_mirror < 3.0:
+		var t2 := clampf(1.0 - (d_mirror / 3.0), 0.0, 1.0)
+		base_temp -= t2 * 7.5
+	return base_temp
 
 
 func get_shadow_casting_world_light_count() -> int:

@@ -386,11 +386,13 @@ func _create_clue_card(cid: String, cdef: Dictionary, badges: Array, i18n: Node)
 	v.add_child(s)
 
 	if not badges.is_empty():
-		var badge_str := ""
+		var badge_parts: PackedStringArray = []
 		for b in badges:
-			badge_str += "[%s] " % str(b).to_upper()
+			var bkey := "board.badge_%s" % str(b).to_lower()
+			var label_txt: String = i18n.t(bkey) if i18n.has_key(bkey) else str(b).to_upper()
+			badge_parts.append("[%s]" % label_txt)
 		var bl := Label.new()
-		bl.text = badge_str.strip_edges()
+		bl.text = " ".join(badge_parts)
 		bl.add_theme_font_size_override("font_size", 11)
 		bl.modulate = Color(0.55, 0.12, 0.58)
 		bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
