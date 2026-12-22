@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "policy": "Real CC0 recordings only. Zero procedural/NumPy synthesis.",
   "recommended_bundles": [
     {
@@ -13,6 +13,30 @@
       "url": "https://kenney.nl/assets/category:Audio",
       "license": "CC0 1.0 Universal",
       "notes": "Direct CC0 zips for crisp UI clicks, switches, footsteps, and object taps."
+    },
+    {
+      "name": "Nick_IT — Horror Audio Starter Pack (Free)",
+      "url": "https://nick-it.itch.io/horror-audio-starter-pack",
+      "license": "Free Commercial/Indie Use",
+      "notes": "Includes dark drone loop, heartbeat loop, radio tuning sweep, radio interference loop, and walkie-talkie PTT clicks."
+    },
+    {
+      "name": "The2000demon — 70 Free Horror Sound Effects (CC0)",
+      "url": "https://itch.io/game-assets/free/tag-ambience/tag-horror",
+      "license": "CC0 1.0 Universal",
+      "notes": "70 CC0 horror stingers, seamless loops, footsteps, doors, and UI sounds."
+    },
+    {
+      "name": "Signature Sounds — Free Horror SFX CC0 WAV Pack",
+      "url": "https://signaturesounds.org/store/p/horror-sound-effects-free-download-cc0-wav-sample-pack-",
+      "license": "CC0 1.0 Universal",
+      "notes": "High-quality eerie drones, risers, and subtle atmospheric impacts."
+    },
+    {
+      "name": "Little Robot Sound Factory — Horror Sound Effects Library",
+      "url": "https://opengameart.org/content/horror-sound-effects-library",
+      "license": "CC-BY 3.0 / OpenGameArt",
+      "notes": "Breathing, water drips, eerie room cues, and creaks."
     },
     {
       "name": "Freesound CC0 Filtered Search",
@@ -32,7 +56,10 @@
         "Audio/switch_002.ogg": "assets/audio/sfx/flashlight_click.ogg",
         "Audio/drop_002.ogg": "assets/audio/ui/pin_card.ogg",
         "Audio/error_004.ogg": "assets/audio/ui/report_error.ogg",
-        "Audio/confirmation_002.ogg": "assets/audio/ui/report_success.ogg"
+        "Audio/confirmation_002.ogg": "assets/audio/ui/report_success.ogg",
+        "Audio/tick_001.ogg": "assets/audio/sfx/keypad_beep.ogg",
+        "Audio/toggle_001.ogg": "assets/audio/sfx/cassette_click.ogg",
+        "Audio/bong_001.ogg": "assets/audio/sfx/ping_radio.ogg"
       }
     },
     {
@@ -44,205 +71,64 @@
         "Audio/footstep_wood_000.ogg": "assets/audio/sfx/footstep_wood_1.ogg",
         "Audio/footstep_wood_001.ogg": "assets/audio/sfx/footstep_wood_2.ogg",
         "Audio/footstep_carpet_000.ogg": "assets/audio/sfx/footstep_carpet_1.ogg",
+        "Audio/footstep_concrete_000.ogg": "assets/audio/sfx/footstep_concrete_1.ogg",
+        "Audio/footstep_metal_000.ogg": "assets/audio/sfx/footstep_metal_1.ogg",
+        "Audio/impactGlass_light_001.ogg": "assets/audio/sfx/footstep_tile_1.ogg",
         "Audio/impactWood_heavy_001.ogg": "assets/audio/sfx/door_slam.ogg",
         "Audio/impactMetal_light_002.ogg": "assets/audio/sfx/breaker_switch.ogg"
       }
     }
   ],
+  "keyword_auto_map": {
+    "rain": "assets/audio/ambience/rain_on_window.ogg",
+    "room_tone": "assets/audio/ambience/apartment_room_tone.ogg",
+    "drone": "assets/audio/sfx/surge_sub_hum.ogg",
+    "radio_interference": "assets/audio/sfx/radio_static_1047.ogg",
+    "radio_tuning": "assets/audio/sfx/radio_static_1047.ogg",
+    "tv_static": "assets/audio/sfx/tv_static_burst.ogg",
+    "creak": "assets/audio/sfx/floorboard_creak.ogg",
+    "whisper": "assets/audio/sfx/bathroom_whisper.ogg",
+    "drip": "assets/audio/sfx/bathroom_drip.ogg",
+    "thunder": "assets/audio/sfx/thunder_distant.ogg",
+    "heartbeat": "assets/audio/sfx/heartbeat_pulse.ogg",
+    "clock": "assets/audio/sfx/clock_chime.ogg",
+    "shutter": "assets/audio/sfx/camera_shutter_flash.ogg",
+    "ptt": "assets/audio/sfx/ping_radio.ogg"
+  },
   "entries": [
-    {
-      "id": "amb_rain_window",
-      "path": "assets/audio/ambience/rain_on_window.ogg",
-      "bus": "Ambience",
-      "loop": true,
-      "source_hint": "Freesound CC0: 'rain on window night interior' or Sonniss GDC",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "amb_room_tone",
-      "path": "assets/audio/ambience/apartment_room_tone.ogg",
-      "bus": "Ambience",
-      "loop": true,
-      "source_hint": "Freesound CC0: 'dark room tone low hum night'",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "sfx_radio_1047",
-      "path": "assets/audio/sfx/radio_static_1047.ogg",
-      "bus": "Room_Dry",
-      "loop": false,
-      "occluded_capable": true,
-      "source_hint": "Freesound CC0: 'am radio static tuning interference'",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "sfx_tv_static",
-      "path": "assets/audio/sfx/tv_static_burst.ogg",
-      "bus": "Room_Dry",
-      "loop": false,
-      "occluded_capable": true,
-      "source_hint": "Freesound CC0: 'crt television static burst'",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "sfx_wood_creak",
-      "path": "assets/audio/sfx/floorboard_creak.ogg",
-      "bus": "Room_Dry",
-      "loop": false,
-      "occluded_capable": true,
-      "source_hint": "Freesound CC0: 'old wooden floorboard creak'",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "sfx_bath_whisper",
-      "path": "assets/audio/sfx/bathroom_whisper.ogg",
-      "bus": "Room_Bath",
-      "loop": false,
-      "occluded_capable": true,
-      "source_hint": "Freesound CC0: 'eerie distant whisper reverb'",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "sfx_bath_drip",
-      "path": "assets/audio/sfx/bathroom_drip.ogg",
-      "bus": "Room_Bath",
-      "loop": true,
-      "occluded_capable": true,
-      "source_hint": "Freesound CC0: 'bathroom faucet water drip'",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "sfx_door_open",
-      "path": "assets/audio/sfx/door_creak_open.ogg",
-      "bus": "Room_Dry",
-      "loop": false,
-      "occluded_capable": true,
-      "source_hint": "Freesound CC0: 'wooden door hinge creak open'",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "sfx_door_slam",
-      "path": "assets/audio/sfx/door_slam.ogg",
-      "bus": "Room_Dry",
-      "loop": false,
-      "occluded_capable": true,
-      "source_hint": "Kenney Impact CC0 or Freesound CC0: 'heavy wooden door slam'",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "sfx_breaker_switch",
-      "path": "assets/audio/sfx/breaker_switch.ogg",
-      "bus": "Room_Dry",
-      "loop": false,
-      "occluded_capable": true,
-      "source_hint": "Kenney Impact CC0 or Freesound CC0: 'electrical breaker switch clunk'",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "sfx_surge_hum",
-      "path": "assets/audio/sfx/surge_sub_hum.ogg",
-      "bus": "Ambience",
-      "loop": true,
-      "source_hint": "Freesound CC0: 'electrical transformer surge drone'",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "sfx_camera_shutter",
-      "path": "assets/audio/sfx/camera_shutter_flash.ogg",
-      "bus": "UI",
-      "loop": false,
-      "source_hint": "Freesound CC0: 'slr camera shutter flash charge'",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "sfx_emf_beep",
-      "path": "assets/audio/sfx/emf_meter_tick.ogg",
-      "bus": "UI",
-      "loop": false,
-      "source_hint": "Freesound CC0: 'geiger emf detector electronic beep'",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "sfx_flashlight_click",
-      "path": "assets/audio/sfx/flashlight_click.ogg",
-      "bus": "UI",
-      "loop": false,
-      "source_hint": "Kenney Interface CC0: switch_002.ogg",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "sfx_footstep_wood_1",
-      "path": "assets/audio/sfx/footstep_wood_1.ogg",
-      "bus": "Room_Dry",
-      "loop": false,
-      "source_hint": "Kenney Impact CC0: footstep_wood_000.ogg",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "sfx_footstep_wood_2",
-      "path": "assets/audio/sfx/footstep_wood_2.ogg",
-      "bus": "Room_Dry",
-      "loop": false,
-      "source_hint": "Kenney Impact CC0: footstep_wood_001.ogg",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "sfx_footstep_carpet_1",
-      "path": "assets/audio/sfx/footstep_carpet_1.ogg",
-      "bus": "Room_Dry",
-      "loop": false,
-      "source_hint": "Kenney Impact CC0: footstep_carpet_000.ogg",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "ui_click",
-      "path": "assets/audio/ui/click.ogg",
-      "bus": "UI",
-      "loop": false,
-      "source_hint": "Kenney Interface CC0: click_001.ogg",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "ui_pin_card",
-      "path": "assets/audio/ui/pin_card.ogg",
-      "bus": "UI",
-      "loop": false,
-      "source_hint": "Kenney Interface CC0: drop_002.ogg",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "ui_report_error",
-      "path": "assets/audio/ui/report_error.ogg",
-      "bus": "UI",
-      "loop": false,
-      "source_hint": "Kenney Interface CC0: error_004.ogg",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "ui_report_success",
-      "path": "assets/audio/ui/report_success.ogg",
-      "bus": "UI",
-      "loop": false,
-      "source_hint": "Kenney Interface CC0: confirmation_002.ogg",
-      "license": "CC0 1.0"
-    },
-    {
-      "id": "vo_radio_1047_en",
-      "path": "assets/audio/vo/en/radio_1047.ogg",
-      "bus": "Room_Dry",
-      "loop": false,
-      "optional": true,
-      "source_hint": "Optional Phase 2 English voiceover recording for 03:14 emergency radio transcript",
-      "license": "Project Original"
-    },
-    {
-      "id": "vo_radio_1047_tr",
-      "path": "assets/audio/vo/tr/radio_1047.ogg",
-      "bus": "Room_Dry",
-      "loop": false,
-      "optional": true,
-      "source_hint": "Optional Phase 2 Turkish voiceover recording for 03:14 emergency radio transcript",
-      "license": "Project Original"
-    }
+    { "id": "amb_rain_window", "path": "assets/audio/ambience/rain_on_window.ogg", "bus": "Ambience", "loop": true, "source_hint": "Freesound CC0 / Sonniss GDC: rain on window night interior", "license": "CC0 1.0" },
+    { "id": "amb_room_tone", "path": "assets/audio/ambience/apartment_room_tone.ogg", "bus": "Ambience", "loop": true, "source_hint": "Nick_IT Horror Starter / Freesound CC0: dark room tone low hum", "license": "CC0 1.0" },
+    { "id": "sfx_radio_1047", "path": "assets/audio/sfx/radio_static_1047.ogg", "bus": "Room_Dry", "loop": false, "occluded_capable": true, "source_hint": "Nick_IT Horror Starter: radio interference / tuning sweep", "license": "CC0 1.0" },
+    { "id": "sfx_tv_static", "path": "assets/audio/sfx/tv_static_burst.ogg", "bus": "Room_Dry", "loop": false, "occluded_capable": true, "source_hint": "Freesound CC0: crt television static burst", "license": "CC0 1.0" },
+    { "id": "sfx_wood_creak", "path": "assets/audio/sfx/floorboard_creak.ogg", "bus": "Room_Dry", "loop": false, "occluded_capable": true, "source_hint": "The2000demon CC0 / Freesound CC0: old wooden floorboard creak", "license": "CC0 1.0" },
+    { "id": "sfx_bath_whisper", "path": "assets/audio/sfx/bathroom_whisper.ogg", "bus": "Room_Bath", "loop": false, "occluded_capable": true, "source_hint": "Freesound CC0 / Little Robot Sound Factory: distant whisper", "license": "CC0 1.0" },
+    { "id": "sfx_bath_drip", "path": "assets/audio/sfx/bathroom_drip.ogg", "bus": "Room_Bath", "loop": true, "occluded_capable": true, "source_hint": "Little Robot Sound Factory / Freesound CC0: bathroom faucet water drip", "license": "CC0 1.0" },
+    { "id": "sfx_faucet_water", "path": "assets/audio/sfx/faucet_water.ogg", "bus": "Room_Bath", "loop": true, "occluded_capable": true, "source_hint": "Freesound CC0: running sink faucet water", "license": "CC0 1.0" },
+    { "id": "sfx_door_open", "path": "assets/audio/sfx/door_creak_open.ogg", "bus": "Room_Dry", "loop": false, "occluded_capable": true, "source_hint": "The2000demon CC0 / Freesound CC0: wooden door hinge creak open", "license": "CC0 1.0" },
+    { "id": "sfx_door_slam", "path": "assets/audio/sfx/door_slam.ogg", "bus": "Room_Dry", "loop": false, "occluded_capable": true, "source_hint": "Kenney Impact CC0: impactWood_heavy_001.ogg", "license": "CC0 1.0" },
+    { "id": "sfx_breaker_switch", "path": "assets/audio/sfx/breaker_switch.ogg", "bus": "Room_Dry", "loop": false, "occluded_capable": true, "source_hint": "Kenney Impact CC0: impactMetal_light_002.ogg", "license": "CC0 1.0" },
+    { "id": "sfx_surge_hum", "path": "assets/audio/sfx/surge_sub_hum.ogg", "bus": "Ambience", "loop": true, "source_hint": "Nick_IT / Signature Sounds CC0: electrical transformer surge drone", "license": "CC0 1.0" },
+    { "id": "sfx_thunder_distant", "path": "assets/audio/sfx/thunder_distant.ogg", "bus": "Ambience", "loop": false, "source_hint": "Sonniss GDC / Freesound CC0: distant night thunder rumble", "license": "CC0 1.0" },
+    { "id": "sfx_heartbeat_pulse", "path": "assets/audio/sfx/heartbeat_pulse.ogg", "bus": "Ambience", "loop": true, "source_hint": "Nick_IT Horror Starter: heartbeat loop", "license": "CC0 1.0" },
+    { "id": "sfx_clock_chime", "path": "assets/audio/sfx/clock_chime.ogg", "bus": "Room_Dry", "loop": false, "occluded_capable": true, "source_hint": "Freesound CC0: grandfather clock single midnight chime", "license": "CC0 1.0" },
+    { "id": "sfx_evp_whisper", "path": "assets/audio/sfx/evp_whisper.ogg", "bus": "UI", "loop": false, "source_hint": "Freesound CC0: radio evp morse static whisper", "license": "CC0 1.0" },
+    { "id": "sfx_camera_shutter", "path": "assets/audio/sfx/camera_shutter_flash.ogg", "bus": "UI", "loop": false, "source_hint": "Freesound CC0: slr camera shutter flash charge", "license": "CC0 1.0" },
+    { "id": "sfx_emf_beep", "path": "assets/audio/sfx/emf_meter_tick.ogg", "bus": "UI", "loop": false, "source_hint": "Freesound CC0: geiger emf detector electronic beep", "license": "CC0 1.0" },
+    { "id": "sfx_flashlight_click", "path": "assets/audio/sfx/flashlight_click.ogg", "bus": "UI", "loop": false, "source_hint": "Kenney Interface CC0: switch_002.ogg", "license": "CC0 1.0" },
+    { "id": "sfx_keypad_beep", "path": "assets/audio/sfx/keypad_beep.ogg", "bus": "UI", "loop": false, "source_hint": "Kenney Interface CC0: tick_001.ogg", "license": "CC0 1.0" },
+    { "id": "sfx_cassette_click", "path": "assets/audio/sfx/cassette_click.ogg", "bus": "UI", "loop": false, "source_hint": "Kenney Interface CC0: toggle_001.ogg", "license": "CC0 1.0" },
+    { "id": "sfx_ping_radio", "path": "assets/audio/sfx/ping_radio.ogg", "bus": "UI", "loop": false, "source_hint": "Nick_IT walkie-talkie PTT or Kenney bong_001.ogg", "license": "CC0 1.0" },
+    { "id": "sfx_footstep_wood_1", "path": "assets/audio/sfx/footstep_wood_1.ogg", "bus": "Room_Dry", "loop": false, "source_hint": "Kenney Impact CC0: footstep_wood_000.ogg", "license": "CC0 1.0" },
+    { "id": "sfx_footstep_wood_2", "path": "assets/audio/sfx/footstep_wood_2.ogg", "bus": "Room_Dry", "loop": false, "source_hint": "Kenney Impact CC0: footstep_wood_001.ogg", "license": "CC0 1.0" },
+    { "id": "sfx_footstep_carpet_1", "path": "assets/audio/sfx/footstep_carpet_1.ogg", "bus": "Room_Dry", "loop": false, "source_hint": "Kenney Impact CC0: footstep_carpet_000.ogg", "license": "CC0 1.0" },
+    { "id": "sfx_footstep_concrete_1", "path": "assets/audio/sfx/footstep_concrete_1.ogg", "bus": "Room_Dry", "loop": false, "source_hint": "Kenney Impact CC0: footstep_concrete_000.ogg", "license": "CC0 1.0" },
+    { "id": "sfx_footstep_metal_1", "path": "assets/audio/sfx/footstep_metal_1.ogg", "bus": "Room_Dry", "loop": false, "source_hint": "Kenney Impact CC0: footstep_metal_000.ogg", "license": "CC0 1.0" },
+    { "id": "sfx_footstep_tile_1", "path": "assets/audio/sfx/footstep_tile_1.ogg", "bus": "Room_Bath", "loop": false, "source_hint": "Kenney Impact CC0: impactGlass_light_001.ogg", "license": "CC0 1.0" },
+    { "id": "ui_click", "path": "assets/audio/ui/click.ogg", "bus": "UI", "loop": false, "source_hint": "Kenney Interface CC0: click_001.ogg", "license": "CC0 1.0" },
+    { "id": "ui_pin_card", "path": "assets/audio/ui/pin_card.ogg", "bus": "UI", "loop": false, "source_hint": "Kenney Interface CC0: drop_002.ogg", "license": "CC0 1.0" },
+    { "id": "ui_report_error", "path": "assets/audio/ui/report_error.ogg", "bus": "UI", "loop": false, "source_hint": "Kenney Interface CC0: error_004.ogg", "license": "CC0 1.0" },
+    { "id": "ui_report_success", "path": "assets/audio/ui/report_success.ogg", "bus": "UI", "loop": false, "source_hint": "Kenney Interface CC0: confirmation_002.ogg", "license": "CC0 1.0" },
+    { "id": "vo_radio_1047_en", "path": "assets/audio/vo/en/radio_1047.ogg", "bus": "Room_Dry", "loop": false, "optional": true, "source_hint": "Optional Phase 2 English voiceover recording for 03:14 emergency radio transcript", "license": "Project Original" },
+    { "id": "vo_radio_1047_tr", "path": "assets/audio/vo/tr/radio_1047.ogg", "bus": "Room_Dry", "loop": false, "optional": true, "source_hint": "Optional Phase 2 Turkish voiceover recording for 03:14 emergency radio transcript", "license": "Project Original" }
   ]
 }

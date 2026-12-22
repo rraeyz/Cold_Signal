@@ -237,12 +237,22 @@ func refresh_text() -> void:
 	_controls_back_btn.text = i18n.t("menu.back")
 
 
+var _loading_screen: LoadingScreen = null
+
+
+func _ensure_loading_screen() -> LoadingScreen:
+	if _loading_screen == null or not is_instance_valid(_loading_screen):
+		_loading_screen = LoadingScreen.new()
+		add_child(_loading_screen)
+	return _loading_screen
+
+
 func _on_new_case() -> void:
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null:
 		gs.play_ui_sound("ui_click")
 		gs.start_case_by_id(_selected_case_id)
-	get_tree().change_scene_to_file("res://scenes/game/case_4b_main.tscn")
+	_ensure_loading_screen().start_threaded_load("res://scenes/game/case_4b_main.tscn")
 
 
 func _on_continue_case() -> void:
@@ -250,4 +260,4 @@ func _on_continue_case() -> void:
 	if gs != null:
 		gs.play_ui_sound("ui_click")
 		gs.continue_case_by_id(_selected_case_id)
-	get_tree().change_scene_to_file("res://scenes/game/case_4b_main.tscn")
+	_ensure_loading_screen().start_threaded_load("res://scenes/game/case_4b_main.tscn")

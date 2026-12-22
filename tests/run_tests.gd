@@ -41,6 +41,7 @@ func _run_all() -> void:
 	await _test_m7_radio_tuner_notes_and_lightbox()
 	await _test_m9_case_02_karasu_full_e2e()
 	_test_m10_coop_sync_and_real_audio()
+	await _test_m12_optimization_and_calibration()
 
 
 func _test_case_data_validation() -> void:
@@ -741,6 +742,69 @@ func _test_m10_coop_sync_and_real_audio() -> void:
 	if gs != null and FileAccess.file_exists(slam_abs):
 		var st2: AudioStream = gs.load_audio_stream_safe("sfx_door_slam")
 		_assert(st2 != null, "GameSession loaded genuine Kenney CC0 OGG AudioStream (sfx_door_slam)")
+
+
+func _test_m12_optimization_and_calibration() -> void:
+	print("\n[14] M12 Asset Calibration, Shared Cache, BoxOccluder3D, DynamicShadowManager & GraphicsManager")
+	var calib_txt := FileAccess.get_file_as_string("res://data/asset_calibration.json")
+	var calib_v: Variant = JSON.parse_string(calib_txt)
+	_assert(calib_v is Dictionary, "data/asset_calibration.json loads cleanly")
+	var calib: Dictionary = calib_v as Dictionary
+	_assert(int(calib.get("gltf_measured", 0)) >= 60, "At least 60 Poly Haven models measured from real glTF AABBs")
+	var models_cal: Dictionary = calib.get("models", {}) as Dictionary
+	var arm_size: Array = (models_cal.get("ArmChair_01", {}) as Dictionary).get("aabb_size", [0, 0, 0])
+	_assert(float(arm_size[1]) > 0.8 and float(arm_size[1]) < 1.3, "ArmChair_01 calibrated AABB height is realistic (~1.06m)")
+
+	var stats := AssetSlot.get_cache_stats()
+	_assert(int(stats.get("calibrated_entries", 0)) >= 62, "AssetSlot loaded all 62 calibration entries")
+
+	var apt := (load("res://scenes/world/apartment_4b.tscn") as PackedScene).instantiate() as Apartment4B
+	root.add_child(apt)
+	await process_frame
+	var occ_count := 0
+	var shadow_mgr: DynamicShadowManager = null
+	var stack: Array[Node] = [apt]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		if cur is OccluderInstance3D:
+			occ_count += 1
+		if cur is DynamicShadowManager:
+			shadow_mgr = cur as DynamicShadowManager
+		for ch in cur.get_children():
+			stack.append(ch)
+	_assert(occ_count >= 12, "Apartment 4B generated BoxOccluder3D wall occluders (%d)" % occ_count)
+	_assert(shadow_mgr != null, "Apartment 4B mounts DynamicShadowManager")
+	if shadow_mgr != null:
+		shadow_mgr.set_budget(2)
+		_assert(shadow_mgr.get_active_shadow_count() <= 2, "DynamicShadowManager enforces shadow budget <= 2 when lowered")
+		shadow_mgr.set_budget(4)
+		_assert(shadow_mgr.get_active_shadow_count() <= 4, "DynamicShadowManager enforces shadow budget <= 4")
+
+	GraphicsManager.apply_to_tree(self, {
+		"graphics_preset": "low",
+		"atmosphere_profile": "high_visibility",
+		"gamma": 1.25,
+		"fps_limit": 60,
+	})
+	_assert(Engine.max_fps == 60, "GraphicsManager applies FPS limit cleanly")
+	if shadow_mgr != null:
+		_assert(shadow_mgr.max_active_shadow_lights == 2, "GraphicsManager Low preset lowers shadow budget to 2")
+	GraphicsManager.apply_to_tree(self, {
+		"graphics_preset": "high",
+		"atmosphere_profile": "cold_noir",
+		"gamma": 1.0,
+		"fps_limit": 0,
+	})
+
+	var ls := LoadingScreen.new()
+	root.add_child(ls)
+	await process_frame
+	_assert(ls._tip_lbl != null, "LoadingScreen mounts tip label cleanly")
+	root.remove_child(ls)
+	ls.free()
+
+	root.remove_child(apt)
+	apt.free()
 
 
 

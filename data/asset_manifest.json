@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "project": "Cold Signal - Case 4B",
+  "schema_version": 2,
+  "project": "Cold Signal - Complete CC0 Visual Manifest",
   "polyhaven_models": [
     { "id": "Sofa_01", "category": "furniture", "size_m": [2.10, 0.85, 0.95], "rooms": ["living_room"] },
     { "id": "ArmChair_01", "category": "furniture", "size_m": [0.90, 0.90, 0.90], "rooms": ["living_room"] },
@@ -33,7 +33,38 @@
     { "id": "metal_toolbox", "category": "decor_light", "size_m": [0.45, 0.24, 0.22], "rooms": ["hallway", "study"] },
     { "id": "medical_box", "category": "decor_light", "size_m": [0.32, 0.22, 0.18], "rooms": ["bathroom"] },
     { "id": "desk_lamp_arm_01", "category": "decor_light", "size_m": [0.24, 0.52, 0.34], "rooms": ["study"] },
-    { "id": "modern_ceiling_lamp_01", "category": "decor_light", "size_m": [0.38, 0.22, 0.38], "rooms": ["hallway", "living_room", "study", "bedroom", "bathroom"] }
+    { "id": "modern_ceiling_lamp_01", "category": "decor_light", "size_m": [0.38, 0.22, 0.38], "rooms": ["hallway", "living_room", "study", "bedroom", "bathroom"] },
+
+    { "id": "power_box_01", "category": "industrial_prop", "size_m": [0.42, 0.56, 0.22], "rooms": ["hallway", "generator_bay"], "expansion_phase": "M16_M19" },
+    { "id": "cassette_player", "category": "clue_prop", "size_m": [0.32, 0.14, 0.20], "rooms": ["study", "relay_control"], "expansion_phase": "M16_M19" },
+    { "id": "wall_clock", "category": "clue_prop", "size_m": [0.34, 0.34, 0.06], "rooms": ["hallway", "ward_corridor"], "expansion_phase": "M16_M19" },
+    { "id": "mantel_clock_01", "category": "clue_prop", "size_m": [0.36, 0.24, 0.14], "rooms": ["living_room", "archive_vault"], "expansion_phase": "M16_M19" },
+    { "id": "clipboard", "category": "clue_prop", "size_m": [0.24, 0.03, 0.32], "rooms": ["study", "command_hub"], "expansion_phase": "M16_M19" },
+    { "id": "office_notepads", "category": "clue_prop", "size_m": [0.28, 0.06, 0.22], "rooms": ["study", "command_hub"], "expansion_phase": "M16_M19" },
+    { "id": "street_lamp_01", "category": "exterior_light", "size_m": [0.65, 3.80, 0.65], "rooms": ["exterior"], "expansion_phase": "M16_M19" },
+    { "id": "ceiling_fan", "category": "decor_light", "size_m": [1.10, 0.36, 1.10], "rooms": ["living_room", "ward_corridor"], "expansion_phase": "M16_M19" },
+    { "id": "pull_chain_light_socket", "category": "decor_light", "size_m": [0.12, 0.22, 0.12], "rooms": ["bathroom", "generator_bay"], "expansion_phase": "M16_M19" },
+    { "id": "wheelchair_01", "category": "sanatorium_prop", "size_m": [0.68, 0.94, 1.02], "rooms": ["ward_corridor", "isolation_room"], "expansion_phase": "M16_M19" },
+    { "id": "old_bed_frame", "category": "sanatorium_prop", "size_m": [1.02, 0.96, 2.05], "rooms": ["isolation_room", "exam_room"], "expansion_phase": "M16_M19" },
+    { "id": "filmstrip_projector_8mm", "category": "clue_prop", "size_m": [0.34, 0.36, 0.22], "rooms": ["archive_room", "archive_vault"], "expansion_phase": "M16_M19" },
+    { "id": "vintage_microscope", "category": "sanatorium_prop", "size_m": [0.22, 0.38, 0.24], "rooms": ["exam_room", "command_hub"], "expansion_phase": "M16_M19" },
+    { "id": "medical_tape", "category": "sanatorium_prop", "size_m": [0.10, 0.06, 0.10], "rooms": ["exam_room", "bathroom"], "expansion_phase": "M16_M19" },
+    { "id": "fire_alarm", "category": "industrial_prop", "size_m": [0.22, 0.28, 0.10], "rooms": ["ward_corridor", "command_hub"], "expansion_phase": "M16_M19" },
+    { "id": "korean_fire_extinguisher_01", "category": "industrial_prop", "size_m": [0.20, 0.56, 0.20], "rooms": ["ward_corridor", "generator_bay"], "expansion_phase": "M16_M19" },
+    { "id": "industrial_caged_sconce", "category": "decor_light", "size_m": [0.18, 0.32, 0.20], "rooms": ["ward_corridor", "transmitter_deck"], "expansion_phase": "M16_M19" },
+    { "id": "hanging_industrial_lamp", "category": "decor_light", "size_m": [0.42, 0.48, 0.42], "rooms": ["generator_bay", "relay_control"], "expansion_phase": "M16_M19" },
+    { "id": "portable_generator", "category": "industrial_prop", "size_m": [0.85, 0.68, 0.62], "rooms": ["generator_bay"], "expansion_phase": "M16_M19" },
+    { "id": "security_camera_01", "category": "industrial_prop", "size_m": [0.18, 0.22, 0.36], "rooms": ["command_hub", "relay_control"], "expansion_phase": "M16_M19" },
+    { "id": "utility_box_01", "category": "industrial_prop", "size_m": [0.58, 0.86, 0.32], "rooms": ["generator_bay", "transmitter_deck"], "expansion_phase": "M16_M19" },
+    { "id": "modular_electric_cables", "category": "industrial_prop", "size_m": [1.40, 0.18, 0.45], "rooms": ["generator_bay", "relay_control"], "expansion_phase": "M16_M19" },
+    { "id": "modular_pipes", "category": "industrial_prop", "size_m": [1.60, 0.30, 0.30], "rooms": ["generator_bay", "antenna_stairwell"], "expansion_phase": "M16_M19" },
+    { "id": "metal_office_desk", "category": "furniture", "size_m": [1.50, 0.78, 0.78], "rooms": ["command_hub", "relay_control"], "expansion_phase": "M16_M19" },
+    { "id": "metal_stool_01", "category": "furniture", "size_m": [0.42, 0.64, 0.42], "rooms": ["relay_control", "exam_room"], "expansion_phase": "M16_M19" },
+    { "id": "industrial_storage_cart", "category": "furniture", "size_m": [0.95, 0.92, 0.56], "rooms": ["archive_vault", "generator_bay"], "expansion_phase": "M16_M19" },
+    { "id": "korean_public_payphone_01", "category": "clue_prop", "size_m": [0.44, 0.82, 0.34], "rooms": ["command_hub", "antenna_stairwell"], "expansion_phase": "M16_M19" },
+    { "id": "Barrel_01", "category": "industrial_prop", "size_m": [0.62, 0.92, 0.62], "rooms": ["generator_bay", "transmitter_deck"], "expansion_phase": "M16_M19" },
+    { "id": "metal_jerrycan", "category": "industrial_prop", "size_m": [0.36, 0.48, 0.18], "rooms": ["generator_bay"], "expansion_phase": "M16_M19" },
+    { "id": "vintage_oil_lamp", "category": "clue_prop", "size_m": [0.18, 0.34, 0.18], "rooms": ["archive_vault", "transmitter_deck"], "expansion_phase": "M16_M19" }
   ],
   "polyhaven_textures": [
     { "id": "decrepit_wallpaper", "usage": "living_room_walls", "uv_scale": [2.0, 1.4] },
@@ -45,17 +76,28 @@
     { "id": "herringbone_parquet", "usage": "living_room_floor", "uv_scale": [3.0, 3.0] },
     { "id": "dirty_carpet", "usage": "hallway_floor", "uv_scale": [2.5, 2.5] },
     { "id": "dirty_tiles", "usage": "bathroom_walls", "uv_scale": [2.2, 1.8] },
-    { "id": "blue_floor_tiles_01", "usage": "bathroom_floor", "uv_scale": [2.2, 2.2] }
+    { "id": "blue_floor_tiles_01", "usage": "bathroom_floor", "uv_scale": [2.2, 2.2] },
+    { "id": "blue_metal_plate", "usage": "relay_and_generator_walls", "uv_scale": [2.4, 2.0], "expansion_phase": "M16_M19" },
+    { "id": "box_profile_metal_sheet", "usage": "transmitter_cladding", "uv_scale": [2.2, 1.8], "expansion_phase": "M16_M19" },
+    { "id": "asbestos_sheet", "usage": "industrial_ceilings", "uv_scale": [2.6, 2.6], "expansion_phase": "M16_M19" },
+    { "id": "anti_slip_concrete", "usage": "generator_and_hub_floor", "uv_scale": [3.0, 3.0], "expansion_phase": "M16_M19" }
   ],
   "polyhaven_hdri": [
     { "id": "cobblestone_street_night", "usage": "primary_night_sky" },
-    { "id": "courtyard_night", "usage": "alternate_night_sky" }
+    { "id": "courtyard_night", "usage": "alternate_night_sky" },
+    { "id": "creepy_bathroom", "usage": "dark_interior_night_reflection" },
+    { "id": "rooftop_night", "usage": "karasu_relay_tower_sky" },
+    { "id": "unfinished_office_night", "usage": "bureau_training_and_ward_sky" }
   ],
   "ambientcg_decals": [
     { "id": "Leaking006", "usage": "window_sill_stain" },
     { "id": "Leaking012A", "usage": "hallway_damp_corner" },
     { "id": "Leaking013A", "usage": "bathroom_wall_leak" },
     { "id": "Leaking016A", "usage": "ceiling_water_damage" },
-    { "id": "Leaking019A", "usage": "living_room_damp_streak" }
+    { "id": "Leaking019A", "usage": "living_room_damp_streak" },
+    { "id": "Leaking014A", "usage": "relay_concrete_seepage", "expansion_phase": "M16_M19" },
+    { "id": "Leaking015A", "usage": "archive_moisture_streak", "expansion_phase": "M16_M19" },
+    { "id": "Leaking017A", "usage": "generator_oil_water_leak", "expansion_phase": "M16_M19" },
+    { "id": "Leaking018A", "usage": "complex_corridor_grime", "expansion_phase": "M16_M19" }
   ]
 }

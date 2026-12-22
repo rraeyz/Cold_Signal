@@ -4,20 +4,17 @@
   "case.4b.title": "Daire 4B — Saat 03:14",
   "case.4b.subtitle": "Daire 4B, Karasu Mahallesi — 14 Kasım",
   "case.4b.summary": "14 Kasım saat 03:14'te Daire 4B'den gelen 9 saniyelik parazitli acil çağrı sonrası eski radyo teknisyeni Mert Kaya ortadan kayboldu. Polis kapıyı kırdığında sigorta atmış, evdeki tüm saatler 03:14'te durmuştu.",
-
   "room.hallway": "Giriş Holü",
   "room.living_room": "Salon",
   "room.study": "Çalışma Odası",
   "room.bedroom": "Yatak Odası",
   "room.bathroom": "Banyo",
-
   "suspect.selin.role": "Ev Sahibi — 4 Numaralı Bina",
   "suspect.selin.statement": "Mert'in iki aylık kirasını geciktirdiğini ve hafta boyunca paranoyak davrandığını söylüyor. 12 Kasım'da yalnızca kapının altından resmi kira ihtarı bıraktığını iddia ediyor.",
   "suspect.selin.alibi": "22:00 ile 07:30 arasında şehrin diğer yakasında ablasının evinde olduğu doğrulandı.",
   "suspect.kemal.role": "Antikacı — Demir Antik",
   "suspect.kemal.statement": "Mert'in 9 Kasım'da dükkânına geldiğini kabul ediyor ancak ona yalnızca tereke malı sıradan, damgasız bir pirinç şamdan sattığında ısrar ediyor.",
   "suspect.kemal.alibi": "Dükkân alarmı 19:40'ta kuruldu; 23:00 sonrası için doğrulanmış bir alibisi yok.",
-
   "clue.police_file.title": "Polis Vaka Klasörü",
   "clue.police_file.summary": "Kayıp özeti ve Selin Aksoy ile Kemal Demir'in resmi ifadeleri.",
   "clue.police_file.detail": "Dosya #4B-1114: Acil çağrı merkezi saat 03:14'te 104.7 MHz parazitli 9 saniyelik yayın aldı. Ekipler 03:42'de kilitli giriş kapısını kırdı. Daire boştu; sigorta atmış, tüm saatler 03:14'te durmuştu.\n\nTanık 1 — Selin Aksoy (Ev Sahibi): 12 Kasım'da kira ihtarı bıraktı; alibisi doğrulandı.\nTanık 2 — Kemal Demir (Antikacı): 9 Kasım'da Mert'e sattığı pirinç şamdanın kaynağını bilmediğini ve üzerinde hiçbir damga olmadığını iddia ediyor.",
@@ -48,12 +45,10 @@
   "clue.cursed_candle.title": "Karasu Şamdanı (KS-78)",
   "clue.cursed_candle.summary": "Yatağın altında gizli. EMF Seviye 5, UV 'KS-78' damgası ve fotoğrafta gölge silüeti.",
   "clue.cursed_candle.detail": "Yatak karyolasının derinliklerine itilmiş ağır, kararmış pirinç şamdan. 1,5 m içinde EMF ölçer Seviye 5'e vuruyor. UV ışık altında kaidede 'KS-78' sanatoryum damgası parlıyor; flaşlı fotoğrafta etrafına sarılmış karanlık bir silüet yakalanıyor.",
-
   "radio.line_1": "[00:00] *104.7 MHz parazit çatırtısı* — Mert: \"Yine saat 03:14... sigorta az önce attı.\"",
   "radio.line_2": "[00:02] *derin rezonans uğultusu* — Mert: \"Tuz çizgisi yarıldı. Sakın banyo aynasına bakma!\"",
   "radio.line_3": "[00:05] *bozulmuş yankı* — \"...yüz dört nokta yedi... Karasu...\"",
   "radio.line_4": "[00:07] *sert statik kesilmesi* — Mert: \"Kemal KS-78'in ne olduğunu biliyordu—\" *sessizlik*",
-
   "menu.new_case": "Yeni Vaka (Daire 4B)",
   "menu.continue_case": "Soruşturmaya Devam Et",
   "menu.language": "Dil: Türkçe",
@@ -66,7 +61,6 @@
   "menu.return_menu": "Ana Menüye Dön",
   "menu.paused": "SORUŞTURMA DURAKLATILDI",
   "menu.saved_toast": "İlerleme kaydedildi.",
-
   "settings.title": "Ayarlar",
   "settings.master_vol": "Ana Ses",
   "settings.ambience_vol": "Ortam Sesi",
@@ -74,10 +68,8 @@
   "settings.fov": "Görüş Açısı (FOV)",
   "settings.language": "Dil",
   "settings.apply": "Uygula ve Kapat",
-
   "controls.title": "Saha Kontrolleri",
   "controls.body": "WASD — Hareket  |  Shift — Koş  |  C / Ctrl — Eğil\nFare — Bakış\nF — El Feneri Aç/Kapa (Her Zaman Aktif)\nU — Normal / UV Mor Işık Geçişi\n1 — İncele (E ile etkileşim / 3D obje döndürme)\n2 — Fotoğraf Makinesi (Sol Tık ile flaşlı anomali çekimi)\n3 — EMF Ölçer (1–5 LED Sinyal Dedektörü)\nTab — 2D Kanıt Panosu ve Final Raporu\nEsc — Duraklat Menüsü\n\nSURGE PROTOKOLÜ: Sigorta atar ve fener şiddetle titreşirse F ile ışığı kapatıp 4 saniye kıpırdamadan bekle.",
-
   "hud.tool_inspect": "1: İNCELE",
   "hud.tool_camera": "2: KAMERA",
   "hud.tool_emf": "3: EMF ÖLÇER",
@@ -106,10 +98,8 @@
   "hud.surge_survived": "Surge geçti. Sinyal sakinleşti.",
   "hud.surge_blackout": "Bayılma — Hol girişinde ayıldın. Kanıtların güvende.",
   "hud.tension_phase": "SİNYAL: {phase}",
-
   "inspect.title": "3D KANIT İNCELEME",
   "inspect.hint": "Döndürmek İçin Fareyi Sürükle  |  Tekerlek: Yakınlaştır  |  [E] veya [ESC] Kapat",
-
   "board.title": "KANIT PANOSU — DAIRE 4B (03:14)",
   "board.tab_board": "Mantar Pano",
   "board.tab_suspects": "Polis Dosyaları",
@@ -124,7 +114,6 @@
   "board.badge_emf": "EMF 5",
   "board.badge_photo": "FOTO",
   "board.photo_silhouette": "SİLÜET YAKALANDI",
-
   "report.title": "RESMİ VAKA KAPANIŞ RAPORU",
   "report.subtitle": "Her soru için 1 sonuç seçin ve keşfettiğiniz en az 2 destekleyici kanıtı bağlayın.",
   "report.q1.prompt": "1. Daire 4B'de saat 03:14'te ne oldu?",
@@ -132,24 +121,20 @@
   "report.q1.opt_echo_0314": "03:14'te tekrarlayan 104.7 MHz paranormal sinyal yankısı belirdi ve Mert'i aldı.",
   "report.q1.opt_flight": "Mert kira borcundan kaçmak için kendi kayboluşunu kurguladı.",
   "report.q1.hint": "03:14'te aynı anda duran saatleri, 104.7 MHz kaydını ve banyo aynası anomalisini tekrar karşılaştır.",
-
   "report.q2.prompt": "2. Lanetli paranormal taşıyıcı nesne hangisidir?",
   "report.q2.opt_radio": "Mert'in antika telsizi",
   "report.q2.opt_mirror": "Banyodaki süslü ayna",
   "report.q2.opt_candle": "KS-78 damgalı Karasu pirinç şamdanı",
   "report.q2.hint": "1978 Karasu Sanatoryumu yangını, Mert'in günlüğü ve EMF Seviye 5 ölçümünün hangi nesnede kesiştiğine bak.",
-
   "report.q3.prompt": "3. Polis soruşturmasında kritik gerçeği kim sakladı?",
   "report.q3.opt_selin": "Selin Aksoy (Ev Sahibi)",
   "report.q3.opt_kemal": "Kemal Demir (Antikacı)",
   "report.q3.opt_mert": "Mert Kaya sahte fatura düzenledi",
   "report.q3.hint": "Polis klasöründeki tanık ifadelerini 9 Kasım faturası ve Mert'in günlüğüyle karşılaştır.",
-
   "report.submit": "Final Raporunu Gönder",
   "report.incomplete": "Her soru için bir seçenek ve en az 2 destekleyici kanıt seçmelisiniz.",
   "report.rejected_title": "RAPOR REDDEDİLDİ — ÇELİŞKİLER TESPİT EDİLDİ",
   "report.evidence_selected": "Destekleyici Kanıtlar ({count}/2+):",
-
   "closure.title": "DAİRE 4B VAKASI KAPANDI",
   "closure.rank": "DEĞERLENDİRME DERECESİ: {rank}",
   "closure.summary_s": "Kusursuz saha soruşturması. Tüm anomaliler, araç doğrulama rozetleri ve çelişkiler şüpheye yer bırakmadan belgelendi.",
@@ -158,11 +143,9 @@
   "closure.stats": "Bulunan Kanıt: {clues}/{total_clues}  |  Araç Rozeti: {badges}/{total_badges}  |  Fotoğraf: {photos}  |  Atlatılan Surge: {surges}",
   "closure.play_again": "Yeniden Araştır",
   "closure.main_menu": "Ana Menü",
-
   "hud.room_clock": "{room}  |  03:14  |  {temp}°C",
   "hud.cold_spot": "SOĞUK NOKTA TESPİT EDİLDİ ({temp}°C)",
   "hud.radio_hint": "104.7 MHz frekansına ayarla",
-
   "tuner.title": "ANALOG TELSİZ — FM BANDI (88.0 – 108.0 MHz)",
   "tuner.freq_label": "FREKANS: {freq} MHz",
   "tuner.signal_weak": "SİNYAL: PARAZİT / BOŞ TAŞIYICI",
@@ -174,7 +157,6 @@
   "tuner.ghost_914": "[91.4 MHz] *uzak meteoroloji sinyali* ...Karasu bölgesinde ani basınç düşüşü...",
   "tuner.ghost_982": "[98.2 MHz] *sayı istasyonu cızırtısı* ...dört... sıfır... üç... bir... dört...",
   "tuner.ghost_1019": "[101.9 MHz] *boğuk statik* ...4. koğuş bodrumu Kasım 1978'de mühürlendi...",
-
   "board.tab_log": "Saha Günlüğü",
   "board.auto_arrange": "Otomatik Diz",
   "board.add_note": "+ Yapışkan Not",
@@ -191,30 +173,25 @@
   "board.field_tip_all_found": "Bu konumdaki tüm kanıtlar belgelendi. Final Raporu sekmesine geçebilirsin.",
   "board.field_tip_next": "{room} bölümünde henüz incelenmemiş bir iz var: İncele, UV, EMF veya Kamera ile tara.",
   "board.field_tip_badges": "Temel kanıtlar tamamlandı ancak S-Rank için ek UV/EMF/Fotoğraf rozetleri kaldı.",
-
   "menu.select_case": "Vaka Dosyası Seç",
   "menu.case_rank_badge": "En İyi Derece: {rank}",
   "menu.case_unsolved": "Durum: Açık Dosya",
   "menu.case_01_btn": "Vaka 01: Daire 4B — 03:14",
   "menu.case_02_btn": "Vaka 02: Karasu 4. Koğuş — 1978 Yankısı",
-
   "case.k2.title": "Vaka 02 — Karasu 4. Koğuş",
   "case.k2.subtitle": "Terk Edilmiş Karasu Sanatoryumu, Bodrum Kanat B4 — 14 Kasım 1978 Yankısı",
   "case.k2.summary": "Daire 4B olayının ardından 104.7 MHz soğuk sinyali, KS-78 şamdanının 14 Kasım 1978 saat 03:14 yangınında kaybolduğu mühürlü Karasu Sanatoryumu Bodrum Kanat B4'ten yeniden yayın yapmaya başladı.",
-
   "room.k2.intake": "Kabul Koridoru B4",
   "room.k2.observation": "Gözlem Odası 4",
   "room.k2.office": "Başhekim Odası",
   "room.k2.archive": "Arşiv Deposu",
   "room.k2.hydrotherapy": "Hidroterapi Odası",
-
   "suspect.orhan.role": "Eski Başhekim — Karasu Sanatoryumu (1978)",
   "suspect.orhan.statement": "1978 soruşturmalarında 03:14 yangınının Bodrum Kanat B4'teki sıradan bir kazan borusu patlamasından çıktığını savundu ve gece yarısı izinsiz akustik deneyler yaptığını reddetti.",
   "suspect.orhan.alibi": "14 Kasım 1978 saat 02:55'te sanatoryumdan ayrıldı; kanat mühürlenir mühürlenmez emekli oldu.",
   "suspect.hakan.role": "Hurda & Tereke Aracısı — Demir Antik Kurucusu (1984)",
   "suspect.hakan.statement": "1984 belediye ihalesinde yalnızca ofis mobilyası ve hurda ahşap aldığını, mühürlü B4 bodrum arşivine asla girmediğini iddia etti.",
   "suspect.hakan.alibi": "Mayıs 1984 gece bekçisi defterinde Demir Antik adına imzalı izinsiz bir yükleme kamyonu kaydı var.",
-
   "clue.k2.evac_order.title": "1978 Acil Mühürleme Emri",
   "clue.k2.evac_order.summary": "03:14 olayı sonrası B4 Kanadı'nın derhal tuğlayla örülmesi talimatı.",
   "clue.k2.evac_order.detail": "14 Kasım 1978, 04:10 tarihli. 'Saat 03:14'te açıklanamayan elektrik patlaması ve lokal termal kırılma' sonrası Bodrum Kanat B4'ün kalıcı olarak mühürlenmesini ve hiçbir envanterin çıkarılmamasını emrediyor.",
@@ -245,27 +222,36 @@
   "clue.k2.ritual_altar.title": "Hidroterapi Yanık Nişi (KS-78 Odağı)",
   "clue.k2.ritual_altar.summary": "03:14 rezonans kırılmasının sıfır noktası. EMF Seviye 5, -3°C soğuk nokta, UV mühür ve silüet.",
   "clue.k2.ritual_altar.detail": "Dr. Alkan'ın 03:14 deneyinde KS-78 şamdanının durduğu kavrulmuş pirinç kaide izi. 1,5 m içinde EMF Seviye 5'e fırlıyor, UV altında iç içe geçmiş KS-78 mührü parlıyor ve fotoğraf makinesi buraya bağlı varlığı yakalıyor.",
-
   "radio.k2.line_1": "[00:00] *1978 bant cızırtısı — 104.7 MHz* — Dr. Alkan: \"Deney kaydı yedi. Saat 03:14...\"",
   "radio.k2.line_2": "[00:02] *cam kırılması ve röle atması* — \"Hidroterapi nişi sıfırın altına düştü!\"",
   "radio.k2.line_3": "[00:05] *derin rezonans paraziti* — \"Vericiyi kes! Tuz çizgisini geçmesine izin verme!\"",
   "radio.k2.line_4": "[00:07] *sert statik patlaması* — \"B4 Kanadını mühürleyin... KS-78'i asla taşımayın...\" *sessizlik*",
-
   "report.k2.q1.prompt": "1. 14 Kasım 1978 saat 03:14'te 4. Koğuş'taki olayı gerçekte ne tetikledi?",
   "report.k2.q1.opt_boiler": "Bodrum katındaki sıradan bir kazan borusu patlaması.",
   "report.k2.q1.opt_resonance": "Dr. Alkan'ın 104.7 MHz rezonans deneyi saat 03:14'te paranormal kırılma yarattı.",
   "report.k2.q1.opt_arson": "Bir hasta kabul koridorunda yangın çıkardı.",
   "report.k2.q1.hint": "Dr. Alkan'ın Akustik Günlüğü, 1978 104.7 MHz teyp kaydı ve 03:14'te eriyen saati karşılaştır.",
-
   "report.k2.q2.prompt": "2. Soğuk Sinyal, B4 Kanadı içinde tam olarak nereye demirlenmişti?",
   "report.k2.q2.opt_archive": "Arşiv Deposu dosya sandıklarına",
   "report.k2.q2.opt_hydro": "Hidroterapi Odası'ndaki yanık nişe",
   "report.k2.q2.opt_intake": "Dış kabul demir kapısına",
   "report.k2.q2.hint": "EMF Seviye 5 yanık mührünün, gözlem aynası uyarısının ve yarılan karantina çizgisinin işaret ettiği odaya bak.",
-
   "report.k2.q3.prompt": "3. Mühürlü B4 arşivinden KS-78 şamdanını yasadışı olarak kim çıkardı?",
   "report.k2.q3.opt_orhan": "Dr. Orhan Alkan 1978'de evine götürdü",
   "report.k2.q3.opt_hakan": "Hakan Demir (Demir Antik) 1984'te bekçiye rüşvet vererek çıkardı",
   "report.k2.q3.opt_crew": "Belediye yıkım ekipleri çöpe attı",
-  "report.k2.q3.hint": "Kilitli B4 Envanter Defteri ile 1984 Demir Antik ihale çıkış belgesini ve Yangın Raporunu karşılaştır."
+  "report.k2.q3.hint": "Kilitli B4 Envanter Defteri ile 1984 Demir Antik ihale çıkış belgesini ve Yangın Raporunu karşılaştır.",
+  "ui_loading_scene": "Saha operasyonu yükleniyor...",
+  "tip_loading_01": "İPUCU: 104.7 MHz Surge başladığında feneri [F] ile kapatıp 4 saniye hareketsiz kalırsan dalga zarar vermeden geçer.",
+  "tip_loading_02": "İPUCU: [U] tuşuyla UV ışığı her an açabilirsin — Fotoğraf Makinesi veya EMF Ölçer elindeyken bile!",
+  "tip_loading_03": "İPUCU: Kapıları sessizce aralamak ve gerilimi tırmandırmamak için [Shift+E] kullan.",
+  "tip_loading_04": "İPUCU: Temel inceleme [E] her zaman ana kanıtı açar; soft-lock olmaz. UV, EMF ve Fotoğraf S-Rank rozeti kazandırır.",
+  "tip_loading_05": "ARŞİV 1978: 'Koğuş 4 saatleri 03:14'te durdu. Tüm yedek jeneratörler aynı saniyede attı.'",
+  "tip_loading_06": "İPUCU: [Tab] ile Kanıt Panosunu aç, kartları kırmızı/mavi/sarı iple bağla ve doğru çıkarımları tek tek kilitle.",
+  "tip_loading_07": "İPUCU: Canlı Mimari Harita için [M], Hızlı Saha Defteri için [J] tuşuna bas.",
+  "tip_loading_08": "İPUCU: Seri numaralarını, duvar notlarını ve saat kadranlarını yakından görmek için Sağ Tık ile odaklan.",
+  "tip_loading_09": "ARŞİV 1978: 'Sigorta rölesi enerjiliyken alıcı kanal B'yi asla 104.7 MHz'e ayarlamayın.'",
+  "tip_loading_10": "İPUCU: Karanlık koridorlara [G] ile numaralı olay yeri işaretçisi bırakarak ekibine yol göster.",
+  "tip_loading_11": "İPUCU: 4 oyunculu Co-op'ta 1 ajan Güvenlik Odası ekranından haritayı yönetirken 3 ajan farklı kanatları tarayabilir.",
+  "tip_loading_12": "İPUCU: Yayında mısın? Ayarlardan Atmosfer Profilini 'Yüksek Görünürlük' yaparak karanlık sahneleri netleştir."
 }

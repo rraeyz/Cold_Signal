@@ -42,6 +42,36 @@ All 3D models, PBR materials, HDRIs, and leak decals listed below are **CC0 1.0 
 | `medical_box` | decor_light | https://polyhaven.com/a/medical_box | CC0 1.0 |
 | `desk_lamp_arm_01` | decor_light | https://polyhaven.com/a/desk_lamp_arm_01 | CC0 1.0 |
 | `modern_ceiling_lamp_01` | decor_light | https://polyhaven.com/a/modern_ceiling_lamp_01 | CC0 1.0 |
+| `power_box_01` | industrial_prop | https://polyhaven.com/a/power_box_01 | CC0 1.0 |
+| `cassette_player` | clue_prop | https://polyhaven.com/a/cassette_player | CC0 1.0 |
+| `wall_clock` | clue_prop | https://polyhaven.com/a/wall_clock | CC0 1.0 |
+| `mantel_clock_01` | clue_prop | https://polyhaven.com/a/mantel_clock_01 | CC0 1.0 |
+| `clipboard` | clue_prop | https://polyhaven.com/a/clipboard | CC0 1.0 |
+| `office_notepads` | clue_prop | https://polyhaven.com/a/office_notepads | CC0 1.0 |
+| `street_lamp_01` | exterior_light | https://polyhaven.com/a/street_lamp_01 | CC0 1.0 |
+| `ceiling_fan` | decor_light | https://polyhaven.com/a/ceiling_fan | CC0 1.0 |
+| `pull_chain_light_socket` | decor_light | https://polyhaven.com/a/pull_chain_light_socket | CC0 1.0 |
+| `wheelchair_01` | sanatorium_prop | https://polyhaven.com/a/wheelchair_01 | CC0 1.0 |
+| `old_bed_frame` | sanatorium_prop | https://polyhaven.com/a/old_bed_frame | CC0 1.0 |
+| `filmstrip_projector_8mm` | clue_prop | https://polyhaven.com/a/filmstrip_projector_8mm | CC0 1.0 |
+| `vintage_microscope` | sanatorium_prop | https://polyhaven.com/a/vintage_microscope | CC0 1.0 |
+| `medical_tape` | sanatorium_prop | https://polyhaven.com/a/medical_tape | CC0 1.0 |
+| `fire_alarm` | industrial_prop | https://polyhaven.com/a/fire_alarm | CC0 1.0 |
+| `korean_fire_extinguisher_01` | industrial_prop | https://polyhaven.com/a/korean_fire_extinguisher_01 | CC0 1.0 |
+| `industrial_caged_sconce` | decor_light | https://polyhaven.com/a/industrial_caged_sconce | CC0 1.0 |
+| `hanging_industrial_lamp` | decor_light | https://polyhaven.com/a/hanging_industrial_lamp | CC0 1.0 |
+| `portable_generator` | industrial_prop | https://polyhaven.com/a/portable_generator | CC0 1.0 |
+| `security_camera_01` | industrial_prop | https://polyhaven.com/a/security_camera_01 | CC0 1.0 |
+| `utility_box_01` | industrial_prop | https://polyhaven.com/a/utility_box_01 | CC0 1.0 |
+| `modular_electric_cables` | industrial_prop | https://polyhaven.com/a/modular_electric_cables | CC0 1.0 |
+| `modular_pipes` | industrial_prop | https://polyhaven.com/a/modular_pipes | CC0 1.0 |
+| `metal_office_desk` | furniture | https://polyhaven.com/a/metal_office_desk | CC0 1.0 |
+| `metal_stool_01` | furniture | https://polyhaven.com/a/metal_stool_01 | CC0 1.0 |
+| `industrial_storage_cart` | furniture | https://polyhaven.com/a/industrial_storage_cart | CC0 1.0 |
+| `korean_public_payphone_01` | clue_prop | https://polyhaven.com/a/korean_public_payphone_01 | CC0 1.0 |
+| `Barrel_01` | industrial_prop | https://polyhaven.com/a/Barrel_01 | CC0 1.0 |
+| `metal_jerrycan` | industrial_prop | https://polyhaven.com/a/metal_jerrycan | CC0 1.0 |
+| `vintage_oil_lamp` | clue_prop | https://polyhaven.com/a/vintage_oil_lamp | CC0 1.0 |
 
 ## Poly Haven — PBR Materials (CC0 1.0)
 | Texture ID | Usage | Source | License |
@@ -56,12 +86,19 @@ All 3D models, PBR materials, HDRIs, and leak decals listed below are **CC0 1.0 
 | `dirty_carpet` | hallway_floor | https://polyhaven.com/a/dirty_carpet | CC0 1.0 |
 | `dirty_tiles` | bathroom_walls | https://polyhaven.com/a/dirty_tiles | CC0 1.0 |
 | `blue_floor_tiles_01` | bathroom_floor | https://polyhaven.com/a/blue_floor_tiles_01 | CC0 1.0 |
+| `blue_metal_plate` | relay_and_generator_walls | https://polyhaven.com/a/blue_metal_plate | CC0 1.0 |
+| `box_profile_metal_sheet` | transmitter_cladding | https://polyhaven.com/a/box_profile_metal_sheet | CC0 1.0 |
+| `asbestos_sheet` | industrial_ceilings | https://polyhaven.com/a/asbestos_sheet | CC0 1.0 |
+| `anti_slip_concrete` | generator_and_hub_floor | https://polyhaven.com/a/anti_slip_concrete | CC0 1.0 |
 
 ## Poly Haven — Night HDRIs (CC0 1.0)
 | HDRI ID | Usage | Source | License |
 | --- | --- | --- | --- |
 | `cobblestone_street_night` | primary_night_sky | https://polyhaven.com/a/cobblestone_street_night | CC0 1.0 |
 | `courtyard_night` | alternate_night_sky | https://polyhaven.com/a/courtyard_night | CC0 1.0 |
+| `creepy_bathroom` | dark_interior_night_reflection | https://polyhaven.com/a/creepy_bathroom | CC0 1.0 |
+| `rooftop_night` | karasu_relay_tower_sky | https://polyhaven.com/a/rooftop_night | CC0 1.0 |
+| `unfinished_office_night` | bureau_training_and_ward_sky | https://polyhaven.com/a/unfinished_office_night | CC0 1.0 |
 
 ## AmbientCG — Moisture / Leak Decals (CC0 1.0)
 | Decal ID | Usage | Source | License |
@@ -71,6 +108,10 @@ All 3D models, PBR materials, HDRIs, and leak decals listed below are **CC0 1.0 
 | `Leaking013A` | bathroom_wall_leak | https://ambientcg.com/view?id=Leaking013A | CC0 1.0 |
 | `Leaking016A` | ceiling_water_damage | https://ambientcg.com/view?id=Leaking016A | CC0 1.0 |
 | `Leaking019A` | living_room_damp_streak | https://ambientcg.com/view?id=Leaking019A | CC0 1.0 |
+| `Leaking014A` | relay_concrete_seepage | https://ambientcg.com/view?id=Leaking014A | CC0 1.0 |
+| `Leaking015A` | archive_moisture_streak | https://ambientcg.com/view?id=Leaking015A | CC0 1.0 |
+| `Leaking017A` | generator_oil_water_leak | https://ambientcg.com/view?id=Leaking017A | CC0 1.0 |
+| `Leaking018A` | complex_corridor_grime | https://ambientcg.com/view?id=Leaking018A | CC0 1.0 |
 
 ## Audio Sources (CC0 1.0 / Royalty-Free)
 - **Kenney Interface Sounds & Impact Sounds** — https://kenney.nl/assets/category:Audio (CC0 1.0)

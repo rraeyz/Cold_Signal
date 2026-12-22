@@ -205,7 +205,13 @@ func update_settings(new_settings: Dictionary) -> void:
 	if has_node("/root/SaveManager"):
 		get_node("/root/SaveManager").save_settings(settings)
 	apply_audio_settings()
+	apply_graphics_settings()
 	settings_changed.emit(settings)
+
+
+func apply_graphics_settings() -> void:
+	if is_inside_tree():
+		GraphicsManager.apply_to_tree(get_tree(), settings)
 
 
 func apply_audio_settings() -> void:

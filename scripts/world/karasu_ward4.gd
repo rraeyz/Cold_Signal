@@ -48,6 +48,7 @@ func _ready() -> void:
 	_build_ten_clues_and_anomalies()
 	_build_lighting_shadow_budgeted()
 	_build_hydro_reverb_and_audio()
+	WorldOptHelper.ensure_shadow_manager(_world_root, 4)
 
 	if has_node("/root/GameSession"):
 		var gs := get_node("/root/GameSession")
@@ -244,7 +245,10 @@ func _add_wall_x(parent: Node3D, node_name: String, x0: float, x1: float, z: flo
 	if length < 0.02:
 		return
 	var cx := (x0 + x1) * 0.5
-	_add_slab(parent, node_name, Vector3(cx, CEILING_H * 0.5, z), Vector3(length, CEILING_H, WALL_T), mat_wall)
+	var wall_center := Vector3(cx, CEILING_H * 0.5, z)
+	var wall_size := Vector3(length, CEILING_H, WALL_T)
+	_add_slab(parent, node_name, wall_center, wall_size, mat_wall)
+	WorldOptHelper.add_wall_occluder(parent, wall_center, wall_size, "%s_Occ" % node_name)
 	_add_baseboard(parent, "%s_BB_N" % node_name, Vector3(cx, BASEBOARD_H * 0.5, z - WALL_T * 0.5 - BASEBOARD_T * 0.5), Vector3(length, BASEBOARD_H, BASEBOARD_T), mat_trim)
 	_add_baseboard(parent, "%s_BB_S" % node_name, Vector3(cx, BASEBOARD_H * 0.5, z + WALL_T * 0.5 + BASEBOARD_T * 0.5), Vector3(length, BASEBOARD_H, BASEBOARD_T), mat_trim)
 
@@ -254,7 +258,10 @@ func _add_wall_z(parent: Node3D, node_name: String, x: float, z0: float, z1: flo
 	if length < 0.02:
 		return
 	var cz := (z0 + z1) * 0.5
-	_add_slab(parent, node_name, Vector3(x, CEILING_H * 0.5, cz), Vector3(WALL_T, CEILING_H, length), mat_wall)
+	var wall_center := Vector3(x, CEILING_H * 0.5, cz)
+	var wall_size := Vector3(WALL_T, CEILING_H, length)
+	_add_slab(parent, node_name, wall_center, wall_size, mat_wall)
+	WorldOptHelper.add_wall_occluder(parent, wall_center, wall_size, "%s_Occ" % node_name)
 	_add_baseboard(parent, "%s_BB_W" % node_name, Vector3(x - WALL_T * 0.5 - BASEBOARD_T * 0.5, BASEBOARD_H * 0.5, cz), Vector3(BASEBOARD_T, BASEBOARD_H, length), mat_trim)
 	_add_baseboard(parent, "%s_BB_E" % node_name, Vector3(x + WALL_T * 0.5 + BASEBOARD_T * 0.5, BASEBOARD_H * 0.5, cz), Vector3(BASEBOARD_T, BASEBOARD_H, length), mat_trim)
 

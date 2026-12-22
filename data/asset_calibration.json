@@ -1,0 +1,1187 @@
+{
+  "fallback_estimated": 1,
+  "generator": "tools/calibrate_assets.gd",
+  "gltf_measured": 61,
+  "models": {
+    "ArmChair_01": {
+      "aabb_min": [
+        -0.4242,
+        -0.0004,
+        -0.4173
+      ],
+      "aabb_size": [
+        0.8484,
+        1.0651,
+        0.7658
+      ],
+      "center_xz": [
+        0.0,
+        -0.0344
+      ],
+      "ground_offset_y": 0.0004,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "Barrel_01": {
+      "aabb_min": [
+        -0.2815,
+        -0.0066,
+        -0.2815
+      ],
+      "aabb_size": [
+        0.563,
+        0.88,
+        0.563
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": 0.0066,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "Camera_01": {
+      "aabb_min": [
+        -0.1355,
+        0.0003,
+        -0.0606
+      ],
+      "aabb_size": [
+        0.2139,
+        0.0778,
+        0.2628
+      ],
+      "center_xz": [
+        -0.0286,
+        0.0709
+      ],
+      "ground_offset_y": -0.0003,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "ClassicConsole_01": {
+      "aabb_min": [
+        -0.7708,
+        0.0,
+        -0.3384
+      ],
+      "aabb_size": [
+        1.543,
+        0.9491,
+        0.5893
+      ],
+      "center_xz": [
+        0.0007,
+        -0.0438
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "ClassicNightstand_01": {
+      "aabb_min": [
+        -0.2839,
+        0.0,
+        -0.2121
+      ],
+      "aabb_size": [
+        0.5678,
+        0.7,
+        0.4242
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "CoffeeTable_01": {
+      "aabb_min": [
+        -0.77,
+        0.0019,
+        -0.4864
+      ],
+      "aabb_size": [
+        1.54,
+        0.5232,
+        0.9728
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": -0.0019,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "GothicBed_01": {
+      "aabb_min": [
+        -0.7113,
+        0.0,
+        -1.0531
+      ],
+      "aabb_size": [
+        1.4938,
+        1.5338,
+        2.04
+      ],
+      "center_xz": [
+        0.0356,
+        -0.0331
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "GothicCabinet_01": {
+      "aabb_min": [
+        -0.8596,
+        0.0,
+        -0.4573
+      ],
+      "aabb_size": [
+        1.7191,
+        2.3609,
+        1.1287
+      ],
+      "center_xz": [
+        0.0,
+        0.107
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "GothicCommode_01": {
+      "aabb_min": [
+        -0.6018,
+        0.0,
+        -0.2891
+      ],
+      "aabb_size": [
+        1.2014,
+        1.212,
+        0.5807
+      ],
+      "center_xz": [
+        -0.0011,
+        0.0012
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "Shelf_01": {
+      "aabb_min": [
+        -0.5017,
+        0.0,
+        0.0
+      ],
+      "aabb_size": [
+        1.0034,
+        2.0803,
+        0.257
+      ],
+      "center_xz": [
+        0.0,
+        0.1285
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "Sofa_01": {
+      "aabb_min": [
+        -0.7781,
+        -0.0006,
+        -0.3612
+      ],
+      "aabb_size": [
+        1.5715,
+        0.7965,
+        0.658
+      ],
+      "center_xz": [
+        0.0076,
+        -0.0322
+      ],
+      "ground_offset_y": 0.0006,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "Television_01": {
+      "aabb_min": [
+        -0.3,
+        0.0,
+        -0.2584
+      ],
+      "aabb_size": [
+        0.6,
+        0.4568,
+        0.4708
+      ],
+      "center_xz": [
+        0.0,
+        -0.023
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "WoodenChair_01": {
+      "aabb_min": [
+        -0.3441,
+        -0.0014,
+        -0.3671
+      ],
+      "aabb_size": [
+        0.6882,
+        2.2735,
+        0.6585
+      ],
+      "center_xz": [
+        0.0,
+        -0.0379
+      ],
+      "ground_offset_y": 0.0014,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "WoodenTable_01": {
+      "aabb_min": [
+        -0.8998,
+        0.0,
+        -0.3286
+      ],
+      "aabb_size": [
+        1.7996,
+        0.5488,
+        0.6572
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "alarm_clock_01": {
+      "aabb_min": [
+        -0.0658,
+        -0.0012,
+        -0.0242
+      ],
+      "aabb_size": [
+        0.1317,
+        0.1742,
+        0.0667
+      ],
+      "center_xz": [
+        0.0,
+        0.0091
+      ],
+      "ground_offset_y": 0.0012,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "binder_notebook": {
+      "aabb_min": [
+        -0.1568,
+        -0.0021,
+        -0.0996
+      ],
+      "aabb_size": [
+        0.584,
+        0.0253,
+        0.2
+      ],
+      "center_xz": [
+        0.1352,
+        0.0004
+      ],
+      "ground_offset_y": 0.0021,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "book_encyclopedia_set_01": {
+      "aabb_min": [
+        -0.0193,
+        0.0,
+        -0.0621
+      ],
+      "aabb_size": [
+        0.5513,
+        0.2374,
+        0.1631
+      ],
+      "center_xz": [
+        0.2563,
+        0.0195
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "brass_candleholders": {
+      "aabb_min": [
+        -0.4487,
+        -0.0005,
+        -0.1823
+      ],
+      "aabb_size": [
+        1.0529,
+        0.8353,
+        0.3647
+      ],
+      "center_xz": [
+        0.0778,
+        0.0001
+      ],
+      "ground_offset_y": 0.0005,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "cardboard_box_01": {
+      "aabb_min": [
+        -0.1925,
+        -0.0068,
+        -0.2251
+      ],
+      "aabb_size": [
+        0.387,
+        0.3418,
+        0.5159
+      ],
+      "center_xz": [
+        0.001,
+        0.0329
+      ],
+      "ground_offset_y": 0.0068,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "cassette_player": {
+      "aabb_min": [
+        -0.065,
+        -0.1108,
+        0.0
+      ],
+      "aabb_size": [
+        0.1295,
+        0.2368,
+        0.0489
+      ],
+      "center_xz": [
+        -0.0003,
+        0.0244
+      ],
+      "ground_offset_y": 0.1108,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "ceiling_fan": {
+      "aabb_min": [
+        -0.7324,
+        -0.5163,
+        -0.7307
+      ],
+      "aabb_size": [
+        1.4629,
+        0.5163,
+        1.4629
+      ],
+      "center_xz": [
+        -0.0009,
+        0.0008
+      ],
+      "ground_offset_y": 0.5163,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "clipboard": {
+      "aabb_min": [
+        -0.1143,
+        -0.0025,
+        -0.1778
+      ],
+      "aabb_size": [
+        0.2286,
+        0.042,
+        0.3366
+      ],
+      "center_xz": [
+        0.0,
+        -0.0095
+      ],
+      "ground_offset_y": 0.0025,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "decorative_book_set_01": {
+      "aabb_min": [
+        -0.174999997019768,
+        0.0,
+        -0.100000001490116
+      ],
+      "aabb_size": [
+        0.35,
+        0.24,
+        0.2
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "manifest_estimate"
+    },
+    "desk_lamp_arm_01": {
+      "aabb_min": [
+        -0.1185,
+        -0.088,
+        -0.2966
+      ],
+      "aabb_size": [
+        0.2017,
+        0.8926,
+        0.6139
+      ],
+      "center_xz": [
+        -0.0176,
+        0.0103
+      ],
+      "ground_offset_y": 0.088,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "filmstrip_projector_8mm": {
+      "aabb_min": [
+        -0.1537,
+        0.0,
+        -0.2806
+      ],
+      "aabb_size": [
+        0.2537,
+        0.3454,
+        0.6026
+      ],
+      "center_xz": [
+        -0.0269,
+        0.0208
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "fire_alarm": {
+      "aabb_min": [
+        -0.0497,
+        -0.0774,
+        0.0004
+      ],
+      "aabb_size": [
+        0.0994,
+        0.1436,
+        0.0264
+      ],
+      "center_xz": [
+        0.0,
+        0.0135
+      ],
+      "ground_offset_y": 0.0774,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "hanging_industrial_lamp": {
+      "aabb_min": [
+        -0.2748,
+        -1.34,
+        -0.2748
+      ],
+      "aabb_size": [
+        0.5496,
+        1.3554,
+        0.5496
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": 1.34,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "hanging_picture_frame_01": {
+      "aabb_min": [
+        -0.297,
+        -0.4205,
+        0.0001
+      ],
+      "aabb_size": [
+        0.594,
+        0.841,
+        0.0157
+      ],
+      "center_xz": [
+        0.0,
+        0.008
+      ],
+      "ground_offset_y": 0.4205,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "hanging_picture_frame_02": {
+      "aabb_min": [
+        -0.3756,
+        -0.2786,
+        0.002
+      ],
+      "aabb_size": [
+        0.7518,
+        0.5,
+        0.0331
+      ],
+      "center_xz": [
+        0.0003,
+        0.0186
+      ],
+      "ground_offset_y": 0.2786,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "hanging_picture_frame_03": {
+      "aabb_min": [
+        -0.1924,
+        -0.2549,
+        0.0004
+      ],
+      "aabb_size": [
+        0.385,
+        0.5024,
+        0.0318
+      ],
+      "center_xz": [
+        0.0001,
+        0.0163
+      ],
+      "ground_offset_y": 0.2549,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "industrial_caged_sconce": {
+      "aabb_min": [
+        -0.6051,
+        -0.1051,
+        -0.0625
+      ],
+      "aabb_size": [
+        1.2102,
+        0.9128,
+        0.3894
+      ],
+      "center_xz": [
+        0.0,
+        0.1322
+      ],
+      "ground_offset_y": 0.1051,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "industrial_storage_cart": {
+      "aabb_min": [
+        -0.8017,
+        0.0023,
+        -0.5514
+      ],
+      "aabb_size": [
+        1.6033,
+        1.3774,
+        1.1027
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": -0.0023,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "korean_fire_extinguisher_01": {
+      "aabb_min": [
+        -0.14,
+        0.0,
+        -0.1232
+      ],
+      "aabb_size": [
+        0.28,
+        0.6593,
+        0.3674
+      ],
+      "center_xz": [
+        0.0,
+        0.0605
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "korean_public_payphone_01": {
+      "aabb_min": [
+        -0.256,
+        -0.0019,
+        -0.108
+      ],
+      "aabb_size": [
+        0.4006,
+        0.7397,
+        0.3012
+      ],
+      "center_xz": [
+        -0.0558,
+        0.0426
+      ],
+      "ground_offset_y": 0.0019,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "mantel_clock_01": {
+      "aabb_min": [
+        -0.1712,
+        0.0005,
+        -0.0631
+      ],
+      "aabb_size": [
+        0.3423,
+        0.1605,
+        0.1262
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": -0.0005,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "medical_box": {
+      "aabb_min": [
+        -0.2627,
+        0.0,
+        -0.1723
+      ],
+      "aabb_size": [
+        0.5255,
+        0.0975,
+        0.3502
+      ],
+      "center_xz": [
+        0.0,
+        0.0028
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "medical_tape": {
+      "aabb_min": [
+        -0.0226,
+        -0.0126,
+        -0.0226
+      ],
+      "aabb_size": [
+        0.0453,
+        0.025,
+        0.0452
+      ],
+      "center_xz": [
+        0.0001,
+        0.0
+      ],
+      "ground_offset_y": 0.0126,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "metal_jerrycan": {
+      "aabb_min": [
+        -0.1702,
+        0.0,
+        -0.0886
+      ],
+      "aabb_size": [
+        0.3503,
+        0.4552,
+        0.1717
+      ],
+      "center_xz": [
+        0.005,
+        -0.0027
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "metal_office_desk": {
+      "aabb_min": [
+        -1.0,
+        0.0,
+        -0.4691
+      ],
+      "aabb_size": [
+        2.0,
+        0.7875,
+        0.9472
+      ],
+      "center_xz": [
+        0.0,
+        0.0045
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "metal_stool_01": {
+      "aabb_min": [
+        -0.176,
+        0.0,
+        -0.1773
+      ],
+      "aabb_size": [
+        0.352,
+        0.8828,
+        0.3546
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "metal_toolbox": {
+      "aabb_min": [
+        -0.2,
+        0.0,
+        -0.1785
+      ],
+      "aabb_size": [
+        0.4,
+        0.3471,
+        0.2923
+      ],
+      "center_xz": [
+        0.0,
+        -0.0324
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "modern_ceiling_lamp_01": {
+      "aabb_min": [
+        -0.2158,
+        0.2211,
+        -0.2143
+      ],
+      "aabb_size": [
+        0.4316,
+        0.9516,
+        0.4317
+      ],
+      "center_xz": [
+        0.0,
+        0.0015
+      ],
+      "ground_offset_y": -0.2211,
+      "recommended_scale": 0.25,
+      "source": "gltf_measured"
+    },
+    "modular_electric_cables": {
+      "aabb_min": [
+        -0.7286,
+        0.0,
+        -0.1073
+      ],
+      "aabb_size": [
+        2.0766,
+        0.7573,
+        0.2145
+      ],
+      "center_xz": [
+        0.3097,
+        0.0
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 0.25,
+      "source": "gltf_measured"
+    },
+    "modular_pipes": {
+      "aabb_min": [
+        -2.0556,
+        0.0,
+        -0.1146
+      ],
+      "aabb_size": [
+        4.1874,
+        2.4349,
+        0.4578
+      ],
+      "center_xz": [
+        0.0381,
+        0.1143
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 0.25,
+      "source": "gltf_measured"
+    },
+    "office_notepads": {
+      "aabb_min": [
+        -0.555,
+        0.0,
+        -0.3312
+      ],
+      "aabb_size": [
+        1.1028,
+        0.022,
+        0.6598
+      ],
+      "center_xz": [
+        -0.0036,
+        -0.0012
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "old_bed_frame": {
+      "aabb_min": [
+        -0.4476,
+        0.0,
+        -0.9985
+      ],
+      "aabb_size": [
+        0.9047,
+        1.2015,
+        2.0017
+      ],
+      "center_xz": [
+        0.0047,
+        0.0024
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "ornate_mirror_01": {
+      "aabb_min": [
+        -0.2432,
+        -0.411,
+        0.0003
+      ],
+      "aabb_size": [
+        0.4865,
+        0.7442,
+        0.026
+      ],
+      "center_xz": [
+        0.0,
+        0.0133
+      ],
+      "ground_offset_y": 0.411,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "portable_generator": {
+      "aabb_min": [
+        -0.4145,
+        0.0001,
+        -0.282
+      ],
+      "aabb_size": [
+        0.8183,
+        0.5769,
+        0.564
+      ],
+      "center_xz": [
+        -0.0053,
+        0.0
+      ],
+      "ground_offset_y": -0.0001,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "power_box_01": {
+      "aabb_min": [
+        -0.2876,
+        -0.2516,
+        -0.0475
+      ],
+      "aabb_size": [
+        0.4626,
+        0.5031,
+        0.402
+      ],
+      "center_xz": [
+        -0.0563,
+        0.1535
+      ],
+      "ground_offset_y": 0.2516,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "pull_chain_light_socket": {
+      "aabb_min": [
+        -0.0551,
+        -0.1654,
+        -0.0551
+      ],
+      "aabb_size": [
+        0.1103,
+        0.1654,
+        0.1103
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": 0.1654,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "security_camera_01": {
+      "aabb_min": [
+        -0.0847,
+        -0.0248,
+        -0.3035
+      ],
+      "aabb_size": [
+        0.1696,
+        0.286,
+        0.5537
+      ],
+      "center_xz": [
+        0.0,
+        -0.0266
+      ],
+      "ground_offset_y": 0.0248,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "standing_picture_frame_01": {
+      "aabb_min": [
+        -0.0616,
+        -0.0005,
+        -0.1004
+      ],
+      "aabb_size": [
+        0.1003,
+        0.2497,
+        0.2008
+      ],
+      "center_xz": [
+        -0.0115,
+        0.0
+      ],
+      "ground_offset_y": 0.0005,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "street_lamp_01": {
+      "aabb_min": [
+        -0.3522,
+        0.0,
+        -0.1932
+      ],
+      "aabb_size": [
+        0.7043,
+        3.8706,
+        0.3865
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "utility_box_01": {
+      "aabb_min": [
+        -0.26,
+        0.0,
+        -0.21
+      ],
+      "aabb_size": [
+        0.52,
+        1.1203,
+        0.432
+      ],
+      "center_xz": [
+        0.0,
+        0.006
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "vintage_flashlight": {
+      "aabb_min": [
+        -0.0479,
+        0.0,
+        -0.1527
+      ],
+      "aabb_size": [
+        0.0959,
+        0.1443,
+        0.3055
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "vintage_grandfather_clock_01": {
+      "aabb_min": [
+        -0.3128,
+        -0.0001,
+        -0.1882
+      ],
+      "aabb_size": [
+        0.6256,
+        2.1906,
+        0.4266
+      ],
+      "center_xz": [
+        0.0,
+        0.0251
+      ],
+      "ground_offset_y": 0.0001,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "vintage_microscope": {
+      "aabb_min": [
+        -0.0548,
+        0.0,
+        -0.0836
+      ],
+      "aabb_size": [
+        0.1068,
+        0.3996,
+        0.1819
+      ],
+      "center_xz": [
+        -0.0014,
+        0.0073
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "vintage_oil_lamp": {
+      "aabb_min": [
+        -0.11,
+        0.0,
+        -0.11
+      ],
+      "aabb_size": [
+        0.22,
+        0.8016,
+        0.22
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "vintage_radio_transceiver": {
+      "aabb_min": [
+        -0.3571,
+        -0.0015,
+        -0.1382
+      ],
+      "aabb_size": [
+        0.6182,
+        0.4344,
+        0.4179
+      ],
+      "center_xz": [
+        -0.0481,
+        0.0707
+      ],
+      "ground_offset_y": 0.0015,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "wall_clock": {
+      "aabb_min": [
+        -0.1602,
+        -0.1602,
+        0.0
+      ],
+      "aabb_size": [
+        0.3205,
+        0.3205,
+        0.0472
+      ],
+      "center_xz": [
+        0.0,
+        0.0236
+      ],
+      "ground_offset_y": 0.1602,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "wheelchair_01": {
+      "aabb_min": [
+        -0.4137,
+        0.0058,
+        -0.4857
+      ],
+      "aabb_size": [
+        0.8241,
+        1.1035,
+        1.0909
+      ],
+      "center_xz": [
+        -0.0016,
+        0.0598
+      ],
+      "ground_offset_y": -0.0058,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "wooden_bookshelf_worn": {
+      "aabb_min": [
+        -0.687,
+        0.0,
+        -0.2907
+      ],
+      "aabb_size": [
+        1.374,
+        2.0634,
+        0.5813
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    }
+  },
+  "schema_version": 1,
+  "total_models": 62
+}

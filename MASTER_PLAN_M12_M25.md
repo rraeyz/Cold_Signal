@@ -17,11 +17,11 @@
 ---
 
 ## M12 — Asset Manifest Expansion, Headless AABB Calibration & Core Optimization Engine
-- [ ] **12.1** Expand `data/asset_manifest.json` (+24 verified Poly Haven CC0 models, +3 HDRIs, +4 industrial PBR textures, +4 AmbientCG decals) & update `data/audio_manifest.json` + `tools/fetch_audio.py` with newly discovered free CC0 audio packs.
-- [ ] **12.2** Fetch Poly Haven models locally (gitignored) & run Godot headless `tools/calibrate_assets.gd` to compute real AABB/pivot/`min_y=0`/scale calibration into `data/asset_calibration.json`.
-- [ ] **12.3** Optimize `scripts/world/asset_slot.gd` with shared static resource/mesh cache, `data/asset_calibration.json` ground-snap support, `visibility_range_end`, and `distance_fade`.
-- [ ] **12.4** Build `scripts/world/dynamic_shadow_manager.gd` (throttled 0.25s cap of <=4 active `shadow_enabled=true` lights nearest player) + `scripts/world/world_opt_helper.gd` (`BoxOccluder3D` walls & probe helpers) wired into existing maps.
-- [ ] **12.5** Build `scripts/ui/loading_screen.gd` (`ResourceLoader.load_threaded_request` async non-freezing loader + 25+ EN/TR tips & archive snippets) + `scripts/core/graphics_manager.gd` (`Low / Medium / High / Ultra RTX` presets & gamma).
+- [x] **12.1** Expand `data/asset_manifest.json` (+24 verified Poly Haven CC0 models, +3 HDRIs, +4 industrial PBR textures, +4 AmbientCG decals) & update `data/audio_manifest.json` + `tools/fetch_audio.py` with newly discovered free CC0 audio packs.
+- [x] **12.2** Fetch Poly Haven models locally (gitignored) & run Godot headless `tools/calibrate_assets.gd` to compute real AABB/pivot/`min_y=0`/scale calibration into `data/asset_calibration.json`.
+- [x] **12.3** Optimize `scripts/world/asset_slot.gd` with shared static resource/mesh cache, `data/asset_calibration.json` ground-snap support, `visibility_range_end`, and `distance_fade`.
+- [x] **12.4** Build `scripts/world/dynamic_shadow_manager.gd` (throttled 0.25s cap of <=4 active `shadow_enabled=true` lights nearest player) + `scripts/world/world_opt_helper.gd` (`BoxOccluder3D` walls & probe helpers) wired into existing maps.
+- [x] **12.5** Build `scripts/ui/loading_screen.gd` (`ResourceLoader.load_threaded_request` async non-freezing loader + 25+ EN/TR tips & archive snippets) + `scripts/core/graphics_manager.gd` (`Low / Medium / High / Ultra RTX` presets & gamma).
 
 ## M13 — Bureau UI Theme, First-Run Wizard, Cinematic Briefing, FPS Juice & Atmosphere
 - [ ] **13.1** Build custom Detective Noir UI Theme (`scripts/ui/bureau_theme.gd` + `assets/themes/bureau_theme.tres`).

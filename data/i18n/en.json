@@ -4,20 +4,17 @@
   "case.4b.title": "Case 4B — 03:14",
   "case.4b.subtitle": "Apartment 4B, Karasu District — Nov 14",
   "case.4b.summary": "At 03:14 on November 14, a 9-second static-ridden emergency call was traced to Apartment 4B. Former radio technician Mert Kaya vanished before police breached the door. The breaker had tripped, and every clock stopped at 03:14.",
-
   "room.hallway": "Entry Hallway",
   "room.living_room": "Living Room",
   "room.study": "Study",
   "room.bedroom": "Bedroom",
   "room.bathroom": "Bathroom",
-
   "suspect.selin.role": "Landlord — Building 4",
   "suspect.selin.statement": "Claims Mert was two months behind on rent and seemed paranoid all week. Insists she only left a formal eviction warning under his door on Nov 12.",
   "suspect.selin.alibi": "Confirmed at her sister's house across town from 22:00 to 07:30.",
   "suspect.kemal.role": "Antiquarian — Demir Antiques",
   "suspect.kemal.statement": "Admits Mert visited his shop on Nov 9, but insists he only sold him an ordinary brass candleholder from an estate clearance—nothing unusual or marked.",
   "suspect.kemal.alibi": "Shop security logs show him locking up at 19:40; unverified after 23:00.",
-
   "clue.police_file.title": "Police Incident Dossier",
   "clue.police_file.summary": "Missing person summary and statements from Selin Aksoy and Kemal Demir.",
   "clue.police_file.detail": "Case #4B-1114: Emergency dispatch received a 9-second transmission on 104.7 MHz bleed at 03:14. Responding officers breached the locked entry door at 03:42. Apartment empty; breaker tripped; clocks frozen at 03:14.\n\nWitness 1 — Selin Aksoy (Landlord): Left rent notice Nov 12; confirmed alibi.\nWitness 2 — Kemal Demir (Antiquarian): Denies knowing the origin of the brass candleholder sold to Mert on Nov 9; claims it had no markings.",
@@ -48,12 +45,10 @@
   "clue.cursed_candle.title": "Karasu Candleholder (KS-78)",
   "clue.cursed_candle.summary": "Hidden beneath the bed. Emits EMF Level 5, UV stamp KS-78, and photo silhouette.",
   "clue.cursed_candle.detail": "Heavy tarnished brass candleholder shoved deep under the bed frame. EMF meter spikes to Level 5 within 1.5 m. UV light exposes the etched 'KS-78' sanatorium inventory stamp on the base, and flash photography catches a dark shadow clinging to it.",
-
   "radio.line_1": "[00:00] *104.7 MHz carrier crackle* — Mert: \"It's 03:14 again... the breaker just blew.\"",
   "radio.line_2": "[00:02] *low resonant hum* — Mert: \"The salt line broke. Don't look at the bathroom mirror!\"",
   "radio.line_3": "[00:05] *distorted echo* — \"...one-zero-four point seven... Karasu...\"",
   "radio.line_4": "[00:07] *harsh static cut* — Mert: \"Kemal knew what KS-78 was—\" *dead air*",
-
   "menu.new_case": "New Case (Apartment 4B)",
   "menu.continue_case": "Continue Investigation",
   "menu.language": "Language: English",
@@ -66,7 +61,6 @@
   "menu.return_menu": "Return to Main Menu",
   "menu.paused": "INVESTIGATION PAUSED",
   "menu.saved_toast": "Progress saved.",
-
   "settings.title": "Settings",
   "settings.master_vol": "Master Volume",
   "settings.ambience_vol": "Ambience Volume",
@@ -74,10 +68,8 @@
   "settings.fov": "Field of View",
   "settings.language": "Language",
   "settings.apply": "Apply & Close",
-
   "controls.title": "Field Controls",
   "controls.body": "WASD — Move  |  Shift — Sprint  |  C / Ctrl — Crouch\nMouse — Look\nF — Flashlight On/Off (Always Available)\nU — Toggle Normal / UV Purple Beam\n1 — Inspect Hand (E to interact / rotate 3D object)\n2 — Camera (Left Click to flash & photograph anomalies)\n3 — EMF Meter (1–5 LED Signal Detector)\nTab — Open 2D Evidence Board & Final Report\nEsc — Pause Menu\n\nSURGE PROTOCOL: If the breaker trips and your flashlight flickers violently, press F to kill your light and stay still for 4 seconds.",
-
   "hud.tool_inspect": "1: INSPECT",
   "hud.tool_camera": "2: CAMERA",
   "hud.tool_emf": "3: EMF METER",
@@ -106,10 +98,8 @@
   "hud.surge_survived": "Surge passed. Signal stabilized.",
   "hud.surge_blackout": "Blackout — Regained consciousness at the entryway. Evidence intact.",
   "hud.tension_phase": "SIGNAL: {phase}",
-
   "inspect.title": "3D EVIDENCE INSPECTION",
   "inspect.hint": "Drag Mouse to Rotate  |  Scroll to Zoom  |  [E] or [ESC] Close",
-
   "board.title": "EVIDENCE BOARD — CASE 4B (03:14)",
   "board.tab_board": "Corkboard",
   "board.tab_suspects": "Police Dossiers",
@@ -124,7 +114,6 @@
   "board.badge_emf": "EMF 5",
   "board.badge_photo": "PHOTO",
   "board.photo_silhouette": "SILHOUETTE DETECTED",
-
   "report.title": "OFFICIAL CASE CLOSURE REPORT",
   "report.subtitle": "Select 1 conclusion and attach at least 2 discovered supporting clues for each question.",
   "report.q1.prompt": "1. What happened in Apartment 4B at 03:14?",
@@ -132,24 +121,20 @@
   "report.q1.opt_echo_0314": "A recurring 03:14 paranormal signal echo (104.7 MHz) manifested and took Mert.",
   "report.q1.opt_flight": "Mert staged his own disappearance to escape rent debts.",
   "report.q1.hint": "Re-examine the simultaneous 03:14 clocks, the 104.7 MHz tape, and the bathroom mirror anomaly.",
-
   "report.q2.prompt": "2. Which object is the cursed paranormal conduit?",
   "report.q2.opt_radio": "Mert's vintage radio transceiver",
   "report.q2.opt_mirror": "The ornate bathroom mirror",
   "report.q2.opt_candle": "The KS-78 Karasu brass candleholder",
   "report.q2.hint": "Check which item links the 1978 Karasu Sanatorium fire, Mert's journal, and an EMF Level 5 spike.",
-
   "report.q3.prompt": "3. Who concealed crucial truth during the police inquiry?",
   "report.q3.opt_selin": "Selin Aksoy (Landlord)",
   "report.q3.opt_kemal": "Kemal Demir (Antiquarian)",
   "report.q3.opt_mert": "Mert Kaya fabricated the receipt",
   "report.q3.hint": "Compare the witness statements in the police dossier against the Nov 9 receipt and Mert's notebook.",
-
   "report.submit": "Submit Final Report",
   "report.incomplete": "Select an answer and at least 2 supporting clues for every question.",
   "report.rejected_title": "REPORT REJECTED — CONTRADICTIONS FOUND",
   "report.evidence_selected": "Supporting Clues ({count}/2+):",
-
   "closure.title": "CASE 4B CLOSED",
   "closure.rank": "EVALUATION RANK: {rank}",
   "closure.summary_s": "Exemplary field work. Every anomaly, tool verification badge, and contradiction was documented beyond doubt.",
@@ -158,11 +143,9 @@
   "closure.stats": "Clues Found: {clues}/{total_clues}  |  Tool Badges: {badges}/{total_badges}  |  Photos: {photos}  |  Surges Survived: {surges}",
   "closure.play_again": "Investigate Again",
   "closure.main_menu": "Main Menu",
-
   "hud.room_clock": "{room}  |  03:14  |  {temp}°C",
   "hud.cold_spot": "COLD SPOT DETECTED ({temp}°C)",
   "hud.radio_hint": "Tune to 104.7 MHz",
-
   "tuner.title": "ANALOG TRANSCEIVER — FM BAND (88.0 – 108.0 MHz)",
   "tuner.freq_label": "FREQUENCY: {freq} MHz",
   "tuner.signal_weak": "SIGNAL: STATIC / INTERFERENCE",
@@ -174,7 +157,6 @@
   "tuner.ghost_914": "[91.4 MHz] *distant weather chime* ...barometric drop across Karasu district...",
   "tuner.ghost_982": "[98.2 MHz] *numbers station crackle* ...four... zero... three... one... four...",
   "tuner.ghost_1019": "[101.9 MHz] *faint muffled static* ...ward four basement sealed November 1978...",
-
   "board.tab_log": "Field Log",
   "board.auto_arrange": "Auto-Arrange",
   "board.add_note": "+ Sticky Note",
@@ -191,30 +173,25 @@
   "board.field_tip_all_found": "All clues in this location have been documented. Proceed to the Final Report tab.",
   "board.field_tip_next": "Unexplored lead in {room}: investigate with Inspect, UV, EMF, or Camera.",
   "board.field_tip_badges": "Core clues found, but extra UV/EMF/Photo verification badges remain for S-Rank.",
-
   "menu.select_case": "Select Case File",
   "menu.case_rank_badge": "Best Rank: {rank}",
   "menu.case_unsolved": "Status: Open File",
   "menu.case_01_btn": "Case 01: Apartment 4B — 03:14",
   "menu.case_02_btn": "Case 02: Karasu Ward 4 — 1978 Echo",
-
   "case.k2.title": "Case 02 — Karasu Ward 4",
   "case.k2.subtitle": "Abandoned Karasu Sanatorium, Basement Wing B4 — Nov 14, 1978 Echo",
   "case.k2.summary": "Following the Apartment 4B incident, the 104.7 MHz cold signal began transmitting again from the sealed basement wing of Karasu Sanatorium—ground zero of the November 14, 1978 03:14 fire where artifact KS-78 vanished.",
-
   "room.k2.intake": "Intake Corridor B4",
   "room.k2.observation": "Observation Room 4",
   "room.k2.office": "Chief Physician's Office",
   "room.k2.archive": "Archive Storage",
   "room.k2.hydrotherapy": "Hydrotherapy Room",
-
   "suspect.orhan.role": "Former Chief Physician — Karasu Sanatorium (1978)",
   "suspect.orhan.statement": "Maintained in 1978 inquiries that the 03:14 blaze was a tragic boiler rupture in Basement Wing B4 and denied conducting unauthorized late-night acoustic experiments.",
   "suspect.orhan.alibi": "Left the sanatorium at 02:55 on Nov 14, 1978; retired immediately after the wing was sealed.",
   "suspect.hakan.role": "Estate Salvage Broker — Demir Antiques Founder (1984)",
   "suspect.hakan.statement": "Claimed he only bought scrap timber and office furniture during the 1984 municipal salvage auction, denying ever entering the sealed B4 basement vault.",
   "suspect.hakan.alibi": "Night-watch logs from May 1984 show an unauthorized loading truck signed under Demir Antiques.",
-
   "clue.k2.evac_order.title": "1978 Emergency Seal Order",
   "clue.k2.evac_order.summary": "Sanatorium order sealing Wing B4 immediately after the 03:14 incident.",
   "clue.k2.evac_order.detail": "Dated Nov 14, 1978, 04:10. Orders permanent bricking of Basement Wing B4 following 'unexplained electrical surge and localized thermal rupture at 03:14'. Prohibits removal of any catalogued items.",
@@ -245,27 +222,36 @@
   "clue.k2.ritual_altar.title": "Hydrotherapy Scorch Alcove (KS-78 Origin)",
   "clue.k2.ritual_altar.summary": "Ground zero of the 03:14 resonance breach. EMF Level 5, -3°C cold spot, UV sigil & silhouette.",
   "clue.k2.ritual_altar.detail": "Scorched brass pedestal marks where KS-78 sat during Dr. Alkan's 03:14 experiment. EMF spikes to Level 5 within 1.5 m, UV illuminates a burned concentric KS-78 sigil, and flash photography captures the entity anchored here.",
-
   "radio.k2.line_1": "[00:00] *1978 reel hiss — 104.7 MHz* — Dr. Alkan: \"Test log seven. Time is 03:14...\"",
   "radio.k2.line_2": "[00:02] *shattering glass & relay trip* — \"The hydrotherapy alcove just dropped below zero!\"",
   "radio.k2.line_3": "[00:05] *deep resonant static* — \"Cut the transmitter! Don't let it cross the salt line!\"",
   "radio.k2.line_4": "[00:07] *searing crackle* — \"Seal Wing B4... never move KS-78...\" *carrier dead*",
-
   "report.k2.q1.prompt": "1. What actually triggered the Nov 14, 1978 03:14 incident in Ward 4?",
   "report.k2.q1.opt_boiler": "An ordinary basement boiler pipe rupture.",
   "report.k2.q1.opt_resonance": "Dr. Alkan's 104.7 MHz resonance test triggered a paranormal breach at 03:14.",
   "report.k2.q1.opt_arson": "A patient started a fire in the intake corridor.",
   "report.k2.q1.hint": "Compare Dr. Alkan's Acoustic Log, the 1978 104.7 MHz tape loop, and the melted 03:14 clock.",
-
   "report.k2.q2.prompt": "2. Where inside Wing B4 was the Cold Signal anchored?",
   "report.k2.q2.opt_archive": "Inside the Archive Storage filing crates",
   "report.k2.q2.opt_hydro": "At the scorched Hydrotherapy Room alcove",
   "report.k2.q2.opt_intake": "At the exterior intake gate",
   "report.k2.q2.hint": "Trace where the EMF Level 5 scorch sigil, observation mirror warning, and broken quarantine line lead.",
-
   "report.k2.q3.prompt": "3. Who illegally removed KS-78 from the sealed Wing B4 archive?",
   "report.k2.q3.opt_orhan": "Dr. Orhan Alkan took it home in 1978",
   "report.k2.q3.opt_hakan": "Hakan Demir (Demir Antiques) bribed the watchman in 1984",
   "report.k2.q3.opt_crew": "Municipal demolition crews discarded it",
-  "report.k2.q3.hint": "Cross-check the locked Wing B4 Restricted Ledger against the 1984 Salvage Bill and Fire Report."
+  "report.k2.q3.hint": "Cross-check the locked Wing B4 Restricted Ledger against the 1984 Salvage Bill and Fire Report.",
+  "ui_loading_scene": "Loading field operation...",
+  "tip_loading_01": "TIP: During a 104.7 MHz Surge, switch off your flashlight [F] and hold still for 4 seconds to let the signal pass.",
+  "tip_loading_02": "TIP: Press [U] to toggle UV light at any time — even while holding the SLR Camera or EMF Meter.",
+  "tip_loading_03": "TIP: Hold [Shift+E] on doors to peek quietly without spiking room tension.",
+  "tip_loading_04": "TIP: Basic inspection [E] always unlocks core clues so you can never soft-lock. UV, EMF, and Photos earn S-Rank badges.",
+  "tip_loading_05": "ARCHIVE 1978: 'Ward 4 clocks stopped at 03:14. Every backup generator tripped simultaneously.'",
+  "tip_loading_06": "TIP: Open the Evidence Board [Tab] to pin clues, draw red/blue/yellow connections, and lock verified deductions one by one.",
+  "tip_loading_07": "TIP: Press [M] for the live Architectural Blueprint Map and [J] for your Quick Field Notebook.",
+  "tip_loading_08": "TIP: Right-click while exploring to focus-zoom on fine details, serial stamps, and distant clock faces.",
+  "tip_loading_09": "ARCHIVE 1978: 'Do not tune receiver channel B to 104.7 MHz while the breaker relay is energized.'",
+  "tip_loading_10": "TIP: Drop numbered crime-scene markers [G] in dark wings so your squad can navigate back quickly.",
+  "tip_loading_11": "TIP: In 4-player Co-op, one agent can monitor the Security Hub map while three agents sweep separate wings.",
+  "tip_loading_12": "TIP: Playing on stream? Switch Atmosphere Profile to 'High Visibility' in Settings for crisp dark-room contrast."
 }
