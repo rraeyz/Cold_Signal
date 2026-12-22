@@ -48,6 +48,7 @@ func _run_all() -> void:
 	await _test_m16_case00_case03_and_metaboard()
 	await _test_m17_psych_captions_and_diagnostics()
 	await _test_m18_coop_4player_listen_server()
+	await _test_m19_karasu_complex_and_cold_case_ops()
 
 
 func _test_case_data_validation() -> void:
@@ -1227,6 +1228,86 @@ func _test_m18_coop_4player_listen_server() -> void:
 	lobby.free()
 	cn.disconnect_session()
 	_assert(not bool(cn.is_active), "CoopNet disconnects cleanly leaving zero lingering sockets")
+
+
+func _test_m19_karasu_complex_and_cold_case_ops() -> void:
+	print("\n[21] M19 Original 16-Room Karasu Complex Mega-Map, ColdCaseEngine, Progression & CommandHub")
+	# 1. Pure Core ColdCaseEngine deterministic seeded generation
+	var eng1 := ColdCaseEngine.new()
+	var eng2 := ColdCaseEngine.new()
+	var b1 := eng1.generate_operation("KARASU-784B")
+	var b2 := eng2.generate_operation("KARASU-784B")
+	_assert(str(b1["crime_id"]) == str(b2["crime_id"]) and str(b1["true_suspect_id"]) == str(b2["true_suspect_id"]) and str(b1["core_room_id"]) == str(b2["core_room_id"]), "Seed KARASU-784B produces 100%% deterministic Crime + Suspect + Core Room")
+	_assert(ColdCaseEngine.CRIME_SCENARIOS.size() == 6 and eng1.suspects.size() == 4 and eng1.bonus_objectives.size() == 3, "ColdCaseEngine configures 6 crime scenarios, 4 suspects, and 3 bonus detective objectives")
+
+	eng1.start_investigation()
+	_assert(eng1.stage == ColdCaseEngine.Stage.STAGE_INVESTIGATION, "Operation transitions cleanly from Command Hub to Multi-Wing Investigation")
+	var trace_type := str(eng1.crime_scenario["trace_type"])
+	_assert(eng1.record_forensic_trace(eng1.true_suspect_id, trace_type), "Forensic trace match logged against suspect")
+
+	# Wrong warrant rejected, correct warrant launches 45s Evidence Containment
+	var wrong_w := eng1.lock_in_warrant("wrong_crime", "wrong_suspect", "wrong_cat")
+	_assert(not bool(wrong_w.get("accepted", true)), "Incorrect forensic warrant is rejected with per-field feedback")
+	var right_w := eng1.lock_in_warrant(str(eng1.crime_scenario["id"]), eng1.true_suspect_id, eng1.catalyst_id)
+	_assert(bool(right_w.get("accepted", false)) and eng1.stage == ColdCaseEngine.Stage.STAGE_CONTAINMENT and eng1.containment_active, "Verified forensic warrant starts 45s Evidence Containment")
+	eng1.step_containment(46.0)
+	_assert(eng1.containment_complete, "45s Evidence Containment completes cleanly")
+	var ext := eng1.extract_squad(1.2)
+	_assert(bool(ext.get("ok", false)) and int(ext.get("credits_earned", 0)) >= 500, "Squad extraction pays Bureau Credits (%d) and Rank (%s)" % [int(ext.get("credits_earned", 0)), str(ext.get("rank", ""))])
+
+	# 2. BureauProgression Credits, Ranks, Tier 1-3 Equipment Upgrades & Squad Titles
+	var prog := BureauProgression.new()
+	prog.award_operation(int(ext["credits_earned"]), int(ext["xp_earned"]))
+	var up1 := prog.purchase_upgrade("flashlight_uv")
+	_assert(bool(up1.get("ok", false)) and int(up1.get("new_tier", 0)) == 2, "BureauProgression upgrades Flashlight/UV to Tier 2")
+	var titles := BureauProgression.assign_squad_titles({
+		1: {"breakers_fixed": 3, "photos_taken": 1, "hub_time_sec": 10},
+		2: {"breakers_fixed": 1, "photos_taken": 5, "hub_time_sec": 20},
+		3: {"breakers_fixed": 0, "photos_taken": 0, "hub_time_sec": 180},
+		4: {"breakers_fixed": 0, "photos_taken": 0, "hub_time_sec": 5},
+	})
+	_assert(str(titles[1]) == "title.breaker_hero" and str(titles[2]) == "title.forensic_lens" and str(titles[3]) == "title.command_watch" and str(titles[4]) == "title.iron_nerve", "Post-Operation Squad Titles assigned uniquely to all 4 squadmates")
+
+	# 3. 16-Room Seamless Karasu Complex 3D Mega-Map instantiation, occluders, shadows, shortcuts & breakers
+	var cx_data := CaseData.load_from_file("res://data/cases/case_complex_karasu.json")
+	_assert(cx_data.is_valid() and cx_data.rooms.size() == 16 and cx_data.clues.size() == 12, "case_complex_karasu.json validates cleanly (16 rooms, 12 forensic clues)")
+
+	var gs := root.get_node_or_null("GameSession")
+	gs.start_case_by_id("case_complex_karasu")
+	var main_scene := load("res://scenes/game/case_4b_main.tscn") as PackedScene
+	var cx_game := main_scene.instantiate() as Case4BMain
+	root.add_child(cx_game)
+	await process_frame
+	_assert(cx_game.apartment is KarasuComplex, "Case4BMain dynamically loads 16-Room KarasuComplex world")
+	var cx := cx_game.apartment as KarasuComplex
+	_assert(cx.occluder_count >= 25, "KarasuComplex builds BoxOccluder3D wall culling across all 4 wings (%d occluders)" % cx.occluder_count)
+	_assert(cx.reflection_probes.size() == 8 and cx.decals.size() == 8 and cx.asset_slots.size() >= 45, "KarasuComplex mounts 8 ReflectionProbes, 8 AmbientCG decals & %d verified Poly Haven AssetSlots" % cx.asset_slots.size())
+	_assert(cx.get_room_id_at(cx.get_spawn_position()) == "hub_command", "Player spawns safely inside Command Security Hub")
+	_assert(cx.get_ambient_temperature_c(Vector3(6.5, 0.5, -2.5)) < 0.0, "Ward 1978 Hydrotherapy wing preserves sub-zero anomaly core")
+
+	# Unlock inside shortcut & flip all 3 wing breakers
+	_assert(cx.unlock_shortcut("shortcut_bath_isolation") and not (cx.interactables["shortcut_bath_isolation"] as Interactable).is_locked, "Inside-unlockable wing shortcut opens cleanly")
+	cx.set_wing_breaker("wing_apt", true)
+	cx.set_wing_breaker("wing_ward", true)
+	cx.set_wing_breaker("wing_gen", true)
+	_assert(bool(cx.wing_breakers["wing_apt"]) and bool(cx.wing_breakers["wing_ward"]) and bool(cx.wing_breakers["wing_gen"]), "All 3 per-wing breakers energize independently")
+
+	# Shadow budget strictly <= 4 across the entire 16-room mega-map!
+	var smgr := cx.find_child("DynamicShadowManager", true, false) as DynamicShadowManager
+	if smgr != null:
+		smgr.update_shadows_now()
+	_assert(smgr != null and smgr._active_count <= 4, "DynamicShadowManager keeps 16-Room KarasuComplex active shadows <= 4")
+
+	# CommandHubMonitor UI check
+	var chm := cx_game.get_meta("command_hub_monitor") as CommandHubMonitor
+	chm.open_monitor()
+	_assert(chm.is_open and chm._suspects_lbl.text.contains("Kemal Demir") and chm._telemetry_lbl.text.contains("BONUS"), "CommandHubMonitor renders live telemetry, squad status & 4-suspect forensic matrix")
+	chm.close_monitor()
+
+	root.remove_child(cx_game)
+	cx_game.free()
+	gs.start_case_by_id("case_01_4b")
+
 
 
 

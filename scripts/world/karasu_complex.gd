@@ -1,0 +1,591 @@
+class_name KarasuComplex
+extends Node3D
+
+## M19 Centerpiece: 16-Room Seamless Interconnected "Karasu Complex" Mega-Map (~30m x 26m, 4 Wings).
+## Wings:
+##   - Wing A (Command Security Hub - Safe Zone): hub_command, hub_armory, hub_corridor
+##   - Wing B (Apartment 4B Residential Wing): apt_entry, apt_living, apt_study, apt_bedroom, apt_bath
+##   - Wing C (1978 Sanatorium Ward & Archive): ward_corridor, ward_records, ward_hydro, ward_isolation
+##   - Wing D (Basement Generator & Relay Wing): gen_stairs, gen_turbines, relay_vault, relay_roof_access
+##
+## Optimization & Red-Line Compliance:
+## - BoxOccluder3D placed on every wing and room partition wall via WorldOptHelper
+## - DynamicShadowManager strictly caps active shadow-casting lights <= 4
+## - 100% Poly Haven CC0 AssetSlots (shared PackedScene cache, zero box/cylinder furniture!)
+## - 8 box-projected ReflectionProbes + 8 AmbientCG leaking Decals
+## - Per-wing breakers (wing_apt, wing_ward, wing_gen), locked security doors, inside-unlockable shortcuts
+## - Command Hub live monitor terminal (kind="command_hub") driving ColdCaseEngine.
+
+const CEILING_H := 3.0
+const WALL_T := 0.20
+const DOOR_W := 1.10
+const DOOR_H := 2.28
+
+const ROOM_RECTS: Array[Dictionary] = [
+	# Wing A: Command Security Hub (Safe Zone, Z in [5, 13])
+	{"id": "hub_command", "wing": "command", "x0": -15.0, "x1": -7.0, "z0": 5.0, "z1": 13.0, "floor": "dirty_concrete", "wall": "cracked_concrete_wall"},
+	{"id": "hub_armory", "wing": "command", "x0": -7.0, "x1": 1.0, "z0": 5.0, "z1": 13.0, "floor": "dirty_concrete", "wall": "cracked_concrete_wall"},
+	{"id": "hub_corridor", "wing": "command", "x0": 1.0, "x1": 15.0, "z0": 5.0, "z1": 13.0, "floor": "dirty_concrete", "wall": "cracked_concrete_wall"},
+	# Wing B: Apartment 4B Residential Wing (X in [-15, -1], Z in [-13, 5])
+	{"id": "apt_entry", "wing": "apt_4b", "x0": -15.0, "x1": -9.0, "z0": 0.0, "z1": 5.0, "floor": "dirty_carpet", "wall": "decrepit_wallpaper"},
+	{"id": "apt_living", "wing": "apt_4b", "x0": -9.0, "x1": -1.0, "z0": 0.0, "z1": 5.0, "floor": "herringbone_parquet", "wall": "decrepit_wallpaper"},
+	{"id": "apt_study", "wing": "apt_4b", "x0": -15.0, "x1": -9.0, "z0": -7.0, "z1": 0.0, "floor": "old_wood_floor", "wall": "blue_plaster_weathered"},
+	{"id": "apt_bedroom", "wing": "apt_4b", "x0": -9.0, "x1": -1.0, "z0": -7.0, "z1": 0.0, "floor": "wood_floor_worn", "wall": "decrepit_wallpaper"},
+	{"id": "apt_bath", "wing": "apt_4b", "x0": -15.0, "x1": -1.0, "z0": -13.0, "z1": -7.0, "floor": "blue_floor_tiles_01", "wall": "dirty_tiles"},
+	# Wing C: 1978 Sanatorium Ward & Archive Wing (X in [-1, 9], Z in [-13, 5])
+	{"id": "ward_corridor", "wing": "ward_1978", "x0": -1.0, "x1": 9.0, "z0": 1.0, "z1": 5.0, "floor": "dirty_tiles", "wall": "blue_plaster_weathered"},
+	{"id": "ward_records", "wing": "ward_1978", "x0": -1.0, "x1": 4.0, "z0": -6.0, "z1": 1.0, "floor": "old_wood_floor", "wall": "cracked_concrete_wall"},
+	{"id": "ward_hydro", "wing": "ward_1978", "x0": 4.0, "x1": 9.0, "z0": -6.0, "z1": 1.0, "floor": "blue_floor_tiles_01", "wall": "dirty_tiles"},
+	{"id": "ward_isolation", "wing": "ward_1978", "x0": -1.0, "x1": 9.0, "z0": -13.0, "z1": -6.0, "floor": "dirty_concrete", "wall": "cracked_concrete_wall"},
+	# Wing D: Basement Generator & Relay Wing (X in [9, 15], Z in [-13, 5])
+	{"id": "gen_stairs", "wing": "generator", "x0": 9.0, "x1": 15.0, "z0": 0.0, "z1": 5.0, "floor": "anti_slip_concrete", "wall": "asbestos_sheet"},
+	{"id": "gen_turbines", "wing": "generator", "x0": 9.0, "x1": 15.0, "z0": -5.0, "z1": 0.0, "floor": "anti_slip_concrete", "wall": "box_profile_metal_sheet"},
+	{"id": "relay_vault", "wing": "generator", "x0": 9.0, "x1": 15.0, "z0": -9.0, "z1": -5.0, "floor": "blue_metal_plate", "wall": "box_profile_metal_sheet"},
+	{"id": "relay_roof_access", "wing": "generator", "x0": 9.0, "x1": 15.0, "z0": -13.0, "z1": -9.0, "floor": "anti_slip_concrete", "wall": "asbestos_sheet"},
+]
+
+var wing_breakers: Dictionary = {
+	"wing_apt": false,
+	"wing_ward": false,
+	"wing_gen": false,
+}
+var shortcuts_unlocked: Dictionary = {
+	"shortcut_bath_isolation": false,
+	"shortcut_study_ward": false,
+}
+
+var _wing_lights: Dictionary = {"command": [], "apt_4b": [], "ward_1978": [], "generator": []}
+var interactables: Dictionary = {}
+var asset_slots: Array[AssetSlot] = []
+var reflection_probes: Array[ReflectionProbe] = []
+var decals: Array[Decal] = []
+var occluder_count: int = 0
+var ops_engine: ColdCaseEngine = ColdCaseEngine.new()
+
+@onready var _world_root: Node3D = Node3D.new()
+
+
+func _ready() -> void:
+	_world_root.name = "GeneratedKarasuComplex"
+	add_child(_world_root)
+	ops_engine.generate_operation("KARASU-0314")
+	_setup_env_and_gi()
+	_build_16_rooms_architecture()
+	_build_doors_shortcuts_and_breakers()
+	_build_probes_and_decals()
+	_build_complex_asset_slots()
+	_build_12_forensic_clues_and_hub_terminal()
+	_build_lights_and_reverb()
+	WorldOptHelper.ensure_shadow_manager(_world_root, 4)
+
+	var atmo := AtmosphereFX.new()
+	atmo.cold_spot_pos = Vector3(6.5, 0.5, -2.5)
+	atmo.center_pos = Vector3(0.0, 1.8, 0.0)
+	_world_root.add_child(atmo)
+
+	if has_node("/root/GameSession"):
+		var gs := get_node("/root/GameSession")
+		gs.ensure_active_case()
+		gs.power_changed.connect(_on_global_power_changed)
+		_on_global_power_changed(bool(gs.case_state.power_on))
+	else:
+		_on_global_power_changed(false)
+
+
+func get_spawn_position() -> Vector3:
+	return Vector3(-11.0, 0.0, 9.0)
+
+
+func set_wing_breaker(wing_key: String, on: bool) -> void:
+	if not wing_breakers.has(wing_key):
+		return
+	wing_breakers[wing_key] = on
+	var map_wing := {"wing_apt": "apt_4b", "wing_ward": "ward_1978", "wing_gen": "generator"}
+	var wname: String = str(map_wing.get(wing_key, ""))
+	if _wing_lights.has(wname):
+		for l_v in (_wing_lights[wname] as Array):
+			var l := l_v as Light3D
+			if l != null:
+				l.visible = on
+	if bool(wing_breakers["wing_apt"]) and bool(wing_breakers["wing_ward"]) and bool(wing_breakers["wing_gen"]):
+		ops_engine.complete_bonus_objective("obj_all_breakers")
+
+
+func unlock_shortcut(shortcut_id: String) -> bool:
+	if not shortcuts_unlocked.has(shortcut_id):
+		return false
+	shortcuts_unlocked[shortcut_id] = true
+	if interactables.has(shortcut_id):
+		var it := interactables[shortcut_id] as Interactable
+		if it != null:
+			it.is_locked = false
+	return true
+
+
+func _on_global_power_changed(on: bool) -> void:
+	for wk in wing_breakers.keys():
+		set_wing_breaker(str(wk), on)
+
+
+func _setup_env_and_gi() -> void:
+	var we := WorldEnvironment.new()
+	var env := Environment.new()
+	var sky := Sky.new()
+	var hdri_path := "res://assets/hdri/courtyard_night_1k.hdr"
+	var hdri_tex: Texture2D = null
+	if ResourceLoader.exists(hdri_path):
+		var loaded := ResourceLoader.load(hdri_path)
+		if loaded is Texture2D:
+			hdri_tex = loaded as Texture2D
+	if hdri_tex != null:
+		var ps := PanoramaSkyMaterial.new()
+		ps.panorama = hdri_tex
+		ps.energy_multiplier = 0.32
+		sky.sky_material = ps
+	else:
+		var proc := ProceduralSkyMaterial.new()
+		proc.sky_top_color = Color(0.01, 0.016, 0.032)
+		proc.sky_horizon_color = Color(0.025, 0.042, 0.075)
+		sky.sky_material = proc
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.14
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.ssao_enabled = true
+	env.ssil_enabled = true
+	env.volumetric_fog_enabled = true
+	env.volumetric_fog_density = 0.018
+	env.volumetric_fog_anisotropy = 0.7
+	we.environment = env
+	_world_root.add_child(we)
+
+	# Unbaked GI skeletons ready for local RTX 4050 bake.
+	var lgi := LightmapGI.new()
+	lgi.name = "LightmapGI_Skeleton"
+	_world_root.add_child(lgi)
+	var vgi := VoxelGI.new()
+	vgi.name = "VoxelGI_Skeleton"
+	vgi.size = Vector3(34.0, 6.0, 30.0)
+	vgi.position = Vector3(0.0, 1.5, 0.0)
+	_world_root.add_child(vgi)
+
+
+func _build_16_rooms_architecture() -> void:
+	var arch := Node3D.new()
+	arch.name = "Architecture16Rooms"
+	_world_root.add_child(arch)
+
+	var ceil_mat := PBRMaterialLoader.get_pbr_material("dirty_concrete", Vector2(10.0, 10.0), Color(0.22, 0.23, 0.25))
+	_add_slab(arch, "ComplexCeiling", Vector3(0.0, CEILING_H + 0.1, 0.0), Vector3(30.4, 0.2, 26.4), ceil_mat, "concrete", false)
+
+	# Build each of the 16 rooms' distinct PBR floor + baseboard trim.
+	for r in ROOM_RECTS:
+		var rid := str(r["id"])
+		var x0 := float(r["x0"])
+		var x1 := float(r["x1"])
+		var z0 := float(r["z0"])
+		var z1 := float(r["z1"])
+		var cx := (x0 + x1) * 0.5
+		var cz := (z0 + z1) * 0.5
+		var sx := x1 - x0
+		var sz := z1 - z0
+		var ftex := str(r["floor"])
+		var surf := "wood"
+		if ftex.contains("tile"):
+			surf = "tile"
+		elif ftex.contains("carpet"):
+			surf = "carpet"
+		elif ftex.contains("metal"):
+			surf = "metal"
+		elif ftex.contains("concrete"):
+			surf = "concrete"
+		var fmat := PBRMaterialLoader.get_pbr_material(ftex, Vector2(maxf(1.0, sx * 0.45), maxf(1.0, sz * 0.45)))
+		_add_slab(arch, "Floor_%s" % rid, Vector3(cx, -0.06, cz), Vector3(sx, 0.12, sz), fmat, surf, false)
+
+	# Outer perimeter walls (~30m x 26m) with BoxOccluder3D!
+	var ext_mat := PBRMaterialLoader.get_pbr_material("cracked_concrete_wall", Vector2(8.0, 2.0))
+	_add_slab(arch, "OuterNorth", Vector3(0.0, CEILING_H * 0.5, -13.0), Vector3(30.4, CEILING_H, WALL_T), ext_mat, "concrete", true)
+	_add_slab(arch, "OuterSouth", Vector3(0.0, CEILING_H * 0.5, 13.0), Vector3(30.4, CEILING_H, WALL_T), ext_mat, "concrete", true)
+	_add_slab(arch, "OuterWest", Vector3(-15.0, CEILING_H * 0.5, 0.0), Vector3(WALL_T, CEILING_H, 26.4), ext_mat, "concrete", true)
+	_add_slab(arch, "OuterEast", Vector3(15.0, CEILING_H * 0.5, 0.0), Vector3(WALL_T, CEILING_H, 26.4), ext_mat, "concrete", true)
+
+	# Major Wing Partition Walls with Doorway Openings + BoxOccluder3D culling!
+	var part_mat := PBRMaterialLoader.get_pbr_material("blue_plaster_weathered", Vector2(4.0, 1.5))
+	# Horizontal partition at Z = 5.0 (Command Hub <-> North Wings) with 3 wing entrances at X=-12, X=3, X=12
+	_add_wall_with_gap_x(arch, "PartHubApt", -15.0, -1.0, 5.0, -12.0, part_mat)
+	_add_wall_with_gap_x(arch, "PartHubWard", -1.0, 9.0, 5.0, 3.0, part_mat)
+	_add_wall_with_gap_x(arch, "PartHubGen", 9.0, 15.0, 5.0, 12.0, part_mat)
+
+	# Vertical wing dividers at X = -1.0 (Apt <-> Ward) and X = 9.0 (Ward <-> Generator)
+	_add_wall_with_gap_z(arch, "PartAptWard_South", -1.0, -7.0, 5.0, -3.5, part_mat) # shortcut_study_ward
+	_add_wall_with_gap_z(arch, "PartAptWard_North", -1.0, -13.0, -7.0, -10.0, part_mat) # shortcut_bath_isolation
+	_add_wall_with_gap_z(arch, "PartWardGen_South", 9.0, -5.0, 5.0, 2.5, part_mat)
+	_add_wall_with_gap_z(arch, "PartWardGen_North", 9.0, -13.0, -5.0, -7.0, part_mat)
+
+	# Internal room dividers (Command Hub)
+	_add_wall_with_gap_z(arch, "DivHubCmdArm", -7.0, 5.0, 13.0, 9.0, ext_mat)
+	_add_wall_with_gap_z(arch, "DivHubArmCor", 1.0, 5.0, 13.0, 9.0, ext_mat)
+	# Internal room dividers (Apt 4B)
+	_add_wall_with_gap_z(arch, "DivAptEntryLiv", -9.0, 0.0, 5.0, 2.5, part_mat)
+	_add_wall_with_gap_x(arch, "DivAptLivBed", -15.0, -1.0, 0.0, -5.0, part_mat)
+	_add_wall_with_gap_z(arch, "DivAptStudyBed", -9.0, -7.0, 0.0, -3.5, part_mat)
+	_add_wall_with_gap_x(arch, "DivAptBath", -15.0, -1.0, -7.0, -8.0, part_mat)
+	# Internal room dividers (Ward 1978)
+	_add_wall_with_gap_x(arch, "DivWardCor", -1.0, 9.0, 1.0, 2.0, part_mat)
+	_add_wall_with_gap_z(arch, "DivWardRecHyd", 4.0, -6.0, 1.0, -2.5, part_mat)
+	_add_wall_with_gap_x(arch, "DivWardIso", -1.0, 9.0, -6.0, 4.0, part_mat)
+	# Internal room dividers (Generator & Relay)
+	_add_wall_with_gap_x(arch, "DivGenTurb", 9.0, 15.0, 0.0, 12.0, ext_mat)
+	_add_wall_with_gap_x(arch, "DivRelayVault", 9.0, 15.0, -5.0, 12.0, ext_mat)
+	_add_wall_with_gap_x(arch, "DivRelayRoof", 9.0, 15.0, -9.0, 12.0, ext_mat)
+
+
+func _add_slab(parent: Node3D, sname: String, pos: Vector3, sz: Vector3, mat: Material, surface: String, add_occluder: bool) -> void:
+	var body := StaticBody3D.new()
+	body.name = sname
+	body.position = pos
+	body.collision_layer = 1
+	body.set_meta("surface_type", surface)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = sz
+	mi.mesh = bm
+	mi.material_override = mat
+	body.add_child(mi)
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = sz
+	cs.shape = bs
+	body.add_child(cs)
+	parent.add_child(body)
+	if add_occluder and (sz.x >= 1.5 or sz.z >= 1.5):
+		WorldOptHelper.add_wall_occluder(body, Vector3.ZERO, sz, "Occ_%s" % sname)
+		occluder_count += 1
+
+
+func _add_wall_with_gap_x(parent: Node3D, prefix: String, x0: float, x1: float, z: float, gap_x: float, mat: Material) -> void:
+	var g0 := maxf(x0, gap_x - DOOR_W * 0.5)
+	var g1 := minf(x1, gap_x + DOOR_W * 0.5)
+	if g0 - x0 > 0.15:
+		_add_slab(parent, "%s_L" % prefix, Vector3((x0 + g0) * 0.5, CEILING_H * 0.5, z), Vector3(g0 - x0, CEILING_H, WALL_T), mat, "concrete", true)
+	if x1 - g1 > 0.15:
+		_add_slab(parent, "%s_R" % prefix, Vector3((g1 + x1) * 0.5, CEILING_H * 0.5, z), Vector3(x1 - g1, CEILING_H, WALL_T), mat, "concrete", true)
+	var lintel_h := CEILING_H - DOOR_H
+	if lintel_h > 0.08:
+		_add_slab(parent, "%s_Top" % prefix, Vector3((g0 + g1) * 0.5, DOOR_H + lintel_h * 0.5, z), Vector3(g1 - g0, lintel_h, WALL_T), mat, "concrete", false)
+
+
+func _add_wall_with_gap_z(parent: Node3D, prefix: String, x: float, z0: float, z1: float, gap_z: float, mat: Material) -> void:
+	var g0 := maxf(z0, gap_z - DOOR_W * 0.5)
+	var g1 := minf(z1, gap_z + DOOR_W * 0.5)
+	if g0 - z0 > 0.15:
+		_add_slab(parent, "%s_N" % prefix, Vector3(x, CEILING_H * 0.5, (z0 + g0) * 0.5), Vector3(WALL_T, CEILING_H, g0 - z0), mat, "concrete", true)
+	if z1 - g1 > 0.15:
+		_add_slab(parent, "%s_S" % prefix, Vector3(x, CEILING_H * 0.5, (g1 + z1) * 0.5), Vector3(WALL_T, CEILING_H, z1 - g1), mat, "concrete", true)
+	var lintel_h := CEILING_H - DOOR_H
+	if lintel_h > 0.08:
+		_add_slab(parent, "%s_Top" % prefix, Vector3(x, DOOR_H + lintel_h * 0.5, (g0 + g1) * 0.5), Vector3(WALL_T, lintel_h, g1 - g0), mat, "concrete", false)
+
+
+func _build_doors_shortcuts_and_breakers() -> void:
+	var door_mat := PBRMaterialLoader.get_pbr_material("box_profile_metal_sheet", Vector2(1.0, 2.0), Color(0.55, 0.58, 0.62))
+	var door_specs := [
+		{"id": "door_wing_apt", "pos": Vector3(-12.0, 0.0, 5.0), "rot": 0.0, "locked": false},
+		{"id": "door_wing_ward", "pos": Vector3(3.0, 0.0, 5.0), "rot": 0.0, "locked": false},
+		{"id": "door_wing_gen", "pos": Vector3(12.0, 0.0, 5.0), "rot": 0.0, "locked": true},
+		{"id": "door_relay_vault", "pos": Vector3(12.0, 0.0, -5.0), "rot": 0.0, "locked": true},
+		{"id": "shortcut_bath_isolation", "pos": Vector3(-1.0, 0.0, -10.0), "rot": PI * 0.5, "locked": true},
+		{"id": "shortcut_study_ward", "pos": Vector3(-1.0, 0.0, -3.5), "rot": PI * 0.5, "locked": true},
+	]
+	for ds in door_specs:
+		var pivot := Node3D.new()
+		pivot.name = "Pivot_%s" % str(ds["id"])
+		pivot.position = ds["pos"] as Vector3
+		pivot.rotation.y = float(ds["rot"])
+		_world_root.add_child(pivot)
+
+		var leaf := Interactable.new()
+		leaf.name = str(ds["id"])
+		leaf.kind = "door"
+		leaf.target_id = str(ds["id"])
+		leaf.is_locked = bool(ds["locked"])
+		leaf.pivot_node_path = NodePath("..")
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(DOOR_W - 0.08, DOOR_H - 0.04, 0.07)
+		mi.mesh = bm
+		mi.position = Vector3(0.0, DOOR_H * 0.5, 0.0)
+		mi.material_override = door_mat
+		leaf.add_child(mi)
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = bm.size
+		cs.shape = bs
+		cs.position = mi.position
+		leaf.add_child(cs)
+		pivot.add_child(leaf)
+		interactables[str(ds["id"])] = leaf
+
+	# 3 Per-Wing Breakers (Apartment, Ward 1978, Generator)
+	var b_specs := [
+		{"id": "breaker_wing_apt", "pos": Vector3(-14.75, 1.45, 3.2)},
+		{"id": "breaker_wing_ward", "pos": Vector3(-0.75, 1.45, 3.2)},
+		{"id": "breaker_wing_gen", "pos": Vector3(9.25, 1.45, 3.2)},
+	]
+	var b_mat := PBRMaterialLoader.get_pbr_material("blue_metal_plate", Vector2(1.0, 1.0), Color(0.32, 0.36, 0.40))
+	for bs in b_specs:
+		var br := Interactable.new()
+		br.name = str(bs["id"])
+		br.kind = "breaker"
+		br.target_id = str(bs["id"])
+		br.position = bs["pos"] as Vector3
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.14, 0.52, 0.38)
+		mi.mesh = bm
+		mi.material_override = b_mat
+		br.add_child(mi)
+		var cs := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = bm.size
+		cs.shape = shape
+		br.add_child(cs)
+		_world_root.add_child(br)
+		interactables[str(bs["id"])] = br
+
+
+func _build_probes_and_decals() -> void:
+	var probe_specs := [
+		{"name": "Probe_Hub", "pos": Vector3(-4.0, 1.6, 9.0), "sz": Vector3(24.0, 3.6, 9.0)},
+		{"name": "Probe_AptSouth", "pos": Vector3(-8.0, 1.6, 2.5), "sz": Vector3(15.0, 3.4, 6.0)},
+		{"name": "Probe_AptNorth", "pos": Vector3(-8.0, 1.6, -3.5), "sz": Vector3(15.0, 3.4, 8.0)},
+		{"name": "Probe_AptBath", "pos": Vector3(-8.0, 1.6, -10.0), "sz": Vector3(15.0, 3.4, 7.0)},
+		{"name": "Probe_WardCor", "pos": Vector3(4.0, 1.6, 3.0), "sz": Vector3(11.0, 3.6, 5.0)},
+		{"name": "Probe_WardCore", "pos": Vector3(4.0, 1.6, -2.5), "sz": Vector3(11.0, 3.6, 8.0)},
+		{"name": "Probe_WardIso", "pos": Vector3(4.0, 1.6, -9.5), "sz": Vector3(11.0, 3.6, 8.0)},
+		{"name": "Probe_GenRelay", "pos": Vector3(12.0, 1.6, -4.0), "sz": Vector3(7.0, 3.6, 19.0)},
+	]
+	for ps in probe_specs:
+		var rp := ReflectionProbe.new()
+		rp.name = str(ps["name"])
+		rp.position = ps["pos"] as Vector3
+		rp.size = ps["sz"] as Vector3
+		rp.box_projection = true
+		rp.interior = true
+		rp.enable_shadows = false
+		_world_root.add_child(rp)
+		reflection_probes.append(rp)
+
+	var decal_specs := [
+		{"id": "Leaking006", "pos": Vector3(-14.8, 1.2, 2.0), "rot": Vector3(0.0, 0.0, -PI * 0.5)},
+		{"id": "Leaking012A", "pos": Vector3(-8.0, 1.2, -12.8), "rot": Vector3(PI * 0.5, 0.0, 0.0)},
+		{"id": "Leaking013A", "pos": Vector3(6.5, 1.2, -5.8), "rot": Vector3(PI * 0.5, 0.0, 0.0)},
+		{"id": "Leaking016A", "pos": Vector3(4.0, 1.3, -12.8), "rot": Vector3(PI * 0.5, 0.0, 0.0)},
+		{"id": "Leaking019A", "pos": Vector3(14.8, 1.2, -2.0), "rot": Vector3(0.0, 0.0, PI * 0.5)},
+		{"id": "Leaking015A", "pos": Vector3(14.8, 1.2, -7.0), "rot": Vector3(0.0, 0.0, PI * 0.5)},
+		{"id": "Leaking014A", "pos": Vector3(12.0, 1.2, -12.8), "rot": Vector3(PI * 0.5, 0.0, 0.0)},
+		{"id": "Leaking017A", "pos": Vector3(-10.0, 1.2, 12.8), "rot": Vector3(-PI * 0.5, 0.0, 0.0)},
+	]
+	for ds in decal_specs:
+		var d := Decal.new()
+		d.name = "Decal_%s" % str(ds["id"])
+		d.position = ds["pos"] as Vector3
+		d.rotation = ds["rot"] as Vector3
+		d.size = Vector3(1.8, 0.35, 1.8)
+		PBRMaterialLoader.apply_ambientcg_decal(d, str(ds["id"]))
+		_world_root.add_child(d)
+		decals.append(d)
+
+
+func _build_complex_asset_slots() -> void:
+	# 100% Verified Poly Haven CC0 AssetSlots across all 16 rooms (zero box/cylinder furniture!).
+	var props := [
+		# Wing A: Command Security Hub
+		{"id": "metal_office_desk", "pos": Vector3(-11.5, 0.0, 11.2), "rot": 0.0},
+		{"id": "WoodenChair_01", "pos": Vector3(-11.5, 0.0, 10.1), "rot": PI},
+		{"id": "desk_lamp_arm_01", "pos": Vector3(-12.2, 0.78, 11.2), "rot": 0.4},
+		{"id": "vintage_radio_transceiver", "pos": Vector3(-10.8, 0.78, 11.2), "rot": 0.0},
+		{"id": "Shelf_01", "pos": Vector3(-5.8, 0.0, 11.6), "rot": 0.0},
+		{"id": "metal_toolbox", "pos": Vector3(-3.5, 0.0, 11.4), "rot": 0.3},
+		{"id": "medical_box", "pos": Vector3(-2.4, 0.0, 11.2), "rot": 0.0},
+		{"id": "utility_box_01", "pos": Vector3(-0.2, 0.0, 11.5), "rot": PI},
+		{"id": "industrial_storage_cart", "pos": Vector3(6.5, 0.0, 11.4), "rot": 0.2},
+		{"id": "cardboard_box_01", "pos": Vector3(8.5, 0.0, 11.4), "rot": -0.3},
+		{"id": "korean_public_payphone_01", "pos": Vector3(11.8, 0.0, 12.2), "rot": PI},
+		{"id": "security_camera_01", "pos": Vector3(1.5, 2.65, 5.3), "rot": -0.6},
+		# Wing B: Apartment 4B
+		{"id": "ClassicConsole_01", "pos": Vector3(-13.8, 0.0, 1.2), "rot": PI * 0.5},
+		{"id": "Sofa_01", "pos": Vector3(-5.0, 0.0, 3.8), "rot": PI},
+		{"id": "ArmChair_01", "pos": Vector3(-2.5, 0.0, 2.4), "rot": -PI * 0.5},
+		{"id": "CoffeeTable_01", "pos": Vector3(-5.0, 0.0, 2.2), "rot": 0.0},
+		{"id": "Television_01", "pos": Vector3(-5.0, 0.0, 0.6), "rot": 0.0},
+		{"id": "vintage_grandfather_clock_01", "pos": Vector3(-1.6, 0.0, 4.3), "rot": -PI * 0.5},
+		{"id": "WoodenTable_01", "pos": Vector3(-12.5, 0.0, -3.5), "rot": 0.0},
+		{"id": "WoodenChair_01", "pos": Vector3(-12.5, 0.0, -2.5), "rot": PI},
+		{"id": "wooden_bookshelf_worn", "pos": Vector3(-14.4, 0.0, -5.0), "rot": PI * 0.5},
+		{"id": "book_encyclopedia_set_01", "pos": Vector3(-12.1, 0.78, -3.5), "rot": 0.2},
+		{"id": "binder_notebook", "pos": Vector3(-12.9, 0.78, -3.4), "rot": -0.2},
+		{"id": "GothicBed_01", "pos": Vector3(-5.5, 0.0, -4.5), "rot": 0.0},
+		{"id": "ClassicNightstand_01", "pos": Vector3(-3.3, 0.0, -5.2), "rot": 0.0},
+		{"id": "alarm_clock_01", "pos": Vector3(-3.3, 0.62, -5.2), "rot": 0.2},
+		{"id": "brass_candleholders", "pos": Vector3(-5.5, 0.0, -3.2), "rot": 0.5},
+		{"id": "ornate_mirror_01", "pos": Vector3(-8.0, 1.45, -12.82), "rot": 0.0},
+		{"id": "GothicCommode_01", "pos": Vector3(-12.5, 0.0, -11.2), "rot": 0.0},
+		{"id": "hanging_picture_frame_01", "pos": Vector3(-5.0, 1.65, 4.86), "rot": PI},
+		# Wing C: 1978 Sanatorium Ward & Archive
+		{"id": "old_bed_frame", "pos": Vector3(4.0, 0.0, -10.5), "rot": 0.0},
+		{"id": "wheelchair_01", "pos": Vector3(1.2, 0.0, 3.2), "rot": 0.6},
+		{"id": "GothicCabinet_01", "pos": Vector3(0.4, 0.0, -2.5), "rot": PI * 0.5},
+		{"id": "Shelf_01", "pos": Vector3(0.4, 0.0, -4.0), "rot": PI * 0.5},
+		{"id": "vintage_microscope", "pos": Vector3(2.2, 0.78, -2.5), "rot": 0.0},
+		{"id": "WoodenTable_01", "pos": Vector3(2.2, 0.0, -2.5), "rot": 0.0},
+		{"id": "medical_tape", "pos": Vector3(6.8, 0.0, -2.5), "rot": 0.4},
+		{"id": "korean_fire_extinguisher_01", "pos": Vector3(8.3, 0.0, 4.2), "rot": 0.0},
+		{"id": "metal_stool_01", "pos": Vector3(7.6, 0.0, -4.8), "rot": 0.0},
+		{"id": "industrial_caged_sconce", "pos": Vector3(4.0, 2.3, -12.82), "rot": 0.0},
+		# Wing D: Basement Generator & Relay
+		{"id": "Barrel_01", "pos": Vector3(13.6, 0.0, -1.5), "rot": 0.0},
+		{"id": "Barrel_01", "pos": Vector3(13.6, 0.0, -2.6), "rot": 0.4},
+		{"id": "metal_jerrycan", "pos": Vector3(10.6, 0.0, -3.2), "rot": 0.7},
+		{"id": "portable_generator", "pos": Vector3(12.2, 0.0, -2.4), "rot": 0.0},
+		{"id": "vintage_radio_transceiver", "pos": Vector3(12.2, 0.78, -7.2), "rot": 0.0},
+		{"id": "WoodenTable_01", "pos": Vector3(12.2, 0.0, -7.2), "rot": 0.0},
+		{"id": "filmstrip_projector_8mm", "pos": Vector3(11.3, 0.78, -7.2), "rot": 0.2},
+		{"id": "modular_electric_cables", "pos": Vector3(12.5, 0.0, -11.2), "rot": 0.3},
+	]
+	for i in range(props.size()):
+		var p: Dictionary = props[i]
+		var slot := AssetSlot.new()
+		slot.name = "CX_Slot_%02d_%s" % [i, str(p["id"])]
+		slot.asset_id = str(p["id"])
+		slot.position = p["pos"] as Vector3
+		slot.rotation.y = float(p["rot"])
+		_world_root.add_child(slot)
+		asset_slots.append(slot)
+
+
+func _build_12_forensic_clues_and_hub_terminal() -> void:
+	# Live Command Hub Monitor interactable inside Safe Zone!
+	var hub_term := Interactable.new()
+	hub_term.name = "CommandHubTerminal"
+	hub_term.kind = "command_hub"
+	hub_term.target_id = "command_hub_monitor"
+	hub_term.position = Vector3(-11.5, 1.05, 11.2)
+	var hcs := CollisionShape3D.new()
+	var hbs := BoxShape3D.new()
+	hbs.size = Vector3(1.1, 0.65, 0.7)
+	hcs.shape = hbs
+	hub_term.add_child(hcs)
+	_world_root.add_child(hub_term)
+	interactables["command_hub_monitor"] = hub_term
+
+	# 12 Forensic Clues distributed across all 4 wings (zero soft-lock!).
+	var clue_specs := [
+		{"id": "clue_cx_hub_brief", "pos": Vector3(-10.0, 0.9, 11.2), "kind": "clue", "i3d": false},
+		{"id": "clue_cx_keycard_log", "pos": Vector3(-3.5, 0.9, 11.0), "kind": "clue", "i3d": false},
+		{"id": "clue_cx_salt_threshold", "pos": Vector3(-12.0, 0.15, 4.4), "kind": "clue", "i3d": false},
+		{"id": "clue_cx_stopped_clock", "pos": Vector3(-1.8, 1.2, 4.2), "kind": "clue", "i3d": false},
+		{"id": "clue_cx_serial_manifest", "pos": Vector3(-12.5, 0.9, -3.5), "kind": "clue", "i3d": true},
+		{"id": "clue_cx_cursed_relic", "pos": Vector3(-5.5, 0.35, -3.2), "kind": "clue", "i3d": false},
+		{"id": "clue_cx_mirror_echo", "pos": Vector3(-8.0, 1.45, -12.6), "kind": "clue", "i3d": false},
+		{"id": "clue_cx_ward_chart", "pos": Vector3(2.2, 0.9, -2.5), "kind": "clue", "i3d": false},
+		{"id": "clue_cx_hydro_scorch", "pos": Vector3(6.8, 0.45, -2.5), "kind": "clue", "i3d": false},
+		{"id": "clue_cx_turbine_fuel", "pos": Vector3(10.6, 0.55, -3.2), "kind": "clue", "i3d": false},
+		{"id": "clue_cx_relay_log", "pos": Vector3(12.2, 0.95, -7.2), "kind": "radio", "i3d": false},
+		{"id": "clue_cx_roof_antenna", "pos": Vector3(12.5, 0.65, -11.2), "kind": "clue", "i3d": false},
+	]
+	for cs in clue_specs:
+		var it := Interactable.new()
+		it.name = "Clue_%s" % str(cs["id"])
+		it.kind = str(cs["kind"])
+		it.target_id = str(cs["id"])
+		it.inspect_3d = bool(cs["i3d"])
+		it.position = cs["pos"] as Vector3
+		var col := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(0.75, 0.75, 0.75)
+		col.shape = box
+		it.add_child(col)
+		_world_root.add_child(it)
+		interactables[str(cs["id"])] = it
+
+	# EMF 5 source at cursed KS-78 relic + Photo-Only silhouette at Bathroom Mirror + UV Salt Line.
+	var emf := EMFSource.new()
+	emf.name = "EMF_KS78_Complex"
+	emf.clue_id = "clue_cx_cursed_relic"
+	emf.max_level = 5
+	emf.detect_radius_m = 5.0
+	emf.position = Vector3(-5.5, 0.35, -3.2)
+	_world_root.add_child(emf)
+
+	var pa := PhotoAnomalySilhouette.new()
+	pa.name = "PhotoEcho_Mirror"
+	pa.clue_id = "clue_cx_mirror_echo"
+	pa.position = Vector3(-8.0, 1.45, -12.55)
+	_world_root.add_child(pa)
+
+	var uv := UVRevealSurface.new()
+	uv.name = "UV_SaltThreshold"
+	uv.clue_id = "clue_cx_salt_threshold"
+	uv.pattern_kind = "salt_line"
+	uv.position = Vector3(-12.0, 0.02, 4.4)
+	_world_root.add_child(uv)
+
+
+func _build_lights_and_reverb() -> void:
+	# Strictly <= 3 shadow-casting lights so total + flashlight <= 4!
+	var light_specs := [
+		{"wing": "command", "pos": Vector3(-10.0, 2.7, 9.0), "col": Color("#ffcf8a"), "energy": 1.45, "shadow": true},
+		{"wing": "command", "pos": Vector3(6.0, 2.7, 9.0), "col": Color("#9ec8ff"), "energy": 1.0, "shadow": false},
+		{"wing": "apt_4b", "pos": Vector3(-5.0, 2.6, 2.5), "col": Color("#ffbe76"), "energy": 1.3, "shadow": true},
+		{"wing": "apt_4b", "pos": Vector3(-8.0, 2.6, -4.0), "col": Color("#ffbe76"), "energy": 1.0, "shadow": false},
+		{"wing": "ward_1978", "pos": Vector3(4.0, 2.7, -2.5), "col": Color("#88bfff"), "energy": 1.25, "shadow": true},
+		{"wing": "ward_1978", "pos": Vector3(4.0, 2.7, -9.5), "col": Color("#7fb3ff"), "energy": 0.9, "shadow": false},
+		{"wing": "generator", "pos": Vector3(12.0, 2.7, -2.5), "col": Color("#ffa45c"), "energy": 1.2, "shadow": false},
+		{"wing": "generator", "pos": Vector3(12.0, 2.7, -8.0), "col": Color("#ff8f52"), "energy": 1.0, "shadow": false},
+	]
+	for ls in light_specs:
+		var ol := OmniLight3D.new()
+		ol.position = ls["pos"] as Vector3
+		ol.light_color = ls["col"] as Color
+		ol.light_energy = float(ls["energy"])
+		ol.omni_range = 10.5
+		ol.shadow_enabled = bool(ls["shadow"])
+		_world_root.add_child(ol)
+		(_wing_lights[str(ls["wing"])] as Array).append(ol)
+
+	# Room_Bath reverb zones for Bathroom & Hydrotherapy.
+	for zspec in [
+		{"name": "Reverb_AptBath", "pos": Vector3(-8.0, 1.5, -10.0), "sz": Vector3(13.5, 3.0, 5.5)},
+		{"name": "Reverb_WardHydro", "pos": Vector3(6.5, 1.5, -2.5), "sz": Vector3(4.6, 3.0, 6.6)},
+	]:
+		var area := Area3D.new()
+		area.name = str(zspec["name"])
+		area.position = zspec["pos"] as Vector3
+		area.collision_layer = 8
+		area.collision_mask = 4
+		area.audio_bus_override = true
+		area.audio_bus_name = &"Room_Bath"
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = zspec["sz"] as Vector3
+		cs.shape = bs
+		area.add_child(cs)
+		_world_root.add_child(area)
+
+
+func get_room_id_at(pos: Vector3) -> String:
+	for r in ROOM_RECTS:
+		if pos.x >= float(r["x0"]) and pos.x <= float(r["x1"]) and pos.z >= float(r["z0"]) and pos.z <= float(r["z1"]):
+			return str(r["id"])
+	return "hub_command"
+
+
+func get_ambient_temperature_c(pos: Vector3) -> float:
+	var dist_hydro := pos.distance_to(Vector3(6.5, pos.y, -2.5))
+	var dist_relic := pos.distance_to(Vector3(-5.5, pos.y, -3.2))
+	var d := minf(dist_hydro, dist_relic)
+	if d < 2.8:
+		return lerpf(-2.4, 8.5, d / 2.8)
+	return 15.8 if pos.z > 5.0 else 11.4

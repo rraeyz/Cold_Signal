@@ -39,6 +39,8 @@ func _ready() -> void:
 	player = FPSController.new()
 	player.name = "FPSPlayer"
 	add_child(player)
+	if apartment != null and apartment.has_method("get_spawn_position"):
+		player.global_position = apartment.call("get_spawn_position") as Vector3
 
 	# 3. Post-process TensionFX.
 	tension_fx = TensionFX.new()
@@ -102,6 +104,14 @@ func _ready() -> void:
 	_ui_layer.add_child(nb)
 	nb.closed.connect(_sync_input_lock)
 	set_meta("field_notebook", nb)
+
+	var cmd_hub := CommandHubMonitor.new()
+	cmd_hub.name = "CommandHubMonitor"
+	_ui_layer.add_child(cmd_hub)
+	if apartment is KarasuComplex:
+		cmd_hub.bind_engine((apartment as KarasuComplex).ops_engine)
+	cmd_hub.closed.connect(_sync_input_lock)
+	set_meta("command_hub_monitor", cmd_hub)
 
 	var cc := ClosedCaptionsOverlay.new()
 	cc.name = "ClosedCaptionsOverlay"
@@ -306,6 +316,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				var nb: FieldNotebookOverlay = get_meta("field_notebook") as FieldNotebookOverlay
 				nb.toggle_notebook()
 				_sync_input_lock()
+		elif kc == KEY_K:
+			if has_meta("command_hub_monitor"):
+				var chm: CommandHubMonitor = get_meta("command_hub_monitor") as CommandHubMonitor
+				if chm.is_open:
+					chm.close_monitor()
+				else:
+					chm.open_monitor()
+				_sync_input_lock()
 		elif kc == KEY_Q or kc == KEY_F1 or kc == KEY_F2 or kc == KEY_F3 or kc == KEY_F4:
 			var cn := get_node_or_null("/root/CoopNet")
 			if cn != null and player != null:
@@ -331,6 +349,8 @@ func _process(delta: float) -> void:
 			if tension_fx != null and tension_fx.has_method("set_cold_factor"):
 				var cold := clampf((6.0 - temp) / 8.0, 0.0, 1.0)
 				tension_fx.call("set_cold_factor", cold)
+	if apartment is KarasuComplex:
+		(apartment as KarasuComplex).ops_engine.step_containment(delta)
 	# Co-op pose broadcast (15 Hz) & ping beacon TTL cleanup.
 	var cn := get_node_or_null("/root/CoopNet")
 	if cn != null and bool(cn.is_active) and player != null:
@@ -359,8 +379,9 @@ func _sync_input_lock() -> void:
 	var nb_open := has_meta("field_notebook") and (get_meta("field_notebook") as FieldNotebookOverlay).is_open
 	var bp_open := has_meta("breaker_panel") and (get_meta("breaker_panel") as BreakerPanelOverlay).is_open
 	var kp_open := has_meta("keypad_overlay") and (get_meta("keypad_overlay") as KeypadOverlay).is_open
-	var any_ui := inspect_open or tuner_open or board_open or pause_open or closure_open or map_open or nb_open or bp_open or kp_open
+	var hub_open := has_meta("command_hub_monitor") and (get_meta("command_hub_monitor") as CommandHubMonitor).is_open
+	var any_ui := inspect_open or tuner_open or board_open or pause_open or closure_open or map_open or nb_open or bp_open or kp_open or hub_open
 	if player != null:
-		player.set_ui_locked(any_ui, inspect_open or tuner_open or board_open or map_open or nb_open)
+		player.set_ui_locked(any_ui, inspect_open or tuner_open or board_open or map_open or nb_open or hub_open)
 	if hud != null:
 		hud.visible = not (board_open or pause_open or closure_open)

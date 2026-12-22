@@ -138,6 +138,10 @@ func _build_ui() -> void:
 	_case_02_btn = _make_case_btn(case_grid, "case_02_karasu")
 	_case_03_btn = _make_case_btn(case_grid, "case_03_relay")
 
+	var cx_btn := _make_case_btn(v, "case_complex_karasu")
+	cx_btn.name = "CaseComplexBtn"
+	set_meta("case_cx_btn", cx_btn)
+
 	_case_lbl = Label.new()
 	_case_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_case_lbl.add_theme_font_size_override("font_size", 15)
@@ -262,16 +266,21 @@ func refresh_text() -> void:
 	_case_01_btn.text = i18n.t("menu.case_01_btn")
 	_case_02_btn.text = i18n.t("menu.case_02_btn")
 	_case_03_btn.text = i18n.t("menu.case_03_btn")
+	if has_meta("case_cx_btn"):
+		var cxb := get_meta("case_cx_btn") as Button
+		cxb.text = i18n.t("menu.case_cx_btn")
+		cxb.modulate = Color(1.0, 0.90, 0.55) if _selected_case_id == "case_complex_karasu" else Color(0.76, 0.84, 0.96)
 	_case_00_btn.modulate = Color(1.0, 0.92, 0.68) if _selected_case_id == "case_00_tutorial" else Color(0.72, 0.76, 0.84)
 	_case_01_btn.modulate = Color(1.0, 0.92, 0.68) if _selected_case_id == "case_01_4b" else Color(0.72, 0.76, 0.84)
 	_case_02_btn.modulate = Color(1.0, 0.92, 0.68) if _selected_case_id == "case_02_karasu" else Color(0.72, 0.76, 0.84)
 	_case_03_btn.modulate = Color(1.0, 0.92, 0.68) if _selected_case_id == "case_03_relay" else Color(0.72, 0.76, 0.84)
 
 	var title_map: Dictionary = {
-		"case_00_tutorial": "case.c0.title",
+		"case_00_tutorial": "case.tut.title",
 		"case_01_4b": "case.4b.title",
 		"case_02_karasu": "case.k2.title",
 		"case_03_relay": "case.k3.title",
+		"case_complex_karasu": "case.cx.title",
 	}
 	var tkey: String = str(title_map.get(_selected_case_id, "case.4b.title"))
 	_case_lbl.text = i18n.t(tkey)

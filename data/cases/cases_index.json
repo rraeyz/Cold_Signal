@@ -32,6 +32,14 @@
       "menu_btn_key": "menu.case_03_btn",
       "title_key": "case.k3.title",
       "subtitle_key": "case.k3.subtitle"
+    },
+    {
+      "id": "case_complex_karasu",
+      "data_path": "res://data/cases/case_complex_karasu.json",
+      "world_scene": "res://scenes/world/karasu_complex.tscn",
+      "menu_btn_key": "menu.case_cx_btn",
+      "title_key": "case.cx.title",
+      "subtitle_key": "case.cx.subtitle"
     }
   ]
 }

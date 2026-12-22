@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "case_id": "case_complex_karasu",
+  "title_key": "case.cx.title",
+  "subtitle_key": "case.cx.subtitle",
+  "briefing_key": "case.cx.briefing",
+  "rooms": [
+    { "id": "hub_command", "name_key": "room.cx.hub_command", "size_m": [6.0, 5.0, 3.0], "wing": "command" },
+    { "id": "hub_armory", "name_key": "room.cx.hub_armory", "size_m": [4.0, 5.0, 3.0], "wing": "command" },
+    { "id": "hub_corridor", "name_key": "room.cx.hub_corridor", "size_m": [10.0, 3.0, 3.0], "wing": "command" },
+    { "id": "apt_entry", "name_key": "room.cx.apt_entry", "size_m": [4.0, 4.0, 2.8], "wing": "apt_4b" },
+    { "id": "apt_living", "name_key": "room.cx.apt_living", "size_m": [6.0, 5.0, 2.8], "wing": "apt_4b" },
+    { "id": "apt_study", "name_key": "room.cx.apt_study", "size_m": [5.0, 4.0, 2.8], "wing": "apt_4b" },
+    { "id": "apt_bedroom", "name_key": "room.cx.apt_bedroom", "size_m": [5.0, 5.0, 2.8], "wing": "apt_4b" },
+    { "id": "apt_bath", "name_key": "room.cx.apt_bath", "size_m": [3.5, 4.0, 2.8], "wing": "apt_4b" },
+    { "id": "ward_corridor", "name_key": "room.cx.ward_corridor", "size_m": [10.0, 3.0, 3.0], "wing": "ward_1978" },
+    { "id": "ward_records", "name_key": "room.cx.ward_records", "size_m": [5.0, 5.0, 3.0], "wing": "ward_1978" },
+    { "id": "ward_hydro", "name_key": "room.cx.ward_hydro", "size_m": [5.0, 5.0, 3.0], "wing": "ward_1978" },
+    { "id": "ward_isolation", "name_key": "room.cx.ward_isolation", "size_m": [5.0, 5.0, 3.0], "wing": "ward_1978" },
+    { "id": "gen_stairs", "name_key": "room.cx.gen_stairs", "size_m": [4.0, 4.0, 3.0], "wing": "generator" },
+    { "id": "gen_turbines", "name_key": "room.cx.gen_turbines", "size_m": [6.0, 5.0, 3.0], "wing": "generator" },
+    { "id": "relay_vault", "name_key": "room.cx.relay_vault", "size_m": [5.0, 5.0, 3.0], "wing": "generator" },
+    { "id": "relay_roof_access", "name_key": "room.cx.relay_roof_access", "size_m": [5.0, 4.0, 3.0], "wing": "generator" }
+  ],
+  "suspects": [
+    {
+      "id": "kemal_demir",
+      "name": "Kemal Demir",
+      "role_key": "suspect.kemal.role",
+      "statement_key": "suspect.kemal.statement",
+      "alibi_key": "suspect.kemal.alibi"
+    },
+    {
+      "id": "selin_aksoy",
+      "name": "Selin Aksoy",
+      "role_key": "suspect.selin.role",
+      "statement_key": "suspect.selin.statement",
+      "alibi_key": "suspect.selin.alibi"
+    },
+    {
+      "id": "dr_orhan",
+      "name": "Dr. Orhan Kaya",
+      "role_key": "suspect.orhan.role",
+      "statement_key": "suspect.orhan.statement",
+      "alibi_key": "suspect.orhan.alibi"
+    },
+    {
+      "id": "director_nermin",
+      "name": "Director Nermin",
+      "role_key": "suspect.nermin.role",
+      "statement_key": "suspect.nermin.statement",
+      "alibi_key": "suspect.nermin.alibi"
+    }
+  ],
+  "clues": [
+    {
+      "id": "clue_cx_hub_brief",
+      "title_key": "clue.cx.hub_brief.title",
+      "summary_key": "clue.cx.hub_brief.summary",
+      "detail_key": "clue.cx.hub_brief.detail",
+      "room": "hub_command",
+      "method": "inspect",
+      "bonus_badges": []
+    },
+    {
+      "id": "clue_cx_keycard_log",
+      "title_key": "clue.cx.keycard_log.title",
+      "summary_key": "clue.cx.keycard_log.summary",
+      "detail_key": "clue.cx.keycard_log.detail",
+      "room": "hub_armory",
+      "method": "inspect",
+      "bonus_badges": []
+    },
+    {
+      "id": "clue_cx_salt_threshold",
+      "title_key": "clue.cx.salt_threshold.title",
+      "summary_key": "clue.cx.salt_threshold.summary",
+      "detail_key": "clue.cx.salt_threshold.detail",
+      "room": "apt_entry",
+      "method": "uv",
+      "bonus_badges": ["uv"]
+    },
+    {
+      "id": "clue_cx_stopped_clock",
+      "title_key": "clue.cx.stopped_clock.title",
+      "summary_key": "clue.cx.stopped_clock.summary",
+      "detail_key": "clue.cx.stopped_clock.detail",
+      "room": "apt_living",
+      "method": "inspect",
+      "bonus_badges": []
+    },
+    {
+      "id": "clue_cx_serial_manifest",
+      "title_key": "clue.cx.serial_manifest.title",
+      "summary_key": "clue.cx.serial_manifest.summary",
+      "detail_key": "clue.cx.serial_manifest.detail",
+      "room": "apt_study",
+      "method": "inspect_3d",
+      "bonus_badges": []
+    },
+    {
+      "id": "clue_cx_cursed_relic",
+      "title_key": "clue.cx.cursed_relic.title",
+      "summary_key": "clue.cx.cursed_relic.summary",
+      "detail_key": "clue.cx.cursed_relic.detail",
+      "room": "apt_bedroom",
+      "method": "inspect",
+      "bonus_badges": ["emf", "uv", "photo"]
+    },
+    {
+      "id": "clue_cx_mirror_echo",
+      "title_key": "clue.cx.mirror_echo.title",
+      "summary_key": "clue.cx.mirror_echo.summary",
+      "detail_key": "clue.cx.mirror_echo.detail",
+      "room": "apt_bath",
+      "method": "photo",
+      "bonus_badges": ["uv", "photo"]
+    },
+    {
+      "id": "clue_cx_ward_chart",
+      "title_key": "clue.cx.ward_chart.title",
+      "summary_key": "clue.cx.ward_chart.summary",
+      "detail_key": "clue.cx.ward_chart.detail",
+      "room": "ward_records",
+      "method": "inspect",
+      "bonus_badges": []
+    },
+    {
+      "id": "clue_cx_hydro_scorch",
+      "title_key": "clue.cx.hydro_scorch.title",
+      "summary_key": "clue.cx.hydro_scorch.summary",
+      "detail_key": "clue.cx.hydro_scorch.detail",
+      "room": "ward_hydro",
+      "method": "inspect",
+      "bonus_badges": []
+    },
+    {
+      "id": "clue_cx_turbine_fuel",
+      "title_key": "clue.cx.turbine_fuel.title",
+      "summary_key": "clue.cx.turbine_fuel.summary",
+      "detail_key": "clue.cx.turbine_fuel.detail",
+      "room": "gen_turbines",
+      "method": "inspect",
+      "bonus_badges": []
+    },
+    {
+      "id": "clue_cx_relay_log",
+      "title_key": "clue.cx.relay_log.title",
+      "summary_key": "clue.cx.relay_log.summary",
+      "detail_key": "clue.cx.relay_log.detail",
+      "room": "relay_vault",
+      "method": "play_audio",
+      "bonus_badges": []
+    },
+    {
+      "id": "clue_cx_roof_antenna",
+      "title_key": "clue.cx.roof_antenna.title",
+      "summary_key": "clue.cx.roof_antenna.summary",
+      "detail_key": "clue.cx.roof_antenna.detail",
+      "room": "relay_roof_access",
+      "method": "inspect",
+      "bonus_badges": []
+    }
+  ],
+  "final_questions": [
+    {
+      "id": "q1_cx_crime",
+      "prompt_key": "q.cx.1.prompt",
+      "options": [
+        { "id": "coordinated_coverup", "label_key": "q.cx.1.opt.coordinated" },
+        { "id": "accidental_outage", "label_key": "q.cx.1.opt.outage" },
+        { "id": "random_burglary", "label_key": "q.cx.1.opt.burglary" }
+      ],
+      "correct_option": "coordinated_coverup",
+      "min_supporting": 2,
+      "supporting_clues": ["clue_cx_keycard_log", "clue_cx_ward_chart", "clue_cx_relay_log"]
+    },
+    {
+      "id": "q2_cx_catalyst",
+      "prompt_key": "q.cx.2.prompt",
+      "options": [
+        { "id": "ks78_resonator_pair", "label_key": "q.cx.2.opt.ks78" },
+        { "id": "breaker_panel", "label_key": "q.cx.2.opt.breaker" },
+        { "id": "ward_door", "label_key": "q.cx.2.opt.door" }
+      ],
+      "correct_option": "ks78_resonator_pair",
+      "min_supporting": 2,
+      "supporting_clues": ["clue_cx_cursed_relic", "clue_cx_serial_manifest", "clue_cx_mirror_echo"]
+    },
+    {
+      "id": "q3_cx_culprit",
+      "prompt_key": "q.cx.3.prompt",
+      "options": [
+        { "id": "director_nermin", "label_key": "q.cx.3.opt.nermin" },
+        { "id": "kemal_demir", "label_key": "q.cx.3.opt.kemal" },
+        { "id": "selin_aksoy", "label_key": "q.cx.3.opt.selin" }
+      ],
+      "correct_option": "director_nermin",
+      "min_supporting": 2,
+      "supporting_clues": ["clue_cx_relay_log", "clue_cx_ward_chart", "clue_cx_roof_antenna"]
+    }
+  ]
+}
