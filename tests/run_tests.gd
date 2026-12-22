@@ -40,6 +40,7 @@ func _run_all() -> void:
 	await _test_m5_full_case_playthrough_e2e()
 	await _test_m7_radio_tuner_notes_and_lightbox()
 	await _test_m9_case_02_karasu_full_e2e()
+	_test_m10_coop_sync_and_real_audio()
 
 
 func _test_case_data_validation() -> void:
@@ -688,6 +689,59 @@ func _test_m9_case_02_karasu_full_e2e() -> void:
 
 	root.remove_child(game)
 	game.free()
+
+
+func _test_m10_coop_sync_and_real_audio() -> void:
+	print("\n[13] M10 Co-op Deterministic Action Sync, SHA-256 Checksum, Desync Recovery & CC0 Audio Load")
+	var cd := CaseData.load_from_file()
+	var host_state := CaseState.new(cd, 9001)
+	var client_state := CaseState.new(cd, 9001)
+	var host := CoopSyncBridge.new(host_state, true)
+	var client := CoopSyncBridge.new(client_state, false)
+
+	_assert(CoopSyncBridge.compute_state_hash(host_state) == CoopSyncBridge.compute_state_hash(client_state), "Host & Client initial SHA-256 state hashes match")
+
+	var actions: Array[Dictionary] = [
+		{"type": "set_power_on", "on": true},
+		{"type": "set_door_open", "door_id": "door_study", "open": true},
+		{"type": "discover_clue", "clue_id": "clue_police_file"},
+		{"type": "discover_clue", "clue_id": "clue_salt_line", "badge": "uv"},
+		{"type": "add_note", "text": "Co-op partner checked bathroom"},
+		{"type": "toggle_link", "from": "clue_police_file", "to": "clue_salt_line"},
+	]
+	var all_synced := true
+	for i in range(actions.size()):
+		var peer := 1 if (i % 2 == 0) else 2
+		var hres := host.submit_host_action(peer, actions[i])
+		if not bool(hres["ok"]):
+			all_synced = false
+			break
+		var cres := client.apply_remote_packet(hres["packet"] as Dictionary)
+		if not bool(cres["in_sync"]):
+			all_synced = false
+			break
+	_assert(all_synced and host.action_log.size() == actions.size(), "6 interleaved 2-player actions replicated with identical SHA-256 hashes")
+
+	# Simulate client desync -> CoopSyncBridge detects mismatch -> full snapshot restores parity.
+	client_state.power_on = false
+	var next_h := host.submit_host_action(1, {"type": "discover_clue", "clue_id": "clue_receipt"})
+	var desync_res := client.apply_remote_packet(next_h["packet"] as Dictionary)
+	_assert(not bool(desync_res["in_sync"]) and bool(desync_res["needs_snapshot"]), "CoopSyncBridge detects client state desync via SHA-256")
+	var snap := host.export_full_snapshot()
+	_assert(client.apply_full_snapshot(snap), "Authoritative full snapshot restores 100%% client hash parity")
+	_assert(CoopSyncBridge.compute_state_hash(host_state) == CoopSyncBridge.compute_state_hash(client_state), "Post-recovery Host & Client hashes match identically")
+
+	# Verify real Kenney CC0 OGG audio stream loading if fetched locally.
+	var gs := root.get_node_or_null("GameSession")
+	var click_abs := ProjectSettings.globalize_path("res://assets/audio/sfx/flashlight_click.ogg")
+	if gs != null and FileAccess.file_exists(click_abs):
+		var st: AudioStream = gs.load_audio_stream_safe("sfx_flashlight_click")
+		_assert(st != null, "GameSession loaded genuine Kenney CC0 OGG AudioStream (sfx_flashlight_click)")
+	var slam_abs := ProjectSettings.globalize_path("res://assets/audio/sfx/door_slam.ogg")
+	if gs != null and FileAccess.file_exists(slam_abs):
+		var st2: AudioStream = gs.load_audio_stream_safe("sfx_door_slam")
+		_assert(st2 != null, "GameSession loaded genuine Kenney CC0 OGG AudioStream (sfx_door_slam)")
+
 
 
 

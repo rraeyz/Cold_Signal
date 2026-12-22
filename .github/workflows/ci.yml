@@ -15,9 +15,9 @@ jobs:
 
       - name: Verify Python tooling syntax & manifests
         run: |
-          python3 -m py_compile tools/fetch_assets.py tools/fetch_audio.py
-          python3 -c "import json; json.load(open('data/asset_manifest.json')); json.load(open('data/audio_manifest.json'))"
+          python3 -m py_compile tools/fetch_assets.py tools/fetch_audio.py tools/verify_project.py
           python3 tools/fetch_assets.py --credits-only
+          python3 tools/verify_project.py
 
       - name: Install Godot 4.6.2-stable (headless)
         run: |
