@@ -412,6 +412,22 @@ func serialize() -> Dictionary:
 			"evidence": ev_copy,
 		}
 
+	var rr_copy: Dictionary = {}
+	if not report_result.is_empty():
+		rr_copy = {
+			"accepted": bool(report_result.get("accepted", false)),
+			"badges_earned": int(report_result.get("badges_earned", 0)),
+			"clues_found": int(report_result.get("clues_found", 0)),
+			"errors": (report_result.get("errors", []) as Array).duplicate(true),
+			"hints": (report_result.get("hints", []) as Array).duplicate(true),
+			"photos_taken": int(report_result.get("photos_taken", 0)),
+			"rank": str(report_result.get("rank", "")),
+			"score": int(report_result.get("score", 0)),
+			"surges_survived": int(report_result.get("surges_survived", 0)),
+			"total_badges": int(report_result.get("total_badges", 0)),
+			"total_clues": int(report_result.get("total_clues", 0)),
+		}
+
 	return {
 		"version": SERIALIZATION_VERSION,
 		"case_id": case_id,
@@ -424,7 +440,7 @@ func serialize() -> Dictionary:
 		"board_links": links_copy,
 		"report_answers": answers_copy,
 		"report_submitted": report_submitted,
-		"report_result": report_result.duplicate(true),
+		"report_result": rr_copy,
 		"tension": tension,
 		"tension_phase": tension_phase,
 		"surge_active": surge_active,
