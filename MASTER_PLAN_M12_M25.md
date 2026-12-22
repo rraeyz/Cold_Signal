@@ -72,11 +72,11 @@
 - [x] **19.5** Write full Headless E2E tests for Cold Case Engine, 16-room Karasu Complex, Warrant verification, Containment + Extract, and Tier 1–3 equipment progression.
 
 ## M20 — Atomic Save Slots, Difficulty/Mutators, Full Settings/Gamma/Keybinds, Gamepad & Achievements
-- [ ] **20.1** Upgrade `SaveManager` with Atomic `.tmp` -> rename Autosave, `.bak` recovery, and 3 Manual Save Slots per case + Save Slot Picker UI.
-- [ ] **20.2** Implement 3 Difficulty Modes (`Detective/Streamer`, `Standard`, `Nightmare`) + 5 Custom Bureau Mutators with score multipliers.
-- [ ] **20.3** Overhaul `SettingsPanel`: Live Gamma Calibration (`0.7–1.6`), FOV, Window/VSync/FPS Cap, Graphics Presets, Atmosphere Profile, 5 Audio Sliders + Live Test, Closed Captions + Subtitle Size, Mouse/Crouch/Sprint options, Full Keybind Remapping + Reset Defaults, Objective Tracker & Speedrun Timer toggles, and Visual Controls Sheet.
-- [ ] **20.4** Add Full Gamepad Support + Accessibility Pack (head-bob toggle, reduced grain, large subtitles, colorblind EMF LED palette).
-- [ ] **20.5** Build 12 Persistent Achievements, Speedrun Timer & Best Records, and In-Game Credits Screen.
+- [x] **20.1** Upgrade `SaveManager` with Atomic `.tmp` -> rename Autosave, `.bak` recovery, and 3 Manual Save Slots per case + Save Slot Picker UI.
+- [x] **20.2** Implement 3 Difficulty Modes (`Detective/Streamer`, `Standard`, `Nightmare`) + 5 Custom Bureau Mutators with score multipliers.
+- [x] **20.3** Overhaul `SettingsPanel`: Live Gamma Calibration (`0.7–1.6`), FOV, Window/VSync/FPS Cap, Graphics Presets, Atmosphere Profile, 5 Audio Sliders + Live Test, Closed Captions + Subtitle Size, Mouse/Crouch/Sprint options, Full Keybind Remapping + Reset Defaults, Objective Tracker & Speedrun Timer toggles, and Visual Controls Sheet.
+- [x] **20.4** Add Full Gamepad Support + Accessibility Pack (head-bob toggle, reduced grain, large subtitles, colorblind EMF LED palette).
+- [x] **20.5** Build 12 Persistent Achievements, Speedrun Timer & Best Records, and In-Game Credits Screen.
 
 ## M21 — RTX Bake Preparer, Dev Console, VO Script Exporter, Audits & Release Automation
 - [ ] **21.1** Build `tools/prepare_bake_scenes.gd` (1-click RTX Bake Scene Preparer) + `F9` Dev Telemetry & Fast-Test Console (`scripts/ui/dev_console.gd`).

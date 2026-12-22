@@ -43,6 +43,9 @@ func _ready() -> void:
 			"mouse_sensitivity": 0.0024,
 			"fov": 75.0,
 		}
+	InputRemapper.ensure_gamepad_mappings()
+	if settings.has("keybinds") and settings["keybinds"] is Dictionary:
+		InputRemapper.apply_keybinds(settings["keybinds"] as Dictionary)
 
 
 func _load_cases_catalog() -> void:

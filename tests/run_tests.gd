@@ -49,6 +49,7 @@ func _run_all() -> void:
 	await _test_m17_psych_captions_and_diagnostics()
 	await _test_m18_coop_4player_listen_server()
 	await _test_m19_karasu_complex_and_cold_case_ops()
+	await _test_m20_saves_mutators_settings_gamepad_and_achievements()
 
 
 func _test_case_data_validation() -> void:
@@ -1307,6 +1308,82 @@ func _test_m19_karasu_complex_and_cold_case_ops() -> void:
 	root.remove_child(cx_game)
 	cx_game.free()
 	gs.start_case_by_id("case_01_4b")
+
+
+func _test_m20_saves_mutators_settings_gamepad_and_achievements() -> void:
+	print("\n[22] M20 Atomic Save Slots, .bak Recovery, Mutators, Tabbed Settings, Keybinds, Gamepad, Achievements & Credits")
+	var sm := root.get_node_or_null("SaveManager")
+	var cd := CaseData.load_from_file()
+	_assert(sm != null, "SaveManager autoload available")
+
+	# 1. Atomic write + .bak corruption auto-recovery + 3 manual save slots
+	var st1 := CaseState.new(cd)
+	st1.apply_action({"type": "discover_clue", "clue_id": "clue_police_file"})
+	var slot_path: String = str(sm.get_slot_path("case_01_4b", 2))
+	_assert(bool(sm.save_slot(st1, "case_01_4b", 2)), "SaveManager atomically saves to manual Slot 2")
+	# Save a second version so .bak holds valid v1, then corrupt primary file!
+	st1.apply_action({"type": "discover_clue", "clue_id": "clue_receipt"})
+	sm.save_slot(st1, "case_01_4b", 2)
+	var bad_f := FileAccess.open(slot_path, FileAccess.WRITE)
+	bad_f.store_string("{corrupted_json_truncated")
+	bad_f.close()
+	var recovered: CaseState = sm.load_slot(cd, "case_01_4b", 2)
+	_assert(recovered != null and recovered.is_clue_discovered("clue_police_file"), "Corrupted primary save auto-recovers cleanly from .bak backup")
+	var slot_list: Array = sm.list_slots("case_01_4b")
+	_assert(slot_list.size() == 3, "SaveManager exposes 3 manual save slots per case")
+	sm.delete_save(slot_path)
+
+	var picker := SaveSlotPicker.new()
+	root.add_child(picker)
+	await process_frame
+	picker.open_for_case("case_01_4b")
+	_assert(picker.is_open and picker._rows_box.get_child_count() == 3, "SaveSlotPicker renders all 3 manual save slot rows")
+	picker.close_picker()
+	root.remove_child(picker)
+	picker.free()
+
+	# 2. 3 Difficulty Modes + 5 Custom Bureau Mutators
+	_assert(MutatorRules.DIFFICULTIES.size() == 3 and MutatorRules.MUTATORS.size() == 5, "MutatorRules defines 3 difficulties and 5 custom Bureau mutators")
+	var mult_std := MutatorRules.compute_score_multiplier("standard", [])
+	var mult_hard := MutatorRules.compute_score_multiplier("nightmare", ["blackout_start", "ironman", "uv_only"])
+	_assert(is_equal_approx(mult_std, 1.0) and mult_hard > 3.0, "Difficulty + stacked Mutators compute accurate score multiplier (x%.2f)" % mult_hard)
+
+	# 3. Runtime Keybind Remapping + Default Reset + Gamepad Mappings
+	_assert(InputRemapper.rebind_action_key("interact", KEY_G) and InputRemapper.get_action_key_label("interact") == "G", "InputRemapper rebinds interact key to G at runtime")
+	InputRemapper.reset_defaults()
+	_assert(InputRemapper.get_action_key_label("interact") == "E", "InputRemapper resets default keyboard bindings cleanly")
+	InputRemapper.ensure_gamepad_mappings()
+	var has_pad := false
+	for ev in InputMap.action_get_events("interact"):
+		if ev is InputEventJoypadButton:
+			has_pad = true
+			break
+	_assert(has_pad, "InputRemapper maps Gamepad buttons onto gameplay actions")
+
+	# 4. Overhauled 4-Tab SettingsPanel (Gamma, Audio, Controls/Keybinds, Mutators)
+	var sp := SettingsPanel.new()
+	root.add_child(sp)
+	await process_frame
+	sp.load_from_session()
+	_assert(sp._tabs.get_tab_count() == 4 and sp._gamma_slider != null and sp._mutator_chks.size() == 5, "SettingsPanel mounts all 4 tabs (Display/Gamma, Audio, Controls/Keybinds, Difficulty/Mutators)")
+	root.remove_child(sp)
+	sp.free()
+
+	# 5. 12 Persistent Achievements, Speedrun Timer & CreditsScreen
+	_assert(AchievementsService.ACHIEVEMENTS.size() == 12, "AchievementsService registers all 12 persistent achievements")
+	AchievementsService.unlock(sm, "ach_first_clue")
+	var sr := AchievementsService.record_speedrun_time(sm, "case_01_4b", 412.55)
+	_assert(bool(sr.get("ok", false)) and AchievementsService.get_unlocked_count(sm) >= 2 and AchievementsService.format_timer(412.55) == "06:52.55", "Achievements & Speedrun Timer persist records and unlock sub-10m badge")
+
+	var cr := CreditsScreen.new()
+	root.add_child(cr)
+	await process_frame
+	cr.open_credits()
+	_assert(cr.is_open and cr._body.text.contains("Poly Haven"), "CreditsScreen dynamically loads CREDITS.md CC0 attributions")
+	cr.close_credits()
+	root.remove_child(cr)
+	cr.free()
+
 
 
 
