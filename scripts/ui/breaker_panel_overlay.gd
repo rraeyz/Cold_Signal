@@ -121,9 +121,10 @@ func _refresh_ui() -> void:
 		"living": "breaker.living",
 		"study_bed": "breaker.study_bed",
 	}
-	for cid in label_keys.keys():
+	for cid_v in label_keys.keys():
+		var cid: String = str(cid_v)
 		var btn: Button = _buttons[cid] as Button
-		var lbl := str(i18n.call("t", label_keys[cid])) if i18n != null else cid.to_upper()
-		var st := bool(circuits.get(cid, false))
+		var lbl: String = str(i18n.call("t", label_keys[cid])) if i18n != null else cid.to_upper()
+		var st: bool = bool(circuits.get(cid, false))
 		btn.text = "%s — [%s]" % [lbl, on_str if st else off_str]
 		btn.modulate = Color(0.82, 1.0, 0.86) if st else Color(1.0, 0.72, 0.68)
