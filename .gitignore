@@ -1,0 +1,25 @@
+# Godot 4 generated / cache files
+.godot/
+*.translation
+export/
+exports/
+*.pck
+*.exe
+*.x86_64
+*.dmg
+*.zip
+
+# Large CC0 binary assets fetched via tools/fetch_assets.py & tools/fetch_audio.py
+assets/models/
+assets/textures/
+assets/hdri/
+assets/audio/
+assets/decals/
+
+# Local test artifacts / logs / OS files
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.pytest_cache/

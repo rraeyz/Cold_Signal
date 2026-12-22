@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "project": "Cold Signal - Case 4B",
+  "polyhaven_models": [
+    { "id": "Sofa_01", "category": "furniture", "size_m": [2.10, 0.85, 0.95], "rooms": ["living_room"] },
+    { "id": "ArmChair_01", "category": "furniture", "size_m": [0.90, 0.90, 0.90], "rooms": ["living_room"] },
+    { "id": "CoffeeTable_01", "category": "furniture", "size_m": [1.15, 0.45, 0.65], "rooms": ["living_room"] },
+    { "id": "WoodenTable_01", "category": "furniture", "size_m": [1.45, 0.76, 0.80], "rooms": ["study"] },
+    { "id": "WoodenChair_01", "category": "furniture", "size_m": [0.50, 0.88, 0.52], "rooms": ["study"] },
+    { "id": "GothicBed_01", "category": "furniture", "size_m": [1.75, 1.25, 2.15], "rooms": ["bedroom"] },
+    { "id": "ClassicNightstand_01", "category": "furniture", "size_m": [0.55, 0.62, 0.45], "rooms": ["bedroom"] },
+    { "id": "GothicCabinet_01", "category": "furniture", "size_m": [1.15, 1.95, 0.55], "rooms": ["bedroom"] },
+    { "id": "GothicCommode_01", "category": "furniture", "size_m": [1.05, 0.88, 0.52], "rooms": ["study"] },
+    { "id": "ClassicConsole_01", "category": "furniture", "size_m": [1.10, 0.80, 0.40], "rooms": ["hallway", "living_room"] },
+    { "id": "Shelf_01", "category": "furniture", "size_m": [0.95, 1.70, 0.38], "rooms": ["hallway", "bathroom"] },
+    { "id": "wooden_bookshelf_worn", "category": "furniture", "size_m": [1.05, 1.95, 0.38], "rooms": ["study", "living_room"] },
+    { "id": "Television_01", "category": "clue_prop", "size_m": [0.68, 0.55, 0.48], "rooms": ["living_room"] },
+    { "id": "vintage_grandfather_clock_01", "category": "clue_prop", "size_m": [0.55, 2.05, 0.38], "rooms": ["living_room"] },
+    { "id": "alarm_clock_01", "category": "clue_prop", "size_m": [0.14, 0.16, 0.09], "rooms": ["bedroom"] },
+    { "id": "vintage_radio_transceiver", "category": "clue_prop", "size_m": [0.42, 0.24, 0.28], "rooms": ["study"] },
+    { "id": "binder_notebook", "category": "clue_prop", "size_m": [0.24, 0.05, 0.30], "rooms": ["study"] },
+    { "id": "brass_candleholders", "category": "clue_prop", "size_m": [0.28, 0.30, 0.14], "rooms": ["bedroom"] },
+    { "id": "ornate_mirror_01", "category": "clue_prop", "size_m": [0.65, 0.90, 0.06], "rooms": ["bathroom"] },
+    { "id": "Camera_01", "category": "clue_prop", "size_m": [0.16, 0.12, 0.14], "rooms": ["study"] },
+    { "id": "vintage_flashlight", "category": "clue_prop", "size_m": [0.08, 0.08, 0.24], "rooms": ["hallway"] },
+    { "id": "hanging_picture_frame_01", "category": "decor_light", "size_m": [0.55, 0.72, 0.04], "rooms": ["living_room", "hallway"] },
+    { "id": "hanging_picture_frame_02", "category": "decor_light", "size_m": [0.68, 0.52, 0.04], "rooms": ["living_room", "bedroom"] },
+    { "id": "hanging_picture_frame_03", "category": "decor_light", "size_m": [0.48, 0.62, 0.04], "rooms": ["study", "hallway"] },
+    { "id": "standing_picture_frame_01", "category": "decor_light", "size_m": [0.18, 0.24, 0.08], "rooms": ["bedroom", "living_room"] },
+    { "id": "book_encyclopedia_set_01", "category": "decor_light", "size_m": [0.48, 0.28, 0.22], "rooms": ["study"] },
+    { "id": "decorative_book_set_01", "category": "decor_light", "size_m": [0.35, 0.24, 0.20], "rooms": ["study", "living_room"], "format_preference": ["gltf", "fbx"] },
+    { "id": "cardboard_box_01", "category": "decor_light", "size_m": [0.48, 0.38, 0.42], "rooms": ["bedroom", "hallway"] },
+    { "id": "metal_toolbox", "category": "decor_light", "size_m": [0.45, 0.24, 0.22], "rooms": ["hallway", "study"] },
+    { "id": "medical_box", "category": "decor_light", "size_m": [0.32, 0.22, 0.18], "rooms": ["bathroom"] },
+    { "id": "desk_lamp_arm_01", "category": "decor_light", "size_m": [0.24, 0.52, 0.34], "rooms": ["study"] },
+    { "id": "modern_ceiling_lamp_01", "category": "decor_light", "size_m": [0.38, 0.22, 0.38], "rooms": ["hallway", "living_room", "study", "bedroom", "bathroom"] }
+  ],
+  "polyhaven_textures": [
+    { "id": "decrepit_wallpaper", "usage": "living_room_walls", "uv_scale": [2.0, 1.4] },
+    { "id": "blue_plaster_weathered", "usage": "bedroom_and_study_walls", "uv_scale": [2.0, 1.4] },
+    { "id": "cracked_concrete_wall", "usage": "hallway_walls", "uv_scale": [2.0, 1.4] },
+    { "id": "dirty_concrete", "usage": "ceilings_and_trim", "uv_scale": [2.5, 2.5] },
+    { "id": "old_wood_floor", "usage": "study_floor_and_woodwork", "uv_scale": [3.0, 3.0] },
+    { "id": "wood_floor_worn", "usage": "bedroom_floor_and_baseboards", "uv_scale": [3.0, 3.0] },
+    { "id": "herringbone_parquet", "usage": "living_room_floor", "uv_scale": [3.0, 3.0] },
+    { "id": "dirty_carpet", "usage": "hallway_floor", "uv_scale": [2.5, 2.5] },
+    { "id": "dirty_tiles", "usage": "bathroom_walls", "uv_scale": [2.2, 1.8] },
+    { "id": "blue_floor_tiles_01", "usage": "bathroom_floor", "uv_scale": [2.2, 2.2] }
+  ],
+  "polyhaven_hdri": [
+    { "id": "cobblestone_street_night", "usage": "primary_night_sky" },
+    { "id": "courtyard_night", "usage": "alternate_night_sky" }
+  ],
+  "ambientcg_decals": [
+    { "id": "Leaking006", "usage": "window_sill_stain" },
+    { "id": "Leaking012A", "usage": "hallway_damp_corner" },
+    { "id": "Leaking013A", "usage": "bathroom_wall_leak" },
+    { "id": "Leaking016A", "usage": "ceiling_water_damage" },
+    { "id": "Leaking019A", "usage": "living_room_damp_streak" }
+  ]
+}
