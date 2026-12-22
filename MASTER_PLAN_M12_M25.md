@@ -45,11 +45,11 @@
 - [x] **15.5** Build Quick Field Notebook (`J` key), Case Post-Mortem Timeline on `CaseClosure`, and Real Case File Dossier Export (`user://exports/case_report_<id>.html` + `.md`).
 
 ## M16 — Story Campaign Completion: Case 00 Tutorial, Case 03 Finale & Meta-Board True Ending
-- [ ] **16.1** Build Case 00: Bureau Field Training & Calibration Room (`case_00_tutorial.json`, `bureau_training.gd/.tscn`) — fast 3-min streamer-friendly interactive tutorial (skippable).
-- [ ] **16.2** Build Case 03: Karasu Relay Tower — Signal Source (`case_03_relay.json`, `karasu_relay.gd/.tscn`) — 5 rooms, 10 clues, 6 badges, 2 suspects, radio cipher safe, Poly Haven industrial assets, `rooftop_night` HDRI, EN+TR.
-- [ ] **16.3** Build End-of-Case Bureau Decision (*Seal File* vs *Go Public*) + Cross-Case Evidence Callbacks persisted in `bureau_profile.json`.
-- [ ] **16.4** Build 3-Case Meta-Board & True Ending Epilogue (`scripts/ui/meta_board.gd`).
-- [ ] **16.5** Add Free Roam / Photo Exploration Mode + Karasu District Operation Map selector in Main Menu.
+- [x] **16.1** Build Case 00: Bureau Field Training & Calibration Room (`case_00_tutorial.json`, `bureau_training.gd/.tscn`) — fast 3-min streamer-friendly interactive tutorial (skippable).
+- [x] **16.2** Build Case 03: Karasu Relay Tower — Signal Source (`case_03_relay.json`, `karasu_relay.gd/.tscn`) — 5 rooms, 10 clues, 6 badges, 2 suspects, radio cipher safe, Poly Haven industrial assets, `rooftop_night` HDRI, EN+TR.
+- [x] **16.3** Build End-of-Case Bureau Decision (*Seal File* vs *Go Public*) + Cross-Case Evidence Callbacks persisted in `bureau_profile.json`.
+- [x] **16.4** Build 3-Case Meta-Board & True Ending Epilogue (`scripts/ui/meta_board.gd`).
+- [x] **16.5** Add Free Roam / Photo Exploration Mode + Karasu District Operation Map selector in Main Menu.
 
 ## M17 — Psychological Micro-Events, Room Gaslighting, Surface Audio & Diagnostics
 - [ ] **17.1** Expand `TensionDirector` & `TensionFX` with Room-Familiarity Tracking and 8 Psychological Micro-Events (`clock_chime_0314`, `mirror_breath`, `emf_ghost_spike`, `bulb_burnout`, `radio_bleed`, `picture_tilt`, `door_ajar_drift`, `shadow_flash_hint`).

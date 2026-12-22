@@ -1,6 +1,14 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "cases": [
+    {
+      "id": "case_00_tutorial",
+      "data_path": "res://data/cases/case_00_tutorial.json",
+      "world_scene": "res://scenes/world/bureau_training.tscn",
+      "menu_btn_key": "menu.case_00_btn",
+      "title_key": "case.tut.title",
+      "subtitle_key": "case.tut.subtitle"
+    },
     {
       "id": "case_01_4b",
       "data_path": "res://data/cases/case_01_4b.json",
@@ -16,6 +24,14 @@
       "menu_btn_key": "menu.case_02_btn",
       "title_key": "case.k2.title",
       "subtitle_key": "case.k2.subtitle"
+    },
+    {
+      "id": "case_03_relay",
+      "data_path": "res://data/cases/case_03_relay.json",
+      "world_scene": "res://scenes/world/karasu_relay.tscn",
+      "menu_btn_key": "menu.case_03_btn",
+      "title_key": "case.k3.title",
+      "subtitle_key": "case.k3.subtitle"
     }
   ]
 }

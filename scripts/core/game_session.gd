@@ -132,9 +132,17 @@ func save_current_case() -> bool:
 	return bool(sm.save_state(case_state, save_path))
 
 
+var free_roam: bool = false
+
+
 func dispatch(action: Dictionary) -> Dictionary:
 	ensure_active_case()
+	var act_type_pre := str(action.get("type", ""))
+	if free_roam and act_type_pre == "trigger_surge":
+		return {"ok": true, "suppressed_by_free_roam": true}
 	var prev_power := case_state.power_on
+	if free_roam and act_type_pre == "step_tension":
+		return {"ok": true, "events": [], "surge_triggered": false}
 	var res := case_state.apply_action(action)
 	if not bool(res.get("ok", false)):
 		return res

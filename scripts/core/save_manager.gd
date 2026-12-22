@@ -121,3 +121,20 @@ func load_settings(path: String = DEFAULT_SETTINGS_PATH) -> Dictionary:
 		for k in d.keys():
 			merged[k] = d[k]
 	return merged
+
+
+func record_case_decision(case_id: String, decision: String) -> void:
+	var prof: Dictionary = load_profile()
+	var decs: Dictionary = prof.get("decisions", {}) as Dictionary
+	decs[case_id] = decision
+	prof["decisions"] = decs
+	var f := FileAccess.open("user://bureau_profile.json", FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(prof, "  "))
+		f.close()
+
+
+func get_case_decision(case_id: String) -> String:
+	var prof: Dictionary = load_profile()
+	var decs: Dictionary = prof.get("decisions", {}) as Dictionary
+	return str(decs.get(case_id, ""))

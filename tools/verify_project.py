@@ -80,18 +80,12 @@ def main() -> int:
         world_code += "\n" + gd.read_text(encoding="utf-8")
 
     for m in asset_manifest.get("polyhaven_models", []):
-        if m.get("expansion_phase"):
-            continue
         if f'"{m["id"]}"' not in world_code:
             errors.append(f"Poly Haven model '{m['id']}' not placed in any 3D world")
     for t in asset_manifest.get("polyhaven_textures", []):
-        if t.get("expansion_phase"):
-            continue
         if f'"{t["id"]}"' not in world_code:
             errors.append(f"Poly Haven texture '{t['id']}' not bound in any 3D world")
     for d in asset_manifest.get("ambientcg_decals", []):
-        if d.get("expansion_phase"):
-            continue
         if f'"{d["id"]}"' not in world_code:
             errors.append(f"AmbientCG decal '{d['id']}' not placed in any 3D world")
 

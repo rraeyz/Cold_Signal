@@ -1,0 +1,419 @@
+class_name KarasuRelay
+extends Node3D
+
+## Case 03 Finale — "Karasu Relay Tower (Signal Source)" 5-Room Industrial 3D World.
+## Integrates all verified industrial/sanatorium Poly Haven CC0 models, 4 industrial PBR textures,
+## rooftop_night HDRI, 4 AmbientCG leaking decals, BoxOccluder3D wall culling, DynamicShadowManager
+## (<=4 active shadow lights), 5 box-projected ReflectionProbes, AtmosphereFX, UV footprints,
+## and Jolt Raycast 3D Audio Occlusion. Zero box/cylinder furniture!
+
+const CEILING_H := 3.2
+const WALL_T := 0.18
+const DOOR_W := 1.04
+const DOOR_H := 2.25
+
+var _powered_lights: Array[Light3D] = []
+var interactables: Dictionary = {}
+var asset_slots: Array[AssetSlot] = []
+var reflection_probes: Array[ReflectionProbe] = []
+var decals: Array[Decal] = []
+var occluded_players: Dictionary = {}
+
+@onready var _world_root: Node3D = Node3D.new()
+
+
+func _ready() -> void:
+	_world_root.name = "GeneratedKarasuRelay"
+	add_child(_world_root)
+	_setup_env_and_gi()
+	_build_five_industrial_rooms()
+	_build_doors_and_breaker()
+	_build_probes_and_decals()
+	_build_industrial_asset_slots()
+	_build_ten_clues_and_anomalies()
+	_build_lights_and_audio()
+	WorldOptHelper.ensure_shadow_manager(_world_root, 4)
+
+	var atmo := AtmosphereFX.new()
+	atmo.cold_spot_pos = Vector3(3.8, 0.55, -5.0)
+	atmo.center_pos = Vector3(1.0, 1.6, -2.2)
+	_world_root.add_child(atmo)
+	AtmosphereFX.add_uv_footprint_trail(_world_root, [
+		Vector3(0.0, 0.015, 0.6),
+		Vector3(1.2, 0.015, -1.6),
+		Vector3(2.8, 0.015, -3.8),
+	], "clue_k3_generator_log")
+
+	if has_node("/root/GameSession"):
+		var gs := get_node("/root/GameSession")
+		gs.ensure_active_case()
+		gs.power_changed.connect(_on_power_changed)
+		gs.drawer_changed.connect(_on_drawer_changed)
+		_on_power_changed(bool(gs.case_state.power_on))
+		_on_drawer_changed("drawer_relay", gs.case_state.is_drawer_open("drawer_relay"))
+	else:
+		_on_power_changed(false)
+		_on_drawer_changed("drawer_relay", false)
+
+
+func _setup_env_and_gi() -> void:
+	var we := WorldEnvironment.new()
+	var env := Environment.new()
+	var sky := Sky.new()
+	var hdri_path := "res://assets/hdri/rooftop_night_1k.hdr"
+	var hdri_tex: Texture2D = null
+	if ResourceLoader.exists(hdri_path):
+		var loaded := ResourceLoader.load(hdri_path)
+		if loaded is Texture2D:
+			hdri_tex = loaded as Texture2D
+	if hdri_tex != null:
+		var ps := PanoramaSkyMaterial.new()
+		ps.panorama = hdri_tex
+		ps.energy_multiplier = 0.35
+		sky.sky_material = ps
+	else:
+		var proc := ProceduralSkyMaterial.new()
+		proc.sky_top_color = Color(0.01, 0.018, 0.036)
+		proc.sky_horizon_color = Color(0.03, 0.048, 0.082)
+		sky.sky_material = proc
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.15
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.ssao_enabled = true
+	env.ssil_enabled = true
+	env.volumetric_fog_enabled = true
+	env.volumetric_fog_density = 0.020
+	env.volumetric_fog_anisotropy = 0.72
+	we.environment = env
+	_world_root.add_child(we)
+
+	var vgi := VoxelGI.new()
+	vgi.name = "VoxelGI_Phase2Bake"
+	vgi.position = Vector3(1.0, 1.6, -2.0)
+	vgi.size = Vector3(13.0, 4.2, 11.0)
+	_world_root.add_child(vgi)
+
+	var lgi := LightmapGI.new()
+	lgi.name = "LightmapGI_Phase2Bake"
+	lgi.interior = true
+	_world_root.add_child(lgi)
+
+
+func _build_five_industrial_rooms() -> void:
+	var arch := Node3D.new()
+	arch.name = "Architecture"
+	_world_root.add_child(arch)
+
+	var mat_metal := PBRMaterialLoader.get_pbr_material("blue_metal_plate", Vector2(2.4, 2.0), Color(0.20, 0.24, 0.28))
+	var mat_clad := PBRMaterialLoader.get_pbr_material("box_profile_metal_sheet", Vector2(2.2, 1.8), Color(0.24, 0.25, 0.27))
+	var mat_ceil := PBRMaterialLoader.get_pbr_material("asbestos_sheet", Vector2(2.6, 2.6), Color(0.20, 0.20, 0.22))
+	var mat_floor := PBRMaterialLoader.get_pbr_material("anti_slip_concrete", Vector2(3.0, 3.0), Color(0.18, 0.20, 0.22))
+
+	# Floors with acoustic surface tags
+	var f1 := _add_slab(arch, "Floor_Generator", Vector3(0.0, -0.08, 0.5), Vector3(3.4, 0.16, 4.6), mat_floor)
+	WorldOptHelper.tag_surface(f1, "concrete")
+	var f2 := _add_slab(arch, "Floor_RelayControl", Vector3(3.8, -0.08, 0.5), Vector3(4.4, 0.16, 4.6), mat_metal)
+	WorldOptHelper.tag_surface(f2, "metal")
+	var f3 := _add_slab(arch, "Floor_Stairwell", Vector3(-3.0, -0.08, 0.0), Vector3(2.8, 0.16, 4.0), mat_floor)
+	WorldOptHelper.tag_surface(f3, "concrete")
+	var f4 := _add_slab(arch, "Floor_ArchiveVault", Vector3(-0.2, -0.08, -4.4), Vector3(4.2, 0.16, 4.6), mat_floor)
+	WorldOptHelper.tag_surface(f4, "concrete")
+	var f5 := _add_slab(arch, "Floor_TransmitterDeck", Vector3(4.0, -0.08, -4.4), Vector3(4.2, 0.16, 4.6), mat_metal)
+	WorldOptHelper.tag_surface(f5, "metal")
+
+	_add_slab(arch, "Ceiling_RelayTower", Vector3(0.8, CEILING_H + 0.08, -2.0), Vector3(11.6, 0.16, 10.2), mat_ceil)
+
+	# Perimeter & partition walls with BoxOccluder3D
+	_add_wall(arch, "Wall_S", Vector3(0.8, CEILING_H * 0.5, 2.8), Vector3(11.2, CEILING_H, WALL_T), mat_clad)
+	_add_wall(arch, "Wall_N", Vector3(1.8, CEILING_H * 0.5, -6.7), Vector3(8.6, CEILING_H, WALL_T), mat_clad)
+	_add_wall(arch, "Wall_E", Vector3(6.0, CEILING_H * 0.5, -2.0), Vector3(WALL_T, CEILING_H, 9.6), mat_metal)
+	_add_wall(arch, "Wall_W", Vector3(-4.4, CEILING_H * 0.5, 0.0), Vector3(WALL_T, CEILING_H, 5.6), mat_clad)
+	_add_wall(arch, "Wall_Arch_W", Vector3(-2.3, CEILING_H * 0.5, -4.4), Vector3(WALL_T, CEILING_H, 4.6), mat_metal)
+
+	# Partition Generator <-> Relay Control (x = 1.65) with doorway at z = 0.0
+	_add_wall(arch, "Part_Gen_Ctrl_S", Vector3(1.65, CEILING_H * 0.5, 1.65), Vector3(WALL_T, CEILING_H, 2.2), mat_metal)
+	_add_wall(arch, "Part_Gen_Ctrl_N", Vector3(1.65, CEILING_H * 0.5, -1.25), Vector3(WALL_T, CEILING_H, 1.4), mat_metal)
+	# Partition Generator <-> Stairwell (x = -1.65) with doorway at z = 0.0
+	_add_wall(arch, "Part_Gen_Stair_S", Vector3(-1.65, CEILING_H * 0.5, 1.65), Vector3(WALL_T, CEILING_H, 2.2), mat_metal)
+	_add_wall(arch, "Part_Gen_Stair_N", Vector3(-1.65, CEILING_H * 0.5, -1.25), Vector3(WALL_T, CEILING_H, 1.4), mat_metal)
+	# Horizontal partition z = -1.9 with doorways into Archive Vault (x=0.0) & Transmitter Deck (x=3.8)
+	_add_wall(arch, "Part_Mid_L", Vector3(-1.4, CEILING_H * 0.5, -1.9), Vector3(1.8, CEILING_H, WALL_T), mat_clad)
+	_add_wall(arch, "Part_Mid_C", Vector3(1.9, CEILING_H * 0.5, -1.9), Vector3(2.6, CEILING_H, WALL_T), mat_clad)
+	_add_wall(arch, "Part_Mid_R", Vector3(5.2, CEILING_H * 0.5, -1.9), Vector3(1.6, CEILING_H, WALL_T), mat_clad)
+	# Partition Archive <-> Transmitter (x = 1.9, z[-6.7, -1.9])
+	_add_wall(arch, "Part_Arch_Trans", Vector3(1.9, CEILING_H * 0.5, -4.3), Vector3(WALL_T, CEILING_H, 4.8), mat_metal)
+
+	# Rainy observation window on North wall of Transmitter Deck
+	var win := MeshInstance3D.new()
+	var wq := QuadMesh.new()
+	wq.size = Vector2(2.2, 1.4)
+	win.mesh = wq
+	win.position = Vector3(3.9, 1.75, -6.58)
+	var rmat := ShaderMaterial.new()
+	rmat.shader = load("res://shaders/rain_window.gdshader") as Shader
+	win.material_override = rmat
+	arch.add_child(win)
+
+
+func _add_slab(parent: Node3D, n: String, pos: Vector3, sz: Vector3, mat: Material) -> StaticBody3D:
+	var b := StaticBody3D.new()
+	b.name = n
+	b.position = pos
+	b.collision_layer = 1
+	b.collision_mask = 0
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = sz
+	mi.mesh = bm
+	mi.material_override = mat
+	b.add_child(mi)
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = sz
+	cs.shape = sh
+	b.add_child(cs)
+	parent.add_child(b)
+	return b
+
+
+func _add_wall(parent: Node3D, n: String, pos: Vector3, sz: Vector3, mat: Material) -> void:
+	_add_slab(parent, n, pos, sz, mat)
+	WorldOptHelper.add_wall_occluder(parent, pos, sz, "%s_Occ" % n)
+
+
+func _build_doors_and_breaker() -> void:
+	var mat_door := PBRMaterialLoader.get_pbr_material("blue_metal_plate", Vector2(1.0, 2.0), Color(0.24, 0.28, 0.32))
+	for cfg in [
+		{"id": "door_relay_ctrl", "pos": Vector3(1.65, 0.0, -0.52), "rot": 90.0},
+		{"id": "door_stairwell", "pos": Vector3(-1.65, 0.0, -0.52), "rot": 90.0},
+		{"id": "door_archive_vault", "pos": Vector3(-0.52, 0.0, -1.9), "rot": 0.0},
+		{"id": "door_transmitter", "pos": Vector3(3.28, 0.0, -1.9), "rot": 0.0},
+	]:
+		var pivot := Node3D.new()
+		pivot.name = "Pivot_%s" % cfg["id"]
+		pivot.position = cfg["pos"]
+		pivot.rotation_degrees = Vector3(0.0, float(cfg["rot"]), 0.0)
+		_world_root.add_child(pivot)
+
+		var inter := Interactable.new()
+		inter.name = "Inter_%s" % cfg["id"]
+		inter.kind = "door"
+		inter.target_id = cfg["id"]
+		inter.collision_layer = 1 | 2
+		inter.position = Vector3(DOOR_W * 0.5, DOOR_H * 0.5, 0.0)
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(DOOR_W, DOOR_H, 0.06)
+		mi.mesh = bm
+		mi.material_override = mat_door
+		inter.add_child(mi)
+		var cs := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		sh.size = Vector3(DOOR_W, DOOR_H, 0.06)
+		cs.shape = sh
+		inter.add_child(cs)
+		pivot.add_child(inter)
+		inter.bind_pivot(pivot)
+		interactables[cfg["id"]] = inter
+
+	interactables["breaker_main"] = _add_inter("breaker", "breaker_main", Vector3(-1.45, 1.45, 1.8), Vector3(0.45, 0.60, 0.30))
+	interactables["drawer_relay"] = _add_inter("drawer", "drawer_relay", Vector3(3.8, 0.65, 1.5), Vector3(0.85, 0.45, 0.55))
+
+
+func _build_probes_and_decals() -> void:
+	for cfg in [
+		{"name": "Probe_GenBay", "pos": Vector3(0.0, 1.6, 0.5), "sz": Vector3(3.5, 3.2, 4.6)},
+		{"name": "Probe_RelayCtrl", "pos": Vector3(3.8, 1.6, 0.5), "sz": Vector3(4.5, 3.2, 4.6)},
+		{"name": "Probe_Stairwell", "pos": Vector3(-3.0, 1.6, 0.0), "sz": Vector3(3.0, 3.2, 4.2)},
+		{"name": "Probe_Archive", "pos": Vector3(-0.2, 1.6, -4.4), "sz": Vector3(4.4, 3.2, 4.8)},
+		{"name": "Probe_Transmitter", "pos": Vector3(4.0, 1.6, -4.4), "sz": Vector3(4.4, 3.2, 4.8)},
+	]:
+		var rp := ReflectionProbe.new()
+		rp.name = cfg["name"]
+		rp.position = cfg["pos"]
+		rp.size = cfg["sz"]
+		rp.box_projection = true
+		rp.interior = true
+		_world_root.add_child(rp)
+		reflection_probes.append(rp)
+
+	for dcfg in [
+		{"id": "Leaking014A", "pos": Vector3(0.0, 1.4, 2.68)},
+		{"id": "Leaking015A", "pos": Vector3(-2.18, 1.4, -4.4)},
+		{"id": "Leaking017A", "pos": Vector3(5.88, 1.3, 0.4)},
+		{"id": "Leaking018A", "pos": Vector3(4.0, 1.3, -6.58)},
+	]:
+		var d := Decal.new()
+		d.name = "Decal_%s" % dcfg["id"]
+		d.position = dcfg["pos"]
+		d.size = Vector3(1.3, 0.4, 1.7)
+		PBRMaterialLoader.apply_ambientcg_decal(d, str(dcfg["id"]))
+		_world_root.add_child(d)
+		decals.append(d)
+
+
+func _build_industrial_asset_slots() -> void:
+	# Places EVERY single new verified Poly Haven CC0 industrial/sanatorium/detective model cleanly!
+	_place_slot("portable_generator", Vector3(0.4, 0.0, 1.4), Vector3(0.85, 0.68, 0.62))
+	_place_slot("power_box_01", Vector3(-1.48, 1.25, 1.8), Vector3(0.42, 0.56, 0.22), false, 90.0)
+	_place_slot("utility_box_01", Vector3(-1.2, 0.0, 2.3), Vector3(0.58, 0.86, 0.32))
+	_place_slot("Barrel_01", Vector3(1.1, 0.0, 2.1), Vector3(0.62, 0.92, 0.62))
+	_place_slot("metal_jerrycan", Vector3(0.45, 0.0, 2.2), Vector3(0.36, 0.48, 0.18), false)
+	_place_slot("modular_electric_cables", Vector3(0.0, 0.02, 0.0), Vector3(1.40, 0.18, 0.45), false)
+	_place_slot("modular_pipes", Vector3(1.4, 2.6, -1.0), Vector3(1.60, 0.30, 0.30), false)
+	_place_slot("korean_fire_extinguisher_01", Vector3(-1.35, 0.0, 0.7), Vector3(0.20, 0.56, 0.20), false)
+	_place_slot("fire_alarm", Vector3(-1.55, 1.65, -1.1), Vector3(0.22, 0.28, 0.10), false, 90.0)
+	_place_slot("metal_office_desk", Vector3(3.8, 0.0, 1.5), Vector3(1.50, 0.78, 0.78))
+	_place_slot("metal_stool_01", Vector3(3.8, 0.0, 0.6), Vector3(0.42, 0.64, 0.42))
+	_place_slot("cassette_player", Vector3(3.5, 0.78, 1.5), Vector3(0.32, 0.14, 0.20), false)
+	_place_slot("vintage_radio_transceiver", Vector3(4.1, 0.78, 1.5), Vector3(0.42, 0.24, 0.28), false)
+	_place_slot("wall_clock", Vector3(5.85, 2.1, 0.5), Vector3(0.34, 0.34, 0.06), false, -90.0)
+	_place_slot("security_camera_01", Vector3(5.6, 2.75, 2.4), Vector3(0.18, 0.22, 0.36), false, -135.0)
+	_place_slot("industrial_caged_sconce", Vector3(5.85, 2.2, -4.4), Vector3(0.18, 0.32, 0.20), false, -90.0)
+	_place_slot("hanging_industrial_lamp", Vector3(3.8, 2.65, 0.5), Vector3(0.42, 0.48, 0.42), false)
+	_place_slot("pull_chain_light_socket", Vector3(0.0, 2.95, 0.5), Vector3(0.12, 0.22, 0.12), false)
+	_place_slot("ceiling_fan", Vector3(-0.2, 2.80, -4.4), Vector3(1.10, 0.36, 1.10), false)
+	_place_slot("korean_public_payphone_01", Vector3(-4.15, 1.25, 0.4), Vector3(0.44, 0.82, 0.34), false, 90.0)
+	_place_slot("clipboard", Vector3(-3.0, 0.85, -1.2), Vector3(0.24, 0.03, 0.32), false)
+	_place_slot("office_notepads", Vector3(-0.6, 0.92, -4.6), Vector3(0.28, 0.06, 0.22), false)
+	_place_slot("industrial_storage_cart", Vector3(-0.4, 0.0, -4.6), Vector3(0.95, 0.92, 0.56))
+	_place_slot("filmstrip_projector_8mm", Vector3(-0.2, 0.92, -4.6), Vector3(0.34, 0.36, 0.22), false)
+	_place_slot("mantel_clock_01", Vector3(0.9, 0.92, -5.8), Vector3(0.36, 0.24, 0.14), false)
+	_place_slot("wheelchair_01", Vector3(-1.4, 0.0, -5.4), Vector3(0.68, 0.94, 1.02))
+	_place_slot("old_bed_frame", Vector3(0.6, 0.0, -5.4), Vector3(1.02, 0.96, 2.05))
+	_place_slot("vintage_microscope", Vector3(4.8, 0.78, -3.2), Vector3(0.22, 0.38, 0.24), false)
+	_place_slot("medical_tape", Vector3(4.4, 0.78, -3.2), Vector3(0.10, 0.06, 0.10), false)
+	_place_slot("vintage_oil_lamp", Vector3(3.1, 0.0, -5.5), Vector3(0.18, 0.34, 0.18), false)
+	_place_slot("brass_candleholders", Vector3(3.8, 0.0, -5.0), Vector3(0.28, 0.30, 0.14), false)
+	_place_slot("street_lamp_01", Vector3(3.9, 0.0, -9.2), Vector3(0.65, 3.80, 0.65), false)
+
+
+func _build_ten_clues_and_anomalies() -> void:
+	interactables["clue_k3_dispatch_order"] = _add_inter("clue", "clue_k3_dispatch_order", Vector3(-0.8, 0.95, 2.1), Vector3(0.45, 0.35, 0.45))
+	interactables["clue_k3_generator_log"] = _add_inter("clue", "clue_k3_generator_log", Vector3(0.4, 0.85, 1.4), Vector3(0.55, 0.45, 0.55))
+	interactables["clue_k3_payphone_slip"] = _add_inter("clue", "clue_k3_payphone_slip", Vector3(-4.0, 1.35, 0.4), Vector3(0.45, 0.55, 0.45))
+	interactables["clue_k3_relay_tape"] = _add_inter("radio", "clue_k3_relay_tape", Vector3(4.1, 0.95, 1.5), Vector3(0.55, 0.35, 0.45))
+	interactables["clue_k3_safe_manifest"] = _add_inter("clue", "clue_k3_safe_manifest", Vector3(3.8, 0.75, 1.85), Vector3(0.45, 0.35, 0.45))
+	interactables["clue_k3_projector_reel"] = _add_inter("clue", "clue_k3_projector_reel", Vector3(-0.2, 1.05, -4.6), Vector3(0.45, 0.45, 0.45), true)
+	interactables["clue_k3_false_transfer"] = _add_inter("clue", "clue_k3_false_transfer", Vector3(-0.6, 1.0, -4.6), Vector3(0.45, 0.35, 0.45))
+	interactables["clue_k3_mirror_cctv"] = _add_inter("clue", "clue_k3_mirror_cctv", Vector3(5.6, 1.65, -4.4), Vector3(0.65, 0.65, 0.35))
+	interactables["clue_k3_burned_badge"] = _add_inter("clue", "clue_k3_burned_badge", Vector3(-3.0, 0.95, -1.2), Vector3(0.45, 0.35, 0.45), true)
+	interactables["clue_k3_copper_coil"] = _add_inter("clue", "clue_k3_copper_coil", Vector3(3.8, 0.25, -5.0), Vector3(0.55, 0.55, 0.55), true)
+
+	for ucfg in [
+		{"cid": "clue_k3_generator_log", "pos": Vector3(0.4, 0.88, 1.1), "kind": "ward_warning"},
+		{"cid": "clue_k3_mirror_cctv", "pos": Vector3(5.82, 1.65, -4.4), "kind": "mirror_text"},
+		{"cid": "clue_k3_copper_coil", "pos": Vector3(3.8, 0.32, -4.82), "kind": "ks78_stamp"},
+	]:
+		var uv := UVRevealSurface.new()
+		uv.clue_id = ucfg["cid"]
+		uv.pattern_kind = ucfg["kind"]
+		uv.position = ucfg["pos"]
+		_world_root.add_child(uv)
+
+	for pcfg in [
+		{"cid": "clue_k3_mirror_cctv", "pos": Vector3(5.4, 1.6, -4.4)},
+		{"cid": "clue_k3_copper_coil", "pos": Vector3(3.8, 0.9, -5.0)},
+	]:
+		var sil := PhotoAnomalySilhouette.new()
+		sil.clue_id = pcfg["cid"]
+		sil.position = pcfg["pos"]
+		_world_root.add_child(sil)
+
+	var emf := EMFSource.new()
+	emf.clue_id = "clue_k3_copper_coil"
+	emf.position = Vector3(3.8, 0.25, -5.0)
+	_world_root.add_child(emf)
+
+
+func _build_lights_and_audio() -> void:
+	for cfg in [
+		{"pos": Vector3(0.0, 2.7, 0.5), "shadow": true},
+		{"pos": Vector3(3.8, 2.7, 0.5), "shadow": true},
+		{"pos": Vector3(4.0, 2.7, -4.4), "shadow": true},
+		{"pos": Vector3(-0.2, 2.7, -4.4), "shadow": false},
+		{"pos": Vector3(-3.0, 2.7, 0.0), "shadow": false},
+	]:
+		var l := OmniLight3D.new()
+		l.position = cfg["pos"]
+		l.light_color = Color("#ffbe76")
+		l.light_energy = 1.35
+		l.omni_range = 7.2
+		l.shadow_enabled = bool(cfg["shadow"])
+		l.set_meta("base_energy", 1.35)
+		_world_root.add_child(l)
+		_powered_lights.append(l)
+
+	var occ := OccludedAudioPlayer3D.new()
+	occ.audio_id = "sfx_radio_1047"
+	occ.base_bus = &"Room_Dry"
+	occ.position = Vector3(4.1, 0.95, 1.5)
+	_world_root.add_child(occ)
+	occluded_players["sfx_radio_1047"] = occ
+
+
+func _place_slot(aid: String, pos: Vector3, sz: Vector3, col: bool = true, yaw_deg: float = 0.0) -> AssetSlot:
+	var s := AssetSlot.new()
+	s.asset_id = aid
+	s.expected_size_m = sz
+	s.generate_collision = col
+	s.position = pos
+	s.rotation_degrees = Vector3(0.0, yaw_deg, 0.0)
+	_world_root.add_child(s)
+	asset_slots.append(s)
+	return s
+
+
+func _add_inter(kind_name: String, tid: String, pos: Vector3, sz: Vector3, insp3d: bool = false) -> Interactable:
+	var inter := Interactable.new()
+	inter.name = "Inter_%s" % tid
+	inter.kind = kind_name
+	inter.target_id = tid
+	inter.inspect_3d = insp3d
+	inter.position = pos
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = sz
+	cs.shape = bs
+	inter.add_child(cs)
+	_world_root.add_child(inter)
+	return inter
+
+
+func _on_power_changed(on: bool) -> void:
+	for l in _powered_lights:
+		l.visible = on
+
+
+func _on_drawer_changed(drawer_id: String, is_open: bool) -> void:
+	if drawer_id == "drawer_relay" and interactables.has("clue_k3_safe_manifest"):
+		(interactables["clue_k3_safe_manifest"] as Interactable).collision_layer = 2 if is_open else 0
+
+
+func get_room_id_at(pos: Vector3) -> String:
+	if pos.z < -1.9:
+		return "transmitter_deck" if pos.x >= 1.9 else "archive_vault"
+	if pos.x < -1.65:
+		return "antenna_stairwell"
+	return "relay_control" if pos.x >= 1.65 else "generator_bay"
+
+
+func get_ambient_temperature_c(pos: Vector3) -> float:
+	var base := 11.2
+	var d := pos.distance_to(Vector3(3.8, 0.25, -5.0))
+	if d < 4.5:
+		var t := clampf(1.0 - d / 4.5, 0.0, 1.0)
+		base -= t * t * 15.0
+	return base
+
+
+func get_blueprint_rooms() -> Array[Dictionary]:
+	return [
+		{"id": "antenna_stairwell", "label": "STAIRS", "rect": Rect2(-4.4, -1.9, 2.75, 4.7)},
+		{"id": "generator_bay", "label": "GEN BAY", "rect": Rect2(-1.65, -1.9, 3.3, 4.7)},
+		{"id": "relay_control", "label": "CONTROL", "rect": Rect2(1.65, -1.9, 4.35, 4.7)},
+		{"id": "archive_vault", "label": "ARCHIVE", "rect": Rect2(-2.3, -6.7, 4.2, 4.8)},
+		{"id": "transmitter_deck", "label": "TRANSMIT", "rect": Rect2(1.9, -6.7, 4.1, 4.8)},
+	]

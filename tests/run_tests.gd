@@ -45,6 +45,7 @@ func _run_all() -> void:
 	await _test_m13_theme_wizard_briefing_juice_and_atmosphere()
 	await _test_m14_interactive_forensics_and_polaroid()
 	await _test_m15_board_profiling_map_notebook_and_dossier()
+	await _test_m16_case00_case03_and_metaboard()
 
 
 func _test_case_data_validation() -> void:
@@ -618,7 +619,7 @@ func _test_m9_case_02_karasu_full_e2e() -> void:
 	print("\n[12] M9 Bonus Case 02 (Karasu Ward 4 - 1978 Echo) Full E2E Playthrough & Multi-Case Select")
 	var gs := root.get_node_or_null("GameSession")
 	var sm := root.get_node_or_null("SaveManager")
-	_assert(gs.cases_catalog.size() == 2, "cases_index.json registers both Case 01 and Case 02")
+	_assert(gs.cases_catalog.size() >= 2, "cases_index.json registers Case 01, Case 02 and campaign expansions (%d)" % gs.cases_catalog.size())
 	_assert(gs.start_case_by_id("case_02_karasu"), "Case 02 Karasu Ward 4 loads and validates cleanly")
 	_assert(gs.get_active_world_scene_path() == "res://scenes/world/karasu_ward4.tscn", "Active world switches to karasu_ward4.tscn")
 
@@ -1034,6 +1035,83 @@ func _test_m15_board_profiling_map_notebook_and_dossier() -> void:
 	# 6. Real Case File Dossier Export (HTML + Markdown)
 	var exp := DossierExporter.export_case_dossier(st, cd, "go_public")
 	_assert(bool(exp.get("ok", false)) and FileAccess.file_exists(str(exp.get("html_path", ""))) and FileAccess.file_exists(str(exp.get("md_path", ""))), "DossierExporter writes shareable HTML and Markdown closure reports to user://exports/")
+
+
+func _test_m16_case00_case03_and_metaboard() -> void:
+	print("\n[18] M16 Case 00 Training, Case 03 Karasu Relay Tower, Bureau Decisions, Meta-Board True Ending & Free Roam")
+	var gs := root.get_node_or_null("GameSession")
+	var sm := root.get_node_or_null("SaveManager")
+	_assert(gs != null and sm != null, "GameSession and SaveManager ready for M16")
+	if gs == null or sm == null:
+		return
+
+	# 1. Case 00 Bureau Training (3-min onboarding)
+	var tut_data := CaseData.load_from_file("res://data/cases/case_00_tutorial.json")
+	_assert(tut_data.is_valid() and tut_data.clues.size() == 5, "Case 00 Bureau Training JSON validates cleanly (5 onboarding clues)")
+	_assert(gs.start_case_by_id("case_00_tutorial"), "GameSession switches to case_00_tutorial")
+	var tut_game := (load("res://scenes/game/case_4b_main.tscn") as PackedScene).instantiate() as Case4BMain
+	root.add_child(tut_game)
+	await process_frame
+	_assert(tut_game.apartment is BureauTraining, "Case4BMain dynamically instantiates BureauTraining 3D scene")
+	var tut_world := tut_game.apartment as BureauTraining
+	_assert(tut_world.reflection_probes.size() == 2 and tut_world.asset_slots.size() >= 8, "BureauTraining mounts 2 ReflectionProbes & verified Poly Haven AssetSlots")
+	root.remove_child(tut_game)
+	tut_game.free()
+
+	# 2. Case 03 Karasu Relay Tower Finale
+	var k3_data := CaseData.load_from_file("res://data/cases/case_03_relay.json")
+	_assert(k3_data.is_valid() and k3_data.rooms.size() == 5 and k3_data.clues.size() == 10 and k3_data.get_total_bonus_badges() == 6, "Case 03 Karasu Relay Tower JSON validates cleanly (5 rooms, 10 clues, 6 badges)")
+	_assert(gs.start_case_by_id("case_03_relay"), "GameSession switches to case_03_relay")
+	var k3_game := (load("res://scenes/game/case_4b_main.tscn") as PackedScene).instantiate() as Case4BMain
+	root.add_child(k3_game)
+	await process_frame
+	_assert(k3_game.apartment is KarasuRelay, "Case4BMain dynamically instantiates KarasuRelay 3D scene")
+	var k3_world := k3_game.apartment as KarasuRelay
+	_assert(k3_world.reflection_probes.size() == 5 and k3_world.decals.size() == 4 and k3_world.asset_slots.size() >= 30, "KarasuRelay mounts 5 ReflectionProbes, 4 AmbientCG decals & 30+ industrial AssetSlots")
+	_assert(k3_world.get_ambient_temperature_c(Vector3(3.8, 0.25, -5.0)) < 0.0, "KarasuRelay Transmitter Deck has sub-zero cold core beside KS-78 copper resonator")
+
+	# Full Case 03 S-Rank completion
+	for c in k3_data.clues:
+		var cid := str(c["id"])
+		gs.dispatch({"type": "discover_clue", "clue_id": cid})
+		for b in c.get("bonus_badges", []):
+			gs.dispatch({"type": "discover_clue", "clue_id": cid, "badge": str(b)})
+	k3_game.player.capture_photo("clue_k3_mirror_cctv")
+	gs.dispatch({"type": "set_answer", "question_id": "q1_k3_origin", "option": "carrier_loop_1978", "evidence": ["clue_k3_relay_tape", "clue_k3_projector_reel"]})
+	gs.dispatch({"type": "set_answer", "question_id": "q2_k3_catalyst", "option": "copper_resonator_ks78", "evidence": ["clue_k3_copper_coil", "clue_k3_safe_manifest"]})
+	gs.dispatch({"type": "set_answer", "question_id": "q3_k3_coverup", "option": "director_nermin", "evidence": ["clue_k3_dispatch_order", "clue_k3_burned_badge"]})
+	var sub: Dictionary = gs.dispatch({"type": "submit_report"})
+	var eval: Dictionary = sub.get("result", {}) as Dictionary
+	_assert(bool(eval.get("accepted", false)) and str(eval.get("rank", "")) == "S", "Case 03 Karasu Relay Tower closes with S-Rank (100)")
+
+	# 3. End-of-Case Bureau Decisions & 3-Case Meta-Board True Ending
+	sm.record_case_rank("case_01_4b", "S")
+	sm.record_case_rank("case_02_karasu", "S")
+	sm.record_case_rank("case_03_relay", "S")
+	sm.record_case_decision("case_01_4b", "go_public")
+	sm.record_case_decision("case_02_karasu", "go_public")
+	sm.record_case_decision("case_03_relay", "seal_file")
+	_assert(sm.get_case_decision("case_01_4b") == "go_public", "Bureau Decision persisted for Case 01")
+	var end_res := MetaBoardOverlay.evaluate_campaign_ending(sm.load_profile())
+	_assert(bool(end_res.get("unlocked", false)) and str(end_res.get("ending_id", "")) == "true_ending_public", "3-Case Meta-Board unlocks True Ending Public Exposure (2 vs 1 decisions)")
+
+	var mb := MetaBoardOverlay.new()
+	root.add_child(mb)
+	await process_frame
+	mb.open_meta()
+	_assert(mb.is_open and not mb._epilogue_lbl.text.is_empty(), "MetaBoardOverlay renders True Ending Epilogue cleanly")
+	mb.close_meta()
+	root.remove_child(mb)
+	mb.free()
+
+	# 4. Free Roam / Photo Exploration Mode suppresses Surges
+	gs.free_roam = true
+	var fr: Dictionary = gs.dispatch({"type": "trigger_surge"})
+	_assert(bool(fr.get("suppressed_by_free_roam", false)) and not gs.case_state.surge_active, "Free Roam mode cleanly suppresses Surges for relaxed exploration")
+	gs.free_roam = false
+
+	root.remove_child(k3_game)
+	k3_game.free()
 
 
 
