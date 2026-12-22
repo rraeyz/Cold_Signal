@@ -447,7 +447,7 @@ func _test_m4_menus_and_evidence_board_ui() -> void:
 
 
 func _test_m5_full_case_playthrough_e2e() -> void:
-	print("\n[10] M5 Full End-to-End Case 4B Playthrough Simulation (0 SCRIPT ERROR)")
+	print("\n[10] M5 Full End-to-End Case 4B Playthrough Simulation")
 	var gs := root.get_node_or_null("GameSession")
 	var sm := root.get_node_or_null("SaveManager")
 	_assert(gs != null and sm != null, "GameSession and SaveManager ready")
