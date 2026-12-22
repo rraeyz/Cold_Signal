@@ -100,6 +100,12 @@ func _ready() -> void:
 	nb.closed.connect(_sync_input_lock)
 	set_meta("field_notebook", nb)
 
+	var cc := ClosedCaptionsOverlay.new()
+	cc.name = "ClosedCaptionsOverlay"
+	add_child(cc)
+	set_meta("closed_captions", cc)
+	set_meta("psych_director", PsychDirector.new())
+
 	_mount_optional_ui_screens()
 
 	# Wire player events -> FX, HUD, Inspect, Analog Radio Tuner.

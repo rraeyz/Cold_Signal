@@ -46,6 +46,7 @@ func _run_all() -> void:
 	await _test_m14_interactive_forensics_and_polaroid()
 	await _test_m15_board_profiling_map_notebook_and_dossier()
 	await _test_m16_case00_case03_and_metaboard()
+	await _test_m17_psych_captions_and_diagnostics()
 
 
 func _test_case_data_validation() -> void:
@@ -1112,6 +1113,44 @@ func _test_m16_case00_case03_and_metaboard() -> void:
 
 	root.remove_child(k3_game)
 	k3_game.free()
+
+
+func _test_m17_psych_captions_and_diagnostics() -> void:
+	print("\n[19] M17 PsychDirector 8 Micro-Events, Room Gaslighting, Directional Closed Captions & Diagnostics")
+	var pd := PsychDirector.new(40314)
+	_assert(PsychDirector.MICRO_EVENTS.size() == 8, "PsychDirector defines all 8 subtle psychological micro-events")
+	var first_entry := pd.record_room_entry("bathroom", 30.0)
+	_assert(bool(first_entry["changed"]) and str(first_entry["shift"]).is_empty(), "First visit at low tension triggers zero room gaslighting shifts")
+	pd.record_room_entry("hallway", 45.0)
+	var revisit_high := pd.record_room_entry("bathroom", 72.0)
+	_assert(not str(revisit_high["shift"]).is_empty(), "Revisit at high tension (>=60) triggers deterministic room memory shift (%s)" % str(revisit_high["shift"]))
+	var ev := pd.pick_micro_event(70.0, "bathroom")
+	_assert(PsychDirector.MICRO_EVENTS.has(ev), "PsychDirector picks context-aware micro-event (%s)" % ev)
+
+	# Directional Closed Captions
+	var cc := ClosedCaptionsOverlay.new()
+	root.add_child(cc)
+	await process_frame
+	cc.apply_settings({"closed_captions": true, "large_subtitles": true})
+	cc.push_caption("Distant Whisper", "←")
+	_assert(cc._entries.size() == 1 and cc.font_size_px == 19, "ClosedCaptionsOverlay displays directional sound caption with large subtitle mode")
+	root.remove_child(cc)
+	cc.free()
+
+	# DiagnosticsOverlay & ErrorReportManager
+	ErrorReportManager.log_event("m17_test", "Diagnostics verification check")
+	var diag_res := ErrorReportManager.write_diagnostic_report({"suite": "m17"})
+	_assert(bool(diag_res.get("ok", false)) and FileAccess.file_exists(str(diag_res.get("path", ""))), "ErrorReportManager writes user://logs/cold_signal_diag.txt cleanly")
+
+	var dob := DiagnosticsOverlay.new()
+	root.add_child(dob)
+	await process_frame
+	dob.open_diagnostics()
+	var audit := dob.collect_asset_audit()
+	_assert(int(audit.get("models_total", 0)) == 62 and int(audit.get("bus_count", 0)) >= 6, "DiagnosticsOverlay audits all 62 models & 6 audio buses cleanly")
+	dob.close_diagnostics()
+	root.remove_child(dob)
+	dob.free()
 
 
 

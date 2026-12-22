@@ -52,10 +52,10 @@
 - [x] **16.5** Add Free Roam / Photo Exploration Mode + Karasu District Operation Map selector in Main Menu.
 
 ## M17 — Psychological Micro-Events, Room Gaslighting, Surface Audio & Diagnostics
-- [ ] **17.1** Expand `TensionDirector` & `TensionFX` with Room-Familiarity Tracking and 8 Psychological Micro-Events (`clock_chime_0314`, `mirror_breath`, `emf_ghost_spike`, `bulb_burnout`, `radio_bleed`, `picture_tilt`, `door_ajar_drift`, `shadow_flash_hint`).
-- [ ] **17.2** Implement Deterministic Room Memory / Subtle Gaslighting on room revisit (tilted frame, shifted chair, brief `03:15->03:14` clock twitch, half-open drawer).
-- [ ] **17.3** Build Surface-Aware Footsteps (`carpet`/`wood`/`tile`/`concrete`/`metal`) + `AmbienceDirector` + Directional Closed Captions / Sound Radar overlay.
-- [ ] **17.4** Build In-Game Asset/Audio Status & Bus Test Screen + `ErrorReportManager` (`user://logs/cold_signal_diag.txt`).
+- [x] **17.1** Expand `TensionDirector` & `TensionFX` with Room-Familiarity Tracking and 8 Psychological Micro-Events (`clock_chime_0314`, `mirror_breath`, `emf_ghost_spike`, `bulb_burnout`, `radio_bleed`, `picture_tilt`, `door_ajar_drift`, `shadow_flash_hint`).
+- [x] **17.2** Implement Deterministic Room Memory / Subtle Gaslighting on room revisit (tilted frame, shifted chair, brief `03:15->03:14` clock twitch, half-open drawer).
+- [x] **17.3** Build Surface-Aware Footsteps (`carpet`/`wood`/`tile`/`concrete`/`metal`) + `AmbienceDirector` + Directional Closed Captions / Sound Radar overlay.
+- [x] **17.4** Build In-Game Asset/Audio Status & Bus Test Screen + `ErrorReportManager` (`user://logs/cold_signal_diag.txt`).
 
 ## M18 — 4-Player Zero-Cost Listen-Server Co-op (`ENetMultiplayerPeer`), LAN Discovery & 4 Roles
 - [ ] **18.1** Build `scripts/core/coop_network.gd` (Autoload `CoopNet`): 1 Host + up to 3 Clients (**4 Players Max**, zero server cost), Host-Authoritative `CaseState` RPC replication, SHA-256 verification, Late-Join & Reconnect full snapshot sync.

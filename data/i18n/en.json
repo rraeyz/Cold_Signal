@@ -407,5 +407,12 @@
   "meta.title": "KARASU 1978 — 3-CASE META-BOARD & TRUE ENDING",
   "meta.locked": "Complete all 3 campaign cases (Apartment 4B, Karasu Ward 4, Karasu Relay Tower) to unlock the True Ending ({n}/3 solved).",
   "meta.ending_public": "[b]TRUE ENDING — 104.7 MHz PUBLIC EXPOSURE[/b]\nYou refused to bury the files. Every dossier, PNG photograph, and 1978 tape went public. Director Arslan was indicted, the Relay Tower resonator was dismantled under daylight, and the clocks in Karasu finally ticked past 03:15.",
-  "meta.ending_sealed": "[b]TRUE ENDING — BUREAU BLACK-VAULT CONTAINMENT[/b]\nYou sealed the Karasu files under Bureau clearance. The public sleeps peacefully, the KS-78 resonator rests inside a lead-lined vault, and only you know why the radio still hums softly at 03:14."
+  "meta.ending_sealed": "[b]TRUE ENDING — BUREAU BLACK-VAULT CONTAINMENT[/b]\nYou sealed the Karasu files under Bureau clearance. The public sleeps peacefully, the KS-78 resonator rests inside a lead-lined vault, and only you know why the radio still hums softly at 03:14.",
+  "diag.title": "SYSTEM, CC0 ASSET & AUDIO BUS DIAGNOSTICS",
+  "diag.export_btn": "Write Diagnostic Log (user://logs/)",
+  "caption.wood_creak": "Floorboard creak nearby",
+  "caption.radio_static": "104.7 MHz radio static burst",
+  "caption.bath_whisper": "Distant whisper from tiled room",
+  "caption.door_slam": "Heavy door slammed shut",
+  "caption.tv_static": "CRT television static burst"
 }

@@ -407,5 +407,12 @@
   "meta.title": "KARASU 1978 — 3 VAKALIK META-PANO VE GERÇEK FİNAL",
   "meta.locked": "Gerçek Finali açmak için 3 hikâye vakasını da çöz (Daire 4B, Karasu Koğuş 4, Karasu Röle Kulesi — {n}/3).",
   "meta.ending_public": "[b]GERÇEK FİNAL — 104.7 MHz KAMUOYU İFŞASI[/b]\nDosyaları gömmeyi reddettin. Tüm adli raporlar, PNG fotoğraflar ve 1978 bantları halka açıldı. Direktör Arslan yargılandı, Röle Kulesindeki rezonatör gün ışığında söküldü ve Karasu'daki saatler sonunda 03:15'i gördü.",
-  "meta.ending_sealed": "[b]GERÇEK FİNAL — BÜRO KARA-MAHZEN MÜHÜRLEMESİ[/b]\nKarasu dosyalarını Büro yetkisiyle mühürledin. Halk huzurla uyuyor, KS-78 rezonatörü kurşun kaplı mahzende yatıyor — ama saat 03:14'te telsizin neden hâlâ usulca uğuldadığını sadece sen biliyorsun."
+  "meta.ending_sealed": "[b]GERÇEK FİNAL — BÜRO KARA-MAHZEN MÜHÜRLEMESİ[/b]\nKarasu dosyalarını Büro yetkisiyle mühürledin. Halk huzurla uyuyor, KS-78 rezonatörü kurşun kaplı mahzende yatıyor — ama saat 03:14'te telsizin neden hâlâ usulca uğuldadığını sadece sen biliyorsun.",
+  "diag.title": "SİSTEM, CC0 ASSET VE SES VERİ YOLU TEŞHİSİ",
+  "diag.export_btn": "Teşhis Günlüğünü Kaydet (user://logs/)",
+  "caption.wood_creak": "Yakında ahşap döşeme gıcırtısı",
+  "caption.radio_static": "104.7 MHz radyo parazit patlaması",
+  "caption.bath_whisper": "Fayanslı odadan uzak fısıltı",
+  "caption.door_slam": "Ağır bir kapı hızla kapandı",
+  "caption.tv_static": "CRT televizyon statik patlaması"
 }
