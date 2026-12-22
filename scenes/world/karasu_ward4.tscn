@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/karasu_ward4.gd" id="1_k2"]
+
+[node name="KarasuWard4" type="Node3D"]
+script = ExtResource("1_k2")

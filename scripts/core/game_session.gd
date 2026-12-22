@@ -20,12 +20,15 @@ signal toast_requested(message: String, is_alert: bool)
 
 var case_data: CaseData = null
 var case_state: CaseState = null
+var active_case_id: String = "case_01_4b"
+var cases_catalog: Array = []
 var settings: Dictionary = {}
 var audio_manifest: Dictionary = {}
 var _audio_entries_by_id: Dictionary = {}
 
 
 func _ready() -> void:
+	_load_cases_catalog()
 	_load_audio_manifest()
 	if has_node("/root/SaveManager"):
 		settings = get_node("/root/SaveManager").load_settings()
@@ -40,6 +43,39 @@ func _ready() -> void:
 			"mouse_sensitivity": 0.0024,
 			"fov": 75.0,
 		}
+
+
+func _load_cases_catalog() -> void:
+	var path := "res://data/cases/cases_index.json"
+	if not FileAccess.file_exists(path):
+		cases_catalog = [{"id": "case_01_4b", "data_path": CaseData.DEFAULT_CASE_PATH, "world_scene": "res://scenes/world/apartment_4b.tscn"}]
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) == TYPE_DICTIONARY:
+		cases_catalog = (parsed as Dictionary).get("cases", []) as Array
+
+
+func get_case_entry(cid: String) -> Dictionary:
+	for entry in cases_catalog:
+		if str(entry.get("id", "")) == cid:
+			return entry as Dictionary
+	return {"id": "case_01_4b", "data_path": CaseData.DEFAULT_CASE_PATH, "world_scene": "res://scenes/world/apartment_4b.tscn"}
+
+
+func get_active_world_scene_path() -> String:
+	return str(get_case_entry(active_case_id).get("world_scene", "res://scenes/world/apartment_4b.tscn"))
+
+
+func start_case_by_id(cid: String) -> bool:
+	var entry := get_case_entry(cid)
+	active_case_id = str(entry.get("id", "case_01_4b"))
+	return start_new_case(str(entry.get("data_path", CaseData.DEFAULT_CASE_PATH)))
+
+
+func continue_case_by_id(cid: String) -> bool:
+	var entry := get_case_entry(cid)
+	active_case_id = str(entry.get("id", "case_01_4b"))
+	return continue_saved_case(str(entry.get("data_path", CaseData.DEFAULT_CASE_PATH)))
 
 
 func _load_audio_manifest() -> void:
@@ -59,6 +95,7 @@ func start_new_case(case_path: String = CaseData.DEFAULT_CASE_PATH) -> bool:
 	case_data = CaseData.load_from_file(case_path)
 	if not case_data.is_valid():
 		return false
+	active_case_id = case_data.case_id
 	case_state = CaseState.new(case_data)
 	state_changed.emit("new_case", {"ok": true})
 	return true
@@ -68,8 +105,11 @@ func continue_saved_case(case_path: String = CaseData.DEFAULT_CASE_PATH) -> bool
 	case_data = CaseData.load_from_file(case_path)
 	if not case_data.is_valid():
 		return false
+	active_case_id = case_data.case_id
 	if has_node("/root/SaveManager"):
-		var loaded: CaseState = get_node("/root/SaveManager").load_state(case_data)
+		var sm := get_node("/root/SaveManager")
+		var save_path: String = str(sm.get_save_path_for_case(active_case_id))
+		var loaded: CaseState = sm.load_state(case_data, save_path)
 		if loaded != null:
 			case_state = loaded
 			state_changed.emit("load_case", {"ok": true})
@@ -81,13 +121,15 @@ func continue_saved_case(case_path: String = CaseData.DEFAULT_CASE_PATH) -> bool
 
 func ensure_active_case() -> void:
 	if case_data == null or case_state == null:
-		start_new_case()
+		start_case_by_id(active_case_id)
 
 
 func save_current_case() -> bool:
 	if case_state == null or not has_node("/root/SaveManager"):
 		return false
-	return get_node("/root/SaveManager").save_state(case_state)
+	var sm := get_node("/root/SaveManager")
+	var save_path: String = str(sm.get_save_path_for_case(active_case_id))
+	return bool(sm.save_state(case_state, save_path))
 
 
 func dispatch(action: Dictionary) -> Dictionary:
@@ -125,7 +167,10 @@ func dispatch(action: Dictionary) -> Dictionary:
 		"set_drawer_open":
 			drawer_changed.emit(str(res.get("drawer_id", "")), bool(res.get("open", false)))
 		"submit_report":
-			report_evaluated.emit(res.get("result", {}) as Dictionary)
+			var eval_res: Dictionary = res.get("result", {}) as Dictionary
+			if bool(eval_res.get("accepted", false)) and has_node("/root/SaveManager"):
+				get_node("/root/SaveManager").record_case_rank(active_case_id, str(eval_res.get("rank", "B")))
+			report_evaluated.emit(eval_res)
 		"trigger_surge":
 			if prev_power != case_state.power_on:
 				power_changed.emit(case_state.power_on)

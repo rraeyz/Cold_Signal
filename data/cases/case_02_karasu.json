@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "case_id": "case_02_karasu",
+  "title_key": "case.k2.title",
+  "subtitle_key": "case.k2.subtitle",
+  "summary_key": "case.k2.summary",
+  "incident_time": "03:14",
+  "incident_date": "14 Nov 1978",
+  "missing_person": "Ward 4 Night Shift",
+  "rooms": [
+    {
+      "id": "intake_corridor",
+      "name_key": "room.k2.intake",
+      "size_m": [3.0, 3.1, 4.5],
+      "reverb_bus": "Room_Dry"
+    },
+    {
+      "id": "observation_ward",
+      "name_key": "room.k2.observation",
+      "size_m": [4.5, 3.1, 4.5],
+      "reverb_bus": "Room_Dry"
+    },
+    {
+      "id": "physician_office",
+      "name_key": "room.k2.office",
+      "size_m": [4.5, 3.1, 4.0],
+      "reverb_bus": "Room_Dry"
+    },
+    {
+      "id": "archive_storage",
+      "name_key": "room.k2.archive",
+      "size_m": [4.0, 3.1, 4.0],
+      "reverb_bus": "Room_Dry"
+    },
+    {
+      "id": "hydrotherapy",
+      "name_key": "room.k2.hydrotherapy",
+      "size_m": [2.5, 3.1, 3.2],
+      "reverb_bus": "Room_Bath"
+    }
+  ],
+  "suspects": [
+    {
+      "id": "orhan_alkan",
+      "name": "Dr. Orhan Alkan",
+      "role_key": "suspect.orhan.role",
+      "statement_key": "suspect.orhan.statement",
+      "alibi_key": "suspect.orhan.alibi"
+    },
+    {
+      "id": "hakan_demir",
+      "name": "Hakan Demir",
+      "role_key": "suspect.hakan.role",
+      "statement_key": "suspect.hakan.statement",
+      "alibi_key": "suspect.hakan.alibi"
+    }
+  ],
+  "clues": [
+    {
+      "id": "clue_k2_evac_order",
+      "room": "intake_corridor",
+      "title_key": "clue.k2.evac_order.title",
+      "summary_key": "clue.k2.evac_order.summary",
+      "detail_key": "clue.k2.evac_order.detail",
+      "method": "read",
+      "bonus_badges": [],
+      "emf_level": 1,
+      "photo_target": false,
+      "inspect_model": "",
+      "board_default_pos": [50, 50]
+    },
+    {
+      "id": "clue_k2_quarantine_line",
+      "room": "intake_corridor",
+      "title_key": "clue.k2.quarantine_line.title",
+      "summary_key": "clue.k2.quarantine_line.summary",
+      "detail_key": "clue.k2.quarantine_line.detail",
+      "method": "uv_or_inspect",
+      "bonus_badges": ["uv"],
+      "emf_level": 2,
+      "photo_target": false,
+      "inspect_model": "",
+      "board_default_pos": [290, 50]
+    },
+    {
+      "id": "clue_k2_melted_clock",
+      "room": "observation_ward",
+      "title_key": "clue.k2.melted_clock.title",
+      "summary_key": "clue.k2.melted_clock.summary",
+      "detail_key": "clue.k2.melted_clock.detail",
+      "method": "inspect",
+      "bonus_badges": [],
+      "emf_level": 2,
+      "photo_target": false,
+      "inspect_model": "alarm_clock_01",
+      "board_default_pos": [530, 50]
+    },
+    {
+      "id": "clue_k2_obs_mirror",
+      "room": "observation_ward",
+      "title_key": "clue.k2.obs_mirror.title",
+      "summary_key": "clue.k2.obs_mirror.summary",
+      "detail_key": "clue.k2.obs_mirror.detail",
+      "method": "uv_or_photo",
+      "bonus_badges": ["uv", "photo"],
+      "emf_level": 3,
+      "photo_target": true,
+      "inspect_model": "ornate_mirror_01",
+      "board_default_pos": [770, 50]
+    },
+    {
+      "id": "clue_k2_doctor_notes",
+      "room": "physician_office",
+      "title_key": "clue.k2.doctor_notes.title",
+      "summary_key": "clue.k2.doctor_notes.summary",
+      "detail_key": "clue.k2.doctor_notes.detail",
+      "method": "inspect_3d",
+      "bonus_badges": [],
+      "emf_level": 2,
+      "photo_target": false,
+      "inspect_model": "binder_notebook",
+      "board_default_pos": [50, 235]
+    },
+    {
+      "id": "clue_k2_ward_broadcast",
+      "room": "physician_office",
+      "title_key": "clue.k2.ward_broadcast.title",
+      "summary_key": "clue.k2.ward_broadcast.summary",
+      "detail_key": "clue.k2.ward_broadcast.detail",
+      "method": "play_audio",
+      "bonus_badges": [],
+      "emf_level": 3,
+      "photo_target": false,
+      "inspect_model": "vintage_radio_transceiver",
+      "board_default_pos": [290, 235],
+      "transcript_lines": [
+        { "t": 0.0, "text_key": "radio.k2.line_1" },
+        { "t": 2.4, "text_key": "radio.k2.line_2" },
+        { "t": 5.2, "text_key": "radio.k2.line_3" },
+        { "t": 7.6, "text_key": "radio.k2.line_4" }
+      ]
+    },
+    {
+      "id": "clue_k2_inventory_ledger",
+      "room": "physician_office",
+      "title_key": "clue.k2.inventory_ledger.title",
+      "summary_key": "clue.k2.inventory_ledger.summary",
+      "detail_key": "clue.k2.inventory_ledger.detail",
+      "method": "drawer_read",
+      "bonus_badges": [],
+      "emf_level": 1,
+      "photo_target": false,
+      "inspect_model": "",
+      "board_default_pos": [530, 235]
+    },
+    {
+      "id": "clue_k2_fire_report",
+      "room": "archive_storage",
+      "title_key": "clue.k2.fire_report.title",
+      "summary_key": "clue.k2.fire_report.summary",
+      "detail_key": "clue.k2.fire_report.detail",
+      "method": "read",
+      "bonus_badges": [],
+      "emf_level": 1,
+      "photo_target": false,
+      "inspect_model": "",
+      "board_default_pos": [770, 235]
+    },
+    {
+      "id": "clue_k2_salvage_manifest",
+      "room": "archive_storage",
+      "title_key": "clue.k2.salvage_manifest.title",
+      "summary_key": "clue.k2.salvage_manifest.summary",
+      "detail_key": "clue.k2.salvage_manifest.detail",
+      "method": "read",
+      "bonus_badges": [],
+      "emf_level": 1,
+      "photo_target": false,
+      "inspect_model": "",
+      "board_default_pos": [180, 415]
+    },
+    {
+      "id": "clue_k2_ritual_altar",
+      "room": "hydrotherapy",
+      "title_key": "clue.k2.ritual_altar.title",
+      "summary_key": "clue.k2.ritual_altar.summary",
+      "detail_key": "clue.k2.ritual_altar.detail",
+      "method": "inspect_emf_photo",
+      "bonus_badges": ["emf", "uv", "photo"],
+      "emf_level": 5,
+      "photo_target": true,
+      "inspect_model": "brass_candleholders",
+      "board_default_pos": [480, 415]
+    }
+  ],
+  "final_questions": [
+    {
+      "id": "q_k2_fire_cause",
+      "prompt_key": "report.k2.q1.prompt",
+      "options": [
+        { "id": "boiler_accident", "label_key": "report.k2.q1.opt_boiler" },
+        { "id": "resonance_breach", "label_key": "report.k2.q1.opt_resonance" },
+        { "id": "patient_arson", "label_key": "report.k2.q1.opt_arson" }
+      ],
+      "correct_option": "resonance_breach",
+      "supporting_clues": ["clue_k2_doctor_notes", "clue_k2_ward_broadcast", "clue_k2_melted_clock"],
+      "min_supporting": 2,
+      "contradiction_hint_key": "report.k2.q1.hint"
+    },
+    {
+      "id": "q_k2_anchor_room",
+      "prompt_key": "report.k2.q2.prompt",
+      "options": [
+        { "id": "archive_vault", "label_key": "report.k2.q2.opt_archive" },
+        { "id": "hydro_alcove", "label_key": "report.k2.q2.opt_hydro" },
+        { "id": "intake_gate", "label_key": "report.k2.q2.opt_intake" }
+      ],
+      "correct_option": "hydro_alcove",
+      "supporting_clues": ["clue_k2_ritual_altar", "clue_k2_obs_mirror", "clue_k2_quarantine_line"],
+      "min_supporting": 2,
+      "contradiction_hint_key": "report.k2.q2.hint"
+    },
+    {
+      "id": "q_k2_smuggler",
+      "prompt_key": "report.k2.q3.prompt",
+      "options": [
+        { "id": "dr_orhan", "label_key": "report.k2.q3.opt_orhan" },
+        { "id": "broker_hakan", "label_key": "report.k2.q3.opt_hakan" },
+        { "id": "municipal_crew", "label_key": "report.k2.q3.opt_crew" }
+      ],
+      "correct_option": "broker_hakan",
+      "supporting_clues": ["clue_k2_salvage_manifest", "clue_k2_inventory_ledger", "clue_k2_fire_report"],
+      "min_supporting": 2,
+      "contradiction_hint_key": "report.k2.q3.hint"
+    }
+  ],
+  "tension_config": {
+    "tier_1_threshold": 22.0,
+    "tier_2_threshold": 52.0,
+    "surge_threshold": 78.0,
+    "darkness_rate_per_sec": 1.45,
+    "lit_rate_per_sec": 0.50,
+    "board_open_multiplier": 0.2,
+    "clue_discovery_bump": 7.0,
+    "surge_duration_sec": 6.0,
+    "surge_still_dark_goal_sec": 4.0,
+    "surge_lit_run_fail_sec": 3.5,
+    "peak_fade_sec": 3.0,
+    "relax_min_sec": 20.0,
+    "relax_max_sec": 32.0,
+    "survived_tension": 45.0,
+    "blackout_tension": 35.0
+  }
+}

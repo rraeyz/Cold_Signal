@@ -85,7 +85,8 @@ func _build_ui() -> void:
 	_again_btn.custom_minimum_size = Vector2(200, 42)
 	_again_btn.pressed.connect(func() -> void:
 		if has_node("/root/GameSession"):
-			get_node("/root/GameSession").start_new_case()
+			var gs := get_node("/root/GameSession")
+			gs.start_case_by_id(str(gs.active_case_id))
 		get_tree().change_scene_to_file("res://scenes/game/case_4b_main.tscn")
 	)
 	btn_row.add_child(_again_btn)
@@ -102,11 +103,15 @@ func show_result(result: Dictionary) -> void:
 	_last_result = result
 	visible = true
 	var i18n := get_node_or_null("/root/I18n")
+	var gs := get_node_or_null("/root/GameSession")
 	if i18n == null:
 		return
 
 	var rank := str(result.get("rank", "B"))
-	_title_lbl.text = i18n.t("closure.title")
+	if gs != null and gs.case_data != null and not gs.case_data.title_key.is_empty():
+		_title_lbl.text = i18n.t(gs.case_data.title_key)
+	else:
+		_title_lbl.text = i18n.t("closure.title")
 	_rank_lbl.text = i18n.t("closure.rank", {"rank": rank})
 	match rank:
 		"S":

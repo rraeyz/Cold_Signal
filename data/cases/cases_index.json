@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "case_01_4b",
+      "data_path": "res://data/cases/case_01_4b.json",
+      "world_scene": "res://scenes/world/apartment_4b.tscn",
+      "menu_btn_key": "menu.case_01_btn",
+      "title_key": "case.4b.title",
+      "subtitle_key": "case.4b.subtitle"
+    },
+    {
+      "id": "case_02_karasu",
+      "data_path": "res://data/cases/case_02_karasu.json",
+      "world_scene": "res://scenes/world/karasu_ward4.tscn",
+      "menu_btn_key": "menu.case_02_btn",
+      "title_key": "case.k2.title",
+      "subtitle_key": "case.k2.subtitle"
+    }
+  ]
+}

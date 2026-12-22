@@ -6,7 +6,44 @@ extends Node
 
 const DEFAULT_SAVE_PATH := "user://save_case_4b.json"
 const DEFAULT_SETTINGS_PATH := "user://settings.json"
+const DEFAULT_PROFILE_PATH := "user://bureau_profile.json"
 const PHOTOS_DIR := "user://photos"
+
+
+func get_save_path_for_case(case_id: String) -> String:
+	if case_id.is_empty() or case_id == "case_01_4b":
+		return DEFAULT_SAVE_PATH
+	return "user://save_%s.json" % case_id
+
+
+func load_profile(path: String = DEFAULT_PROFILE_PATH) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {"ranks": {}}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) == TYPE_DICTIONARY:
+		var d := parsed as Dictionary
+		if not d.has("ranks"):
+			d["ranks"] = {}
+		return d
+	return {"ranks": {}}
+
+
+func record_case_rank(case_id: String, rank: String, path: String = DEFAULT_PROFILE_PATH) -> bool:
+	if case_id.is_empty() or rank.is_empty():
+		return false
+	var profile := load_profile(path)
+	var ranks: Dictionary = profile.get("ranks", {}) as Dictionary
+	var order := {"": 0, "B": 1, "A": 2, "S": 3}
+	var prev := str(ranks.get(case_id, ""))
+	if int(order.get(rank, 0)) >= int(order.get(prev, 0)):
+		ranks[case_id] = rank
+	profile["ranks"] = ranks
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(profile, "  "))
+	f.close()
+	return true
 
 
 func has_save(path: String = DEFAULT_SAVE_PATH) -> bool:

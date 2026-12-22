@@ -39,6 +39,7 @@ func _run_all() -> void:
 	await _test_m4_menus_and_evidence_board_ui()
 	await _test_m5_full_case_playthrough_e2e()
 	await _test_m7_radio_tuner_notes_and_lightbox()
+	await _test_m9_case_02_karasu_full_e2e()
 
 
 func _test_case_data_validation() -> void:
@@ -606,6 +607,88 @@ func _test_m7_radio_tuner_notes_and_lightbox() -> void:
 		DirAccess.remove_absolute(ph_abs)
 	root.remove_child(game)
 	game.free()
+
+
+func _test_m9_case_02_karasu_full_e2e() -> void:
+	print("\n[12] M9 Bonus Case 02 (Karasu Ward 4 - 1978 Echo) Full E2E Playthrough & Multi-Case Select")
+	var gs := root.get_node_or_null("GameSession")
+	var sm := root.get_node_or_null("SaveManager")
+	_assert(gs.cases_catalog.size() == 2, "cases_index.json registers both Case 01 and Case 02")
+	_assert(gs.start_case_by_id("case_02_karasu"), "Case 02 Karasu Ward 4 loads and validates cleanly")
+	_assert(gs.get_active_world_scene_path() == "res://scenes/world/karasu_ward4.tscn", "Active world switches to karasu_ward4.tscn")
+
+	var packed := load("res://scenes/game/case_4b_main.tscn") as PackedScene
+	var game := packed.instantiate() as Case4BMain
+	root.add_child(game)
+	await process_frame
+
+	var ward := game.apartment as KarasuWard4
+	_assert(ward != null, "Case4BMain dynamically instantiated KarasuWard4 world")
+	_assert(ward.reflection_probes.size() == 5, "Karasu Ward 4 has 5 box-projected ReflectionProbes")
+	_assert(ward.decals.size() >= 5, "Karasu Ward 4 has AmbientCG leaking decals (%d)" % ward.decals.size())
+	_assert(ward.asset_slots.size() >= 30, "Karasu Ward 4 populated via AssetSlot (%d slots)" % ward.asset_slots.size())
+	_assert(ward.get_shadow_casting_world_light_count() <= 3, "Karasu Ward 4 shadow light budget <= 3")
+
+	# Audio Occlusion on Hydrotherapy door (closed -> Occluded, open -> Room_Bath).
+	await physics_frame
+	await physics_frame
+	var drip := ward.occluded_players["sfx_bath_drip"] as OccludedAudioPlayer3D
+	var occ_closed := drip.check_occlusion_against(Vector3(0.0, 1.15, -0.8))
+	_assert(occ_closed and drip.bus == &"Occluded", "Case 02: Hydrotherapy drip occluded behind closed door_hydro")
+	(ward.interactables["door_hydro"] as Interactable).set_open_visual(true, true)
+	await physics_frame
+	await physics_frame
+	var occ_open := drip.check_occlusion_against(Vector3(0.0, 1.15, -0.8))
+	_assert(not occ_open and drip.bus == &"Room_Bath", "Case 02: Hydrotherapy drip clears to Room_Bath when door_hydro opens")
+
+	# Drawer gating & cold-spot thermometer at Hydrotherapy alcove.
+	var ledger_inter := ward.interactables["clue_k2_inventory_ledger"] as Interactable
+	_assert(ledger_inter.collision_layer == 0, "Case 02: clue_k2_inventory_ledger gated while drawer_desk closed")
+	(ward.interactables["drawer_desk"] as Interactable).interact()
+	_assert(ledger_inter.collision_layer == 2, "Case 02: clue_k2_inventory_ledger unlocked when drawer_desk opens")
+	_assert(ward.get_ambient_temperature_c(Vector3(-3.35, 0.85, -0.65)) < 0.0, "Case 02: Sub-zero cold spot (<0C) at Hydrotherapy scorch alcove")
+
+	# Discover all 10 clues + all 6 bonus badges + 2 real PNG anomaly photos.
+	(ward.interactables["breaker_main"] as Interactable).interact()
+	(ward.interactables["clue_k2_evac_order"] as Interactable).interact()
+	(ward.interactables["clue_k2_quarantine_line"] as Interactable).interact({"uv_active": true})
+	(ward.interactables["clue_k2_melted_clock"] as Interactable).interact()
+	(ward.interactables["clue_k2_obs_mirror"] as Interactable).interact({"uv_active": true})
+	(ward.interactables["clue_k2_doctor_notes"] as Interactable).interact()
+	(ward.interactables["clue_k2_ward_broadcast"] as Interactable).interact()
+	(ward.interactables["clue_k2_inventory_ledger"] as Interactable).interact()
+	(ward.interactables["clue_k2_fire_report"] as Interactable).interact()
+	(ward.interactables["clue_k2_salvage_manifest"] as Interactable).interact()
+	(ward.interactables["clue_k2_ritual_altar"] as Interactable).interact({"emf_active": true})
+	(ward.interactables["clue_k2_ritual_altar"] as Interactable).interact({"uv_active": true})
+
+	var ph1 := game.player.capture_photo("clue_k2_obs_mirror")
+	var ph2 := game.player.capture_photo("clue_k2_ritual_altar")
+	var p1_abs := ProjectSettings.globalize_path(str((ph1.get("photo", {}) as Dictionary).get("path", "")))
+	var p2_abs := ProjectSettings.globalize_path(str((ph2.get("photo", {}) as Dictionary).get("path", "")))
+	_assert(gs.case_state.get_discovered_clue_count() == 10 and gs.case_state.get_total_badges_earned() == 6, "Case 02: All 10/10 clues + 6/6 bonus badges earned")
+
+	# Submit valid S-Rank report for Case 02 and check Bureau Profile persistence.
+	gs.dispatch({"type": "set_answer", "question_id": "q_k2_fire_cause", "option": "resonance_breach", "evidence": ["clue_k2_doctor_notes", "clue_k2_ward_broadcast", "clue_k2_melted_clock"]})
+	gs.dispatch({"type": "set_answer", "question_id": "q_k2_anchor_room", "option": "hydro_alcove", "evidence": ["clue_k2_ritual_altar", "clue_k2_obs_mirror", "clue_k2_quarantine_line"]})
+	gs.dispatch({"type": "set_answer", "question_id": "q_k2_smuggler", "option": "broker_hakan", "evidence": ["clue_k2_salvage_manifest", "clue_k2_inventory_ledger", "clue_k2_fire_report"]})
+	var res: Dictionary = gs.dispatch({"type": "submit_report"})["result"] as Dictionary
+	_assert(bool(res["accepted"]) and str(res["rank"]) == "S" and int(res["score"]) == 100, "Case 02: Final Report accepted with S-Rank (100)")
+	var profile: Dictionary = sm.load_profile()
+	_assert(str((profile.get("ranks", {}) as Dictionary).get("case_02_karasu", "")) == "S", "Bureau Profile persisted S-Rank for case_02_karasu")
+
+	# Switch back to default case_01_4b and clean up temp files.
+	gs.start_case_by_id("case_01_4b")
+	for p_abs in [p1_abs, p2_abs]:
+		if FileAccess.file_exists(p_abs):
+			DirAccess.remove_absolute(p_abs)
+	var prof_abs := ProjectSettings.globalize_path(SaveManagerService.DEFAULT_PROFILE_PATH)
+	if FileAccess.file_exists(prof_abs):
+		DirAccess.remove_absolute(prof_abs)
+
+	root.remove_child(game)
+	game.free()
+
 
 
 

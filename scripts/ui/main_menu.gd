@@ -1,12 +1,18 @@
 class_name MainMenu
 extends Control
 
-## Cold Signal Main Menu (New Case / Continue / Language EN-TR / Settings / Controls / Quit).
-## 100% localized via I18n with live language switching.
+## Cold Signal Main Menu with Multi-Case Bureau File Select (Case 01: Apartment 4B &
+## Case 02: Karasu Ward 4), Best Rank Badges, Per-Case Continue, EN/TR Toggle, Settings, Controls, Quit.
+
+var _selected_case_id: String = "case_01_4b"
 
 var _title_lbl: Label = null
 var _subtitle_lbl: Label = null
 var _case_lbl: Label = null
+var _rank_lbl: Label = null
+var _select_lbl: Label = null
+var _case_01_btn: Button = null
+var _case_02_btn: Button = null
 var _new_btn: Button = null
 var _continue_btn: Button = null
 var _lang_btn: Button = null
@@ -26,6 +32,8 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	if not DisplayServer.get_name().to_lower().contains("headless"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if has_node("/root/GameSession"):
+		_selected_case_id = str(get_node("/root/GameSession").active_case_id)
 	_build_ui()
 	if has_node("/root/I18n"):
 		get_node("/root/I18n").locale_changed.connect(func(_l: String) -> void: refresh_text())
@@ -49,19 +57,19 @@ func _build_ui() -> void:
 	card_style.set_corner_radius_all(6)
 
 	_menu_card = PanelContainer.new()
-	_menu_card.custom_minimum_size = Vector2(540, 480)
+	_menu_card.custom_minimum_size = Vector2(600, 560)
 	_menu_card.add_theme_stylebox_override("panel", card_style)
 	center.add_child(_menu_card)
 
 	var m := MarginContainer.new()
-	m.add_theme_constant_override("margin_left", 36)
-	m.add_theme_constant_override("margin_right", 36)
-	m.add_theme_constant_override("margin_top", 30)
-	m.add_theme_constant_override("margin_bottom", 30)
+	m.add_theme_constant_override("margin_left", 34)
+	m.add_theme_constant_override("margin_right", 34)
+	m.add_theme_constant_override("margin_top", 26)
+	m.add_theme_constant_override("margin_bottom", 26)
 	_menu_card.add_child(m)
 
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
+	v.add_theme_constant_override("separation", 10)
 	m.add_child(v)
 
 	_title_lbl = Label.new()
@@ -76,11 +84,42 @@ func _build_ui() -> void:
 	_subtitle_lbl.modulate = Color(0.62, 0.72, 0.84)
 	v.add_child(_subtitle_lbl)
 
+	v.add_child(HSeparator.new())
+
+	# Multi-Case Bureau File Selector.
+	_select_lbl = Label.new()
+	_select_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_select_lbl.add_theme_font_size_override("font_size", 13)
+	_select_lbl.modulate = Color(0.70, 0.78, 0.88)
+	v.add_child(_select_lbl)
+
+	var case_row := HBoxContainer.new()
+	case_row.add_theme_constant_override("separation", 10)
+	v.add_child(case_row)
+
+	_case_01_btn = Button.new()
+	_case_01_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_case_01_btn.custom_minimum_size = Vector2(0, 40)
+	_case_01_btn.pressed.connect(func() -> void: select_case("case_01_4b"))
+	case_row.add_child(_case_01_btn)
+
+	_case_02_btn = Button.new()
+	_case_02_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_case_02_btn.custom_minimum_size = Vector2(0, 40)
+	_case_02_btn.pressed.connect(func() -> void: select_case("case_02_karasu"))
+	case_row.add_child(_case_02_btn)
+
 	_case_lbl = Label.new()
 	_case_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_case_lbl.add_theme_font_size_override("font_size", 16)
 	_case_lbl.modulate = Color(0.95, 0.84, 0.62)
 	v.add_child(_case_lbl)
+
+	_rank_lbl = Label.new()
+	_rank_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rank_lbl.add_theme_font_size_override("font_size", 13)
+	_rank_lbl.modulate = Color(0.68, 0.90, 0.76)
+	v.add_child(_rank_lbl)
 
 	v.add_child(HSeparator.new())
 
@@ -139,7 +178,7 @@ func _build_ui() -> void:
 
 func _make_btn(parent: Node, cb: Callable) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(0, 42)
+	b.custom_minimum_size = Vector2(0, 40)
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
@@ -151,6 +190,15 @@ func _show_panel(which: String) -> void:
 	_controls_panel.visible = which == "controls"
 
 
+func select_case(cid: String) -> void:
+	_selected_case_id = cid
+	var gs := get_node_or_null("/root/GameSession")
+	if gs != null:
+		gs.active_case_id = cid
+		gs.play_ui_sound("ui_click")
+	refresh_text()
+
+
 func refresh_text() -> void:
 	var i18n := get_node_or_null("/root/I18n")
 	var sm := get_node_or_null("/root/SaveManager")
@@ -158,10 +206,28 @@ func refresh_text() -> void:
 		return
 	_title_lbl.text = i18n.t("app.title")
 	_subtitle_lbl.text = i18n.t("app.subtitle")
-	_case_lbl.text = i18n.t("case.4b.title")
-	_new_btn.text = i18n.t("menu.new_case")
+	_select_lbl.text = i18n.t("menu.select_case")
+	_case_01_btn.text = i18n.t("menu.case_01_btn")
+	_case_02_btn.text = i18n.t("menu.case_02_btn")
+	_case_01_btn.modulate = Color(1.0, 0.92, 0.68) if _selected_case_id == "case_01_4b" else Color(0.72, 0.76, 0.84)
+	_case_02_btn.modulate = Color(1.0, 0.92, 0.68) if _selected_case_id == "case_02_karasu" else Color(0.72, 0.76, 0.84)
+
+	var is_k2 := _selected_case_id == "case_02_karasu"
+	_case_lbl.text = i18n.t("case.k2.title" if is_k2 else "case.4b.title")
+
+	var best_rank := ""
+	var has_case_save := false
+	if sm != null:
+		var profile: Dictionary = sm.load_profile()
+		var ranks: Dictionary = profile.get("ranks", {}) as Dictionary
+		best_rank = str(ranks.get(_selected_case_id, ""))
+		var save_path: String = str(sm.get_save_path_for_case(_selected_case_id))
+		has_case_save = bool(sm.has_save(save_path))
+
+	_rank_lbl.text = i18n.t("menu.case_rank_badge", {"rank": best_rank}) if not best_rank.is_empty() else i18n.t("menu.case_unsolved")
+	_new_btn.text = i18n.t("menu.case_02_btn" if is_k2 else "menu.new_case")
 	_continue_btn.text = i18n.t("menu.continue_case")
-	_continue_btn.disabled = sm == null or not bool(sm.has_save())
+	_continue_btn.disabled = not has_case_save
 	_lang_btn.text = i18n.t("menu.language")
 	_settings_btn.text = i18n.t("menu.settings")
 	_controls_btn.text = i18n.t("menu.controls")
@@ -175,7 +241,7 @@ func _on_new_case() -> void:
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null:
 		gs.play_ui_sound("ui_click")
-		gs.start_new_case()
+		gs.start_case_by_id(_selected_case_id)
 	get_tree().change_scene_to_file("res://scenes/game/case_4b_main.tscn")
 
 
@@ -183,5 +249,5 @@ func _on_continue_case() -> void:
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null:
 		gs.play_ui_sound("ui_click")
-		gs.continue_saved_case()
+		gs.continue_case_by_id(_selected_case_id)
 	get_tree().change_scene_to_file("res://scenes/game/case_4b_main.tscn")
