@@ -1,0 +1,131 @@
+class_name CaseClosureScreen
+extends Control
+
+## Official Case 4B Closure & S/A/B Evaluation Rank screen.
+
+var _title_lbl: Label = null
+var _rank_lbl: Label = null
+var _summary_lbl: Label = null
+var _stats_lbl: Label = null
+var _again_btn: Button = null
+var _menu_btn: Button = null
+var _last_result: Dictionary = {}
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	visible = false
+	_build_ui()
+	if has_node("/root/I18n"):
+		get_node("/root/I18n").locale_changed.connect(func(_l: String) -> void:
+			if visible:
+				show_result(_last_result)
+		)
+
+
+func _build_ui() -> void:
+	var bg := ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.02, 0.03, 0.05, 0.96)
+	add_child(bg)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(620, 380)
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.08, 0.10, 0.14, 0.98)
+	st.border_color = Color(0.75, 0.62, 0.34, 0.95)
+	st.set_border_width_all(2)
+	st.set_corner_radius_all(6)
+	panel.add_theme_stylebox_override("panel", st)
+	center.add_child(panel)
+
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 32)
+	m.add_theme_constant_override("margin_right", 32)
+	m.add_theme_constant_override("margin_top", 28)
+	m.add_theme_constant_override("margin_bottom", 28)
+	panel.add_child(m)
+
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 16)
+	m.add_child(v)
+
+	_title_lbl = Label.new()
+	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title_lbl.add_theme_font_size_override("font_size", 28)
+	v.add_child(_title_lbl)
+
+	_rank_lbl = Label.new()
+	_rank_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rank_lbl.add_theme_font_size_override("font_size", 36)
+	v.add_child(_rank_lbl)
+
+	_summary_lbl = Label.new()
+	_summary_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_summary_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_summary_lbl.add_theme_font_size_override("font_size", 16)
+	v.add_child(_summary_lbl)
+
+	_stats_lbl = Label.new()
+	_stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stats_lbl.add_theme_font_size_override("font_size", 15)
+	_stats_lbl.modulate = Color(0.76, 0.86, 0.95)
+	v.add_child(_stats_lbl)
+
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 16)
+	v.add_child(btn_row)
+
+	_again_btn = Button.new()
+	_again_btn.custom_minimum_size = Vector2(200, 42)
+	_again_btn.pressed.connect(func() -> void:
+		if has_node("/root/GameSession"):
+			get_node("/root/GameSession").start_new_case()
+		get_tree().change_scene_to_file("res://scenes/game/case_4b_main.tscn")
+	)
+	btn_row.add_child(_again_btn)
+
+	_menu_btn = Button.new()
+	_menu_btn.custom_minimum_size = Vector2(200, 42)
+	_menu_btn.pressed.connect(func() -> void:
+		get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
+	)
+	btn_row.add_child(_menu_btn)
+
+
+func show_result(result: Dictionary) -> void:
+	_last_result = result
+	visible = true
+	var i18n := get_node_or_null("/root/I18n")
+	if i18n == null:
+		return
+
+	var rank := str(result.get("rank", "B"))
+	_title_lbl.text = i18n.t("closure.title")
+	_rank_lbl.text = i18n.t("closure.rank", {"rank": rank})
+	match rank:
+		"S":
+			_rank_lbl.modulate = Color(1.0, 0.85, 0.35)
+			_summary_lbl.text = i18n.t("closure.summary_s")
+		"A":
+			_rank_lbl.modulate = Color(0.75, 0.88, 1.0)
+			_summary_lbl.text = i18n.t("closure.summary_a")
+		_:
+			_rank_lbl.modulate = Color(0.84, 0.68, 0.52)
+			_summary_lbl.text = i18n.t("closure.summary_b")
+
+	_stats_lbl.text = i18n.t("closure.stats", {
+		"clues": int(result.get("clues_found", 0)),
+		"total_clues": int(result.get("total_clues", 10)),
+		"badges": int(result.get("badges_earned", 0)),
+		"total_badges": int(result.get("total_badges", 6)),
+		"photos": int(result.get("photos_taken", 0)),
+		"surges": int(result.get("surges_survived", 0)),
+	})
+	_again_btn.text = i18n.t("closure.play_again")
+	_menu_btn.text = i18n.t("closure.main_menu")

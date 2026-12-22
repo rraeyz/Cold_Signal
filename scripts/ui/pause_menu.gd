@@ -1,0 +1,184 @@
+class_name PauseMenu
+extends Control
+
+## In-game Pause Menu with Resume, Save Progress, Settings, Controls, EN/TR toggle, and Main Menu.
+
+signal resumed()
+
+var _title_lbl: Label = null
+var _resume_btn: Button = null
+var _save_btn: Button = null
+var _lang_btn: Button = null
+var _settings_btn: Button = null
+var _controls_btn: Button = null
+var _menu_btn: Button = null
+var _saved_lbl: Label = null
+
+var _main_box: PanelContainer = null
+var _settings_panel: SettingsPanel = null
+var _controls_panel: PanelContainer = null
+var _controls_title: Label = null
+var _controls_body: Label = null
+var _controls_back_btn: Button = null
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	visible = false
+	_build_ui()
+	if has_node("/root/I18n"):
+		get_node("/root/I18n").locale_changed.connect(func(_l: String) -> void: refresh_text())
+	refresh_text()
+
+
+func toggle_pause() -> void:
+	if visible:
+		close_pause()
+	else:
+		open_pause()
+
+
+func open_pause() -> void:
+	visible = true
+	_saved_lbl.visible = false
+	_show_subpanel("main")
+	refresh_text()
+
+
+func close_pause() -> void:
+	if not visible:
+		return
+	visible = false
+	resumed.emit()
+
+
+func _build_ui() -> void:
+	var bg := ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.02, 0.03, 0.05, 0.85)
+	add_child(bg)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+
+	# Main pause card.
+	_main_box = PanelContainer.new()
+	_main_box.custom_minimum_size = Vector2(360, 390)
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.07, 0.09, 0.13, 0.96)
+	st.border_color = Color(0.32, 0.42, 0.56, 0.9)
+	st.set_border_width_all(2)
+	st.set_corner_radius_all(6)
+	_main_box.add_theme_stylebox_override("panel", st)
+	center.add_child(_main_box)
+
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 24)
+	m.add_theme_constant_override("margin_right", 24)
+	m.add_theme_constant_override("margin_top", 22)
+	m.add_theme_constant_override("margin_bottom", 22)
+	_main_box.add_child(m)
+
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	m.add_child(v)
+
+	_title_lbl = Label.new()
+	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title_lbl.add_theme_font_size_override("font_size", 22)
+	v.add_child(_title_lbl)
+	v.add_child(HSeparator.new())
+
+	_resume_btn = _make_btn(v, close_pause)
+	_save_btn = _make_btn(v, func() -> void:
+		var gs := get_node_or_null("/root/GameSession")
+		if gs != null and gs.save_current_case():
+			_saved_lbl.visible = true
+			gs.play_ui_sound("ui_click")
+	)
+	_lang_btn = _make_btn(v, func() -> void:
+		if has_node("/root/I18n"):
+			get_node("/root/I18n").toggle_locale()
+	)
+	_settings_btn = _make_btn(v, func() -> void:
+		_settings_panel.load_from_session()
+		_show_subpanel("settings")
+	)
+	_controls_btn = _make_btn(v, func() -> void: _show_subpanel("controls"))
+	_menu_btn = _make_btn(v, func() -> void:
+		get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
+	)
+
+	_saved_lbl = Label.new()
+	_saved_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_saved_lbl.modulate = Color(0.55, 0.94, 0.65)
+	_saved_lbl.visible = false
+	v.add_child(_saved_lbl)
+
+	# Settings subpanel.
+	_settings_panel = SettingsPanel.new()
+	_settings_panel.visible = false
+	_settings_panel.closed.connect(func() -> void: _show_subpanel("main"))
+	center.add_child(_settings_panel)
+
+	# Controls subpanel.
+	_controls_panel = PanelContainer.new()
+	_controls_panel.custom_minimum_size = Vector2(560, 380)
+	_controls_panel.visible = false
+	_controls_panel.add_theme_stylebox_override("panel", st)
+	center.add_child(_controls_panel)
+
+	var cm := MarginContainer.new()
+	cm.add_theme_constant_override("margin_left", 24)
+	cm.add_theme_constant_override("margin_right", 24)
+	cm.add_theme_constant_override("margin_top", 22)
+	cm.add_theme_constant_override("margin_bottom", 22)
+	_controls_panel.add_child(cm)
+
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 12)
+	cm.add_child(cv)
+
+	_controls_title = Label.new()
+	_controls_title.add_theme_font_size_override("font_size", 22)
+	cv.add_child(_controls_title)
+	cv.add_child(HSeparator.new())
+
+	_controls_body = Label.new()
+	_controls_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_controls_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cv.add_child(_controls_body)
+
+	_controls_back_btn = _make_btn(cv, func() -> void: _show_subpanel("main"))
+
+
+func _make_btn(parent: Node, cb: Callable) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(0, 38)
+	b.pressed.connect(cb)
+	parent.add_child(b)
+	return b
+
+
+func _show_subpanel(which: String) -> void:
+	_main_box.visible = which == "main"
+	_settings_panel.visible = which == "settings"
+	_controls_panel.visible = which == "controls"
+
+
+func refresh_text() -> void:
+	var i18n := get_node_or_null("/root/I18n")
+	if i18n == null:
+		return
+	_title_lbl.text = i18n.t("menu.paused")
+	_resume_btn.text = i18n.t("menu.resume")
+	_save_btn.text = i18n.t("menu.save_now")
+	_lang_btn.text = i18n.t("menu.language")
+	_settings_btn.text = i18n.t("menu.settings")
+	_controls_btn.text = i18n.t("menu.controls")
+	_menu_btn.text = i18n.t("menu.return_menu")
+	_saved_lbl.text = i18n.t("menu.saved_toast")
+	_controls_title.text = i18n.t("controls.title")
+	_controls_body.text = i18n.t("controls.body")
+	_controls_back_btn.text = i18n.t("menu.back")

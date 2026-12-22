@@ -36,6 +36,7 @@ func _run_all() -> void:
 	_test_serialization_and_save_manager_roundtrip()
 	await _test_apartment_4b_world_and_occlusion()
 	await _test_m3_player_tools_and_photo_capture()
+	await _test_m4_menus_and_evidence_board_ui()
 
 
 func _test_case_data_validation() -> void:
@@ -392,5 +393,56 @@ func _test_m3_player_tools_and_photo_capture() -> void:
 
 	root.remove_child(game)
 	game.free()
+
+
+func _test_m4_menus_and_evidence_board_ui() -> void:
+	print("\n[9] M4 Main Menu, 2D Evidence Board, Red Strings, Pause Menu & Closure Screen")
+	var i18n := root.get_node_or_null("I18n")
+	var gs := root.get_node_or_null("GameSession")
+	_assert(i18n != null and gs != null, "I18n and GameSession autoloads available")
+
+	# Main Menu boots cleanly and switches EN <-> TR live.
+	var mm_packed := load("res://scenes/ui/main_menu.tscn") as PackedScene
+	var mm := mm_packed.instantiate() as MainMenu
+	root.add_child(mm)
+	await process_frame
+	_assert(mm._title_lbl.text == "COLD SIGNAL", "MainMenu renders COLD SIGNAL title")
+	i18n.set_locale("tr")
+	_assert(mm._new_btn.text.find("Daire 4B") >= 0, "MainMenu switches to Turkish live (Daire 4B)")
+	i18n.set_locale("en")
+	root.remove_child(mm)
+	mm.free()
+
+	# Evidence Board + Pause Menu + Case Closure mounted inside Case4BMain.
+	gs.start_new_case()
+	var game_packed := load("res://scenes/game/case_4b_main.tscn") as PackedScene
+	var game := game_packed.instantiate() as Case4BMain
+	root.add_child(game)
+	await process_frame
+
+	_assert(game.evidence_board != null and game.pause_menu != null and game.closure_screen != null, "EvidenceBoardUI, PauseMenu, and CaseClosureScreen auto-mounted in Case4BMain")
+
+	gs.dispatch({"type": "discover_clue", "clue_id": "clue_police_file"})
+	gs.dispatch({"type": "discover_clue", "clue_id": "clue_receipt"})
+	gs.dispatch({"type": "toggle_link", "from": "clue_police_file", "to": "clue_receipt"})
+	game.evidence_board.call("open_board")
+	await process_frame
+	_assert(game.evidence_board.visible, "EvidenceBoardUI opens cleanly")
+	_assert((game.evidence_board as EvidenceBoardUI)._card_nodes.size() == 2, "EvidenceBoardUI renders 2 discovered clue cards on corkboard")
+
+	# Surge auto-closes open EvidenceBoardUI!
+	gs.dispatch({"type": "trigger_surge", "reason": "m4_board_close"})
+	_assert(not game.evidence_board.visible, "Active Surge auto-closes EvidenceBoardUI")
+	gs.dispatch({"type": "resolve_surge", "outcome": "survived", "skip_fade": true})
+
+	# Pause menu toggles cleanly.
+	game.pause_menu.call("open_pause")
+	_assert(game.pause_menu.visible, "PauseMenu opens cleanly")
+	game.pause_menu.call("close_pause")
+	_assert(not game.pause_menu.visible, "PauseMenu closes cleanly")
+
+	root.remove_child(game)
+	game.free()
+
 
 
