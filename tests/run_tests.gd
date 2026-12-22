@@ -7,9 +7,13 @@ var _passed: int = 0
 var _failed: int = 0
 
 
-func _init() -> void:
+func _initialize() -> void:
+	call_deferred("_run_all_deferred")
+
+
+func _run_all_deferred() -> void:
 	print("=== Cold Signal Headless Test Suite ===")
-	_run_all()
+	await _run_all()
 	print("\n=== Summary: %d passed, %d failed ===" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
@@ -30,6 +34,7 @@ func _run_all() -> void:
 	_test_tension_director_four_phase_cycle()
 	_test_deduction_engine_rejection_and_ranks()
 	_test_serialization_and_save_manager_roundtrip()
+	await _test_apartment_4b_world_and_occlusion()
 
 
 func _test_case_data_validation() -> void:
@@ -255,3 +260,86 @@ func _test_serialization_and_save_manager_roundtrip() -> void:
 	sm.delete_save(test_path)
 	_assert(not sm.has_save(test_path), "Temporary test save cleaned up")
 	sm.free()
+
+
+func _test_apartment_4b_world_and_occlusion() -> void:
+	print("\n[7] M2 Apartment 4B 3D scene, AssetSlots, Probes, Decals, Shaders & Audio Occlusion")
+	var packed := load("res://scenes/world/apartment_4b.tscn") as PackedScene
+	_assert(packed != null, "scenes/world/apartment_4b.tscn loads cleanly")
+	var apt := packed.instantiate() as Apartment4B
+	root.add_child(apt)
+
+	_assert(apt.reflection_probes.size() == 5, "Exactly 5 box-projected ReflectionProbes (1 per room)")
+	for rp in apt.reflection_probes:
+		if not rp.box_projection:
+			_assert(false, "ReflectionProbe %s missing box_projection" % rp.name)
+			break
+	_assert(apt.decals.size() >= 5, "AmbientCG moisture/leak decals placed (%d)" % apt.decals.size())
+	_assert(apt.asset_slots.size() >= 40, "Furniture & props populated via AssetSlot (%d slots)" % apt.asset_slots.size())
+	_assert(apt.get_shadow_casting_world_light_count() <= 3, "World shadow light budget <= 3 (%d)" % apt.get_shadow_casting_world_light_count())
+
+	# Verify all 10 clues + breaker + drawer + 4 doors exist as interactables.
+	var cd := CaseData.load_from_file()
+	var missing_clues: Array[String] = []
+	for cid in cd.get_all_clue_ids():
+		if not apt.interactables.has(cid):
+			missing_clues.append(cid)
+	_assert(missing_clues.is_empty(), "All 10 Case 4B clues exist in Apartment 4B")
+	_assert(apt.interactables.has("breaker_main"), "Breaker box interactable present")
+	_assert(apt.interactables.has("drawer_commode"), "Study commode drawer interactable present")
+	for did in ["door_living", "door_bathroom", "door_study", "door_bedroom"]:
+		_assert(apt.interactables.has(did), "Hinged door %s present" % did)
+
+	# Verify PhotoOnly silhouettes are strictly on Render Layer 2.
+	var photo_nodes := get_nodes_in_group("photo_anomalies")
+	_assert(photo_nodes.size() == 2, "2 PhotoOnly silhouettes present (mirror + candleholder)")
+	for pn in photo_nodes:
+		_assert((pn as MeshInstance3D).layers == 2, "PhotoAnomaly %s strictly on Layer 2 (PhotoOnly)" % pn.name)
+
+	# Verify UV reveal surfaces exist.
+	var uv_nodes := get_nodes_in_group("uv_reveal_surfaces")
+	_assert(uv_nodes.size() == 3, "3 UVRevealSurface nodes present (salt_line, mirror, KS-78)")
+
+	# Verify EMF Level 5 within 1.5m of cursed candleholder.
+	var emf_nodes := get_nodes_in_group("emf_sources")
+	var candle_emf: EMFSource = null
+	for en in emf_nodes:
+		if (en as EMFSource).clue_id == "clue_cursed_candle":
+			candle_emf = en as EMFSource
+	_assert(candle_emf != null, "EMFSource for clue_cursed_candle present")
+	if candle_emf != null:
+		_assert(candle_emf.sample_level(candle_emf.global_position + Vector3(1.0, 0.0, 0.0)) == 5, "EMF reads Level 5 within 1.5m of KS-78 candleholder")
+		_assert(candle_emf.sample_level(candle_emf.global_position + Vector3(6.0, 0.0, 0.0)) == 1, "EMF drops to baseline Level 1 when far")
+
+	# Verify AssetSlot real glTF loading if Sofa_01 was fetched locally.
+	var sofa_abs := ProjectSettings.globalize_path("res://assets/models/Sofa_01/Sofa_01_1k.gltf")
+	if FileAccess.file_exists(sofa_abs):
+		var sofa_loaded := false
+		for slot in apt.asset_slots:
+			if slot.asset_id == "Sofa_01" and slot.loaded_real_asset:
+				sofa_loaded = true
+		_assert(sofa_loaded, "AssetSlot dynamically loaded real Poly Haven glTF for Sofa_01")
+
+	# Verify 3 shaders compile cleanly as Shader resources.
+	for spath in ["res://shaders/rain_window.gdshader", "res://shaders/uv_reveal.gdshader", "res://shaders/film_post.gdshader"]:
+		var sh := load(spath) as Shader
+		_assert(sh != null and not sh.code.is_empty(), "Shader loads cleanly: %s" % spath)
+
+	# Verify OccludedAudioPlayer3D routes to Occluded through closed bathroom door, and clears when opened!
+	_assert(apt.occluded_players.has("sfx_bath_drip"), "Bathroom OccludedAudioPlayer3D emitter present")
+	await physics_frame
+	await physics_frame
+	var drip: OccludedAudioPlayer3D = apt.occluded_players["sfx_bath_drip"] as OccludedAudioPlayer3D
+	var hallway_listener := Vector3(0.0, 1.15, -1.0)
+	var occ_closed := drip.check_occlusion_against(hallway_listener)
+	_assert(occ_closed and drip.bus == &"Occluded", "Audio raycast occluded (bus=Occluded) while bathroom door is closed")
+	var bath_door: Interactable = apt.interactables["door_bathroom"] as Interactable
+	bath_door.set_open_visual(true, true)
+	await physics_frame
+	await physics_frame
+	var occ_open := drip.check_occlusion_against(hallway_listener)
+	_assert(not occ_open and drip.bus == &"Room_Bath", "Audio raycast clears (bus=Room_Bath) immediately when bathroom door opens")
+
+	root.remove_child(apt)
+	apt.free()
+

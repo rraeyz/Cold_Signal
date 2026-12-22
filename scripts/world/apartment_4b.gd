@@ -1,0 +1,1065 @@
+class_name Apartment4B
+extends Node3D
+
+## Pilot Case 1 — "Apartment 4B (03:14)" 5-Room 3D World Builder.
+##
+## Strict Photorealism Rules:
+## - ZERO box/cylinder/sphere furniture! Every prop & furniture item is an `AssetSlot`
+##   bound to a verified Poly Haven 1K glTF/FBX model from `data/asset_manifest.json`.
+## - Architectural shell ONLY (walls, floors, ceilings, baseboards, door casings,
+##   hinged doors, window frames/glass, breaker box, mirror glass, bathroom sink counter),
+##   all textured via `PBRMaterialLoader` using Poly Haven 1K Diffuse/nor_gl/ARM maps.
+## - 1 box-projected ReflectionProbe per room (5 total), AmbientCG Leaking* Decals,
+##   rain_window + uv_reveal shaders, Room_Bath Reverb Area3D, Raycast Audio Occlusion,
+##   shadow-budgeted lighting (max 3 world shadow lights + 1 player flashlight = 4),
+##   and unbaked VoxelGI / LightmapGI skeletons for Phase 2 local RTX bake.
+
+const CEILING_H := 2.8
+const WALL_T := 0.16
+const DOOR_W := 0.96
+const DOOR_H := 2.15
+const BASEBOARD_H := 0.11
+const BASEBOARD_T := 0.025
+
+var _powered_lights: Array[Light3D] = []
+var _breaker_led_mat: StandardMaterial3D = null
+var _tv_screen_mat: StandardMaterial3D = null
+var _tv_static_timer: float = 0.0
+var _flicker_timer: float = 0.0
+var _flicker_intensity: float = 0.0
+
+var interactables: Dictionary = {}        # target_id -> Interactable
+var asset_slots: Array[AssetSlot] = []
+var reflection_probes: Array[ReflectionProbe] = []
+var decals: Array[Decal] = []
+var occluded_players: Dictionary = {}     # audio_id -> OccludedAudioPlayer3D
+var ambient_players: Array[AudioStreamPlayer] = []
+
+@onready var _world_root: Node3D = Node3D.new()
+
+
+func _ready() -> void:
+	_world_root.name = "GeneratedApartment"
+	add_child(_world_root)
+
+	_setup_environment_and_gi()
+	_build_five_rooms_architecture()
+	_build_doors_and_casings()
+	_build_rain_windows()
+	_build_breaker_box()
+	_build_reflection_probes()
+	_build_ambientcg_decals()
+	_build_furniture_and_props_asset_slots()
+	_build_ten_clues_and_anomalies()
+	_build_lighting_shadow_budgeted()
+	_build_bathroom_reverb_zone_and_audio()
+
+	if has_node("/root/GameSession"):
+		var gs := get_node("/root/GameSession")
+		gs.ensure_active_case()
+		gs.power_changed.connect(_on_power_changed)
+		gs.tension_event.connect(_on_tension_event)
+		gs.surge_started.connect(_on_surge_started)
+		_on_power_changed(gs.case_state.power_on)
+	else:
+		_on_power_changed(false)
+
+
+func _process(delta: float) -> void:
+	if _tv_static_timer > 0.0:
+		_tv_static_timer = maxf(0.0, _tv_static_timer - delta)
+		if _tv_screen_mat != null:
+			var pulse := randf_range(0.55, 1.35) if _tv_static_timer > 0.0 else 0.0
+			_tv_screen_mat.emission_energy_multiplier = pulse
+			_tv_screen_mat.albedo_color = Color(0.75, 0.82, 0.90) if _tv_static_timer > 0.0 else Color(0.04, 0.05, 0.06)
+
+	if _flicker_timer > 0.0:
+		_flicker_timer = maxf(0.0, _flicker_timer - delta)
+		var gs := get_node_or_null("/root/GameSession")
+		var powered: bool = gs != null and gs.case_state != null and bool(gs.case_state.power_on)
+		for l in _powered_lights:
+			if not powered:
+				l.visible = false
+			elif _flicker_timer <= 0.0:
+				l.visible = true
+				l.light_energy = float(l.get_meta("base_energy", 1.2))
+			else:
+				var f := randf_range(0.08, 1.15) if randf() > 0.25 else 0.0
+				l.visible = f > 0.01
+				l.light_energy = float(l.get_meta("base_energy", 1.2)) * f
+
+
+# ==============================================================================
+# 1. ENVIRONMENT, NIGHT HDRI, VOLUMETRIC FOG, VOXELGI & LIGHTMAPGI SKELETON
+# ==============================================================================
+
+func _setup_environment_and_gi() -> void:
+	var we := WorldEnvironment.new()
+	we.name = "WorldEnvironment"
+	var env := Environment.new()
+
+	# Night HDRI sky (loads Poly Haven 1K .hdr if fetched; dark night sky fallback otherwise).
+	var sky := Sky.new()
+	var hdri_path := "res://assets/hdri/cobblestone_street_night_1k.hdr"
+	var hdri_tex: Texture2D = null
+	if ResourceLoader.exists(hdri_path):
+		var loaded := ResourceLoader.load(hdri_path)
+		if loaded is Texture2D:
+			hdri_tex = loaded as Texture2D
+	else:
+		var abs_hdri := ProjectSettings.globalize_path(hdri_path)
+		if FileAccess.file_exists(abs_hdri):
+			var img := Image.new()
+			if img.load(abs_hdri) == OK:
+				hdri_tex = ImageTexture.create_from_image(img)
+
+	if hdri_tex != null:
+		var psky := PanoramaSkyMaterial.new()
+		psky.panorama = hdri_tex
+		psky.energy_multiplier = 0.35
+		sky.sky_material = psky
+	else:
+		var proc := ProceduralSkyMaterial.new()
+		proc.sky_top_color = Color(0.015, 0.024, 0.045)
+		proc.sky_horizon_color = Color(0.035, 0.052, 0.085)
+		proc.ground_bottom_color = Color(0.01, 0.012, 0.018)
+		proc.ground_horizon_color = Color(0.025, 0.035, 0.055)
+		sky.sky_material = proc
+
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.16
+	env.ambient_light_sky_contribution = 0.65
+
+	# AgX Tonemapping + SSAO + SSIL + SSR + Volumetric Fog.
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.05
+	env.ssao_enabled = true
+	env.ssao_radius = 0.85
+	env.ssao_intensity = 1.65
+	env.ssao_ao_channel_affect = 0.65
+	env.ssao_light_affect = 0.35
+	env.ssil_enabled = true
+	env.ssil_radius = 3.5
+	env.ssil_intensity = 0.85
+	env.ssr_enabled = true
+	env.ssr_max_steps = 48
+	env.glow_enabled = true
+	env.glow_intensity = 0.32
+	env.glow_bloom = 0.12
+
+	env.volumetric_fog_enabled = true
+	env.volumetric_fog_density = 0.018
+	env.volumetric_fog_anisotropy = 0.7
+	env.volumetric_fog_albedo = Color(0.55, 0.68, 0.85)
+	env.volumetric_fog_length = 22.0
+	env.volumetric_fog_gi_inject = 0.8
+
+	we.environment = env
+	_world_root.add_child(we)
+
+	# Unbaked GI skeletons properly bounded for Phase 2 local RTX 4050 bake.
+	var voxel_gi := VoxelGI.new()
+	voxel_gi.name = "VoxelGI_Phase2Bake"
+	voxel_gi.position = Vector3(1.25, 1.4, -2.0)
+	voxel_gi.size = Vector3(11.0, 3.6, 9.5)
+	voxel_gi.subdiv = VoxelGI.SUBDIV_128
+	_world_root.add_child(voxel_gi)
+
+	var lightmap_gi := LightmapGI.new()
+	lightmap_gi.name = "LightmapGI_Phase2Bake"
+	lightmap_gi.quality = LightmapGI.BAKE_QUALITY_HIGH
+	lightmap_gi.bounces = 3
+	lightmap_gi.interior = true
+	_world_root.add_child(lightmap_gi)
+
+
+# ==============================================================================
+# 2. FIVE ROOMS ARCHITECTURAL SHELL + BASEBOARDS
+# ==============================================================================
+
+func _build_five_rooms_architecture() -> void:
+	var arch := Node3D.new()
+	arch.name = "Architecture"
+	_world_root.add_child(arch)
+
+	var mat_hall_wall := PBRMaterialLoader.get_pbr_material("cracked_concrete_wall", Vector2(2.0, 1.4), Color(0.24, 0.24, 0.25))
+	var mat_hall_floor := PBRMaterialLoader.get_pbr_material("dirty_carpet", Vector2(2.5, 2.5), Color(0.22, 0.18, 0.16))
+	var mat_living_wall := PBRMaterialLoader.get_pbr_material("decrepit_wallpaper", Vector2(2.0, 1.4), Color(0.29, 0.27, 0.24))
+	var mat_living_floor := PBRMaterialLoader.get_pbr_material("herringbone_parquet", Vector2(3.0, 3.0), Color(0.25, 0.19, 0.14))
+	var mat_study_wall := PBRMaterialLoader.get_pbr_material("blue_plaster_weathered", Vector2(2.0, 1.4), Color(0.20, 0.25, 0.30))
+	var mat_study_floor := PBRMaterialLoader.get_pbr_material("old_wood_floor", Vector2(3.0, 3.0), Color(0.24, 0.18, 0.13))
+	var mat_bed_floor := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(3.0, 3.0), Color(0.22, 0.17, 0.13))
+	var mat_bath_wall := PBRMaterialLoader.get_pbr_material("dirty_tiles", Vector2(2.2, 1.8), Color(0.32, 0.35, 0.36), 0.45)
+	var mat_bath_floor := PBRMaterialLoader.get_pbr_material("blue_floor_tiles_01", Vector2(2.2, 2.2), Color(0.24, 0.30, 0.34), 0.42)
+	var mat_ceiling := PBRMaterialLoader.get_pbr_material("dirty_concrete", Vector2(2.5, 2.5), Color(0.26, 0.26, 0.27))
+	var mat_trim := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(1.5, 1.5), Color(0.16, 0.12, 0.09), 0.72)
+
+	# Floors & Ceilings for all 5 rooms:
+	# Hallway: x[-1.25, 1.25], z[-2.25, 2.25] (2.5 x 4.5m)
+	_add_slab(arch, "Floor_Hallway", Vector3(0.0, -0.05, 0.0), Vector3(2.5, 0.1, 4.5), mat_hall_floor)
+	_add_slab(arch, "Ceiling_Hallway", Vector3(0.0, CEILING_H + 0.05, 0.0), Vector3(2.5, 0.1, 4.5), mat_ceiling)
+
+	# Living Room: x[1.25, 6.25], z[-2.25, 2.25] (5.0 x 4.5m)
+	_add_slab(arch, "Floor_Living", Vector3(3.75, -0.05, 0.0), Vector3(5.0, 0.1, 4.5), mat_living_floor)
+	_add_slab(arch, "Ceiling_Living", Vector3(3.75, CEILING_H + 0.05, 0.0), Vector3(5.0, 0.1, 4.5), mat_ceiling)
+
+	# Study: x[-2.0, 2.0], z[-5.75, -2.25] (4.0 x 3.5m)
+	_add_slab(arch, "Floor_Study", Vector3(0.0, -0.05, -4.0), Vector3(4.0, 0.1, 3.5), mat_study_floor)
+	_add_slab(arch, "Ceiling_Study", Vector3(0.0, CEILING_H + 0.05, -4.0), Vector3(4.0, 0.1, 3.5), mat_ceiling)
+
+	# Bedroom: x[2.0, 6.0], z[-6.25, -2.25] (4.0 x 4.0m)
+	_add_slab(arch, "Floor_Bedroom", Vector3(4.0, -0.05, -4.25), Vector3(4.0, 0.1, 4.0), mat_bed_floor)
+	_add_slab(arch, "Ceiling_Bedroom", Vector3(4.0, CEILING_H + 0.05, -4.25), Vector3(4.0, 0.1, 4.0), mat_ceiling)
+
+	# Bathroom: x[-3.75, -1.25], z[-2.25, 0.75] (2.5 x 3.0m)
+	_add_slab(arch, "Floor_Bathroom", Vector3(-2.5, -0.05, -0.75), Vector3(2.5, 0.1, 3.0), mat_bath_floor)
+	_add_slab(arch, "Ceiling_Bathroom", Vector3(-2.5, CEILING_H + 0.05, -0.75), Vector3(2.5, 0.1, 3.0), mat_ceiling)
+
+	# --- EXTERIOR & INTERIOR WALLS (with doorway/window cutouts & baseboards) ---
+	# South Hallway exterior wall (z = 2.25, x[-1.25, 1.25]) + breached entry door frame.
+	_add_wall_x(arch, "Wall_Hall_S", -1.25, 1.25, 2.25, mat_hall_wall, mat_trim)
+	# South Living Room exterior wall (z = 2.25, x[1.25, 6.25]).
+	_add_wall_x(arch, "Wall_Living_S", 1.25, 6.25, 2.25, mat_living_wall, mat_trim)
+	# East Living Room exterior wall (x = 6.25, z[-2.25, 2.25]) with window opening z[-0.7, 0.7].
+	_add_wall_z_with_window(arch, "Wall_Living_E", 6.25, -2.25, 2.25, -0.75, 0.75, 0.9, 2.25, mat_living_wall, mat_trim)
+
+	# Partition Hallway <-> Living Room (x = 1.25, z[-2.25, 2.25]) with door_living at z = 0.0.
+	_add_wall_z_with_door(arch, "Wall_Hall_Living", 1.25, -2.25, 2.25, 0.0, mat_hall_wall, mat_trim)
+
+	# Partition Hallway <-> Bathroom (x = -1.25, z[-2.25, 2.25]) with door_bathroom at z = -1.0.
+	_add_wall_z_with_door(arch, "Wall_Hall_Bath", -1.25, -2.25, 2.25, -1.0, mat_hall_wall, mat_trim)
+
+	# Bathroom exterior walls: West (x = -3.75, z[-2.25, 0.75]), South (z = 0.75, x[-3.75, -1.25]), North (z = -2.25, x[-3.75, -1.25]).
+	_add_wall_z(arch, "Wall_Bath_W", -3.75, -2.25, 0.75, mat_bath_wall, mat_trim)
+	_add_wall_x(arch, "Wall_Bath_S", -3.75, -1.25, 0.75, mat_bath_wall, mat_trim)
+	_add_wall_x(arch, "Wall_Bath_N", -3.75, -1.25, -2.25, mat_bath_wall, mat_trim)
+
+	# Partition Hallway <-> Study (z = -2.25, x[-1.25, 1.25]) with door_study at x = 0.0.
+	_add_wall_x_with_door(arch, "Wall_Hall_Study", -2.25, -1.25, 1.25, 0.0, mat_hall_wall, mat_trim)
+	# Study short south stub x[-2.0, -1.25] and x[1.25, 2.0] at z = -2.25.
+	_add_wall_x(arch, "Wall_Study_SW", -2.0, -1.25, -2.25, mat_study_wall, mat_trim)
+	_add_wall_x(arch, "Wall_Study_SE", 1.25, 2.0, -2.25, mat_study_wall, mat_trim)
+
+	# Study West exterior wall (x = -2.0, z[-5.75, -2.25]).
+	_add_wall_z(arch, "Wall_Study_W", -2.0, -5.75, -2.25, mat_study_wall, mat_trim)
+	# Study North exterior wall (z = -5.75, x[-2.0, 2.0]) with window opening x[-0.75, 0.75].
+	_add_wall_x_with_window(arch, "Wall_Study_N", -5.75, -2.0, 2.0, -0.75, 0.75, 0.9, 2.25, mat_study_wall, mat_trim)
+
+	# Partition Study <-> Bedroom (x = 2.0, z[-6.25, -2.25]).
+	_add_wall_z(arch, "Wall_Study_Bed", 2.0, -6.25, -2.25, mat_study_wall, mat_trim)
+
+	# Partition Living Room <-> Bedroom (z = -2.25, x[2.0, 6.25]) with door_bedroom at x = 3.75.
+	_add_wall_x_with_door(arch, "Wall_Living_Bed", -2.25, 2.0, 6.25, 3.75, mat_living_wall, mat_trim)
+
+	# Bedroom East exterior wall (x = 6.0, z[-6.25, -2.25]) & North exterior wall (z = -6.25, x[2.0, 6.0]) with window.
+	_add_wall_z(arch, "Wall_Bed_E", 6.0, -6.25, -2.25, mat_study_wall, mat_trim)
+	_add_wall_x_with_window(arch, "Wall_Bed_N", -6.25, 2.0, 6.0, 3.25, 4.75, 0.9, 2.25, mat_study_wall, mat_trim)
+
+	# Architectural bathroom sink counter & vanity backsplash (structural tiled counter, not furniture).
+	_add_slab(arch, "Bath_SinkCounter", Vector3(-3.35, 0.42, -0.75), Vector3(0.56, 0.84, 1.15), mat_bath_wall)
+	# Architectural bathroom mirror reflective glass pane mounted on West wall above sink.
+	var mirror_glass := MeshInstance3D.new()
+	mirror_glass.name = "BathroomMirrorGlass"
+	var m_quad := QuadMesh.new()
+	m_quad.size = Vector2(0.58, 0.80)
+	mirror_glass.mesh = m_quad
+	mirror_glass.position = Vector3(-3.63, 1.48, -0.75)
+	mirror_glass.rotation_degrees = Vector3(0.0, 90.0, 0.0)
+	var m_mat := StandardMaterial3D.new()
+	m_mat.albedo_color = Color(0.72, 0.78, 0.80)
+	m_mat.metallic = 0.92
+	m_mat.roughness = 0.14
+	mirror_glass.material_override = m_mat
+	arch.add_child(mirror_glass)
+
+	# Breached front entry door leaf (cracked ajar visually on South wall).
+	var entry_casing := Node3D.new()
+	entry_casing.name = "EntryDoorCasing"
+	entry_casing.position = Vector3(0.0, 0.0, 2.18)
+	arch.add_child(entry_casing)
+	_add_door_casing_mesh(entry_casing, mat_trim, false)
+
+
+func _add_slab(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3, mat: Material) -> void:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = pos
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = sz
+	mi.mesh = bm
+	mi.material_override = mat
+	body.add_child(mi)
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = sz
+	cs.shape = shape
+	body.add_child(cs)
+	parent.add_child(body)
+
+
+func _add_wall_x(parent: Node3D, node_name: String, x0: float, x1: float, z: float, mat_wall: Material, mat_trim: Material) -> void:
+	var length := absf(x1 - x0)
+	if length < 0.02:
+		return
+	var cx := (x0 + x1) * 0.5
+	_add_slab(parent, node_name, Vector3(cx, CEILING_H * 0.5, z), Vector3(length, CEILING_H, WALL_T), mat_wall)
+	# Baseboards on both sides to break artificial sharp wall-floor seams.
+	_add_baseboard(parent, "%s_BB_N" % node_name, Vector3(cx, BASEBOARD_H * 0.5, z - WALL_T * 0.5 - BASEBOARD_T * 0.5), Vector3(length, BASEBOARD_H, BASEBOARD_T), mat_trim)
+	_add_baseboard(parent, "%s_BB_S" % node_name, Vector3(cx, BASEBOARD_H * 0.5, z + WALL_T * 0.5 + BASEBOARD_T * 0.5), Vector3(length, BASEBOARD_H, BASEBOARD_T), mat_trim)
+
+
+func _add_wall_z(parent: Node3D, node_name: String, x: float, z0: float, z1: float, mat_wall: Material, mat_trim: Material) -> void:
+	var length := absf(z1 - z0)
+	if length < 0.02:
+		return
+	var cz := (z0 + z1) * 0.5
+	_add_slab(parent, node_name, Vector3(x, CEILING_H * 0.5, cz), Vector3(WALL_T, CEILING_H, length), mat_wall)
+	_add_baseboard(parent, "%s_BB_W" % node_name, Vector3(x - WALL_T * 0.5 - BASEBOARD_T * 0.5, BASEBOARD_H * 0.5, cz), Vector3(BASEBOARD_T, BASEBOARD_H, length), mat_trim)
+	_add_baseboard(parent, "%s_BB_E" % node_name, Vector3(x + WALL_T * 0.5 + BASEBOARD_T * 0.5, BASEBOARD_H * 0.5, cz), Vector3(BASEBOARD_T, BASEBOARD_H, length), mat_trim)
+
+
+func _add_wall_x_with_door(parent: Node3D, node_name: String, z: float, x0: float, x1: float, door_cx: float, mat_wall: Material, mat_trim: Material) -> void:
+	var d0 := door_cx - DOOR_W * 0.5
+	var d1 := door_cx + DOOR_W * 0.5
+	_add_wall_x(parent, "%s_L" % node_name, x0, d0, z, mat_wall, mat_trim)
+	_add_wall_x(parent, "%s_R" % node_name, d1, x1, z, mat_wall, mat_trim)
+	var header_h := CEILING_H - DOOR_H
+	_add_slab(parent, "%s_Header" % node_name, Vector3(door_cx, DOOR_H + header_h * 0.5, z), Vector3(DOOR_W, header_h, WALL_T), mat_wall)
+
+
+func _add_wall_z_with_door(parent: Node3D, node_name: String, x: float, z0: float, z1: float, door_cz: float, mat_wall: Material, mat_trim: Material) -> void:
+	var d0 := door_cz - DOOR_W * 0.5
+	var d1 := door_cz + DOOR_W * 0.5
+	_add_wall_z(parent, "%s_L" % node_name, x, z0, d0, mat_wall, mat_trim)
+	_add_wall_z(parent, "%s_R" % node_name, x, d1, z1, mat_wall, mat_trim)
+	var header_h := CEILING_H - DOOR_H
+	_add_slab(parent, "%s_Header" % node_name, Vector3(x, DOOR_H + header_h * 0.5, door_cz), Vector3(WALL_T, header_h, DOOR_W), mat_wall)
+
+
+func _add_wall_x_with_window(parent: Node3D, node_name: String, z: float, x0: float, x1: float, wx0: float, wx1: float, wy0: float, wy1: float, mat_wall: Material, mat_trim: Material) -> void:
+	_add_wall_x(parent, "%s_L" % node_name, x0, wx0, z, mat_wall, mat_trim)
+	_add_wall_x(parent, "%s_R" % node_name, wx1, x1, z, mat_wall, mat_trim)
+	var w_len := wx1 - wx0
+	var w_cx := (wx0 + wx1) * 0.5
+	_add_slab(parent, "%s_SillWall" % node_name, Vector3(w_cx, wy0 * 0.5, z), Vector3(w_len, wy0, WALL_T), mat_wall)
+	_add_slab(parent, "%s_TopWall" % node_name, Vector3(w_cx, wy1 + (CEILING_H - wy1) * 0.5, z), Vector3(w_len, CEILING_H - wy1, WALL_T), mat_wall)
+	_add_baseboard(parent, "%s_BB" % node_name, Vector3(w_cx, BASEBOARD_H * 0.5, z + WALL_T * 0.5 + BASEBOARD_T * 0.5), Vector3(w_len, BASEBOARD_H, BASEBOARD_T), mat_trim)
+
+
+func _add_wall_z_with_window(parent: Node3D, node_name: String, x: float, z0: float, z1: float, wz0: float, wz1: float, wy0: float, wy1: float, mat_wall: Material, mat_trim: Material) -> void:
+	_add_wall_z(parent, "%s_L" % node_name, x, z0, wz0, mat_wall, mat_trim)
+	_add_wall_z(parent, "%s_R" % node_name, x, wz1, z1, mat_wall, mat_trim)
+	var w_len := wz1 - wz0
+	var w_cz := (wz0 + wz1) * 0.5
+	_add_slab(parent, "%s_SillWall" % node_name, Vector3(x, wy0 * 0.5, w_cz), Vector3(WALL_T, wy0, w_len), mat_wall)
+	_add_slab(parent, "%s_TopWall" % node_name, Vector3(x, wy1 + (CEILING_H - wy1) * 0.5, w_cz), Vector3(WALL_T, CEILING_H - wy1, w_len), mat_wall)
+	_add_baseboard(parent, "%s_BB" % node_name, Vector3(x - WALL_T * 0.5 - BASEBOARD_T * 0.5, BASEBOARD_H * 0.5, w_cz), Vector3(BASEBOARD_T, BASEBOARD_H, w_len), mat_trim)
+
+
+func _add_baseboard(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3, mat: Material) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	var bm := BoxMesh.new()
+	bm.size = sz
+	mi.mesh = bm
+	mi.position = pos
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+
+
+# ==============================================================================
+# 3. HINGED DOORS & DOOR CASINGS (BLOCK LAYER 1 FOR AUDIO OCCLUSION!)
+# ==============================================================================
+
+func _build_doors_and_casings() -> void:
+	var doors_root := Node3D.new()
+	doors_root.name = "Doors"
+	_world_root.add_child(doors_root)
+
+	var mat_casing := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(1.2, 1.2), Color(0.15, 0.11, 0.08), 0.72)
+	var mat_leaf := PBRMaterialLoader.get_pbr_material("old_wood_floor", Vector2(1.0, 2.0), Color(0.22, 0.16, 0.11), 0.68)
+
+	_create_hinged_door(doors_root, "door_living", Vector3(1.25, 0.0, 0.0), true, -88.0, mat_casing, mat_leaf)
+	_create_hinged_door(doors_root, "door_bathroom", Vector3(-1.25, 0.0, -1.0), true, 88.0, mat_casing, mat_leaf)
+	_create_hinged_door(doors_root, "door_study", Vector3(0.0, 0.0, -2.25), false, -88.0, mat_casing, mat_leaf)
+	_create_hinged_door(doors_root, "door_bedroom", Vector3(3.75, 0.0, -2.25), false, 88.0, mat_casing, mat_leaf)
+
+
+func _create_hinged_door(parent: Node3D, door_id: String, center: Vector3, aligned_z: bool, open_deg: float, mat_casing: Material, mat_leaf: Material) -> void:
+	var frame := Node3D.new()
+	frame.name = "DoorFrame_%s" % door_id
+	frame.position = center
+	parent.add_child(frame)
+
+	_add_door_casing_mesh(frame, mat_casing, aligned_z)
+
+	# Hinge pivot at one jamb edge.
+	var pivot := Node3D.new()
+	pivot.name = "HingePivot"
+	var leaf_w := DOOR_W - 0.08
+	var leaf_h := DOOR_H - 0.04
+	var leaf_t := 0.055
+	if aligned_z:
+		pivot.position = Vector3(0.0, 0.0, -leaf_w * 0.5)
+	else:
+		pivot.position = Vector3(-leaf_w * 0.5, 0.0, 0.0)
+	frame.add_child(pivot)
+
+	# Door leaf body: Layer 1 (World - blocks player & Raycast Audio Occlusion!) + Layer 2 (Interactables).
+	var inter := Interactable.new()
+	inter.name = "DoorLeaf_%s" % door_id
+	inter.kind = "door"
+	inter.target_id = door_id
+	inter.open_angle_deg = open_deg
+	if aligned_z:
+		inter.position = Vector3(0.0, leaf_h * 0.5, leaf_w * 0.5)
+	else:
+		inter.position = Vector3(leaf_w * 0.5, leaf_h * 0.5, 0.0)
+	pivot.add_child(inter)
+	# Override layers after adding to tree so door blocks BOTH layer 1 (World/Occlusion) and layer 2 (Interactables).
+	inter.collision_layer = 1 | 2
+	inter.bind_pivot(pivot)
+
+	var leaf_sz := Vector3(leaf_t, leaf_h, leaf_w) if aligned_z else Vector3(leaf_w, leaf_h, leaf_t)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = leaf_sz
+	mi.mesh = bm
+	mi.material_override = mat_leaf
+	inter.add_child(mi)
+
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = leaf_sz
+	cs.shape = bs
+	inter.add_child(cs)
+
+	interactables[door_id] = inter
+
+
+func _add_door_casing_mesh(frame: Node3D, mat_casing: Material, aligned_z: bool) -> void:
+	var jamb_w := 0.06
+	var jamb_d := WALL_T + 0.05
+	var half := DOOR_W * 0.5
+	for side in [-1.0, 1.0]:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		if aligned_z:
+			bm.size = Vector3(jamb_d, DOOR_H, jamb_w)
+			mi.position = Vector3(0.0, DOOR_H * 0.5, side * (half - jamb_w * 0.5))
+		else:
+			bm.size = Vector3(jamb_w, DOOR_H, jamb_d)
+			mi.position = Vector3(side * (half - jamb_w * 0.5), DOOR_H * 0.5, 0.0)
+		mi.mesh = bm
+		mi.material_override = mat_casing
+		frame.add_child(mi)
+
+	var top := MeshInstance3D.new()
+	var tbm := BoxMesh.new()
+	if aligned_z:
+		tbm.size = Vector3(jamb_d, 0.07, DOOR_W + 0.06)
+	else:
+		tbm.size = Vector3(DOOR_W + 0.06, 0.07, jamb_d)
+	top.mesh = tbm
+	top.position = Vector3(0.0, DOOR_H + 0.02, 0.0)
+	top.material_override = mat_casing
+	frame.add_child(top)
+
+
+# ==============================================================================
+# 4. RAINY WINDOWS (shaders/rain_window.gdshader)
+# ==============================================================================
+
+func _build_rain_windows() -> void:
+	var win_root := Node3D.new()
+	win_root.name = "RainWindows"
+	_world_root.add_child(win_root)
+
+	var rain_shader := load("res://shaders/rain_window.gdshader") as Shader
+	var mat_rain := ShaderMaterial.new()
+	mat_rain.shader = rain_shader
+	var mat_frame := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(1.0, 1.0), Color(0.14, 0.12, 0.11), 0.75)
+
+	# Living Room East window (x = 6.22, z = 0.0)
+	_create_window_unit(win_root, "Window_Living_E", Vector3(6.22, 1.58, 0.0), Vector3(0.0, -90.0, 0.0), Vector2(1.48, 1.32), mat_rain, mat_frame)
+	# Study North window (x = 0.0, z = -5.72)
+	_create_window_unit(win_root, "Window_Study_N", Vector3(0.0, 1.58, -5.72), Vector3(0.0, 0.0, 0.0), Vector2(1.48, 1.32), mat_rain, mat_frame)
+	# Bedroom North window (x = 4.0, z = -6.22)
+	_create_window_unit(win_root, "Window_Bed_N", Vector3(4.0, 1.58, -6.22), Vector3(0.0, 0.0, 0.0), Vector2(1.48, 1.32), mat_rain, mat_frame)
+
+
+func _create_window_unit(parent: Node3D, win_name: String, pos: Vector3, rot_deg: Vector3, sz: Vector2, mat_rain: Material, mat_frame: Material) -> void:
+	var unit := Node3D.new()
+	unit.name = win_name
+	unit.position = pos
+	unit.rotation_degrees = rot_deg
+	parent.add_child(unit)
+
+	var pane := MeshInstance3D.new()
+	pane.name = "GlassPane"
+	var qm := QuadMesh.new()
+	qm.size = sz
+	pane.mesh = qm
+	pane.material_override = mat_rain
+	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	unit.add_child(pane)
+
+	# Architectural sill & window frame casings.
+	var sill := MeshInstance3D.new()
+	var sbm := BoxMesh.new()
+	sbm.size = Vector3(sz.x + 0.14, 0.05, 0.24)
+	sill.mesh = sbm
+	sill.position = Vector3(0.0, -sz.y * 0.5 - 0.02, 0.05)
+	sill.material_override = mat_frame
+	unit.add_child(sill)
+
+	var mullion := MeshInstance3D.new()
+	var mbm := BoxMesh.new()
+	mbm.size = Vector3(0.04, sz.y, 0.06)
+	mullion.mesh = mbm
+	mullion.material_override = mat_frame
+	unit.add_child(mullion)
+
+
+# ==============================================================================
+# 5. ELECTRICAL BREAKER BOX (HALLWAY WEST WALL)
+# ==============================================================================
+
+func _build_breaker_box() -> void:
+	var box_inter := Interactable.new()
+	box_inter.name = "BreakerBox"
+	box_inter.kind = "breaker"
+	box_inter.target_id = "breaker_main"
+	box_inter.position = Vector3(-1.14, 1.48, 0.92)
+	_world_root.add_child(box_inter)
+
+	var mat_metal := PBRMaterialLoader.get_pbr_material("dirty_concrete", Vector2(1.0, 1.0), Color(0.18, 0.20, 0.22), 0.55)
+	var body_mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.10, 0.42, 0.32)
+	body_mi.mesh = bm
+	body_mi.material_override = mat_metal
+	box_inter.add_child(body_mi)
+
+	var led := MeshInstance3D.new()
+	var lbm := BoxMesh.new()
+	lbm.size = Vector3(0.02, 0.04, 0.04)
+	led.mesh = lbm
+	led.position = Vector3(0.055, 0.12, 0.08)
+	_breaker_led_mat = StandardMaterial3D.new()
+	_breaker_led_mat.albedo_color = Color(0.95, 0.15, 0.12)
+	_breaker_led_mat.emission_enabled = true
+	_breaker_led_mat.emission = Color(0.95, 0.15, 0.12)
+	_breaker_led_mat.emission_energy_multiplier = 2.4
+	led.material_override = _breaker_led_mat
+	box_inter.add_child(led)
+
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(0.16, 0.48, 0.38)
+	cs.shape = bs
+	box_inter.add_child(cs)
+
+	interactables["breaker_main"] = box_inter
+
+
+# ==============================================================================
+# 6. REFLECTION PROBES (1 BOX-PROJECTED PROBE PER ROOM)
+# ==============================================================================
+
+func _build_reflection_probes() -> void:
+	var probes_root := Node3D.new()
+	probes_root.name = "ReflectionProbes"
+	_world_root.add_child(probes_root)
+
+	var defs := [
+		{"name": "RP_Hallway", "pos": Vector3(0.0, 1.4, 0.0), "size": Vector3(2.8, 3.0, 4.8)},
+		{"name": "RP_Living", "pos": Vector3(3.75, 1.4, 0.0), "size": Vector3(5.3, 3.0, 4.8)},
+		{"name": "RP_Study", "pos": Vector3(0.0, 1.4, -4.0), "size": Vector3(4.3, 3.0, 3.8)},
+		{"name": "RP_Bedroom", "pos": Vector3(4.0, 1.4, -4.25), "size": Vector3(4.3, 3.0, 4.3)},
+		{"name": "RP_Bathroom", "pos": Vector3(-2.5, 1.4, -0.75), "size": Vector3(2.8, 3.0, 3.3)},
+	]
+
+	for d in defs:
+		var rp := ReflectionProbe.new()
+		rp.name = str(d["name"])
+		rp.position = d["pos"] as Vector3
+		rp.size = d["size"] as Vector3
+		rp.box_projection = true
+		rp.interior = true
+		rp.ambient_mode = ReflectionProbe.AMBIENT_ENVIRONMENT
+		rp.blend_distance = 0.65
+		rp.enable_shadows = false
+		probes_root.add_child(rp)
+		reflection_probes.append(rp)
+
+
+# ==============================================================================
+# 7. AMBIENTCG MOISTURE & LEAK DECALS (5 VERIFIED DECAL IDS)
+# ==============================================================================
+
+func _build_ambientcg_decals() -> void:
+	var decals_root := Node3D.new()
+	decals_root.name = "MoistureDecals"
+	_world_root.add_child(decals_root)
+
+	var placements := [
+		{"id": "Leaking006", "pos": Vector3(6.14, 0.62, 0.0), "rot": Vector3(0, 0, 90), "size": Vector3(1.1, 0.35, 1.4)},
+		{"id": "Leaking012A", "pos": Vector3(-1.14, 1.85, 1.55), "rot": Vector3(0, 0, -90), "size": Vector3(1.2, 0.35, 1.0)},
+		{"id": "Leaking013A", "pos": Vector3(-3.64, 1.35, 0.15), "rot": Vector3(0, 0, -90), "size": Vector3(1.4, 0.35, 1.1)},
+		{"id": "Leaking016A", "pos": Vector3(0.45, 2.75, -4.45), "rot": Vector3(180, 0, 0), "size": Vector3(1.3, 0.35, 1.3)},
+		{"id": "Leaking019A", "pos": Vector3(3.6, 1.45, 2.14), "rot": Vector3(90, 0, 0), "size": Vector3(1.5, 0.35, 1.3)},
+		{"id": "Leaking013A", "pos": Vector3(-2.5, 1.55, -2.14), "rot": Vector3(-90, 0, 0), "size": Vector3(1.1, 0.35, 1.0)},
+		{"id": "Leaking006", "pos": Vector3(4.0, 0.62, -6.14), "rot": Vector3(-90, 0, 0), "size": Vector3(1.2, 0.35, 1.2)},
+	]
+
+	for i in range(placements.size()):
+		var p: Dictionary = placements[i]
+		var dec := Decal.new()
+		dec.name = "Decal_%s_%d" % [str(p["id"]), i]
+		dec.position = p["pos"] as Vector3
+		dec.rotation_degrees = p["rot"] as Vector3
+		dec.size = p["size"] as Vector3
+		dec.modulate = Color(0.85, 0.85, 0.85, 0.78)
+		dec.upper_fade = 0.25
+		dec.lower_fade = 0.25
+		PBRMaterialLoader.apply_ambientcg_decal(dec, str(p["id"]))
+		decals_root.add_child(dec)
+		decals.append(dec)
+
+
+# ==============================================================================
+# 8. FURNITURE & PROPS VIA ASSETSLOT ONLY (ZERO PROCEDURAL FURNITURE!)
+# ==============================================================================
+
+func _build_furniture_and_props_asset_slots() -> void:
+	var props_root := Node3D.new()
+	props_root.name = "AssetSlots"
+	_world_root.add_child(props_root)
+
+	# --- HALLWAY ---
+	_spawn_slot(props_root, "ClassicConsole_01", Vector3(0.88, 0.0, 0.95), -90.0, Vector3(1.10, 0.80, 0.40), true)
+	_spawn_slot(props_root, "Shelf_01", Vector3(-0.92, 0.0, -1.85), 90.0, Vector3(0.95, 1.70, 0.38), true)
+	_spawn_slot(props_root, "cardboard_box_01", Vector3(-0.78, 0.0, 1.65), 14.0, Vector3(0.48, 0.38, 0.42), true)
+	_spawn_slot(props_root, "metal_toolbox", Vector3(-0.82, 0.0, 0.25), 25.0, Vector3(0.45, 0.24, 0.22), true)
+	_spawn_slot(props_root, "vintage_flashlight", Vector3(0.85, 0.80, 1.15), 40.0, Vector3(0.08, 0.08, 0.24), false)
+	_spawn_slot(props_root, "hanging_picture_frame_01", Vector3(1.14, 1.58, 1.10), -90.0, Vector3(0.55, 0.72, 0.04), false)
+	_spawn_slot(props_root, "hanging_picture_frame_03", Vector3(-1.14, 1.62, -0.10), 90.0, Vector3(0.48, 0.62, 0.04), false)
+	_spawn_slot(props_root, "modern_ceiling_lamp_01", Vector3(0.0, 2.56, 0.0), 0.0, Vector3(0.38, 0.22, 0.38), false)
+
+	# --- LIVING ROOM ---
+	_spawn_slot(props_root, "Sofa_01", Vector3(3.65, 0.0, 1.55), 180.0, Vector3(2.10, 0.85, 0.95), true)
+	_spawn_slot(props_root, "ArmChair_01", Vector3(2.15, 0.0, 0.85), 115.0, Vector3(0.90, 0.90, 0.90), true)
+	_spawn_slot(props_root, "CoffeeTable_01", Vector3(3.65, 0.0, 0.25), 0.0, Vector3(1.15, 0.45, 0.65), true)
+	_spawn_slot(props_root, "ClassicConsole_01", Vector3(4.95, 0.0, -1.78), 0.0, Vector3(1.10, 0.80, 0.40), true)
+	_spawn_slot(props_root, "Television_01", Vector3(4.95, 0.80, -1.75), -18.0, Vector3(0.68, 0.55, 0.48), true)
+	_spawn_slot(props_root, "vintage_grandfather_clock_01", Vector3(1.62, 0.0, -1.85), 0.0, Vector3(0.55, 2.05, 0.38), true)
+	_spawn_slot(props_root, "wooden_bookshelf_worn", Vector3(5.85, 0.0, 1.42), -90.0, Vector3(1.05, 1.95, 0.38), true)
+	_spawn_slot(props_root, "decorative_book_set_01", Vector3(3.55, 0.45, 0.22), 12.0, Vector3(0.35, 0.24, 0.20), false)
+	_spawn_slot(props_root, "standing_picture_frame_01", Vector3(5.28, 0.80, -1.78), -22.0, Vector3(0.18, 0.24, 0.08), false)
+	_spawn_slot(props_root, "hanging_picture_frame_01", Vector3(3.65, 1.65, 2.13), 180.0, Vector3(0.55, 0.72, 0.04), false)
+	_spawn_slot(props_root, "hanging_picture_frame_02", Vector3(2.45, 1.65, 2.13), 180.0, Vector3(0.68, 0.52, 0.04), false)
+	_spawn_slot(props_root, "modern_ceiling_lamp_01", Vector3(3.75, 2.56, 0.0), 0.0, Vector3(0.38, 0.22, 0.38), false)
+
+	# Small CRT static overlay quad on TV front face (driven by tension event `tv_static_4s`).
+	var tv_quad := MeshInstance3D.new()
+	tv_quad.name = "TVStaticOverlay"
+	var tqm := QuadMesh.new()
+	tqm.size = Vector2(0.44, 0.34)
+	tv_quad.mesh = tqm
+	tv_quad.position = Vector3(4.86, 1.07, -1.49)
+	tv_quad.rotation_degrees = Vector3(0.0, -18.0, 0.0)
+	_tv_screen_mat = StandardMaterial3D.new()
+	_tv_screen_mat.albedo_color = Color(0.04, 0.05, 0.06)
+	_tv_screen_mat.emission_enabled = true
+	_tv_screen_mat.emission = Color(0.75, 0.86, 1.0)
+	_tv_screen_mat.emission_energy_multiplier = 0.0
+	tv_quad.material_override = _tv_screen_mat
+	props_root.add_child(tv_quad)
+
+	# --- STUDY ---
+	_spawn_slot(props_root, "WoodenTable_01", Vector3(-0.25, 0.0, -4.55), 0.0, Vector3(1.45, 0.76, 0.80), true)
+	_spawn_slot(props_root, "WoodenChair_01", Vector3(-0.25, 0.0, -3.72), 172.0, Vector3(0.50, 0.88, 0.52), true)
+	_spawn_slot(props_root, "GothicCommode_01", Vector3(1.52, 0.0, -4.10), -90.0, Vector3(1.05, 0.88, 0.52), true)
+	_spawn_slot(props_root, "wooden_bookshelf_worn", Vector3(-1.68, 0.0, -3.75), 90.0, Vector3(1.05, 1.95, 0.38), true)
+	_spawn_slot(props_root, "book_encyclopedia_set_01", Vector3(-1.62, 1.05, -3.75), 90.0, Vector3(0.48, 0.28, 0.22), false)
+	_spawn_slot(props_root, "decorative_book_set_01", Vector3(-1.62, 1.42, -3.75), 90.0, Vector3(0.35, 0.24, 0.20), false)
+	_spawn_slot(props_root, "desk_lamp_arm_01", Vector3(-0.78, 0.76, -4.75), 35.0, Vector3(0.24, 0.52, 0.34), false)
+	_spawn_slot(props_root, "vintage_radio_transceiver", Vector3(0.22, 0.76, -4.65), -14.0, Vector3(0.42, 0.24, 0.28), false)
+	_spawn_slot(props_root, "binder_notebook", Vector3(-0.28, 0.76, -4.38), 8.0, Vector3(0.24, 0.05, 0.30), false)
+	_spawn_slot(props_root, "Camera_01", Vector3(1.48, 0.88, -3.85), -70.0, Vector3(0.16, 0.12, 0.14), false)
+	_spawn_slot(props_root, "metal_toolbox", Vector3(-1.45, 0.0, -5.25), 18.0, Vector3(0.45, 0.24, 0.22), true)
+	_spawn_slot(props_root, "hanging_picture_frame_03", Vector3(1.89, 1.62, -4.10), -90.0, Vector3(0.48, 0.62, 0.04), false)
+	_spawn_slot(props_root, "modern_ceiling_lamp_01", Vector3(0.0, 2.56, -4.0), 0.0, Vector3(0.38, 0.22, 0.38), false)
+
+	# --- BEDROOM ---
+	_spawn_slot(props_root, "GothicBed_01", Vector3(4.55, 0.0, -4.75), 0.0, Vector3(1.75, 1.25, 2.15), true)
+	_spawn_slot(props_root, "ClassicNightstand_01", Vector3(3.25, 0.0, -5.55), 0.0, Vector3(0.55, 0.62, 0.45), true)
+	_spawn_slot(props_root, "alarm_clock_01", Vector3(3.22, 0.62, -5.52), 15.0, Vector3(0.14, 0.16, 0.09), false)
+	_spawn_slot(props_root, "GothicCabinet_01", Vector3(2.42, 0.0, -3.65), 90.0, Vector3(1.15, 1.95, 0.55), true)
+	_spawn_slot(props_root, "brass_candleholders", Vector3(4.35, 0.02, -4.45), 22.0, Vector3(0.28, 0.30, 0.14), false)
+	_spawn_slot(props_root, "cardboard_box_01", Vector3(2.55, 0.0, -5.55), -18.0, Vector3(0.48, 0.38, 0.42), true)
+	_spawn_slot(props_root, "standing_picture_frame_01", Vector3(3.35, 0.62, -5.62), -12.0, Vector3(0.18, 0.24, 0.08), false)
+	_spawn_slot(props_root, "hanging_picture_frame_02", Vector3(5.88, 1.62, -4.35), -90.0, Vector3(0.68, 0.52, 0.04), false)
+	_spawn_slot(props_root, "modern_ceiling_lamp_01", Vector3(4.0, 2.56, -4.25), 0.0, Vector3(0.38, 0.22, 0.38), false)
+
+	# --- BATHROOM ---
+	_spawn_slot(props_root, "ornate_mirror_01", Vector3(-3.64, 1.03, -0.75), 90.0, Vector3(0.65, 0.90, 0.06), false)
+	_spawn_slot(props_root, "Shelf_01", Vector3(-2.55, 0.0, 0.48), 180.0, Vector3(0.95, 1.70, 0.38), true)
+	_spawn_slot(props_root, "medical_box", Vector3(-2.55, 1.08, 0.45), 180.0, Vector3(0.32, 0.22, 0.18), false)
+	_spawn_slot(props_root, "modern_ceiling_lamp_01", Vector3(-2.5, 2.56, -0.75), 0.0, Vector3(0.38, 0.22, 0.38), false)
+
+
+func _spawn_slot(parent: Node3D, aid: String, pos: Vector3, yaw_deg: float, sz: Vector3, collide: bool) -> AssetSlot:
+	var slot := AssetSlot.new()
+	slot.name = "Slot_%s_%d" % [aid, asset_slots.size()]
+	slot.asset_id = aid
+	slot.expected_size_m = sz
+	slot.generate_collision = collide
+	slot.position = pos
+	slot.rotation_degrees = Vector3(0.0, yaw_deg, 0.0)
+	parent.add_child(slot)
+	asset_slots.append(slot)
+	return slot
+
+
+# ==============================================================================
+# 9. ALL 10 CLUES, INTERACTIVE DRAWER, UV SURFACES, EMF SOURCES, PHOTOONLY SILHOUETTES
+# ==============================================================================
+
+func _build_ten_clues_and_anomalies() -> void:
+	var clues_root := Node3D.new()
+	clues_root.name = "CluesAndAnomalies"
+	_world_root.add_child(clues_root)
+
+	# 1. clue_police_file (Study desk left)
+	_add_clue_trigger(clues_root, "clue_police_file", Vector3(-0.62, 0.80, -4.42), Vector3(0.35, 0.14, 0.35), false, "clue")
+	# 2. clue_stopped_clocks (Living Room grandfather clock + Bedroom alarm clock)
+	_add_clue_trigger(clues_root, "clue_stopped_clocks", Vector3(1.65, 1.50, -1.78), Vector3(0.55, 0.70, 0.45), false, "clue")
+	_add_clue_trigger(clues_root, "clue_stopped_clocks", Vector3(3.22, 0.72, -5.52), Vector3(0.28, 0.28, 0.28), false, "clue", "clue_stopped_clocks_alarm")
+	# 3. clue_salt_line (Hallway entry threshold — UV surface + E)
+	_add_clue_trigger(clues_root, "clue_salt_line", Vector3(0.0, 0.08, 1.85), Vector3(1.15, 0.25, 0.45), false, "clue")
+	var uv_salt := UVRevealSurface.new()
+	uv_salt.name = "UV_SaltLine"
+	uv_salt.clue_id = "clue_salt_line"
+	uv_salt.pattern_kind = "salt_line"
+	uv_salt.surface_size = Vector2(1.05, 0.32)
+	uv_salt.glow_color = Color(0.58, 0.78, 1.0, 0.95)
+	uv_salt.position = Vector3(0.0, 0.015, 1.85)
+	uv_salt.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	clues_root.add_child(uv_salt)
+
+	# 4. clue_radio_tape (Study desk right — plays 104.7 MHz tape + transcript)
+	_add_clue_trigger(clues_root, "clue_radio_tape", Vector3(0.22, 0.88, -4.65), Vector3(0.48, 0.32, 0.36), false, "radio")
+
+	# 5. Interactive Commode Drawer (`drawer_commode`) + clue_receipt inside!
+	var drawer_pivot := Node3D.new()
+	drawer_pivot.name = "CommodeDrawerPivot"
+	drawer_pivot.position = Vector3(1.22, 0.62, -4.10)
+	clues_root.add_child(drawer_pivot)
+
+	var drawer_inter := Interactable.new()
+	drawer_inter.name = "Drawer_Commode"
+	drawer_inter.kind = "drawer"
+	drawer_inter.target_id = "drawer_commode"
+	drawer_inter.slide_offset = Vector3(-0.38, 0.0, 0.0)
+	drawer_pivot.add_child(drawer_inter)
+	drawer_inter.bind_pivot(drawer_pivot)
+	var d_cs := CollisionShape3D.new()
+	var d_bs := BoxShape3D.new()
+	d_bs.size = Vector3(0.18, 0.20, 0.65)
+	d_cs.shape = d_bs
+	drawer_inter.add_child(d_cs)
+	interactables["drawer_commode"] = drawer_inter
+
+	# Receipt clue moves with the drawer so pulling it out reveals it cleanly.
+	_add_clue_trigger(drawer_pivot, "clue_receipt", Vector3(0.06, 0.04, 0.0), Vector3(0.26, 0.14, 0.30), false, "clue")
+
+	# 6. clue_notebook (Study desk center — 3D inspect)
+	_add_clue_trigger(clues_root, "clue_notebook", Vector3(-0.28, 0.82, -4.38), Vector3(0.32, 0.16, 0.34), true, "clue")
+
+	# 7. clue_eviction_note (Hallway console)
+	_add_clue_trigger(clues_root, "clue_eviction_note", Vector3(0.86, 0.84, 0.82), Vector3(0.32, 0.12, 0.32), false, "clue")
+
+	# 8. clue_mirror_uv (Bathroom mirror — UV text + PhotoOnly silhouette!)
+	_add_clue_trigger(clues_root, "clue_mirror_uv", Vector3(-3.55, 1.48, -0.75), Vector3(0.25, 0.82, 0.62), false, "clue")
+	var uv_mirror := UVRevealSurface.new()
+	uv_mirror.name = "UV_MirrorInscription"
+	uv_mirror.clue_id = "clue_mirror_uv"
+	uv_mirror.pattern_kind = "mirror_text"
+	uv_mirror.surface_size = Vector2(0.52, 0.32)
+	uv_mirror.glow_color = Color(0.75, 0.42, 1.0, 1.0)
+	uv_mirror.position = Vector3(-3.61, 1.50, -0.75)
+	uv_mirror.rotation_degrees = Vector3(0.0, 90.0, 0.0)
+	clues_root.add_child(uv_mirror)
+
+	var sil_mirror := PhotoAnomalySilhouette.new()
+	sil_mirror.name = "PhotoOnly_MirrorSilhouette"
+	sil_mirror.clue_id = "clue_mirror_uv"
+	sil_mirror.position = Vector3(-3.38, 1.15, -0.75)
+	clues_root.add_child(sil_mirror)
+
+	# 9. clue_burnt_clipping (Bathroom sink — 3D inspect)
+	_add_clue_trigger(clues_root, "clue_burnt_clipping", Vector3(-3.32, 0.90, -0.75), Vector3(0.32, 0.16, 0.36), true, "clue")
+
+	# 10. clue_cursed_candle (Bedroom under GothicBed_01 — Inspect + EMF Level 5 + UV KS-78 + PhotoOnly silhouette!)
+	_add_clue_trigger(clues_root, "clue_cursed_candle", Vector3(4.35, 0.22, -4.45), Vector3(0.45, 0.42, 0.42), true, "clue")
+
+	var emf_candle := EMFSource.new()
+	emf_candle.name = "EMF_CursedCandle"
+	emf_candle.clue_id = "clue_cursed_candle"
+	emf_candle.max_level = 5
+	emf_candle.peak_radius_m = 1.5
+	emf_candle.detect_radius_m = 4.6
+	emf_candle.position = Vector3(4.35, 0.20, -4.45)
+	clues_root.add_child(emf_candle)
+
+	# Secondary low-level EMF sources for realistic exploration feedback.
+	var emf_mirror := EMFSource.new()
+	emf_mirror.name = "EMF_Mirror"
+	emf_mirror.clue_id = "clue_mirror_uv"
+	emf_mirror.max_level = 3
+	emf_mirror.peak_radius_m = 1.2
+	emf_mirror.detect_radius_m = 3.0
+	emf_mirror.position = Vector3(-3.55, 1.48, -0.75)
+	clues_root.add_child(emf_mirror)
+
+	var emf_radio := EMFSource.new()
+	emf_radio.name = "EMF_Radio"
+	emf_radio.clue_id = "clue_radio_tape"
+	emf_radio.max_level = 3
+	emf_radio.peak_radius_m = 1.1
+	emf_radio.detect_radius_m = 2.8
+	emf_radio.position = Vector3(0.22, 0.88, -4.65)
+	clues_root.add_child(emf_radio)
+
+	var uv_candle := UVRevealSurface.new()
+	uv_candle.name = "UV_CandleKS78"
+	uv_candle.clue_id = "clue_cursed_candle"
+	uv_candle.pattern_kind = "ks78_stamp"
+	uv_candle.surface_size = Vector2(0.32, 0.16)
+	uv_candle.glow_color = Color(0.70, 0.48, 1.0, 1.0)
+	uv_candle.position = Vector3(4.35, 0.03, -4.22)
+	uv_candle.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	clues_root.add_child(uv_candle)
+
+	var sil_candle := PhotoAnomalySilhouette.new()
+	sil_candle.name = "PhotoOnly_CandleSilhouette"
+	sil_candle.clue_id = "clue_cursed_candle"
+	sil_candle.silhouette_size = Vector2(0.70, 1.50)
+	sil_candle.position = Vector3(4.15, 0.82, -4.35)
+	clues_root.add_child(sil_candle)
+
+
+func _add_clue_trigger(parent: Node3D, clue_id: String, pos: Vector3, sz: Vector3, is_3d_inspect: bool, kind_name: String, reg_key: String = "") -> Interactable:
+	var inter := Interactable.new()
+	inter.name = "Clue_%s" % (clue_id if reg_key.is_empty() else reg_key)
+	inter.kind = kind_name
+	inter.target_id = clue_id
+	inter.inspect_3d = is_3d_inspect
+	inter.position = pos
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = sz
+	cs.shape = bs
+	inter.add_child(cs)
+	parent.add_child(inter)
+	interactables[clue_id if reg_key.is_empty() else reg_key] = inter
+	return inter
+
+
+# ==============================================================================
+# 10. SHADOW-BUDGETED LIGHTING (COLD BLUE #7FB3FF MOON vs WARM TUNGSTEN #FFBE76)
+# ==============================================================================
+
+func _build_lighting_shadow_budgeted() -> void:
+	var lights_root := Node3D.new()
+	lights_root.name = "Lighting"
+	_world_root.add_child(lights_root)
+
+	# 2 Cold blue moonlight window spotlights (#7fb3ff) — shadow_enabled = true (2 of 4 max budget).
+	_add_moon_spot(lights_root, "MoonSpot_Living_E", Vector3(6.85, 2.05, 0.0), Vector3(3.2, 0.5, 0.0), true)
+	_add_moon_spot(lights_root, "MoonSpot_Study_N", Vector3(0.0, 2.05, -6.35), Vector3(-0.2, 0.6, -4.0), true)
+	_add_moon_spot(lights_root, "MoonSpot_Bed_N", Vector3(4.0, 2.05, -6.85), Vector3(4.3, 0.4, -4.5), false)
+
+	# Warm tungsten 2700K (#ffbe76) interior ceiling/desk lights controlled by Breaker (`power_on`).
+	# Only 1 ceiling light casts shadows (3 world shadow lights + 1 player flashlight = 4 total!).
+	_add_tungsten_light(lights_root, "CeilingLight_Living", Vector3(3.75, 2.48, 0.0), 1.45, 7.5, true)
+	_add_tungsten_light(lights_root, "CeilingLight_Hallway", Vector3(0.0, 2.48, 0.0), 1.15, 5.8, false)
+	_add_tungsten_light(lights_root, "CeilingLight_Study", Vector3(0.0, 2.48, -4.0), 1.25, 6.2, false)
+	_add_tungsten_light(lights_root, "DeskLamp_Study", Vector3(-0.72, 1.25, -4.62), 0.95, 3.8, false)
+	_add_tungsten_light(lights_root, "CeilingLight_Bedroom", Vector3(4.0, 2.48, -4.25), 1.20, 6.4, false)
+	_add_tungsten_light(lights_root, "CeilingLight_Bathroom", Vector3(-2.5, 2.48, -0.75), 1.15, 5.2, false)
+
+
+func _add_moon_spot(parent: Node3D, l_name: String, pos: Vector3, look_target: Vector3, shadows: bool) -> void:
+	var spot := SpotLight3D.new()
+	spot.name = l_name
+	spot.position = pos
+	spot.light_color = Color("#7fb3ff")
+	spot.light_energy = 2.4
+	spot.spot_range = 10.5
+	spot.spot_angle = 44.0
+	spot.shadow_enabled = shadows
+	spot.shadow_bias = 0.03
+	spot.light_volumetric_fog_energy = 1.8
+	parent.add_child(spot)
+	spot.look_at(look_target, Vector3.UP)
+
+
+func _add_tungsten_light(parent: Node3D, l_name: String, pos: Vector3, energy: float, omni_range: float, shadows: bool) -> void:
+	var light := OmniLight3D.new()
+	light.name = l_name
+	light.position = pos
+	light.light_color = Color("#ffbe76")
+	light.light_energy = energy
+	light.omni_range = omni_range
+	light.omni_attenuation = 1.6
+	light.shadow_enabled = shadows
+	light.light_volumetric_fog_energy = 0.9
+	light.set_meta("base_energy", energy)
+	parent.add_child(light)
+	_powered_lights.append(light)
+
+
+# ==============================================================================
+# 11. BATHROOM REVERB AREA3D & RAYCAST OCCLUDED 3D AUDIO EMITTERS
+# ==============================================================================
+
+func _build_bathroom_reverb_zone_and_audio() -> void:
+	var audio_root := Node3D.new()
+	audio_root.name = "AcousticsAndAudio"
+	_world_root.add_child(audio_root)
+
+	# Room_Bath Reverb Area3D covering the tiled bathroom.
+	var bath_zone := Area3D.new()
+	bath_zone.name = "ReverbZone_Bathroom"
+	bath_zone.position = Vector3(-2.5, 1.4, -0.75)
+	bath_zone.collision_layer = 8 # Layer 4 (ReverbZones)
+	bath_zone.collision_mask = 4  # Layer 3 (Player)
+	bath_zone.audio_bus_override = true
+	bath_zone.audio_bus_name = &"Room_Bath"
+	var zcs := CollisionShape3D.new()
+	var zbs := BoxShape3D.new()
+	zbs.size = Vector3(2.4, 2.7, 2.9)
+	zcs.shape = zbs
+	bath_zone.add_child(zcs)
+	audio_root.add_child(bath_zone)
+
+	# 3D Raycast-occluded spatial emitters (silent safe fallback if CC0 files aren't downloaded yet).
+	_add_occluded_emitter(audio_root, "sfx_bath_drip", &"Room_Bath", Vector3(-3.25, 0.95, -0.75), true)
+	_add_occluded_emitter(audio_root, "sfx_bath_whisper", &"Room_Bath", Vector3(-3.35, 1.45, -0.75), false)
+	_add_occluded_emitter(audio_root, "sfx_radio_1047", &"Room_Dry", Vector3(0.22, 0.92, -4.65), false)
+	_add_occluded_emitter(audio_root, "sfx_tv_static", &"Room_Dry", Vector3(4.95, 1.05, -1.75), false)
+	_add_occluded_emitter(audio_root, "sfx_wood_creak", &"Room_Dry", Vector3(3.15, 0.15, 0.65), false)
+	_add_occluded_emitter(audio_root, "sfx_door_slam", &"Room_Dry", Vector3(1.25, 1.10, 0.0), false)
+	_add_occluded_emitter(audio_root, "sfx_breaker_switch", &"Room_Dry", Vector3(-1.14, 1.48, 0.92), false)
+
+	# 2D Ambience beds (rain on window + dark apartment room tone).
+	for amb_id in ["amb_rain_window", "amb_room_tone"]:
+		var asp := AudioStreamPlayer.new()
+		asp.name = "Amb_%s" % amb_id
+		asp.bus = &"Ambience"
+		if has_node("/root/GameSession"):
+			var stream: AudioStream = get_node("/root/GameSession").load_audio_stream_safe(amb_id)
+			if stream != null:
+				asp.stream = stream
+				asp.autoplay = true
+		audio_root.add_child(asp)
+		ambient_players.append(asp)
+
+
+func _add_occluded_emitter(parent: Node3D, audio_id: String, bus_name: StringName, pos: Vector3, auto_play: bool) -> OccludedAudioPlayer3D:
+	var p := OccludedAudioPlayer3D.new()
+	p.name = "OccAudio_%s" % audio_id
+	p.audio_id = audio_id
+	p.base_bus = bus_name
+	p.autoplay_if_available = auto_play
+	p.position = pos
+	parent.add_child(p)
+	occluded_players[audio_id] = p
+	return p
+
+
+# ==============================================================================
+# 12. REACTIVE WORLD EVENTS (BREAKER, TENSION DIRECTOR, SURGE)
+# ==============================================================================
+
+func _on_power_changed(power_on: bool) -> void:
+	for l in _powered_lights:
+		l.visible = power_on
+		l.light_energy = float(l.get_meta("base_energy", 1.2))
+	if _breaker_led_mat != null:
+		var col := Color(0.18, 0.92, 0.35) if power_on else Color(0.95, 0.15, 0.12)
+		_breaker_led_mat.albedo_color = col
+		_breaker_led_mat.emission = col
+	if occluded_players.has("sfx_breaker_switch"):
+		(occluded_players["sfx_breaker_switch"] as OccludedAudioPlayer3D).play_safe()
+
+
+func _on_tension_event(event_name: String) -> void:
+	match event_name:
+		"wood_creak":
+			if occluded_players.has("sfx_wood_creak"):
+				(occluded_players["sfx_wood_creak"] as OccludedAudioPlayer3D).play_safe()
+		"radio_static":
+			if occluded_players.has("sfx_radio_1047"):
+				(occluded_players["sfx_radio_1047"] as OccludedAudioPlayer3D).play_safe()
+		"lamp_flicker":
+			_flicker_timer = 2.2
+		"tv_static_4s":
+			_tv_static_timer = 4.0
+			if occluded_players.has("sfx_tv_static"):
+				(occluded_players["sfx_tv_static"] as OccludedAudioPlayer3D).play_safe()
+		"bath_whisper":
+			if occluded_players.has("sfx_bath_whisper"):
+				(occluded_players["sfx_bath_whisper"] as OccludedAudioPlayer3D).play_safe()
+		"door_slam":
+			if occluded_players.has("sfx_door_slam"):
+				(occluded_players["sfx_door_slam"] as OccludedAudioPlayer3D).play_safe()
+			if has_node("/root/GameSession"):
+				get_node("/root/GameSession").dispatch({"type": "set_door_open", "door_id": "door_bathroom", "open": false})
+
+
+func _on_surge_started() -> void:
+	_flicker_timer = 0.0
+	_on_power_changed(false)
+	_tv_static_timer = 4.0
+	if occluded_players.has("sfx_tv_static"):
+		(occluded_players["sfx_tv_static"] as OccludedAudioPlayer3D).play_safe()
+
+
+func play_radio_tape_audio() -> void:
+	if occluded_players.has("sfx_radio_1047"):
+		(occluded_players["sfx_radio_1047"] as OccludedAudioPlayer3D).play_safe()
+	# Optional localized voiceover (`assets/audio/vo/{en,tr}/radio_1047.ogg`) if placed in Phase 2.
+	if has_node("/root/GameSession") and has_node("/root/I18n"):
+		var loc: String = get_node("/root/I18n").get_locale()
+		var vo_id := "vo_radio_1047_%s" % loc
+		var vo_stream: AudioStream = get_node("/root/GameSession").load_audio_stream_safe(vo_id)
+		if vo_stream != null and occluded_players.has("sfx_radio_1047"):
+			var p := AudioStreamPlayer3D.new()
+			p.stream = vo_stream
+			p.bus = &"Room_Dry"
+			p.position = (occluded_players["sfx_radio_1047"] as Node3D).position
+			add_child(p)
+			p.finished.connect(p.queue_free)
+			p.play()
+
+
+func get_shadow_casting_world_light_count() -> int:
+	var count := 0
+	var stack: Array[Node] = [_world_root]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		if cur is Light3D and (cur as Light3D).shadow_enabled:
+			count += 1
+		for ch in cur.get_children():
+			stack.append(ch)
+	return count
