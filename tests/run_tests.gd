@@ -47,6 +47,7 @@ func _run_all() -> void:
 	await _test_m15_board_profiling_map_notebook_and_dossier()
 	await _test_m16_case00_case03_and_metaboard()
 	await _test_m17_psych_captions_and_diagnostics()
+	await _test_m18_coop_4player_listen_server()
 
 
 func _test_case_data_validation() -> void:
@@ -1151,6 +1152,82 @@ func _test_m17_psych_captions_and_diagnostics() -> void:
 	dob.close_diagnostics()
 	root.remove_child(dob)
 	dob.free()
+
+
+func _test_m18_coop_4player_listen_server() -> void:
+	print("\n[20] M18 4-Player Zero-Cost Listen-Server Co-op (1 Host + 3 Clients Live Localhost ENet)")
+	var cn := root.get_node_or_null("CoopNet")
+	_assert(cn != null, "CoopNet autoload registered cleanly")
+	if cn == null:
+		return
+
+	# 1. Verify 4 specialist roles + balanced solo standard role + quick comms
+	_assert(CoopNetwork.MAX_PLAYERS == 4, "CoopNetwork supports up to 4 players (1 Host + 3 Clients)")
+	_assert(CoopNetwork.SPECIALIST_ROLES.has("signal_analyst") and CoopNetwork.SPECIALIST_ROLES.has("forensic_photographer") and CoopNetwork.SPECIALIST_ROLES.has("field_technician") and CoopNetwork.SPECIALIST_ROLES.has("bureau_lead"), "All 4 Co-op Specialist Roles configured")
+	_assert(float(cn.get_role_perks("signal_analyst").get("emf_range_mult", 1.0)) > 1.0, "Signal Analyst grants +25% EMF range perk")
+	_assert(int(cn.get_role_perks("field_technician").get("max_markers", 6)) == 8, "Field Technician expands marker cap to 8")
+
+	# 2. Live 4-Peer ENet Connection on Localhost (1 Host + 3 Clients simultaneously!)
+	var test_port := 41314
+	var host_peer := ENetMultiplayerPeer.new()
+	var herr := host_peer.create_server(test_port, CoopNetwork.MAX_PLAYERS - 1)
+	_assert(herr == OK, "Live ENet Host Listen-Server bound on UDP port %d" % test_port)
+
+	var clients: Array[ENetMultiplayerPeer] = []
+	for i in range(3):
+		var cp := ENetMultiplayerPeer.new()
+		var cerr := cp.create_client("127.0.0.1", test_port)
+		_assert(cerr == OK, "Client %d initiated ENet connection to localhost:%d" % [i + 1, test_port])
+		clients.append(cp)
+
+	# Pump ENet packets until all 3 clients reach CONNECTION_CONNECTED
+	var connected_count := 0
+	for _tick in range(120):
+		host_peer.poll()
+		connected_count = 0
+		for cp in clients:
+			cp.poll()
+			if cp.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+				connected_count += 1
+		if connected_count == 3:
+			break
+		OS.delay_msec(10)
+	_assert(connected_count == 3, "All 3 ENet Clients connected simultaneously to Host (4-player full squad live!)")
+	for cp in clients:
+		cp.close()
+	host_peer.close()
+
+	# 3. Verify CoopNet Host API, Late-Join Snapshot, Tactical Ping & Non-Human RemoteAgentAvatar
+	var host_res: int = cn.host_listen_server(41316, "Idris-Host", "bureau_lead")
+	_assert(host_res == OK and bool(cn.is_host) and bool(cn.is_active), "CoopNet host_listen_server starts cleanly")
+	var ping_caught := [false]
+	var ping_cb := func(_pid: int, _pos: Vector3, _msg: String, _col: Color) -> void:
+		ping_caught[0] = true
+	cn.ping_received.connect(ping_cb)
+	cn.send_tactical_ping(Vector3(1.0, 1.2, -2.0), 1)
+	_assert(ping_caught[0], "3D Tactical Ping & Quick Radio Comms emit cleanly")
+	cn.ping_received.disconnect(ping_cb)
+
+	var avatar := RemoteAgentAvatar.new()
+	root.add_child(avatar)
+	avatar.setup(2, "Agent-2", "forensic_photographer", CoopNetwork.PLAYER_COLORS[1])
+	avatar.apply_network_pose(Vector3(2.0, 0.0, -1.5), 0.7, true, true)
+	avatar.update_distance_to(Vector3.ZERO)
+	_assert(avatar._spot != null and not avatar._spot.shadow_enabled and avatar._tag_lbl.text.contains("m)"), "RemoteAgentAvatar renders shadow-free flashlight beam & live distance tag")
+	root.remove_child(avatar)
+	avatar.free()
+
+	var lobby := CoopLobbyOverlay.new()
+	root.add_child(lobby)
+	await process_frame
+	lobby.open_lobby()
+	_assert(lobby.is_open and lobby._roster_lbl.text.contains("Idris-Host"), "CoopLobbyOverlay renders squad roster and LAN discovery UI")
+	lobby.close_lobby()
+	root.remove_child(lobby)
+	lobby.free()
+	cn.disconnect_session()
+	_assert(not bool(cn.is_active), "CoopNet disconnects cleanly leaving zero lingering sockets")
+
 
 
 

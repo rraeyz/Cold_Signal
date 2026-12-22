@@ -11,10 +11,13 @@ var _subtitle_lbl: Label = null
 var _case_lbl: Label = null
 var _rank_lbl: Label = null
 var _select_lbl: Label = null
+var _case_00_btn: Button = null
 var _case_01_btn: Button = null
 var _case_02_btn: Button = null
+var _case_03_btn: Button = null
 var _new_btn: Button = null
 var _continue_btn: Button = null
+var _coop_btn: Button = null
 var _lang_btn: Button = null
 var _settings_btn: Button = null
 var _controls_btn: Button = null
@@ -22,6 +25,7 @@ var _quit_btn: Button = null
 
 var _menu_card: PanelContainer = null
 var _settings_panel: SettingsPanel = null
+var _coop_lobby: CoopLobbyOverlay = null
 var _controls_panel: PanelContainer = null
 var _controls_title: Label = null
 var _controls_body: Label = null
@@ -80,7 +84,7 @@ func _build_ui() -> void:
 	card_style.set_corner_radius_all(6)
 
 	_menu_card = PanelContainer.new()
-	_menu_card.custom_minimum_size = Vector2(600, 560)
+	_menu_card.custom_minimum_size = Vector2(640, 610)
 	_menu_card.add_theme_stylebox_override("panel", card_style)
 	center.add_child(_menu_card)
 
@@ -92,19 +96,19 @@ func _build_ui() -> void:
 	center.add_child(_first_run_wizard)
 
 	var m := MarginContainer.new()
-	m.add_theme_constant_override("margin_left", 34)
-	m.add_theme_constant_override("margin_right", 34)
-	m.add_theme_constant_override("margin_top", 26)
-	m.add_theme_constant_override("margin_bottom", 26)
+	m.add_theme_constant_override("margin_left", 30)
+	m.add_theme_constant_override("margin_right", 30)
+	m.add_theme_constant_override("margin_top", 22)
+	m.add_theme_constant_override("margin_bottom", 22)
 	_menu_card.add_child(m)
 
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	v.add_theme_constant_override("separation", 8)
 	m.add_child(v)
 
 	_title_lbl = Label.new()
 	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title_lbl.add_theme_font_size_override("font_size", 36)
+	_title_lbl.add_theme_font_size_override("font_size", 34)
 	_title_lbl.modulate = Color(0.86, 0.92, 1.0)
 	v.add_child(_title_lbl)
 
@@ -123,25 +127,20 @@ func _build_ui() -> void:
 	_select_lbl.modulate = Color(0.70, 0.78, 0.88)
 	v.add_child(_select_lbl)
 
-	var case_row := HBoxContainer.new()
-	case_row.add_theme_constant_override("separation", 10)
-	v.add_child(case_row)
+	var case_grid := GridContainer.new()
+	case_grid.columns = 2
+	case_grid.add_theme_constant_override("h_separation", 8)
+	case_grid.add_theme_constant_override("v_separation", 6)
+	v.add_child(case_grid)
 
-	_case_01_btn = Button.new()
-	_case_01_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_case_01_btn.custom_minimum_size = Vector2(0, 40)
-	_case_01_btn.pressed.connect(func() -> void: select_case("case_01_4b"))
-	case_row.add_child(_case_01_btn)
-
-	_case_02_btn = Button.new()
-	_case_02_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_case_02_btn.custom_minimum_size = Vector2(0, 40)
-	_case_02_btn.pressed.connect(func() -> void: select_case("case_02_karasu"))
-	case_row.add_child(_case_02_btn)
+	_case_00_btn = _make_case_btn(case_grid, "case_00_tutorial")
+	_case_01_btn = _make_case_btn(case_grid, "case_01_4b")
+	_case_02_btn = _make_case_btn(case_grid, "case_02_karasu")
+	_case_03_btn = _make_case_btn(case_grid, "case_03_relay")
 
 	_case_lbl = Label.new()
 	_case_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_case_lbl.add_theme_font_size_override("font_size", 16)
+	_case_lbl.add_theme_font_size_override("font_size", 15)
 	_case_lbl.modulate = Color(0.95, 0.84, 0.62)
 	v.add_child(_case_lbl)
 
@@ -155,6 +154,10 @@ func _build_ui() -> void:
 
 	_new_btn = _make_btn(v, _on_new_case)
 	_continue_btn = _make_btn(v, _on_continue_case)
+	_coop_btn = _make_btn(v, func() -> void:
+		_show_panel("coop")
+		_coop_lobby.open_lobby()
+	)
 	_lang_btn = _make_btn(v, func() -> void:
 		if has_node("/root/I18n"):
 			var next_loc: String = get_node("/root/I18n").toggle_locale()
@@ -174,6 +177,13 @@ func _build_ui() -> void:
 	_settings_panel.visible = false
 	_settings_panel.closed.connect(func() -> void: _show_panel("menu"))
 	center.add_child(_settings_panel)
+
+	# 4-Player Listen-Server Co-op Lobby subpanel.
+	_coop_lobby = CoopLobbyOverlay.new()
+	_coop_lobby.visible = false
+	_coop_lobby.closed.connect(func() -> void: _show_panel("menu"))
+	_coop_lobby.launch_requested.connect(_on_new_case)
+	center.add_child(_coop_lobby)
 
 	# Controls subpanel.
 	_controls_panel = PanelContainer.new()
@@ -206,9 +216,18 @@ func _build_ui() -> void:
 	_controls_back_btn = _make_btn(cv, func() -> void: _show_panel("menu"))
 
 
+func _make_case_btn(parent: Node, cid: String) -> Button:
+	var b := Button.new()
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(0, 36)
+	b.pressed.connect(func() -> void: select_case(cid))
+	parent.add_child(b)
+	return b
+
+
 func _make_btn(parent: Node, cb: Callable) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(0, 40)
+	b.custom_minimum_size = Vector2(0, 38)
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
@@ -218,6 +237,8 @@ func _show_panel(which: String) -> void:
 	_menu_card.visible = which == "menu"
 	_settings_panel.visible = which == "settings"
 	_controls_panel.visible = which == "controls"
+	if _coop_lobby != null:
+		_coop_lobby.visible = which == "coop"
 
 
 func select_case(cid: String) -> void:
@@ -237,13 +258,23 @@ func refresh_text() -> void:
 	_title_lbl.text = i18n.t("app.title")
 	_subtitle_lbl.text = i18n.t("app.subtitle")
 	_select_lbl.text = i18n.t("menu.select_case")
+	_case_00_btn.text = i18n.t("menu.case_00_btn")
 	_case_01_btn.text = i18n.t("menu.case_01_btn")
 	_case_02_btn.text = i18n.t("menu.case_02_btn")
+	_case_03_btn.text = i18n.t("menu.case_03_btn")
+	_case_00_btn.modulate = Color(1.0, 0.92, 0.68) if _selected_case_id == "case_00_tutorial" else Color(0.72, 0.76, 0.84)
 	_case_01_btn.modulate = Color(1.0, 0.92, 0.68) if _selected_case_id == "case_01_4b" else Color(0.72, 0.76, 0.84)
 	_case_02_btn.modulate = Color(1.0, 0.92, 0.68) if _selected_case_id == "case_02_karasu" else Color(0.72, 0.76, 0.84)
+	_case_03_btn.modulate = Color(1.0, 0.92, 0.68) if _selected_case_id == "case_03_relay" else Color(0.72, 0.76, 0.84)
 
-	var is_k2 := _selected_case_id == "case_02_karasu"
-	_case_lbl.text = i18n.t("case.k2.title" if is_k2 else "case.4b.title")
+	var title_map: Dictionary = {
+		"case_00_tutorial": "case.c0.title",
+		"case_01_4b": "case.4b.title",
+		"case_02_karasu": "case.k2.title",
+		"case_03_relay": "case.k3.title",
+	}
+	var tkey: String = str(title_map.get(_selected_case_id, "case.4b.title"))
+	_case_lbl.text = i18n.t(tkey)
 
 	var best_rank := ""
 	var has_case_save := false
@@ -255,9 +286,10 @@ func refresh_text() -> void:
 		has_case_save = bool(sm.has_save(save_path))
 
 	_rank_lbl.text = i18n.t("menu.case_rank_badge", {"rank": best_rank}) if not best_rank.is_empty() else i18n.t("menu.case_unsolved")
-	_new_btn.text = i18n.t("menu.case_02_btn" if is_k2 else "menu.new_case")
+	_new_btn.text = i18n.t("menu.new_case")
 	_continue_btn.text = i18n.t("menu.continue_case")
 	_continue_btn.disabled = not has_case_save
+	_coop_btn.text = i18n.t("menu.coop_btn")
 	_lang_btn.text = i18n.t("menu.language")
 	_settings_btn.text = i18n.t("menu.settings")
 	_controls_btn.text = i18n.t("menu.controls")

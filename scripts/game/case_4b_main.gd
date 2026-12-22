@@ -16,6 +16,9 @@ var pause_menu: Control = null
 var closure_screen: Control = null
 
 var _ui_layer: CanvasLayer = null
+var _remote_avatars: Dictionary = {} # peer_id -> RemoteAgentAvatar
+var _coop_pose_timer: float = 0.0
+var _ping_beacons: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -122,7 +125,77 @@ func _ready() -> void:
 		gs.ui_force_close_requested.connect(_on_force_close_ui)
 		gs.report_evaluated.connect(_on_report_evaluated)
 
+	_wire_coop_net()
 	_sync_input_lock()
+
+
+func _wire_coop_net() -> void:
+	var cn := get_node_or_null("/root/CoopNet")
+	if cn == null:
+		return
+	if not cn.squad_changed.is_connected(_on_coop_squad_changed):
+		cn.squad_changed.connect(_on_coop_squad_changed)
+	if not cn.remote_pose_received.is_connected(_on_coop_remote_pose):
+		cn.remote_pose_received.connect(_on_coop_remote_pose)
+	if not cn.ping_received.is_connected(_on_coop_ping_received):
+		cn.ping_received.connect(_on_coop_ping_received)
+	if bool(cn.is_active):
+		_on_coop_squad_changed(cn.squad_peers)
+
+
+func _on_coop_squad_changed(peers: Dictionary) -> void:
+	var cn := get_node_or_null("/root/CoopNet")
+	var my_id: int = multiplayer.get_unique_id() if (cn != null and bool(cn.is_active)) else 1
+	for pid_v in peers.keys():
+		var pid: int = int(pid_v)
+		if pid == my_id:
+			continue
+		if not _remote_avatars.has(pid):
+			var info: Dictionary = peers[pid_v] as Dictionary
+			var av := RemoteAgentAvatar.new()
+			var col: Color = cn.get_peer_color(pid) if cn != null else Color("#4da6ff")
+			av.setup(pid, str(info.get("name", "Agent")), str(info.get("role", "standard")), col)
+			add_child(av)
+			_remote_avatars[pid] = av
+	for existing_pid in _remote_avatars.keys():
+		if not peers.has(existing_pid):
+			var node: Node = _remote_avatars[existing_pid]
+			if is_instance_valid(node):
+				node.queue_free()
+			_remote_avatars.erase(existing_pid)
+
+
+func _on_coop_remote_pose(peer_id: int, pos: Vector3, yaw: float, flash_on: bool, uv_on: bool) -> void:
+	if _remote_avatars.has(peer_id):
+		var av := _remote_avatars[peer_id] as RemoteAgentAvatar
+		if is_instance_valid(av):
+			av.apply_network_pose(pos, yaw, flash_on, uv_on)
+			if player != null:
+				av.update_distance_to(player.global_position)
+	if has_meta("blueprint_map"):
+		var cn := get_node_or_null("/root/CoopNet")
+		var col: Color = cn.get_peer_color(peer_id) if cn != null else Color("#4da6ff")
+		var pname: String = "Agent-%d" % peer_id
+		if cn != null and (cn.squad_peers as Dictionary).has(peer_id):
+			var pd: Dictionary = (cn.squad_peers as Dictionary)[peer_id] as Dictionary
+			pname = str(pd.get("name", pname))
+		(get_meta("blueprint_map") as BlueprintMapOverlay).update_remote_player(peer_id, pname, pos, yaw, col)
+
+
+func _on_coop_ping_received(peer_id: int, world_pos: Vector3, msg: String, col: Color) -> void:
+	if has_meta("blueprint_map"):
+		(get_meta("blueprint_map") as BlueprintMapOverlay).add_ping(world_pos, msg, col)
+	if has_meta("closed_captions"):
+		var arrow := ClosedCaptionsOverlay.compute_direction_arrow(player, world_pos)
+		(get_meta("closed_captions") as ClosedCaptionsOverlay).push_caption("P%d: %s" % [peer_id, msg], arrow, col)
+	var lbl := Label3D.new()
+	lbl.text = "[PING] %s" % msg
+	lbl.position = world_pos + Vector3(0.0, 0.45, 0.0)
+	lbl.pixel_size = 0.003
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.modulate = col
+	add_child(lbl)
+	_ping_beacons.append({"node": lbl, "ttl": 8.0})
 
 
 func _open_radio_tuner() -> void:
@@ -192,6 +265,7 @@ func _on_report_evaluated(result: Dictionary) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
+		var kc: int = (event as InputEventKey).keycode
 		if event.is_action_pressed("evidence_board"):
 			if closure_screen != null and closure_screen.visible:
 				return
@@ -222,19 +296,31 @@ func _unhandled_input(event: InputEvent) -> void:
 			if pause_menu != null and pause_menu.has_method("toggle_pause"):
 				pause_menu.call("toggle_pause")
 				_sync_input_lock()
-		elif (event as InputEventKey).keycode == KEY_M:
+		elif kc == KEY_M:
 			if has_meta("blueprint_map"):
 				var bm: BlueprintMapOverlay = get_meta("blueprint_map") as BlueprintMapOverlay
 				bm.toggle_map()
 				_sync_input_lock()
-		elif (event as InputEventKey).keycode == KEY_J:
+		elif kc == KEY_J:
 			if has_meta("field_notebook"):
 				var nb: FieldNotebookOverlay = get_meta("field_notebook") as FieldNotebookOverlay
 				nb.toggle_notebook()
 				_sync_input_lock()
+		elif kc == KEY_Q or kc == KEY_F1 or kc == KEY_F2 or kc == KEY_F3 or kc == KEY_F4:
+			var cn := get_node_or_null("/root/CoopNet")
+			if cn != null and player != null:
+				var comm_idx := 0
+				if kc == KEY_F2:
+					comm_idx = 1
+				elif kc == KEY_F3:
+					comm_idx = 2
+				elif kc == KEY_F4:
+					comm_idx = 3
+				var ping_pos := player.global_position + (-player.global_transform.basis.z * 2.2) + Vector3(0.0, 1.0, 0.0)
+				cn.send_tactical_ping(ping_pos, comm_idx)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if apartment != null and player != null and hud != null:
 		if apartment.has_method("get_room_id_at") and apartment.has_method("get_ambient_temperature_c"):
 			var rid: String = str(apartment.call("get_room_id_at", player.global_position))
@@ -245,6 +331,22 @@ func _process(_delta: float) -> void:
 			if tension_fx != null and tension_fx.has_method("set_cold_factor"):
 				var cold := clampf((6.0 - temp) / 8.0, 0.0, 1.0)
 				tension_fx.call("set_cold_factor", cold)
+	# Co-op pose broadcast (15 Hz) & ping beacon TTL cleanup.
+	var cn := get_node_or_null("/root/CoopNet")
+	if cn != null and bool(cn.is_active) and player != null:
+		_coop_pose_timer += delta
+		if _coop_pose_timer >= 0.066:
+			_coop_pose_timer = 0.0
+			cn.broadcast_local_pose(player.global_position, player.rotation.y, player.flashlight_on, player.uv_mode)
+	var i := _ping_beacons.size() - 1
+	while i >= 0:
+		_ping_beacons[i]["ttl"] = float(_ping_beacons[i]["ttl"]) - delta
+		if float(_ping_beacons[i]["ttl"]) <= 0.0:
+			var n: Node = _ping_beacons[i]["node"]
+			if is_instance_valid(n):
+				n.queue_free()
+			_ping_beacons.remove_at(i)
+		i -= 1
 
 
 func _sync_input_lock() -> void:

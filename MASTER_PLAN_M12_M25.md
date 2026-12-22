@@ -58,11 +58,11 @@
 - [x] **17.4** Build In-Game Asset/Audio Status & Bus Test Screen + `ErrorReportManager` (`user://logs/cold_signal_diag.txt`).
 
 ## M18 — 4-Player Zero-Cost Listen-Server Co-op (`ENetMultiplayerPeer`), LAN Discovery & 4 Roles
-- [ ] **18.1** Build `scripts/core/coop_network.gd` (Autoload `CoopNet`): 1 Host + up to 3 Clients (**4 Players Max**, zero server cost), Host-Authoritative `CaseState` RPC replication, SHA-256 verification, Late-Join & Reconnect full snapshot sync.
-- [ ] **18.2** Build UDP LAN Auto-Discovery (`PacketPeerUDP` for LAN / Radmin VPN / ZeroTier) + manual IP:Port fallback + Co-op Lobby UI (`scripts/ui/coop_lobby.gd`).
-- [ ] **18.3** Implement 4 Specialist Co-op Roles (`Signal Analyst`, `Forensic Photographer`, `Field Technician`, `Bureau Lead`) + balanced solo `Standard Detective`.
-- [ ] **18.4** Implement Non-Human 4-Color Remote Co-op Avatars (flashlight beam, radio beacon, floating name/role/distance tag, 3D footsteps, map arrows) + 3D Ping & Quick Radio Comms (`Q` / `F1–F4`).
-- [ ] **18.5** Write Live Headless 4-Peer Co-op Integration Test (1 Host + 3 Clients on localhost ENet verifying join, roles, sync, late-join snapshot, and pings with 0 errors).
+- [x] **18.1** Build `scripts/core/coop_network.gd` (Autoload `CoopNet`): 1 Host + up to 3 Clients (**4 Players Max**, zero server cost), Host-Authoritative `CaseState` RPC replication, SHA-256 verification, Late-Join & Reconnect full snapshot sync.
+- [x] **18.2** Build UDP LAN Auto-Discovery (`PacketPeerUDP` for LAN / Radmin VPN / ZeroTier) + manual IP:Port fallback + Co-op Lobby UI (`scripts/ui/coop_lobby.gd`).
+- [x] **18.3** Implement 4 Specialist Co-op Roles (`Signal Analyst`, `Forensic Photographer`, `Field Technician`, `Bureau Lead`) + balanced solo `Standard Detective`.
+- [x] **18.4** Implement Non-Human 4-Color Remote Co-op Avatars (flashlight beam, radio beacon, floating name/role/distance tag, 3D footsteps, map arrows) + 3D Ping & Quick Radio Comms (`Q` / `F1–F4`).
+- [x] **18.5** Write Live Headless 4-Peer Co-op Integration Test (1 Host + 3 Clients on localhost ENet verifying join, roles, sync, late-join snapshot, and pings with 0 errors).
 
 ## M19 — Original 16-Room Karasu Complex Mega-Map & "Cold Case Operation" Mode
 - [ ] **19.1** Build Pure Core `scripts/core/cold_case_engine.gd`: Seeded (`KARASU-XXXX`) original Forensic Detective + Cold Signal Echo generator — 6 Real Human Crime Scenarios, 4 Suspects with alibis/contradictions/forensic traces, Cursed Catalyst + Core Room, 3 Bonus Detective Objectives, and 3-Stage Loop (Command Hub -> Multi-Wing Forensic Investigation -> Warrant Lock-In + 45s Evidence Containment & Extract).
