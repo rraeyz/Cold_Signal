@@ -75,6 +75,18 @@ func _ready() -> void:
 	briefing.briefing_finished.connect(func(_leads: Array) -> void: _sync_input_lock())
 	set_meta("briefing_overlay", briefing)
 
+	var breaker_panel := BreakerPanelOverlay.new()
+	breaker_panel.name = "BreakerPanelOverlay"
+	_ui_layer.add_child(breaker_panel)
+	breaker_panel.closed.connect(_sync_input_lock)
+	set_meta("breaker_panel", breaker_panel)
+
+	var keypad := KeypadOverlay.new()
+	keypad.name = "KeypadOverlay"
+	_ui_layer.add_child(keypad)
+	keypad.closed.connect(_sync_input_lock)
+	set_meta("keypad_overlay", keypad)
+
 	_mount_optional_ui_screens()
 
 	# Wire player events -> FX, HUD, Inspect, Analog Radio Tuner.

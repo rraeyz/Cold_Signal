@@ -31,11 +31,11 @@
 - [x] **13.5** Build `scripts/world/atmosphere_fx.gd`: `LightningController` (0 shadow lights), `GPUParticles3D` dust/cold mist, exterior silhouette + `street_lamp_01` glow, tension-scaled dynamic rain, 3 Visual Atmosphere profiles (`Cold Noir`, `High Visibility / Streamer`, `1978 Retro Film`), and UV footprints/handprints in maps.
 
 ## M14 — Interactive World Systems, Radio Cipher, Forensic Tools & Polaroid Camera
-- [ ] **14.1** Build 4-Circuit Interactive Breaker Panel (`Main`, `Hall/Bath`, `Living`, `Study/Bed`) + Room Wall Light Switches + Interactive Bathroom Faucet (drives mirror fog).
-- [ ] **14.2** Build 4-Digit Combination Safe/Drawer Overlay (`scripts/ui/keypad_overlay.gd`) linked to Signalis-style Radio Numbers-Station Cipher + Dynamic Replay Seed in `CaseState`.
-- [ ] **14.3** Upgrade `scripts/ui/radio_tuner_overlay.gd` with Live Oscilloscope Waveform, `Band-Pass` / `Noise Gate` Sub-Carrier Decryptor, EMF 5 live spectrum bar, and Collectible Cassette Archive Player.
-- [ ] **14.4** Upgrade SLR Camera (`2`): 2.5s Real-Time Polaroid Development Reveal card, PNG Pixel Watermark (`CASE // 03:14 // ISO 1600`), Photo Framing Quality (`CLEAR/PARTIAL/DISTANT`), Side-by-Side Compare + Favorite/Delete, and Main Menu Darkroom Photo Archive Gallery.
-- [ ] **14.5** Add Tactical Forensic Tools: Point IR Surface Thermometer (`V`), Crime-Scene Evidence Markers / UV Sticks (`G`, max 6), EVP 4s Ambient Recorder (`R`), and 3D Inspect Forensic Hotspots.
+- [x] **14.1** Build 4-Circuit Interactive Breaker Panel (`Main`, `Hall/Bath`, `Living`, `Study/Bed`) + Room Wall Light Switches + Interactive Bathroom Faucet (drives mirror fog).
+- [x] **14.2** Build 4-Digit Combination Safe/Drawer Overlay (`scripts/ui/keypad_overlay.gd`) linked to Signalis-style Radio Numbers-Station Cipher + Dynamic Replay Seed in `CaseState`.
+- [x] **14.3** Upgrade `scripts/ui/radio_tuner_overlay.gd` with Live Oscilloscope Waveform, `Band-Pass` / `Noise Gate` Sub-Carrier Decryptor, EMF 5 live spectrum bar, and Collectible Cassette Archive Player.
+- [x] **14.4** Upgrade SLR Camera (`2`): 2.5s Real-Time Polaroid Development Reveal card, PNG Pixel Watermark (`CASE // 03:14 // ISO 1600`), Photo Framing Quality (`CLEAR/PARTIAL/DISTANT`), Side-by-Side Compare + Favorite/Delete, and Main Menu Darkroom Photo Archive Gallery.
+- [x] **14.5** Add Tactical Forensic Tools: Point IR Surface Thermometer (`V`), Crime-Scene Evidence Markers / UV Sticks (`G`, max 6), EVP 4s Ambient Recorder (`R`), and 3D Inspect Forensic Hotspots.
 
 ## M15 — Next-Gen 2D Evidence Board, Forensic Profiling, Partial Lock-In & Blueprint Map
 - [ ] **15.1** Upgrade `scripts/ui/evidence_board.gd`: Smooth Zoom (`0.6x–1.6x`) & Pan, 3-Color Labeled Strings (Red/Blue/Yellow), Search & Filter bar.

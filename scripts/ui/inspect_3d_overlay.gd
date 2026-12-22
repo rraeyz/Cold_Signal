@@ -137,11 +137,29 @@ func _build_ui() -> void:
 	_hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(_hint_lbl)
 
+	var hotspot_btn := Button.new()
+	hotspot_btn.name = "ForensicHotspotBtn"
+	hotspot_btn.text = "Inspect Forensic Detail (Serial / Stamp)"
+	hotspot_btn.custom_minimum_size = Vector2(0, 34)
+	hotspot_btn.pressed.connect(inspect_forensic_hotspot)
+	vbox.add_child(hotspot_btn)
+
 	_close_btn = Button.new()
 	_close_btn.name = "CloseInspectBtn"
 	_close_btn.custom_minimum_size = Vector2(0, 40)
 	_close_btn.pressed.connect(close_overlay)
 	vbox.add_child(_close_btn)
+
+
+func inspect_forensic_hotspot() -> String:
+	## Rotates the 3D evidence to reveal hidden forensic markings (serial KS-78, scorch marks, dates).
+	if _pivot != null:
+		_pivot.rotation = Vector3(-0.35, PI * 0.85, 0.0)
+	var i18n := get_node_or_null("/root/I18n")
+	var note := str(i18n.call("t", "inspect.hotspot_found")) if i18n != null else "FORENSIC DETAIL: Micro-stamped serial 'KS-78' + soot residue confirmed."
+	if _detail_lbl != null and not _detail_lbl.text.contains(note):
+		_detail_lbl.text += "\n\n[color=#f2c970]%s[/color]" % note
+	return note
 
 
 func open_for_clue(clue_id: String) -> void:

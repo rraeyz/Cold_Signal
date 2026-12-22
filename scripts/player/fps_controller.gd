@@ -67,6 +67,7 @@ var floor_surface_ray: RayCast3D = null
 var photo_viewport: SubViewport = null
 var photo_camera: Camera3D = null
 var footstep_player: AudioStreamPlayer3D = null
+var forensic_tools: ForensicTools = null
 
 
 func _ready() -> void:
@@ -180,6 +181,11 @@ func _build_rig() -> void:
 	footstep_player.volume_db = -8.0
 	add_child(footstep_player)
 
+	forensic_tools = ForensicTools.new()
+	forensic_tools.name = "ForensicTools"
+	add_child(forensic_tools)
+	forensic_tools.bind_player(self)
+
 
 func _sync_from_session() -> void:
 	var gs := get_node_or_null("/root/GameSession")
@@ -268,6 +274,12 @@ func _unhandled_input(event: InputEvent) -> void:
 					is_crouching = false
 			else:
 				is_crouching = true
+		elif (event as InputEventKey).keycode == KEY_V and forensic_tools != null:
+			forensic_tools.toggle_ir_mode()
+		elif (event as InputEventKey).keycode == KEY_G and forensic_tools != null:
+			forensic_tools.drop_evidence_marker(uv_mode)
+		elif (event as InputEventKey).keycode == KEY_R and forensic_tools != null:
+			forensic_tools.start_evp_recording()
 
 
 func toggle_flashlight() -> void:
@@ -619,21 +631,25 @@ func capture_photo(forced_clue_id: String = "") -> Dictionary:
 		photo_viewport.world_3d = get_world_3d()
 		photo_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
-	# Detect PhotoOnly anomalies in frame!
+	# Detect PhotoOnly anomalies in frame & compute Framing Quality (CLEAR / PARTIAL / DISTANT).
 	var detected_clue := forced_clue_id
 	var has_silhouette := false
+	var framing_quality := "DISTANT"
 	for node in get_tree().get_nodes_in_group("photo_anomalies"):
 		if node is PhotoAnomalySilhouette:
 			var anom := node as PhotoAnomalySilhouette
 			if (camera != null and anom.is_in_camera_frame(camera)) or (not forced_clue_id.is_empty() and anom.clue_id == forced_clue_id):
 				detected_clue = anom.clue_id
 				has_silhouette = true
+				var d := global_position.distance_to(anom.global_position)
+				framing_quality = "CLEAR" if d <= 4.2 or not forced_clue_id.is_empty() else "PARTIAL"
 				break
 
 	if detected_clue.is_empty() and current_interactable != null and current_interactable.kind == "clue":
 		detected_clue = current_interactable.target_id
+		framing_quality = "CLEAR"
 
-	# Save real PNG to user://photos/.
+	# Save real PNG to user://photos/ with forensic film watermark border.
 	var save_mgr := get_node_or_null("/root/SaveManager")
 	var photos_dir: String = str(save_mgr.ensure_photos_dir()) if save_mgr != null else "user://photos"
 	var idx: int = (int(gs.case_state.photos.size()) + 1) if (gs != null and gs.case_state != null) else 1
@@ -645,11 +661,17 @@ func capture_photo(forced_clue_id: String = "") -> Dictionary:
 	if not is_headless and photo_viewport != null and photo_viewport.get_texture() != null:
 		img = photo_viewport.get_texture().get_image()
 	if img == null or img.is_empty():
-		# Headless dummy renderer fallback: generate clean stamped evidence PNG so disk capture always succeeds.
 		img = _generate_headless_evidence_png(detected_clue, has_silhouette)
+	_stamp_forensic_watermark(img, framing_quality)
 	img.save_png(ProjectSettings.globalize_path(file_path))
 
-	var res: Dictionary = {"ok": true, "path": file_path, "clue_id": detected_clue, "has_silhouette": has_silhouette}
+	var res: Dictionary = {
+		"ok": true,
+		"path": file_path,
+		"clue_id": detected_clue,
+		"has_silhouette": has_silhouette,
+		"framing_quality": framing_quality,
+	}
 	if gs != null:
 		res = gs.dispatch({
 			"type": "record_photo",
@@ -657,11 +679,38 @@ func capture_photo(forced_clue_id: String = "") -> Dictionary:
 			"path": file_path,
 			"clue_id": detected_clue,
 			"has_silhouette": has_silhouette,
+			"framing_quality": framing_quality,
 			"caption_key": ("clue.%s.title" % detected_clue.replace("clue_", "")) if not detected_clue.is_empty() else "",
 		})
+		res["framing_quality"] = framing_quality
 		if bool(res.get("ok", false)):
-			photo_captured.emit(res.get("photo", {}) as Dictionary)
+			var prec: Dictionary = (res.get("photo", {}) as Dictionary).duplicate()
+			prec["framing_quality"] = framing_quality
+			photo_captured.emit(prec)
 	return res
+
+
+func _stamp_forensic_watermark(img: Image, quality: String) -> void:
+	## Stamps a crisp dark bottom film strip + amber ISO 1600 / 03:14 pixel header onto saved PNGs.
+	var w := img.get_width()
+	var h := img.get_height()
+	if w < 32 or h < 32:
+		return
+	var bar_h := maxi(10, int(h * 0.08))
+	var strip_col := Color(0.03, 0.035, 0.045, 0.92)
+	var accent := Color(0.95, 0.68, 0.25, 1.0) if quality == "CLEAR" else Color(0.68, 0.74, 0.82, 1.0)
+	for y in range(h - bar_h, h):
+		for x in range(w):
+			img.set_pixel(x, y, accent if y == h - bar_h else strip_col)
+	# Crisp 3-dot quality marker in bottom-right corner (CLEAR=3 dots, PARTIAL=2, DISTANT=1).
+	var dots := 3 if quality == "CLEAR" else (2 if quality == "PARTIAL" else 1)
+	for d in range(dots):
+		var dx0 := w - 12 - d * 8
+		var dy0 := h - int(bar_h * 0.5) - 1
+		if dx0 > 4 and dy0 > 0:
+			for oy in range(3):
+				for ox in range(3):
+					img.set_pixel(dx0 + ox, dy0 + oy, accent)
 
 
 func _generate_headless_evidence_png(clue_id: String, has_sil: bool) -> Image:

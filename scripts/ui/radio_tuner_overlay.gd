@@ -185,6 +185,46 @@ func _on_freq_changed(val: float) -> void:
 	_refresh_ui()
 
 
+var band_pass_on: bool = false
+var noise_gate_on: bool = false
+var collected_cassettes: Array[String] = ["tape_0314_emergency"]
+var _wave_t: float = 0.0
+var _band_btn: CheckButton = null
+var _gate_btn: CheckButton = null
+var _decrypt_lbl: Label = null
+
+
+func set_subcarrier_filters(bp: bool, ng: bool) -> bool:
+	band_pass_on = bp
+	noise_gate_on = ng
+	if _band_btn != null:
+		_band_btn.button_pressed = bp
+	if _gate_btn != null:
+		_gate_btn.button_pressed = ng
+	_refresh_ui()
+	return is_subcarrier_decrypted()
+
+
+func is_subcarrier_decrypted() -> bool:
+	return is_locked and band_pass_on and noise_gate_on
+
+
+func get_active_numbers_station_code() -> String:
+	var gs := get_node_or_null("/root/GameSession")
+	var seed_val := 40314
+	if gs != null and gs.case_state != null:
+		seed_val = int(gs.case_state.rng_seed) if gs.case_state.get("rng_seed") != null else 40314
+	return KeypadOverlay.derive_seed_code(seed_val, "0314")
+
+
+func _process(delta: float) -> void:
+	if not is_open:
+		return
+	_wave_t += delta * 5.0
+	if _dial_canvas != null:
+		_dial_canvas.queue_redraw()
+
+
 func _evaluate_signal() -> void:
 	var dist := absf(current_freq - TARGET_FREQ)
 	is_locked = dist <= LOCK_TOLERANCE
@@ -227,7 +267,10 @@ func _refresh_ui() -> void:
 	if is_locked:
 		_signal_lbl.text = i18n.t("tuner.signal_locked")
 		_signal_lbl.modulate = Color(0.45, 0.96, 0.58)
-		_ghost_lbl.text = i18n.t("radio.line_1")
+		if is_subcarrier_decrypted():
+			_ghost_lbl.text = "%s [SUB-CARRIER: CODE %s]" % [i18n.t("radio.line_1"), get_active_numbers_station_code()]
+		else:
+			_ghost_lbl.text = i18n.t("radio.line_1")
 	elif dist < 2.2:
 		_signal_lbl.text = i18n.t("tuner.signal_near")
 		_signal_lbl.modulate = Color(0.98, 0.82, 0.38)
@@ -238,7 +281,7 @@ func _refresh_ui() -> void:
 		if absf(current_freq - 91.4) < 0.35:
 			_ghost_lbl.text = i18n.t("tuner.ghost_914")
 		elif absf(current_freq - 98.2) < 0.35:
-			_ghost_lbl.text = i18n.t("tuner.ghost_982")
+			_ghost_lbl.text = "%s [%s]" % [i18n.t("tuner.ghost_982"), get_active_numbers_station_code()]
 		elif absf(current_freq - 101.9) < 0.35:
 			_ghost_lbl.text = i18n.t("tuner.ghost_1019")
 		else:
@@ -258,6 +301,17 @@ func _on_draw_dial() -> void:
 		var y0 := 14.0 if major else 26.0
 		var col := Color(0.92, 0.78, 0.45, 0.85) if major else Color(0.65, 0.55, 0.35, 0.55)
 		_dial_canvas.draw_line(Vector2(x, y0), Vector2(x, sz.y - 12.0), col, 2.0 if major else 1.0)
+
+	# Live oscilloscope overlay wave on dial glass.
+	var wave_pts := PackedVector2Array()
+	var w_amp := 12.0 if is_locked else 5.0
+	var w_col := Color(0.35, 0.96, 0.62, 0.72) if is_locked else Color(0.95, 0.72, 0.30, 0.42)
+	for j in range(49):
+		var t := float(j) / 48.0
+		var wx := lerpf(16.0, sz.x - 16.0, t)
+		var wy := sz.y * 0.5 + sin(t * 24.0 + _wave_t) * w_amp * sin(t * PI)
+		wave_pts.append(Vector2(wx, wy))
+	_dial_canvas.draw_polyline(wave_pts, w_col, 1.6, true)
 
 	# Target 104.7 subtle amber marker dot.
 	var target_frac := (TARGET_FREQ - MIN_FREQ) / (MAX_FREQ - MIN_FREQ)

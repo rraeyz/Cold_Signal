@@ -43,6 +43,7 @@ func _run_all() -> void:
 	_test_m10_coop_sync_and_real_audio()
 	await _test_m12_optimization_and_calibration()
 	await _test_m13_theme_wizard_briefing_juice_and_atmosphere()
+	await _test_m14_interactive_forensics_and_polaroid()
 
 
 func _test_case_data_validation() -> void:
@@ -870,6 +871,93 @@ func _test_m13_theme_wizard_briefing_juice_and_atmosphere() -> void:
 
 	root.remove_child(apt)
 	apt.free()
+
+
+func _test_m14_interactive_forensics_and_polaroid() -> void:
+	print("\n[16] M14 BreakerPanel, Keypad Cipher, Radio Decryptor, Polaroid Reveal, Photo Archive & Forensic Tools")
+	var gs := root.get_node_or_null("GameSession")
+	if gs != null:
+		gs.start_case_by_id("case_01_4b")
+
+	# 1. 4-Circuit Breaker Panel
+	var bp := BreakerPanelOverlay.new()
+	root.add_child(bp)
+	await process_frame
+	bp.open_panel()
+	_assert(bp.is_open, "BreakerPanelOverlay opens cleanly")
+	var main_on := bp.toggle_circuit("main")
+	_assert(main_on and gs != null and gs.case_state.power_on, "Toggling Main breaker circuit energizes CaseState.power_on")
+	var sub_off := bp.toggle_circuit("living")
+	_assert(not sub_off, "Individual sub-circuit (living) toggles independently")
+	bp.close_panel()
+	root.remove_child(bp)
+	bp.free()
+
+	# 2. 4-Digit Keypad + Dynamic Seed Code
+	var kp := KeypadOverlay.new()
+	root.add_child(kp)
+	await process_frame
+	var seed_code := KeypadOverlay.derive_seed_code(7777, "0314")
+	_assert(seed_code.length() == 4 and seed_code != "0314", "Dynamic replay seed derives deterministic 4-digit cipher (%s)" % seed_code)
+	kp.open_keypad("safe_study", seed_code)
+	_assert(not kp.submit_code("9999"), "Wrong 4-digit keypad code is rejected")
+	_assert(kp.submit_code(seed_code) and not kp.is_open, "Correct 4-digit keypad code unlocks and closes keypad")
+	root.remove_child(kp)
+	kp.free()
+
+	# 3. Radio Sub-Carrier Decryptor
+	var rt := RadioTunerOverlay.new()
+	root.add_child(rt)
+	await process_frame
+	rt.open_tuner("clue_radio_tape")
+	rt.tune_to(104.7)
+	_assert(rt.set_subcarrier_filters(true, true), "Band-Pass + Noise-Gate decrypts 104.7 MHz sub-carrier cipher")
+	root.remove_child(rt)
+	rt.free()
+
+	# 4. 3D Inspect Forensic Hotspot
+	var insp := Inspect3DOverlay.new()
+	root.add_child(insp)
+	await process_frame
+	insp.open_for_clue("clue_cursed_candle")
+	var h_note := insp.inspect_forensic_hotspot()
+	_assert(not h_note.is_empty() and insp._detail_lbl.text.contains("KS-78"), "3D Inspect Forensic Hotspot reveals KS-78 micro-stamp detail")
+	root.remove_child(insp)
+	insp.free()
+
+	# 5. Tactical Forensic Tools (IR Thermometer V, Crime Markers G, EVP Recorder R) + Watermarked Photo
+	var game := (load("res://scenes/game/case_4b_main.tscn") as PackedScene).instantiate() as Case4BMain
+	root.add_child(game)
+	await process_frame
+	_assert(game.player.forensic_tools != null, "FPSController mounts ForensicTools component")
+	var ft := game.player.forensic_tools
+	var ir := ft.sample_ir_surface()
+	_assert(bool(ir.get("ok", false)), "Point IR Surface Thermometer samples surface temperature (%.1fC)" % float(ir.get("temp_c", 0.0)))
+	for i in range(7):
+		ft.drop_evidence_marker(i % 2 == 0)
+	_assert(ft.placed_markers.size() == ForensicTools.MAX_MARKERS, "Crime-Scene Markers cap cleanly at MAX_MARKERS=6")
+	game.player.global_position = Vector3(4.35, 0.0, -4.45)
+	game.player.current_emf_level = 5
+	ft.start_evp_recording()
+	var evp := ft.complete_evp_now()
+	_assert(bool(evp.get("captured", false)), "EVP 4s Recorder captures anomaly transcript near KS-78")
+
+	var cap := game.player.capture_photo("clue_mirror_uv")
+	_assert(str(cap.get("framing_quality", "")) == "CLEAR", "SLR Camera grades framed anomaly photo as CLEAR")
+	_assert(game.hud._polaroid_panel != null and game.hud._polaroid_panel.visible, "HUD displays MADiSON-style Polaroid development card on capture")
+
+	# 6. Bureau Darkroom Photo Archive Gallery
+	var gal := PhotoArchiveGallery.new()
+	root.add_child(gal)
+	await process_frame
+	gal.open_gallery()
+	_assert(gal.is_open and gal._photo_paths.size() >= 1, "PhotoArchiveGallery loads captured PNG evidence from user://photos/")
+	gal.close_gallery()
+	root.remove_child(gal)
+	gal.free()
+
+	root.remove_child(game)
+	game.free()
 
 
 

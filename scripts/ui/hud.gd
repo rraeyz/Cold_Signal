@@ -36,6 +36,13 @@ var _radio_playing: bool = false
 var _radio_elapsed: float = 0.0
 var _radio_lines: Array = []
 
+var _objective_lbl: Label = null
+var _polaroid_panel: PanelContainer = null
+var _polaroid_tex: TextureRect = null
+var _polaroid_lbl: Label = null
+var _polaroid_timer: float = 0.0
+var _polaroid_total: float = 4.2
+
 
 func _ready() -> void:
 	layer = 10
@@ -71,6 +78,47 @@ func _build_hud() -> void:
 	_cold_spot_lbl.modulate = Color(0.55, 0.85, 1.0, 0.95)
 	_cold_spot_lbl.visible = false
 	top_left_box.add_child(_cold_spot_lbl)
+
+	_objective_lbl = Label.new()
+	_objective_lbl.name = "ObjectiveTrackerLabel"
+	_objective_lbl.add_theme_font_size_override("font_size", 13)
+	_objective_lbl.modulate = Color(0.95, 0.84, 0.50, 0.92)
+	top_left_box.add_child(_objective_lbl)
+
+	# Bottom-right MADiSON-style 2.5s Polaroid Development Reveal card.
+	_polaroid_panel = PanelContainer.new()
+	_polaroid_panel.name = "PolaroidRevealCard"
+	_polaroid_panel.anchor_left = 0.78
+	_polaroid_panel.anchor_right = 0.98
+	_polaroid_panel.anchor_top = 0.62
+	_polaroid_panel.anchor_bottom = 0.86
+	_polaroid_panel.visible = false
+	var p_style := StyleBoxFlat.new()
+	p_style.bg_color = Color(0.92, 0.90, 0.85, 0.96)
+	p_style.set_border_width_all(2)
+	p_style.border_color = Color(0.18, 0.20, 0.24, 0.9)
+	p_style.content_margin_left = 8
+	p_style.content_margin_right = 8
+	p_style.content_margin_top = 8
+	p_style.content_margin_bottom = 14
+	_polaroid_panel.add_theme_stylebox_override("panel", p_style)
+	root_ctl.add_child(_polaroid_panel)
+
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", 4)
+	_polaroid_panel.add_child(pv)
+
+	_polaroid_tex = TextureRect.new()
+	_polaroid_tex.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_polaroid_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_polaroid_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pv.add_child(_polaroid_tex)
+
+	_polaroid_lbl = Label.new()
+	_polaroid_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_polaroid_lbl.add_theme_font_size_override("font_size", 11)
+	_polaroid_lbl.modulate = Color(0.12, 0.14, 0.18)
+	pv.add_child(_polaroid_lbl)
 
 	# Dynamic center crosshair.
 	_crosshair = ColorRect.new()
@@ -351,20 +399,50 @@ func refresh_all() -> void:
 	_cam_status_lbl.visible = _active_tool == FPSController.TOOL_CAMERA
 	_cam_status_lbl.text = i18n.t("hud.camera_ready")
 	_surge_lbl.text = i18n.t("hud.surge_warning")
+	_update_objective_tracker(i18n, gs, found, total)
 	_update_emf_leds()
+
+
+func _update_objective_tracker(i18n: Node, gs: Node, found: int, total: int) -> void:
+	if _objective_lbl == null:
+		return
+	var show_obj: bool = true
+	if gs != null:
+		show_obj = bool(gs.settings.get("show_objectives", true))
+	_objective_lbl.visible = show_obj
+	if not show_obj:
+		return
+	var p_on: bool = gs != null and gs.case_state != null and bool(gs.case_state.power_on)
+	if not p_on and found < 2:
+		_objective_lbl.text = str(i18n.call("t", "hud.objective_breaker"))
+	elif found < maxi(4, int(total * 0.6)):
+		_objective_lbl.text = str(i18n.call("t", "hud.objective_gather", {"found": found, "total": total}))
+	else:
+		_objective_lbl.text = str(i18n.call("t", "hud.objective_board"))
 
 
 func _update_emf_leds() -> void:
 	var i18n := get_node_or_null("/root/I18n")
 	if i18n != null:
 		_emf_text.text = i18n.t("hud.emf_label", {"level": _emf_level})
+	var gs := get_node_or_null("/root/GameSession")
+	var cb_mode: bool = gs != null and bool(gs.settings.get("colorblind_emf", false))
 	var palette := [
-		Color(0.22, 0.85, 0.42), # 1 Green
-		Color(0.65, 0.90, 0.25), # 2 Yellow-Green
-		Color(0.96, 0.82, 0.22), # 3 Yellow
-		Color(0.98, 0.48, 0.16), # 4 Orange
-		Color(1.0, 0.14, 0.16),  # 5 Crimson EMF 5!
+		Color(0.22, 0.85, 0.42),
+		Color(0.65, 0.90, 0.25),
+		Color(0.96, 0.82, 0.22),
+		Color(0.98, 0.48, 0.16),
+		Color(1.0, 0.14, 0.16),
 	]
+	if cb_mode:
+		# Okabe-Ito colorblind-safe sequential palette (sky blue -> cyan -> yellow -> orange -> magenta).
+		palette = [
+			Color(0.34, 0.71, 0.91),
+			Color(0.00, 0.62, 0.45),
+			Color(0.94, 0.89, 0.26),
+			Color(0.90, 0.62, 0.00),
+			Color(0.80, 0.47, 0.65),
+		]
 	for i in range(_emf_leds.size()):
 		if i < _emf_level:
 			_emf_leds[i].color = palette[i]
@@ -386,12 +464,24 @@ func _on_clue_discovered(clue_id: String, newly_discovered: bool, badge: String,
 		show_toast(i18n.t("hud.badge_unlocked", {"badge": badge.to_upper(), "title": title}), false)
 
 
-func _on_photo_recorded(_photo: Dictionary) -> void:
+func _on_photo_recorded(photo: Dictionary) -> void:
 	refresh_all()
 	var i18n := get_node_or_null("/root/I18n")
 	var gs := get_node_or_null("/root/GameSession")
 	if i18n != null and gs != null and gs.case_state != null:
 		show_toast(i18n.t("hud.camera_captured", {"count": gs.case_state.photos.size()}), false)
+	# MADiSON-style 2.5s Polaroid dark-to-clear development reveal.
+	if _polaroid_panel != null and _polaroid_tex != null:
+		var path := str(photo.get("path", ""))
+		if not path.is_empty():
+			var img := Image.new()
+			if img.load(ProjectSettings.globalize_path(path)) == OK:
+				_polaroid_tex.texture = ImageTexture.create_from_image(img)
+		_polaroid_tex.modulate = Color(0.05, 0.05, 0.06, 1.0)
+		var q := str(photo.get("framing_quality", "CLEAR"))
+		_polaroid_lbl.text = "%s [%s]" % [str(i18n.call("t", "hud.polaroid_developing")) if i18n != null else "DEVELOPING...", q]
+		_polaroid_panel.visible = true
+		_polaroid_timer = _polaroid_total
 
 
 func _on_surge_started() -> void:
@@ -413,6 +503,16 @@ func _process(delta: float) -> void:
 		_toast_timer -= delta
 		if _toast_timer <= 0.0:
 			_toast_lbl.visible = false
+
+	if _polaroid_timer > 0.0:
+		_polaroid_timer -= delta
+		var elapsed := _polaroid_total - _polaroid_timer
+		var dev := clampf(elapsed / 2.5, 0.0, 1.0)
+		if _polaroid_tex != null:
+			var b := lerpf(0.05, 1.0, dev * dev)
+			_polaroid_tex.modulate = Color(b, b, b, 1.0)
+		if _polaroid_timer <= 0.0 and _polaroid_panel != null:
+			_polaroid_panel.visible = false
 
 	if _radio_playing:
 		_radio_elapsed += delta
