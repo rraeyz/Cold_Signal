@@ -1,0 +1,257 @@
+extends SceneTree
+
+## Headless unit & integration test runner for Cold Signal — Case 4B.
+## Run with: godot --headless --path . --script res://tests/run_tests.gd
+
+var _passed: int = 0
+var _failed: int = 0
+
+
+func _init() -> void:
+	print("=== Cold Signal Headless Test Suite ===")
+	_run_all()
+	print("\n=== Summary: %d passed, %d failed ===" % [_passed, _failed])
+	quit(0 if _failed == 0 else 1)
+
+
+func _assert(cond: bool, msg: String) -> void:
+	if cond:
+		_passed += 1
+		print("  [PASS] %s" % msg)
+	else:
+		_failed += 1
+		printerr("  [FAIL] %s" % msg)
+
+
+func _run_all() -> void:
+	_test_case_data_validation()
+	_test_i18n_parity_and_formatting()
+	_test_case_state_actions_and_badges()
+	_test_tension_director_four_phase_cycle()
+	_test_deduction_engine_rejection_and_ranks()
+	_test_serialization_and_save_manager_roundtrip()
+
+
+func _test_case_data_validation() -> void:
+	print("\n[1] CaseData schema & Case 4B integrity")
+	var cd := CaseData.load_from_file()
+	_assert(cd.is_valid(), "Case 4B JSON loads and passes schema validation")
+	_assert(cd.case_id == "case_01_4b", "case_id is case_01_4b")
+	_assert(cd.rooms.size() == 5, "Exactly 5 rooms defined")
+	_assert(cd.suspects.size() == 2, "Exactly 2 suspects defined (Selin Aksoy, Kemal Demir)")
+	_assert(cd.clues.size() == 10, "Exactly 10 clues defined")
+	_assert(cd.final_questions.size() == 3, "Exactly 3 final questions defined")
+	_assert(cd.get_total_bonus_badges() == 6, "Total bonus badges across clues == 6 (salt:1 + mirror:2 + candle:3)")
+
+	var bad := CaseData.new()
+	var ok := bad.load_from_dict({"case_id": "", "rooms": [], "clues": [], "final_questions": []})
+	_assert(not ok and not bad.validation_errors.is_empty(), "Invalid case dictionary fails validation")
+
+
+func _test_i18n_parity_and_formatting() -> void:
+	print("\n[2] I18n EN/TR parity & placeholder formatting")
+	var i18n := I18nService.new()
+	_assert(i18n.load_all_tables(), "Both EN and TR i18n JSON tables loaded")
+	var parity := i18n.validate_parity()
+	_assert(bool(parity["ok"]), "EN (%d keys) and TR (%d keys) have 100%% key parity" % [parity["en_count"], parity["tr_count"]])
+	_assert(i18n.get_locale() == "en", "Default locale is EN")
+	_assert(i18n.t("hud.clues_count", {"found": 3, "total": 10}) == "CLUES: 3/10", "EN placeholder substitution works")
+	_assert(i18n.set_locale("tr"), "Switching locale to TR succeeds")
+	_assert(i18n.t("hud.clues_count", {"found": 3, "total": 10}) == "KANIT: 3/10", "TR placeholder substitution works")
+	_assert(i18n.t("case.4b.title").find("03:14") >= 0, "TR case title contains 03:14")
+	i18n.free()
+
+
+func _test_case_state_actions_and_badges() -> void:
+	print("\n[3] CaseState action reducer & progressive badge validation")
+	var cd := CaseData.load_from_file()
+	var st := CaseState.new(cd)
+
+	_assert(not st.power_on, "Breaker starts tripped (power_on == false)")
+	var p_on := st.apply_action({"type": "set_power_on", "on": true})
+	_assert(bool(p_on["ok"]) and st.power_on, "Breaker can be flipped ON")
+
+	var d1 := st.apply_action({"type": "discover_clue", "clue_id": "clue_cursed_candle"})
+	_assert(bool(d1["ok"]) and bool(d1["newly_discovered"]), "Base inspect discovers clue_cursed_candle (no soft-lock)")
+	_assert(st.get_clue_badges("clue_cursed_candle").is_empty(), "Base inspect grants 0 bonus badges initially")
+
+	var d2 := st.apply_action({"type": "discover_clue", "clue_id": "clue_cursed_candle", "badge": "emf"})
+	_assert(bool(d2["ok"]) and not bool(d2["newly_discovered"]) and bool(d2["badge_added"]), "EMF adds bonus badge to existing clue")
+
+	var d3 := st.apply_action({"type": "discover_clue", "clue_id": "clue_cursed_candle", "badge": "emf"})
+	_assert(not bool(d3["badge_added"]), "Duplicate badge is not added twice")
+
+	var ph := st.apply_action({
+		"type": "record_photo",
+		"photo_id": "p001",
+		"path": "user://photos/p001.png",
+		"clue_id": "clue_mirror_uv",
+		"has_silhouette": true,
+	})
+	_assert(bool(ph["ok"]) and st.is_clue_discovered("clue_mirror_uv"), "Photo auto-discovers clue_mirror_uv")
+	_assert(st.get_clue_badges("clue_mirror_uv").has("photo"), "Photo grants photo badge")
+	_assert(st.photos.size() == 1, "Photo record stored")
+
+	# Red string links toggle cleanly regardless of endpoint direction.
+	var l1 := st.apply_action({"type": "toggle_link", "from": "clue_receipt", "to": "clue_notebook"})
+	_assert(bool(l1["added"]) and st.board_links.size() == 1, "Red string link added")
+	var l2 := st.apply_action({"type": "toggle_link", "from": "clue_notebook", "to": "clue_receipt"})
+	_assert(not bool(l2["added"]) and st.board_links.is_empty(), "Reversed endpoints toggle-remove existing link")
+
+	# Door & drawer state.
+	st.apply_action({"type": "set_door_open", "door_id": "door_bathroom", "open": true})
+	st.apply_action({"type": "set_drawer_open", "drawer_id": "drawer_commode", "open": true})
+	_assert(st.is_door_open("door_bathroom") and st.is_drawer_open("drawer_commode"), "Door and drawer actions tracked")
+
+
+func _test_tension_director_four_phase_cycle() -> void:
+	print("\n[4] TensionDirector 4-phase rhythm (BUILD_UP -> SUSTAIN_PEAK -> PEAK_FADE -> RELAX -> BUILD_UP)")
+	var cd := CaseData.load_from_file()
+	var st := CaseState.new(cd, 4242)
+	st.apply_action({"type": "set_power_on", "on": true})
+
+	# Board open slows buildup by 80% and prevents starting a Surge.
+	st.tension = 79.5
+	var board_step := st.apply_action({
+		"type": "step_tension",
+		"dt": 2.0,
+		"in_darkness": true,
+		"board_open": true,
+	})
+	_assert(not st.surge_active and st.tension_phase == TensionDirector.PHASE_BUILD_UP, "Board open prevents new Surge from starting")
+	_assert(st.tension >= 80.0 and not bool(board_step["surge_triggered"]), "Tension still ticks slowly while board open")
+
+	# Closing board immediately lets tension >= 80 trigger Surge and trip breaker.
+	var trig := st.apply_action({
+		"type": "step_tension",
+		"dt": 0.5,
+		"in_darkness": true,
+		"board_open": false,
+	})
+	_assert(bool(trig["surge_triggered"]) and st.surge_active, "Surge triggers in BUILD_UP at tension >= 80")
+	_assert(not st.power_on, "Surge trips breaker (power_on == false)")
+	_assert(st.tension_phase == TensionDirector.PHASE_SUSTAIN_PEAK, "Phase enters SUSTAIN_PEAK")
+
+	# While Surge active, opening board requests forced UI close.
+	var force_ui := st.apply_action({
+		"type": "step_tension",
+		"dt": 0.2,
+		"board_open": true,
+		"flashlight_on": false,
+		"player_moving": false,
+	})
+	_assert(bool(force_ui["should_close_ui"]), "Active Surge forces evidence board / inspect UI closed")
+
+	# Counterplay: turn flashlight OFF and stand still for 4.0s -> survive Surge!
+	var survived := false
+	for _i in range(25):
+		var s := st.apply_action({
+			"type": "step_tension",
+			"dt": 0.2,
+			"board_open": false,
+			"flashlight_on": false,
+			"player_moving": false,
+		})
+		if str(s["surge_resolved_outcome"]) == "survived":
+			survived = true
+			break
+	_assert(survived and not st.surge_active, "Turning off flashlight & standing still 4s survives Surge")
+	_assert(is_equal_approx(st.tension, 45.0), "Surviving Surge resets tension to 45")
+	_assert(st.tension_phase == TensionDirector.PHASE_PEAK_FADE, "Enters PEAK_FADE after Surge")
+
+	# Step through PEAK_FADE -> RELAX -> BUILD_UP.
+	st.apply_action({"type": "step_tension", "dt": 3.5})
+	_assert(st.tension_phase == TensionDirector.PHASE_RELAX, "Enters RELAX after PEAK_FADE")
+	_assert(st.relax_timer >= 20.0 and st.relax_timer <= 35.0, "RELAX timer is within 20-35s window")
+
+	st.apply_action({"type": "step_tension", "dt": 40.0})
+	_assert(st.tension_phase == TensionDirector.PHASE_BUILD_UP, "Returns to BUILD_UP after RELAX breather")
+
+	# Test blackout path: trigger Surge, keep flashlight ON & moving -> non-lethal hallway reset, 0 clues lost.
+	st.apply_action({"type": "discover_clue", "clue_id": "clue_police_file"})
+	st.apply_action({"type": "set_player_pose", "pos": [4.5, 0.0, -3.2], "yaw": 1.2})
+	st.apply_action({"type": "trigger_surge", "reason": "test_blackout"})
+	var blacked_out := false
+	for _j in range(30):
+		var s2 := st.apply_action({
+			"type": "step_tension",
+			"dt": 0.25,
+			"flashlight_on": true,
+			"player_moving": true,
+		})
+		if str(s2["surge_resolved_outcome"]) == "blackout":
+			blacked_out = true
+			break
+	_assert(blacked_out and is_equal_approx(st.tension, 35.0), "Running with flashlight on during Surge triggers blackout (tension=35)")
+	_assert(st.is_clue_discovered("clue_police_file"), "Blackout causes zero clue loss")
+	_assert(is_equal_approx(float(st.player_pos[0]), 0.0) and is_equal_approx(float(st.player_pos[2]), 1.4), "Blackout resets player to hallway entrance")
+
+
+func _test_deduction_engine_rejection_and_ranks() -> void:
+	print("\n[5] DeductionEngine contradiction rejection and S/A/B rank grading")
+	var cd := CaseData.load_from_file()
+	var st := CaseState.new(cd)
+
+	# Empty report rejected with 3 hints.
+	var r_empty := st.apply_action({"type": "submit_report"})["result"] as Dictionary
+	_assert(not bool(r_empty["accepted"]) and (r_empty["errors"] as Array).size() == 3, "Empty report rejected with 3 errors")
+
+	# Discover minimal 6 supporting clues (no bonus badges) -> B-Rank.
+	for cid in ["clue_stopped_clocks", "clue_radio_tape", "clue_cursed_candle", "clue_burnt_clipping", "clue_police_file", "clue_receipt"]:
+		st.apply_action({"type": "discover_clue", "clue_id": cid})
+
+	# Wrong answer on Q3 (accusing Selin Aksoy) rejected with Q3 contradiction hint.
+	st.apply_action({"type": "set_answer", "question_id": "q_what_happened", "option": "echo_0314", "evidence": ["clue_stopped_clocks", "clue_radio_tape"]})
+	st.apply_action({"type": "set_answer", "question_id": "q_cursed_object", "option": "cursed_candle", "evidence": ["clue_cursed_candle", "clue_burnt_clipping"]})
+	st.apply_action({"type": "set_answer", "question_id": "q_who_hid_truth", "option": "landlord_selin", "evidence": ["clue_police_file", "clue_receipt"]})
+
+	var r_wrong := st.apply_action({"type": "submit_report"})["result"] as Dictionary
+	_assert(not bool(r_wrong["accepted"]), "Wrong suspect report is rejected")
+	_assert((r_wrong["hints"] as Array).has("report.q3.hint"), "Wrong Q3 returns contradiction hint report.q3.hint")
+
+	# Fix Q3 -> Accepted B-Rank (6/10 clues, 0 badges).
+	st.apply_action({"type": "set_answer", "question_id": "q_who_hid_truth", "option": "antiquarian_kemal", "evidence": ["clue_police_file", "clue_receipt"]})
+	var r_b := st.apply_action({"type": "submit_report"})["result"] as Dictionary
+	_assert(bool(r_b["accepted"]) and str(r_b["rank"]) == "B", "Valid core report with 6 clues / 0 badges earns B-Rank")
+
+	# Discover 3 more clues + 3 badges -> A-Rank.
+	for cid in ["clue_notebook", "clue_salt_line", "clue_mirror_uv"]:
+		st.apply_action({"type": "discover_clue", "clue_id": cid})
+	st.apply_action({"type": "discover_clue", "clue_id": "clue_salt_line", "badge": "uv"})
+	st.apply_action({"type": "discover_clue", "clue_id": "clue_mirror_uv", "badge": "uv"})
+	st.apply_action({"type": "discover_clue", "clue_id": "clue_cursed_candle", "badge": "emf"})
+	var r_a := DeductionEngine.evaluate(cd, st)
+	_assert(bool(r_a["accepted"]) and str(r_a["rank"]) == "A", "9 clues + 3/6 badges earns A-Rank")
+
+	# Discover final clue + all remaining badges + photo -> S-Rank!
+	st.apply_action({"type": "discover_clue", "clue_id": "clue_eviction_note"})
+	st.apply_action({"type": "discover_clue", "clue_id": "clue_cursed_candle", "badge": "uv"})
+	st.apply_action({"type": "record_photo", "photo_id": "p_mirror", "path": "user://photos/p_mirror.png", "clue_id": "clue_mirror_uv", "has_silhouette": true})
+	st.apply_action({"type": "record_photo", "photo_id": "p_candle", "path": "user://photos/p_candle.png", "clue_id": "clue_cursed_candle", "has_silhouette": true})
+	var r_s := DeductionEngine.evaluate(cd, st)
+	_assert(bool(r_s["accepted"]) and str(r_s["rank"]) == "S" and int(r_s["score"]) == 100, "All 10 clues + all 6 badges + photos earns S-Rank (100)")
+
+
+func _test_serialization_and_save_manager_roundtrip() -> void:
+	print("\n[6] Deterministic serialize/deserialize & SaveManager file round-trip")
+	var cd := CaseData.load_from_file()
+	var st := CaseState.new(cd)
+	st.apply_action({"type": "set_power_on", "on": true})
+	st.apply_action({"type": "discover_clue", "clue_id": "clue_salt_line", "badge": "uv"})
+	st.apply_action({"type": "discover_clue", "clue_id": "clue_police_file"})
+	st.apply_action({"type": "pin_card", "card_id": "clue_police_file", "x": 222.5, "y": 333.5})
+	st.apply_action({"type": "toggle_link", "from": "clue_police_file", "to": "clue_salt_line"})
+	st.apply_action({"type": "set_door_open", "door_id": "door_study", "open": true})
+	st.apply_action({"type": "set_player_pose", "pos": [1.25, 0.0, -2.5], "yaw": 0.75})
+
+	var snap1 := JSON.stringify(st.serialize())
+	var sm := SaveManagerService.new()
+	var test_path := "user://test_roundtrip_save.json"
+	_assert(sm.save_state(st, test_path), "SaveManager writes save file")
+	var loaded := sm.load_state(cd, test_path)
+	_assert(loaded != null, "SaveManager loads save file")
+	var snap2 := JSON.stringify(loaded.serialize())
+	_assert(snap1 == snap2, "Serialized JSON before and after SaveManager round-trip is 100%% identical")
+	sm.delete_save(test_path)
+	_assert(not sm.has_save(test_path), "Temporary test save cleaned up")
+	sm.free()

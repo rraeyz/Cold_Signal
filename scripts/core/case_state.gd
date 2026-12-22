@@ -1,0 +1,481 @@
+class_name CaseState
+extends RefCounted
+
+## Single source of truth for Cold Signal case state.
+## Every state transition passes through `apply_action(action: Dictionary) -> Dictionary`
+## to support deterministic save/load and future co-op action replication.
+## Zero Node3D dependencies; 100% headless-testable.
+
+const SERIALIZATION_VERSION := 1
+
+var case_data: CaseData = null
+var tension_director: TensionDirector = null
+
+var case_id: String = ""
+var discovered_clues: Dictionary = {}   # clue_id -> {discovered_at: float, badges: Array[String], photos: Array[String]}
+var photos: Array = []                  # [{id, path, clue_id, timestamp, has_silhouette, caption_key}]
+var doors: Dictionary = {}              # door_id -> bool (open)
+var drawers: Dictionary = {}            # drawer_id -> bool (open)
+var power_on: bool = false
+var board_cards: Dictionary = {}        # card_id -> {x: float, y: float, pinned: bool}
+var board_links: Array = []             # [{from: String, to: String}]
+var report_answers: Dictionary = {}     # question_id -> {option: String, evidence: Array[String]}
+var report_submitted: bool = false
+var report_result: Dictionary = {}
+
+var tension: float = 10.0
+var tension_phase: String = TensionDirector.PHASE_BUILD_UP
+var surge_active: bool = false
+var surge_timer: float = 0.0
+var surge_still_dark_time: float = 0.0
+var surge_lit_run_time: float = 0.0
+var peak_fade_timer: float = 0.0
+var relax_timer: float = 0.0
+var event_cooldown: float = 8.0
+var surge_count: int = 0
+var surges_survived: int = 0
+var blackout_count: int = 0
+var elapsed_seconds: float = 0.0
+
+var player_pos: Array = [0.0, 0.0, 1.4]
+var player_yaw: float = 0.0
+var action_seq: int = 0
+
+
+func _init(p_case_data: CaseData = null, seed_value: int = 3141978) -> void:
+	case_data = p_case_data
+	if case_data != null:
+		case_id = case_data.case_id
+		tension_director = TensionDirector.new(case_data.tension_config, seed_value)
+	else:
+		tension_director = TensionDirector.new({}, seed_value)
+
+
+func apply_action(action: Dictionary) -> Dictionary:
+	var action_type := str(action.get("type", ""))
+	if action_type.is_empty():
+		return {"ok": false, "error": "missing_action_type"}
+
+	action_seq += 1
+
+	match action_type:
+		"discover_clue":
+			return _act_discover_clue(action)
+		"record_photo":
+			return _act_record_photo(action)
+		"set_door_open":
+			return _act_set_door_open(action)
+		"set_drawer_open":
+			return _act_set_drawer_open(action)
+		"set_power_on":
+			return _act_set_power_on(action)
+		"pin_card":
+			return _act_pin_card(action)
+		"toggle_link":
+			return _act_toggle_link(action)
+		"clear_links":
+			board_links.clear()
+			return {"ok": true, "type": "clear_links", "seq": action_seq}
+		"set_answer":
+			return _act_set_answer(action)
+		"submit_report":
+			return _act_submit_report()
+		"step_tension":
+			return _act_step_tension(action)
+		"trigger_surge":
+			return _act_trigger_surge(action)
+		"resolve_surge":
+			return _act_resolve_surge(action)
+		"set_player_pose":
+			return _act_set_player_pose(action)
+		_:
+			return {"ok": false, "error": "unknown_action_type:%s" % action_type}
+
+
+func _act_discover_clue(action: Dictionary) -> Dictionary:
+	var cid := str(action.get("clue_id", ""))
+	if cid.is_empty():
+		return {"ok": false, "error": "missing_clue_id"}
+	if case_data != null and not case_data.has_clue(cid):
+		return {"ok": false, "error": "unknown_clue_id:%s" % cid}
+
+	var is_new := not discovered_clues.has(cid)
+	if is_new:
+		discovered_clues[cid] = {
+			"discovered_at": elapsed_seconds,
+			"badges": [],
+			"photos": [],
+		}
+		var default_pos: Array = [80.0 + float(discovered_clues.size()) * 32.0, 80.0]
+		if case_data != null:
+			var clue_def := case_data.get_clue(cid)
+			if clue_def.has("board_default_pos"):
+				default_pos = clue_def["board_default_pos"] as Array
+		if not board_cards.has(cid):
+			board_cards[cid] = {
+				"x": float(default_pos[0]),
+				"y": float(default_pos[1]),
+				"pinned": true,
+			}
+		# Bump tension during BUILD_UP on new discovery.
+		if tension_phase == TensionDirector.PHASE_BUILD_UP:
+			var bump := float(tension_director.config.get("clue_discovery_bump", 6.5))
+			tension = clampf(tension + bump, 0.0, 100.0)
+
+	var badge := str(action.get("badge", ""))
+	var badge_added := false
+	if not badge.is_empty():
+		var allowed := true
+		if case_data != null:
+			var clue_def := case_data.get_clue(cid)
+			var valid_badges: Array = clue_def.get("bonus_badges", []) as Array
+			allowed = valid_badges.has(badge)
+		if allowed:
+			var entry: Dictionary = discovered_clues[cid]
+			var badges: Array = entry["badges"] as Array
+			if not badges.has(badge):
+				badges.append(badge)
+				badge_added = true
+
+	return {
+		"ok": true,
+		"type": "discover_clue",
+		"clue_id": cid,
+		"newly_discovered": is_new,
+		"badge": badge,
+		"badge_added": badge_added,
+		"seq": action_seq,
+	}
+
+
+func _act_record_photo(action: Dictionary) -> Dictionary:
+	var photo_id := str(action.get("photo_id", "photo_%03d" % (photos.size() + 1)))
+	var path := str(action.get("path", ""))
+	var cid := str(action.get("clue_id", ""))
+	var has_sil := bool(action.get("has_silhouette", false))
+	var caption_key := str(action.get("caption_key", ""))
+
+	var photo_record := {
+		"id": photo_id,
+		"path": path,
+		"clue_id": cid,
+		"timestamp": elapsed_seconds,
+		"has_silhouette": has_sil,
+		"caption_key": caption_key,
+	}
+	photos.append(photo_record)
+
+	var card_id := "photo:%s" % photo_id
+	board_cards[card_id] = {
+		"x": 920.0,
+		"y": 60.0 + float(photos.size() - 1) * 140.0,
+		"pinned": true,
+	}
+
+	var clue_result: Dictionary = {}
+	if not cid.is_empty() and (case_data == null or case_data.has_clue(cid)):
+		clue_result = _act_discover_clue({"clue_id": cid, "badge": "photo"})
+		var entry: Dictionary = discovered_clues[cid]
+		var cl_photos: Array = entry["photos"] as Array
+		if not cl_photos.has(photo_id):
+			cl_photos.append(photo_id)
+
+	return {
+		"ok": true,
+		"type": "record_photo",
+		"photo": photo_record,
+		"clue_result": clue_result,
+		"seq": action_seq,
+	}
+
+
+func _act_set_door_open(action: Dictionary) -> Dictionary:
+	var did := str(action.get("door_id", ""))
+	if did.is_empty():
+		return {"ok": false, "error": "missing_door_id"}
+	var is_open := bool(action.get("open", false))
+	doors[did] = is_open
+	return {"ok": true, "type": "set_door_open", "door_id": did, "open": is_open, "seq": action_seq}
+
+
+func _act_set_drawer_open(action: Dictionary) -> Dictionary:
+	var did := str(action.get("drawer_id", ""))
+	if did.is_empty():
+		return {"ok": false, "error": "missing_drawer_id"}
+	var is_open := bool(action.get("open", false))
+	drawers[did] = is_open
+	return {"ok": true, "type": "set_drawer_open", "drawer_id": did, "open": is_open, "seq": action_seq}
+
+
+func _act_set_power_on(action: Dictionary) -> Dictionary:
+	var on := bool(action.get("on", false))
+	# Breaker cannot stay on while Surge is actively peaking.
+	if on and surge_active:
+		return {"ok": false, "error": "power_locked_during_surge", "power_on": false, "seq": action_seq}
+	power_on = on
+	return {"ok": true, "type": "set_power_on", "power_on": power_on, "seq": action_seq}
+
+
+func _act_pin_card(action: Dictionary) -> Dictionary:
+	var card_id := str(action.get("card_id", ""))
+	if card_id.is_empty():
+		return {"ok": false, "error": "missing_card_id"}
+	var x := float(action.get("x", 0.0))
+	var y := float(action.get("y", 0.0))
+	var pinned := bool(action.get("pinned", true))
+	board_cards[card_id] = {"x": x, "y": y, "pinned": pinned}
+	return {"ok": true, "type": "pin_card", "card_id": card_id, "x": x, "y": y, "pinned": pinned, "seq": action_seq}
+
+
+func _act_toggle_link(action: Dictionary) -> Dictionary:
+	var a := str(action.get("from", ""))
+	var b := str(action.get("to", ""))
+	if a.is_empty() or b.is_empty() or a == b:
+		return {"ok": false, "error": "invalid_link_endpoints"}
+	# Canonical undirected ordering.
+	var first := a if a < b else b
+	var second := b if a < b else a
+	for i in range(board_links.size()):
+		var link: Dictionary = board_links[i]
+		if str(link.get("from", "")) == first and str(link.get("to", "")) == second:
+			board_links.remove_at(i)
+			return {"ok": true, "type": "toggle_link", "added": false, "from": first, "to": second, "seq": action_seq}
+	board_links.append({"from": first, "to": second})
+	return {"ok": true, "type": "toggle_link", "added": true, "from": first, "to": second, "seq": action_seq}
+
+
+func _act_set_answer(action: Dictionary) -> Dictionary:
+	var qid := str(action.get("question_id", ""))
+	if qid.is_empty():
+		return {"ok": false, "error": "missing_question_id"}
+	var opt := str(action.get("option", ""))
+	var raw_ev: Array = action.get("evidence", []) as Array
+	var clean_ev: Array[String] = []
+	for item in raw_ev:
+		var s := str(item)
+		if not s.is_empty() and not clean_ev.has(s):
+			clean_ev.append(s)
+	report_answers[qid] = {"option": opt, "evidence": clean_ev}
+	return {"ok": true, "type": "set_answer", "question_id": qid, "option": opt, "evidence": clean_ev, "seq": action_seq}
+
+
+func _act_submit_report() -> Dictionary:
+	var res := DeductionEngine.evaluate(case_data, self)
+	if bool(res.get("accepted", false)):
+		report_submitted = true
+		report_result = res
+	return {
+		"ok": true,
+		"type": "submit_report",
+		"result": res,
+		"seq": action_seq,
+	}
+
+
+func _act_step_tension(action: Dictionary) -> Dictionary:
+	var dt := float(action.get("dt", 0.0))
+	var res := tension_director.step(self, dt, action)
+	res["ok"] = true
+	res["type"] = "step_tension"
+	res["seq"] = action_seq
+	return res
+
+
+func _act_trigger_surge(action: Dictionary) -> Dictionary:
+	tension_phase = TensionDirector.PHASE_SUSTAIN_PEAK
+	surge_active = true
+	power_on = false
+	tension = maxf(tension, 85.0)
+	surge_timer = float(tension_director.config.get("surge_duration_sec", 6.0))
+	surge_still_dark_time = 0.0
+	surge_lit_run_time = 0.0
+	surge_count += 1
+	return {
+		"ok": true,
+		"type": "trigger_surge",
+		"reason": str(action.get("reason", "manual")),
+		"power_on": power_on,
+		"surge_active": surge_active,
+		"seq": action_seq,
+	}
+
+
+func _act_resolve_surge(action: Dictionary) -> Dictionary:
+	var outcome := str(action.get("outcome", "survived"))
+	if outcome != "survived" and outcome != "blackout":
+		return {"ok": false, "error": "invalid_surge_outcome:%s" % outcome}
+	tension_director._finish_surge(self, outcome)
+	# Immediately allow relax phase if requested cleanly via direct action.
+	if bool(action.get("skip_fade", false)):
+		peak_fade_timer = 0.0
+		tension_phase = TensionDirector.PHASE_RELAX
+	return {
+		"ok": true,
+		"type": "resolve_surge",
+		"outcome": outcome,
+		"tension": tension,
+		"phase": tension_phase,
+		"teleported_hallway": outcome == "blackout",
+		"seq": action_seq,
+	}
+
+
+func _act_set_player_pose(action: Dictionary) -> Dictionary:
+	var pos: Array = action.get("pos", player_pos) as Array
+	if pos.size() == 3:
+		player_pos = [float(pos[0]), float(pos[1]), float(pos[2])]
+	player_yaw = float(action.get("yaw", player_yaw))
+	return {"ok": true, "type": "set_player_pose", "pos": player_pos, "yaw": player_yaw, "seq": action_seq}
+
+
+func is_clue_discovered(clue_id: String) -> bool:
+	return discovered_clues.has(clue_id)
+
+
+func get_clue_badges(clue_id: String) -> Array:
+	if not discovered_clues.has(clue_id):
+		return []
+	return discovered_clues[clue_id].get("badges", []) as Array
+
+
+func get_discovered_clue_count() -> int:
+	return discovered_clues.size()
+
+
+func get_total_badges_earned() -> int:
+	var total := 0
+	for cid in discovered_clues.keys():
+		var badges: Array = discovered_clues[cid].get("badges", []) as Array
+		total += badges.size()
+	return total
+
+
+func is_door_open(door_id: String) -> bool:
+	return bool(doors.get(door_id, false))
+
+
+func is_drawer_open(drawer_id: String) -> bool:
+	return bool(drawers.get(drawer_id, false))
+
+
+func serialize() -> Dictionary:
+	# Sort dictionary keys deterministically for reproducible JSON snapshots.
+	var clues_copy: Dictionary = {}
+	var clue_keys := discovered_clues.keys()
+	clue_keys.sort()
+	for k in clue_keys:
+		var entry: Dictionary = discovered_clues[k]
+		var b_copy: Array = (entry.get("badges", []) as Array).duplicate()
+		b_copy.sort()
+		var p_copy: Array = (entry.get("photos", []) as Array).duplicate()
+		clues_copy[str(k)] = {
+			"discovered_at": float(entry.get("discovered_at", 0.0)),
+			"badges": b_copy,
+			"photos": p_copy,
+		}
+
+	var doors_copy: Dictionary = {}
+	var door_keys := doors.keys()
+	door_keys.sort()
+	for k in door_keys:
+		doors_copy[str(k)] = bool(doors[k])
+
+	var drawers_copy: Dictionary = {}
+	var drawer_keys := drawers.keys()
+	drawer_keys.sort()
+	for k in drawer_keys:
+		drawers_copy[str(k)] = bool(drawers[k])
+
+	var cards_copy: Dictionary = {}
+	var card_keys := board_cards.keys()
+	card_keys.sort()
+	for k in card_keys:
+		var c: Dictionary = board_cards[k]
+		cards_copy[str(k)] = {
+			"x": float(c.get("x", 0.0)),
+			"y": float(c.get("y", 0.0)),
+			"pinned": bool(c.get("pinned", true)),
+		}
+
+	var links_copy: Array = []
+	for link in board_links:
+		links_copy.append({"from": str(link.get("from", "")), "to": str(link.get("to", ""))})
+
+	var answers_copy: Dictionary = {}
+	var ans_keys := report_answers.keys()
+	ans_keys.sort()
+	for k in ans_keys:
+		var a: Dictionary = report_answers[k]
+		var ev_copy: Array = (a.get("evidence", []) as Array).duplicate()
+		answers_copy[str(k)] = {
+			"option": str(a.get("option", "")),
+			"evidence": ev_copy,
+		}
+
+	return {
+		"version": SERIALIZATION_VERSION,
+		"case_id": case_id,
+		"discovered_clues": clues_copy,
+		"photos": photos.duplicate(true),
+		"doors": doors_copy,
+		"drawers": drawers_copy,
+		"power_on": power_on,
+		"board_cards": cards_copy,
+		"board_links": links_copy,
+		"report_answers": answers_copy,
+		"report_submitted": report_submitted,
+		"report_result": report_result.duplicate(true),
+		"tension": tension,
+		"tension_phase": tension_phase,
+		"surge_active": surge_active,
+		"surge_timer": surge_timer,
+		"surge_still_dark_time": surge_still_dark_time,
+		"surge_lit_run_time": surge_lit_run_time,
+		"peak_fade_timer": peak_fade_timer,
+		"relax_timer": relax_timer,
+		"event_cooldown": event_cooldown,
+		"surge_count": surge_count,
+		"surges_survived": surges_survived,
+		"blackout_count": blackout_count,
+		"elapsed_seconds": elapsed_seconds,
+		"player_pos": [float(player_pos[0]), float(player_pos[1]), float(player_pos[2])],
+		"player_yaw": player_yaw,
+		"action_seq": action_seq,
+	}
+
+
+func deserialize(data: Dictionary) -> bool:
+	if int(data.get("version", 0)) != SERIALIZATION_VERSION:
+		return false
+	case_id = str(data.get("case_id", case_id))
+	discovered_clues = (data.get("discovered_clues", {}) as Dictionary).duplicate(true)
+	photos = (data.get("photos", []) as Array).duplicate(true)
+	doors = (data.get("doors", {}) as Dictionary).duplicate(true)
+	drawers = (data.get("drawers", {}) as Dictionary).duplicate(true)
+	power_on = bool(data.get("power_on", false))
+	board_cards = (data.get("board_cards", {}) as Dictionary).duplicate(true)
+	board_links = (data.get("board_links", []) as Array).duplicate(true)
+	report_answers = (data.get("report_answers", {}) as Dictionary).duplicate(true)
+	report_submitted = bool(data.get("report_submitted", false))
+	report_result = (data.get("report_result", {}) as Dictionary).duplicate(true)
+
+	tension = float(data.get("tension", 10.0))
+	tension_phase = str(data.get("tension_phase", TensionDirector.PHASE_BUILD_UP))
+	surge_active = bool(data.get("surge_active", false))
+	surge_timer = float(data.get("surge_timer", 0.0))
+	surge_still_dark_time = float(data.get("surge_still_dark_time", 0.0))
+	surge_lit_run_time = float(data.get("surge_lit_run_time", 0.0))
+	peak_fade_timer = float(data.get("peak_fade_timer", 0.0))
+	relax_timer = float(data.get("relax_timer", 0.0))
+	event_cooldown = float(data.get("event_cooldown", 8.0))
+	surge_count = int(data.get("surge_count", 0))
+	surges_survived = int(data.get("surges_survived", 0))
+	blackout_count = int(data.get("blackout_count", 0))
+	elapsed_seconds = float(data.get("elapsed_seconds", 0.0))
+
+	var pos: Array = data.get("player_pos", [0.0, 0.0, 1.4]) as Array
+	if pos.size() == 3:
+		player_pos = [float(pos[0]), float(pos[1]), float(pos[2])]
+	player_yaw = float(data.get("player_yaw", 0.0))
+	action_seq = int(data.get("action_seq", 0))
+	return true

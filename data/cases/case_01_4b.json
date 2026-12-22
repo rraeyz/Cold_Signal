@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "case_id": "case_01_4b",
+  "title_key": "case.4b.title",
+  "subtitle_key": "case.4b.subtitle",
+  "summary_key": "case.4b.summary",
+  "incident_time": "03:14",
+  "incident_date": "14 Nov",
+  "missing_person": "Mert Kaya",
+  "rooms": [
+    {
+      "id": "hallway",
+      "name_key": "room.hallway",
+      "size_m": [2.5, 2.8, 4.5],
+      "reverb_bus": "Room_Dry"
+    },
+    {
+      "id": "living_room",
+      "name_key": "room.living_room",
+      "size_m": [5.0, 2.8, 4.5],
+      "reverb_bus": "Room_Dry"
+    },
+    {
+      "id": "study",
+      "name_key": "room.study",
+      "size_m": [4.0, 2.8, 3.5],
+      "reverb_bus": "Room_Dry"
+    },
+    {
+      "id": "bedroom",
+      "name_key": "room.bedroom",
+      "size_m": [4.0, 2.8, 4.0],
+      "reverb_bus": "Room_Dry"
+    },
+    {
+      "id": "bathroom",
+      "name_key": "room.bathroom",
+      "size_m": [2.5, 2.8, 3.0],
+      "reverb_bus": "Room_Bath"
+    }
+  ],
+  "suspects": [
+    {
+      "id": "selin_aksoy",
+      "name": "Selin Aksoy",
+      "role_key": "suspect.selin.role",
+      "statement_key": "suspect.selin.statement",
+      "alibi_key": "suspect.selin.alibi"
+    },
+    {
+      "id": "kemal_demir",
+      "name": "Kemal Demir",
+      "role_key": "suspect.kemal.role",
+      "statement_key": "suspect.kemal.statement",
+      "alibi_key": "suspect.kemal.alibi"
+    }
+  ],
+  "clues": [
+    {
+      "id": "clue_police_file",
+      "room": "study",
+      "title_key": "clue.police_file.title",
+      "summary_key": "clue.police_file.summary",
+      "detail_key": "clue.police_file.detail",
+      "method": "read",
+      "bonus_badges": [],
+      "emf_level": 1,
+      "photo_target": false,
+      "inspect_model": "binder_notebook",
+      "board_default_pos": [60, 60]
+    },
+    {
+      "id": "clue_stopped_clocks",
+      "room": "living_room",
+      "title_key": "clue.stopped_clocks.title",
+      "summary_key": "clue.stopped_clocks.summary",
+      "detail_key": "clue.stopped_clocks.detail",
+      "method": "inspect",
+      "bonus_badges": [],
+      "emf_level": 2,
+      "photo_target": false,
+      "inspect_model": "alarm_clock_01",
+      "board_default_pos": [300, 60]
+    },
+    {
+      "id": "clue_salt_line",
+      "room": "hallway",
+      "title_key": "clue.salt_line.title",
+      "summary_key": "clue.salt_line.summary",
+      "detail_key": "clue.salt_line.detail",
+      "method": "uv_or_inspect",
+      "bonus_badges": ["uv"],
+      "emf_level": 2,
+      "photo_target": false,
+      "inspect_model": "",
+      "board_default_pos": [540, 60]
+    },
+    {
+      "id": "clue_radio_tape",
+      "room": "study",
+      "title_key": "clue.radio_tape.title",
+      "summary_key": "clue.radio_tape.summary",
+      "detail_key": "clue.radio_tape.detail",
+      "method": "play_audio",
+      "bonus_badges": [],
+      "emf_level": 3,
+      "photo_target": false,
+      "inspect_model": "vintage_radio_transceiver",
+      "board_default_pos": [780, 60],
+      "transcript_lines": [
+        { "t": 0.0, "text_key": "radio.line_1" },
+        { "t": 2.4, "text_key": "radio.line_2" },
+        { "t": 5.2, "text_key": "radio.line_3" },
+        { "t": 7.6, "text_key": "radio.line_4" }
+      ]
+    },
+    {
+      "id": "clue_receipt",
+      "room": "study",
+      "title_key": "clue.receipt.title",
+      "summary_key": "clue.receipt.summary",
+      "detail_key": "clue.receipt.detail",
+      "method": "drawer_read",
+      "bonus_badges": [],
+      "emf_level": 1,
+      "photo_target": false,
+      "inspect_model": "",
+      "board_default_pos": [60, 250]
+    },
+    {
+      "id": "clue_notebook",
+      "room": "study",
+      "title_key": "clue.notebook.title",
+      "summary_key": "clue.notebook.summary",
+      "detail_key": "clue.notebook.detail",
+      "method": "inspect_3d",
+      "bonus_badges": [],
+      "emf_level": 2,
+      "photo_target": false,
+      "inspect_model": "binder_notebook",
+      "board_default_pos": [300, 250]
+    },
+    {
+      "id": "clue_eviction_note",
+      "room": "hallway",
+      "title_key": "clue.eviction_note.title",
+      "summary_key": "clue.eviction_note.summary",
+      "detail_key": "clue.eviction_note.detail",
+      "method": "read",
+      "bonus_badges": [],
+      "emf_level": 1,
+      "photo_target": false,
+      "inspect_model": "",
+      "board_default_pos": [540, 250]
+    },
+    {
+      "id": "clue_mirror_uv",
+      "room": "bathroom",
+      "title_key": "clue.mirror_uv.title",
+      "summary_key": "clue.mirror_uv.summary",
+      "detail_key": "clue.mirror_uv.detail",
+      "method": "uv_or_photo",
+      "bonus_badges": ["uv", "photo"],
+      "emf_level": 3,
+      "photo_target": true,
+      "inspect_model": "ornate_mirror_01",
+      "board_default_pos": [780, 250]
+    },
+    {
+      "id": "clue_burnt_clipping",
+      "room": "bathroom",
+      "title_key": "clue.burnt_clipping.title",
+      "summary_key": "clue.burnt_clipping.summary",
+      "detail_key": "clue.burnt_clipping.detail",
+      "method": "inspect_3d",
+      "bonus_badges": [],
+      "emf_level": 2,
+      "photo_target": false,
+      "inspect_model": "",
+      "board_default_pos": [180, 430]
+    },
+    {
+      "id": "clue_cursed_candle",
+      "room": "bedroom",
+      "title_key": "clue.cursed_candle.title",
+      "summary_key": "clue.cursed_candle.summary",
+      "detail_key": "clue.cursed_candle.detail",
+      "method": "inspect_emf_photo",
+      "bonus_badges": ["emf", "uv", "photo"],
+      "emf_level": 5,
+      "photo_target": true,
+      "inspect_model": "brass_candleholders",
+      "board_default_pos": [480, 430]
+    }
+  ],
+  "final_questions": [
+    {
+      "id": "q_what_happened",
+      "prompt_key": "report.q1.prompt",
+      "options": [
+        { "id": "burglary_struggle", "label_key": "report.q1.opt_burglary" },
+        { "id": "echo_0314", "label_key": "report.q1.opt_echo_0314" },
+        { "id": "voluntary_flight", "label_key": "report.q1.opt_flight" }
+      ],
+      "correct_option": "echo_0314",
+      "supporting_clues": ["clue_stopped_clocks", "clue_radio_tape", "clue_mirror_uv"],
+      "min_supporting": 2,
+      "contradiction_hint_key": "report.q1.hint"
+    },
+    {
+      "id": "q_cursed_object",
+      "prompt_key": "report.q2.prompt",
+      "options": [
+        { "id": "radio_unit", "label_key": "report.q2.opt_radio" },
+        { "id": "ornate_mirror", "label_key": "report.q2.opt_mirror" },
+        { "id": "cursed_candle", "label_key": "report.q2.opt_candle" }
+      ],
+      "correct_option": "cursed_candle",
+      "supporting_clues": ["clue_cursed_candle", "clue_burnt_clipping", "clue_notebook"],
+      "min_supporting": 2,
+      "contradiction_hint_key": "report.q2.hint"
+    },
+    {
+      "id": "q_who_hid_truth",
+      "prompt_key": "report.q3.prompt",
+      "options": [
+        { "id": "landlord_selin", "label_key": "report.q3.opt_selin" },
+        { "id": "antiquarian_kemal", "label_key": "report.q3.opt_kemal" },
+        { "id": "mert_staged", "label_key": "report.q3.opt_mert" }
+      ],
+      "correct_option": "antiquarian_kemal",
+      "supporting_clues": ["clue_police_file", "clue_receipt", "clue_notebook"],
+      "min_supporting": 2,
+      "contradiction_hint_key": "report.q3.hint"
+    }
+  ],
+  "tension_config": {
+    "tier_1_threshold": 25.0,
+    "tier_2_threshold": 55.0,
+    "surge_threshold": 80.0,
+    "darkness_rate_per_sec": 1.35,
+    "lit_rate_per_sec": 0.45,
+    "board_open_multiplier": 0.2,
+    "clue_discovery_bump": 6.5,
+    "surge_duration_sec": 6.0,
+    "surge_still_dark_goal_sec": 4.0,
+    "surge_lit_run_fail_sec": 3.5,
+    "peak_fade_sec": 3.0,
+    "relax_min_sec": 20.0,
+    "relax_max_sec": 35.0,
+    "survived_tension": 45.0,
+    "blackout_tension": 35.0
+  }
+}
