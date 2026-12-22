@@ -38,11 +38,11 @@
 - [x] **14.5** Add Tactical Forensic Tools: Point IR Surface Thermometer (`V`), Crime-Scene Evidence Markers / UV Sticks (`G`, max 6), EVP 4s Ambient Recorder (`R`), and 3D Inspect Forensic Hotspots.
 
 ## M15 — Next-Gen 2D Evidence Board, Forensic Profiling, Partial Lock-In & Blueprint Map
-- [ ] **15.1** Upgrade `scripts/ui/evidence_board.gd`: Smooth Zoom (`0.6x–1.6x`) & Pan, 3-Color Labeled Strings (Red/Blue/Yellow), Search & Filter bar.
-- [ ] **15.2** Add 5th Tab Chronological Timeline Reconstructor + Police Dossier Red-Pen Contradiction Matcher, `PRIME SUSPECT` stamp, and Quick Suspect Profiling.
-- [ ] **15.3** Add Obra Dinn / Golden Idol Partial Question Lock-In (`1/3 -> 2/3 -> 3/3`), "Ready to Deduce" indicator, 3-Tier Spoiler-Free Progressive Hints (`H`), and toggleable Streamer-Friendly Live Objective Tracker.
-- [ ] **15.4** Build Live Architectural Blueprint Map (`M` key, `scripts/ui/blueprint_map.gd`): Fog-of-War, clue pins, breaker state, cold-spot rings, EMF 5 zone, `G` markers, `Q` pings, and 4-player co-op arrows.
-- [ ] **15.5** Build Quick Field Notebook (`J` key), Case Post-Mortem Timeline on `CaseClosure`, and Real Case File Dossier Export (`user://exports/case_report_<id>.html` + `.md`).
+- [x] **15.1** Upgrade `scripts/ui/evidence_board.gd`: Smooth Zoom (`0.6x–1.6x`) & Pan, 3-Color Labeled Strings (Red/Blue/Yellow), Search & Filter bar.
+- [x] **15.2** Add 5th Tab Chronological Timeline Reconstructor + Police Dossier Red-Pen Contradiction Matcher, `PRIME SUSPECT` stamp, and Quick Suspect Profiling.
+- [x] **15.3** Add Obra Dinn / Golden Idol Partial Question Lock-In (`1/3 -> 2/3 -> 3/3`), "Ready to Deduce" indicator, 3-Tier Spoiler-Free Progressive Hints (`H`), and toggleable Streamer-Friendly Live Objective Tracker.
+- [x] **15.4** Build Live Architectural Blueprint Map (`M` key, `scripts/ui/blueprint_map.gd`): Fog-of-War, clue pins, breaker state, cold-spot rings, EMF 5 zone, `G` markers, `Q` pings, and 4-player co-op arrows.
+- [x] **15.5** Build Quick Field Notebook (`J` key), Case Post-Mortem Timeline on `CaseClosure`, and Real Case File Dossier Export (`user://exports/case_report_<id>.html` + `.md`).
 
 ## M16 — Story Campaign Completion: Case 00 Tutorial, Case 03 Finale & Meta-Board True Ending
 - [ ] **16.1** Build Case 00: Bureau Field Training & Calibration Room (`case_00_tutorial.json`, `bureau_training.gd/.tscn`) — fast 3-min streamer-friendly interactive tutorial (skippable).

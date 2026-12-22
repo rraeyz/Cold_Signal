@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "case_id": "case_03_relay",
+  "title_key": "case.k3.title",
+  "subtitle_key": "case.k3.subtitle",
+  "summary_key": "case.k3.summary",
+  "default_power_on": false,
+  "spawn_position": [0.0, 0.0, 2.0],
+  "spawn_yaw_deg": 0.0,
+  "rooms": [
+    { "id": "generator_bay", "name_key": "room.k3.generator_bay" },
+    { "id": "relay_control", "name_key": "room.k3.relay_control" },
+    { "id": "archive_vault", "name_key": "room.k3.archive_vault" },
+    { "id": "antenna_stairwell", "name_key": "room.k3.antenna_stairwell" },
+    { "id": "transmitter_deck", "name_key": "room.k3.transmitter_deck" }
+  ],
+  "suspects": [
+    {
+      "id": "suspect_cemil_kaya",
+      "name_key": "suspect.cemil.name",
+      "role_key": "suspect.cemil.role",
+      "statement_key": "suspect.cemil.statement",
+      "alibi_key": "suspect.cemil.alibi"
+    },
+    {
+      "id": "suspect_nermin_arslan",
+      "name_key": "suspect.nermin.name",
+      "role_key": "suspect.nermin.role",
+      "statement_key": "suspect.nermin.statement",
+      "alibi_key": "suspect.nermin.alibi"
+    }
+  ],
+  "clues": [
+    {
+      "id": "clue_k3_dispatch_order",
+      "room": "generator_bay",
+      "method": "read",
+      "bonus_badges": [],
+      "title_key": "clue.k3_dispatch.title",
+      "summary_key": "clue.k3_dispatch.summary",
+      "detail_key": "clue.k3_dispatch.detail"
+    },
+    {
+      "id": "clue_k3_generator_log",
+      "room": "generator_bay",
+      "method": "inspect",
+      "bonus_badges": ["uv"],
+      "title_key": "clue.k3_genlog.title",
+      "summary_key": "clue.k3_genlog.summary",
+      "detail_key": "clue.k3_genlog.detail"
+    },
+    {
+      "id": "clue_k3_payphone_slip",
+      "room": "antenna_stairwell",
+      "method": "read",
+      "bonus_badges": [],
+      "title_key": "clue.k3_payphone.title",
+      "summary_key": "clue.k3_payphone.summary",
+      "detail_key": "clue.k3_payphone.detail"
+    },
+    {
+      "id": "clue_k3_relay_tape",
+      "room": "relay_control",
+      "method": "play_audio",
+      "bonus_badges": [],
+      "title_key": "clue.k3_tape.title",
+      "summary_key": "clue.k3_tape.summary",
+      "detail_key": "clue.k3_tape.detail",
+      "transcript_lines": [
+        { "t": 0.0, "text_key": "radio.k3_line_1" },
+        { "t": 3.5, "text_key": "radio.k3_line_2" },
+        { "t": 7.0, "text_key": "radio.k3_line_3" }
+      ]
+    },
+    {
+      "id": "clue_k3_safe_manifest",
+      "room": "relay_control",
+      "method": "read",
+      "requires_drawer": "drawer_relay",
+      "bonus_badges": [],
+      "title_key": "clue.k3_manifest.title",
+      "summary_key": "clue.k3_manifest.summary",
+      "detail_key": "clue.k3_manifest.detail"
+    },
+    {
+      "id": "clue_k3_projector_reel",
+      "room": "archive_vault",
+      "method": "inspect_3d",
+      "inspect_model": "filmstrip_projector_8mm",
+      "bonus_badges": [],
+      "title_key": "clue.k3_reel.title",
+      "summary_key": "clue.k3_reel.summary",
+      "detail_key": "clue.k3_reel.detail"
+    },
+    {
+      "id": "clue_k3_false_transfer",
+      "room": "archive_vault",
+      "method": "read",
+      "bonus_badges": [],
+      "title_key": "clue.k3_transfer.title",
+      "summary_key": "clue.k3_transfer.summary",
+      "detail_key": "clue.k3_transfer.detail"
+    },
+    {
+      "id": "clue_k3_mirror_cctv",
+      "room": "transmitter_deck",
+      "method": "inspect",
+      "bonus_badges": ["uv", "photo"],
+      "title_key": "clue.k3_cctv.title",
+      "summary_key": "clue.k3_cctv.summary",
+      "detail_key": "clue.k3_cctv.detail"
+    },
+    {
+      "id": "clue_k3_burned_badge",
+      "room": "antenna_stairwell",
+      "method": "inspect_3d",
+      "inspect_model": "clipboard",
+      "bonus_badges": [],
+      "title_key": "clue.k3_badge.title",
+      "summary_key": "clue.k3_badge.summary",
+      "detail_key": "clue.k3_badge.detail"
+    },
+    {
+      "id": "clue_k3_copper_coil",
+      "room": "transmitter_deck",
+      "method": "inspect_3d",
+      "inspect_model": "brass_candleholders",
+      "bonus_badges": ["emf", "uv", "photo"],
+      "title_key": "clue.k3_coil.title",
+      "summary_key": "clue.k3_coil.summary",
+      "detail_key": "clue.k3_coil.detail"
+    }
+  ],
+  "final_questions": [
+    {
+      "id": "q1_k3_origin",
+      "prompt_key": "report.k3.q1.prompt",
+      "min_supporting": 2,
+      "options": [
+        { "id": "carrier_loop_1978", "label_key": "report.k3.q1.opt_loop" },
+        { "id": "weather_interference", "label_key": "report.k3.q1.opt_weather" },
+        { "id": "pirate_station", "label_key": "report.k3.q1.opt_pirate" }
+      ],
+      "correct_option": "carrier_loop_1978",
+      "supporting_clues": ["clue_k3_relay_tape", "clue_k3_projector_reel", "clue_k3_mirror_cctv"],
+      "contradiction_hint_key": "report.k3.q1.hint"
+    },
+    {
+      "id": "q2_k3_catalyst",
+      "prompt_key": "report.k3.q2.prompt",
+      "min_supporting": 2,
+      "options": [
+        { "id": "copper_resonator_ks78", "label_key": "report.k3.q2.opt_coil" },
+        { "id": "diesel_generator", "label_key": "report.k3.q2.opt_gen" },
+        { "id": "payphone_line", "label_key": "report.k3.q2.opt_phone" }
+      ],
+      "correct_option": "copper_resonator_ks78",
+      "supporting_clues": ["clue_k3_copper_coil", "clue_k3_generator_log", "clue_k3_safe_manifest"],
+      "contradiction_hint_key": "report.k3.q2.hint"
+    },
+    {
+      "id": "q3_k3_coverup",
+      "prompt_key": "report.k3.q3.prompt",
+      "min_supporting": 2,
+      "options": [
+        { "id": "director_nermin", "label_key": "report.k3.q3.opt_nermin" },
+        { "id": "engineer_cemil", "label_key": "report.k3.q3.opt_cemil" }
+      ],
+      "correct_option": "director_nermin",
+      "supporting_clues": ["clue_k3_dispatch_order", "clue_k3_safe_manifest", "clue_k3_burned_badge"],
+      "contradiction_hint_key": "report.k3.q3.hint"
+    }
+  ]
+}

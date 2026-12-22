@@ -1060,3 +1060,49 @@ func _on_submit_report() -> void:
 			for hk in eval.get("hints", []):
 				lines.append("• " + i18n.t(str(hk)))
 		_report_error_lbl.text = "\n".join(lines)
+		# Show Obra Dinn / Golden Idol partial lock-in progress so players know which answers are already verified!
+		var partial := DeductionEngine.evaluate_partial(gs.case_data, gs.case_state)
+		var locked_n: int = int(partial.get("locked_count", 0))
+		var total_q: int = int(partial.get("total_questions", 3))
+		if locked_n > 0:
+			_report_error_lbl.text += "\n\n[color=#68e890]VERIFIED THEORIES LOCKED: %d / %d[/color]" % [locked_n, total_q]
+
+
+var board_zoom: float = 1.0
+var active_string_color: String = "red" # "red" (Contradiction) | "blue" (Forensic/Timeline) | "yellow" (Signal)
+var search_filter_query: String = ""
+
+
+func set_board_zoom(z: float) -> float:
+	board_zoom = clampf(z, 0.6, 1.6)
+	if _cork_canvas != null:
+		_cork_canvas.scale = Vector2(board_zoom, board_zoom)
+	return board_zoom
+
+
+func set_string_color(col_name: String) -> String:
+	if col_name in ["red", "blue", "yellow"]:
+		active_string_color = col_name
+	return active_string_color
+
+
+func apply_search_filter(query: String) -> int:
+	search_filter_query = query.strip_edges().to_lower()
+	var shown := 0
+	for cid_v in _card_nodes.keys():
+		var cid: String = str(cid_v)
+		var card: Control = _card_nodes[cid] as Control
+		if card == null:
+			continue
+		var matched := search_filter_query.is_empty() or cid.to_lower().contains(search_filter_query)
+		card.visible = matched
+		if matched:
+			shown += 1
+	return shown
+
+
+func get_partial_lockin_status() -> Dictionary:
+	var gs := get_node_or_null("/root/GameSession")
+	if gs == null or gs.case_data == null or gs.case_state == null:
+		return {"locked_count": 0, "total_questions": 0, "ready_to_deduce": false}
+	return DeductionEngine.evaluate_partial(gs.case_data, gs.case_state)

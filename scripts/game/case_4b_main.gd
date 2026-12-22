@@ -87,6 +87,19 @@ func _ready() -> void:
 	keypad.closed.connect(_sync_input_lock)
 	set_meta("keypad_overlay", keypad)
 
+	var bmap := BlueprintMapOverlay.new()
+	bmap.name = "BlueprintMapOverlay"
+	_ui_layer.add_child(bmap)
+	bmap.bind_context(player, apartment)
+	bmap.closed.connect(_sync_input_lock)
+	set_meta("blueprint_map", bmap)
+
+	var nb := FieldNotebookOverlay.new()
+	nb.name = "FieldNotebookOverlay"
+	_ui_layer.add_child(nb)
+	nb.closed.connect(_sync_input_lock)
+	set_meta("field_notebook", nb)
+
 	_mount_optional_ui_screens()
 
 	# Wire player events -> FX, HUD, Inspect, Analog Radio Tuner.
@@ -203,6 +216,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			if pause_menu != null and pause_menu.has_method("toggle_pause"):
 				pause_menu.call("toggle_pause")
 				_sync_input_lock()
+		elif (event as InputEventKey).keycode == KEY_M:
+			if has_meta("blueprint_map"):
+				var bm: BlueprintMapOverlay = get_meta("blueprint_map") as BlueprintMapOverlay
+				bm.toggle_map()
+				_sync_input_lock()
+		elif (event as InputEventKey).keycode == KEY_J:
+			if has_meta("field_notebook"):
+				var nb: FieldNotebookOverlay = get_meta("field_notebook") as FieldNotebookOverlay
+				nb.toggle_notebook()
+				_sync_input_lock()
 
 
 func _process(_delta: float) -> void:
@@ -211,6 +234,8 @@ func _process(_delta: float) -> void:
 			var rid: String = str(apartment.call("get_room_id_at", player.global_position))
 			var temp: float = float(apartment.call("get_ambient_temperature_c", player.global_position))
 			hud.update_room_and_temp(rid, temp)
+			if has_meta("blueprint_map"):
+				(get_meta("blueprint_map") as BlueprintMapOverlay).mark_room_visited(rid)
 			if tension_fx != null and tension_fx.has_method("set_cold_factor"):
 				var cold := clampf((6.0 - temp) / 8.0, 0.0, 1.0)
 				tension_fx.call("set_cold_factor", cold)
@@ -222,8 +247,12 @@ func _sync_input_lock() -> void:
 	var board_open := evidence_board != null and evidence_board.visible
 	var pause_open := pause_menu != null and pause_menu.visible
 	var closure_open := closure_screen != null and closure_screen.visible
-	var any_ui := inspect_open or tuner_open or board_open or pause_open or closure_open
+	var map_open := has_meta("blueprint_map") and (get_meta("blueprint_map") as BlueprintMapOverlay).is_open
+	var nb_open := has_meta("field_notebook") and (get_meta("field_notebook") as FieldNotebookOverlay).is_open
+	var bp_open := has_meta("breaker_panel") and (get_meta("breaker_panel") as BreakerPanelOverlay).is_open
+	var kp_open := has_meta("keypad_overlay") and (get_meta("keypad_overlay") as KeypadOverlay).is_open
+	var any_ui := inspect_open or tuner_open or board_open or pause_open or closure_open or map_open or nb_open or bp_open or kp_open
 	if player != null:
-		player.set_ui_locked(any_ui, inspect_open or tuner_open or board_open)
+		player.set_ui_locked(any_ui, inspect_open or tuner_open or board_open or map_open or nb_open)
 	if hud != null:
 		hud.visible = not (board_open or pause_open or closure_open)

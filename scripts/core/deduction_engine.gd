@@ -114,3 +114,88 @@ static func evaluate(case_data: CaseData, state: CaseState) -> Dictionary:
 		"errors": [],
 		"hints": [],
 	}
+
+
+static func evaluate_partial(case_data: CaseData, state: CaseState) -> Dictionary:
+	## Obra Dinn / Golden Idol style step-by-step confirmation:
+	## Verifies each Final Report question individually so players get rewarding
+	## 1/3 -> 2/3 -> 3/3 lock-in confirmations instead of opaque all-or-nothing guessing.
+	var locked: Array[String] = []
+	var total := 0
+	if case_data != null and case_data.is_valid() and state != null:
+		total = case_data.final_questions.size()
+		for q in case_data.final_questions:
+			var qid := str(q["id"])
+			var min_sup := int(q.get("min_supporting", 2))
+			var correct_opt := str(q.get("correct_option", ""))
+			var valid_supporting: Array = q.get("supporting_clues", []) as Array
+			var ans: Dictionary = state.report_answers.get(qid, {})
+			if str(ans.get("option", "")) != correct_opt:
+				continue
+			var matched := 0
+			var seen: Dictionary = {}
+			for ev in ans.get("evidence", []):
+				var cid := str(ev)
+				if not seen.has(cid) and state.is_clue_discovered(cid) and valid_supporting.has(cid):
+					seen[cid] = true
+					matched += 1
+			if matched >= min_sup:
+				locked.append(qid)
+	return {
+		"locked_questions": locked,
+		"locked_count": locked.size(),
+		"total_questions": total,
+		"ready_to_deduce": is_ready_to_deduce(case_data, state),
+	}
+
+
+static func is_ready_to_deduce(case_data: CaseData, state: CaseState) -> bool:
+	## Returns true once the player has discovered enough valid supporting clues
+	## to solve EVERY final question (Obra Dinn 'Ready to Deduce' signal).
+	if case_data == null or not case_data.is_valid() or state == null:
+		return false
+	for q in case_data.final_questions:
+		var min_sup := int(q.get("min_supporting", 2))
+		var valid_supporting: Array = q.get("supporting_clues", []) as Array
+		var found_valid := 0
+		for cid_v in valid_supporting:
+			if state.is_clue_discovered(str(cid_v)):
+				found_valid += 1
+		if found_valid < min_sup:
+			return false
+	return true
+
+
+static func profile_suspect(case_data: CaseData, state: CaseState, suspect_id: String) -> Dictionary:
+	## Quick Suspect Profiling & Red-Pen Alibi Contradiction Matcher.
+	var contradictions: Array[String] = []
+	var prime_suspect := false
+	if case_data != null and state != null:
+		for q in case_data.final_questions:
+			var correct_opt := str(q.get("correct_option", ""))
+			if suspect_id in correct_opt or correct_opt in suspect_id:
+				for cid_v in q.get("supporting_clues", []):
+					var cid := str(cid_v)
+					if state.is_clue_discovered(cid):
+						contradictions.append(cid)
+				prime_suspect = contradictions.size() >= 2
+	return {
+		"suspect_id": suspect_id,
+		"contradiction_clues": contradictions,
+		"contradiction_found": contradictions.size() >= 1,
+		"prime_suspect_ready": prime_suspect,
+	}
+
+
+static func verify_timeline_order(submitted_order: Array, expected_order: Array) -> Dictionary:
+	## Chronological Timeline Reconstructor check (returns exact match count & solved flag).
+	var correct := 0
+	var total := expected_order.size()
+	for i in range(mini(submitted_order.size(), total)):
+		if str(submitted_order[i]) == str(expected_order[i]):
+			correct += 1
+	return {
+		"correct": correct,
+		"total": total,
+		"solved": total > 0 and correct == total,
+	}

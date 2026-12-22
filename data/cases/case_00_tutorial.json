@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "case_id": "case_00_tutorial",
+  "title_key": "case.tut.title",
+  "subtitle_key": "case.tut.subtitle",
+  "summary_key": "case.tut.summary",
+  "default_power_on": false,
+  "spawn_position": [0.0, 0.0, 1.8],
+  "spawn_yaw_deg": 0.0,
+  "rooms": [
+    { "id": "training_bay", "name_key": "room.tut.training_bay" },
+    { "id": "darkroom_sim", "name_key": "room.tut.darkroom_sim" }
+  ],
+  "suspects": [
+    {
+      "id": "suspect_training_dummy",
+      "name_key": "suspect.tut.name",
+      "role_key": "suspect.tut.role",
+      "statement_key": "suspect.tut.statement",
+      "alibi_key": "suspect.tut.alibi"
+    }
+  ],
+  "clues": [
+    {
+      "id": "clue_tut_brief",
+      "room": "training_bay",
+      "method": "read",
+      "bonus_badges": [],
+      "title_key": "clue.tut_brief.title",
+      "summary_key": "clue.tut_brief.summary",
+      "detail_key": "clue.tut_brief.detail"
+    },
+    {
+      "id": "clue_tut_uv",
+      "room": "training_bay",
+      "method": "inspect",
+      "bonus_badges": ["uv"],
+      "title_key": "clue.tut_uv.title",
+      "summary_key": "clue.tut_uv.summary",
+      "detail_key": "clue.tut_uv.detail"
+    },
+    {
+      "id": "clue_tut_camera",
+      "room": "darkroom_sim",
+      "method": "inspect",
+      "bonus_badges": ["photo"],
+      "title_key": "clue.tut_camera.title",
+      "summary_key": "clue.tut_camera.summary",
+      "detail_key": "clue.tut_camera.detail"
+    },
+    {
+      "id": "clue_tut_emf",
+      "room": "darkroom_sim",
+      "method": "inspect",
+      "bonus_badges": ["emf"],
+      "inspect_model": "brass_candleholders",
+      "title_key": "clue.tut_emf.title",
+      "summary_key": "clue.tut_emf.summary",
+      "detail_key": "clue.tut_emf.detail"
+    },
+    {
+      "id": "clue_tut_radio",
+      "room": "training_bay",
+      "method": "play_audio",
+      "bonus_badges": [],
+      "title_key": "clue.tut_radio.title",
+      "summary_key": "clue.tut_radio.summary",
+      "detail_key": "clue.tut_radio.detail",
+      "transcript_lines": [
+        { "t": 0.0, "text_key": "radio.tut_line_1" },
+        { "t": 4.0, "text_key": "radio.tut_line_2" }
+      ]
+    }
+  ],
+  "final_questions": [
+    {
+      "id": "q1_tut_protocol",
+      "prompt_key": "report.tut.q1.prompt",
+      "min_supporting": 2,
+      "options": [
+        { "id": "protocol_dark_still", "label_key": "report.tut.q1.opt_correct" },
+        { "id": "protocol_run_lit", "label_key": "report.tut.q1.opt_wrong" }
+      ],
+      "correct_option": "protocol_dark_still",
+      "supporting_clues": ["clue_tut_brief", "clue_tut_uv", "clue_tut_camera", "clue_tut_emf", "clue_tut_radio"],
+      "contradiction_hint_key": "report.tut.q1.hint"
+    }
+  ]
+}

@@ -297,5 +297,16 @@
   "hud.objective_breaker": "HEDEF: Holdeki sigorta kutusunu [E] kontrol et veya [F] fenerle incele.",
   "hud.objective_gather": "HEDEF: Adli kanıt topla ({found}/{total}) — [U] UV, [2] Fotoğraf, [3] EMF.",
   "hud.objective_board": "HEDEF: [Tab] ile Kanıt Panosunu aç, kanıtları bağla ve Final Raporunu onayla.",
-  "ui.close": "Kapat"
+  "ui.close": "Kapat",
+  "map.title": "MİMARİ KAT PLANI HARİTASI [M]",
+  "map.legend": "Ok: Sen | Mavi Halka: Soğuk Cep | Sarı #: İşaretçi [G] | Daire: Co-op Ajanı / Ping",
+  "notebook.title": "HIZLI SAHA NOT DEFTERİ [J]",
+  "notebook.add": "+ İğnele",
+  "notebook.hint_btn": "Spoilersız Kademeli İpucu Al (Seviye 1 -> 3)",
+  "hint.ready_for_report": "Tüm kanıtlar toplandı! [Tab] ile Kanıt Panosunu aç ve Final Raporunu onayla.",
+  "hint.tier1": "[Seviye 1] Olay yerinde doğrulanmamış {count} kanıt daha var. Kapalı çekmece ve karanlık köşeleri kontrol et.",
+  "hint.tier2": "[Seviye 2] '{room}' bölgesini daha dikkatli incele.",
+  "hint.tier3": "[Seviye 3] '{room}' içinde '{title}' nesnesini ({method}) incele.",
+  "closure.export_btn": "Büro Kapanış Dosyasını Dışa Aktar (HTML / MD)",
+  "closure.exported": "Dosya user://exports/ klasörüne kaydedildi"
 }

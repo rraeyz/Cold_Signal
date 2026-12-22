@@ -44,6 +44,7 @@ func _run_all() -> void:
 	await _test_m12_optimization_and_calibration()
 	await _test_m13_theme_wizard_briefing_juice_and_atmosphere()
 	await _test_m14_interactive_forensics_and_polaroid()
+	await _test_m15_board_profiling_map_notebook_and_dossier()
 
 
 func _test_case_data_validation() -> void:
@@ -958,6 +959,81 @@ func _test_m14_interactive_forensics_and_polaroid() -> void:
 
 	root.remove_child(game)
 	game.free()
+
+
+func _test_m15_board_profiling_map_notebook_and_dossier() -> void:
+	print("\n[17] M15 Partial Lock-In, Suspect Profiling, Timeline, Board Zoom/Filter, BlueprintMap, FieldNotebook & DossierExport")
+	var cd := CaseData.load_from_file()
+	var st := CaseState.new(cd)
+	for cid in ["clue_stopped_clocks", "clue_radio_tape", "clue_mirror_uv", "clue_police_file", "clue_receipt", "clue_notebook"]:
+		st.apply_action({"type": "discover_clue", "clue_id": cid})
+
+	# 1. Obra Dinn / Golden Idol Partial Lock-In (1/3 verified before all 3 answered)
+	var q1_id := str(cd.final_questions[0]["id"])
+	st.apply_action({"type": "set_answer", "question_id": q1_id, "option": "echo_0314", "evidence": ["clue_stopped_clocks", "clue_radio_tape"]})
+	var partial := DeductionEngine.evaluate_partial(cd, st)
+	_assert(int(partial.get("locked_count", 0)) == 1 and int(partial.get("total_questions", 0)) == 3, "Partial lock-in confirms 1/3 verified theory individually")
+	_assert(not bool(partial.get("ready_to_deduce", true)), "Ready-to-Deduce stays false until Q2 supporting clues are found")
+	st.apply_action({"type": "discover_clue", "clue_id": "clue_cursed_candle"})
+	st.apply_action({"type": "discover_clue", "clue_id": "clue_burnt_clipping"})
+	_assert(DeductionEngine.is_ready_to_deduce(cd, st), "Ready-to-Deduce turns true once all 3 questions have sufficient supporting clues")
+
+	# 2. Alan Wake 2 Quick Suspect Profiling & Red-Pen Contradiction Matcher
+	var prof := DeductionEngine.profile_suspect(cd, st, "kemal")
+	_assert(bool(prof.get("contradiction_found", false)) and bool(prof.get("prime_suspect_ready", false)), "Suspect Profiling flags Kemal Demir alibi contradictions & PRIME SUSPECT")
+
+	# 3. Chronological Timeline Reconstructor
+	var tl_bad := DeductionEngine.verify_timeline_order(["03:14", "1978", "Nov09"], ["1978", "Nov09", "03:14"])
+	var tl_ok := DeductionEngine.verify_timeline_order(["1978", "Nov09", "03:14"], ["1978", "Nov09", "03:14"])
+	_assert(not bool(tl_bad.get("solved", true)) and bool(tl_ok.get("solved", false)), "Chronological Timeline Reconstructor grades order accurately")
+
+	# 4. Evidence Board Zoom, 3-Color Strings & Search Filter
+	var gs := root.get_node_or_null("GameSession")
+	if gs != null:
+		gs.start_case_by_id("case_01_4b")
+		gs.dispatch({"type": "discover_clue", "clue_id": "clue_police_file"})
+		gs.dispatch({"type": "discover_clue", "clue_id": "clue_salt_line"})
+	var eb := EvidenceBoardUI.new()
+	root.add_child(eb)
+	await process_frame
+	eb.open_board()
+	_assert(is_equal_approx(eb.set_board_zoom(1.35), 1.35), "EvidenceBoardUI supports smooth zoom (0.6x-1.6x)")
+	_assert(eb.set_string_color("blue") == "blue" and eb.set_string_color("yellow") == "yellow", "EvidenceBoardUI supports 3-color forensic strings (red/blue/yellow)")
+	var filtered := eb.apply_search_filter("salt")
+	_assert(filtered == 1, "EvidenceBoardUI live search filters cards accurately")
+	eb.apply_search_filter("")
+	eb.close_board()
+	root.remove_child(eb)
+	eb.free()
+
+	# 5. Live BlueprintMapOverlay (M) & FieldNotebookOverlay (J) + 3-Tier Progressive Hints
+	var bm := BlueprintMapOverlay.new()
+	root.add_child(bm)
+	await process_frame
+	bm.mark_room_visited("hallway")
+	bm.add_ping(Vector3(1.0, 0.0, -2.0), "EMF 5!")
+	bm.update_remote_player(2, "Agent-2", Vector3(2.0, 0.0, -3.0), 0.5, Color.CYAN)
+	bm.open_map()
+	_assert(bm.is_open and bm.visited_rooms.has("hallway") and bm.active_pings.size() == 1 and bm.remote_players.size() == 1, "BlueprintMapOverlay tracks Fog-of-War, 3D pings & 4-player co-op arrows")
+	bm.close_map()
+	root.remove_child(bm)
+	bm.free()
+
+	var nb := FieldNotebookOverlay.new()
+	root.add_child(nb)
+	await process_frame
+	nb.open_notebook()
+	var h1 := nb.request_next_hint()
+	var h2 := nb.request_next_hint()
+	var h3 := nb.request_next_hint()
+	_assert(not h1.is_empty() and not h2.is_empty() and not h3.is_empty() and h1 != h3, "FieldNotebook delivers 3-tier spoiler-free progressive hints")
+	nb.close_notebook()
+	root.remove_child(nb)
+	nb.free()
+
+	# 6. Real Case File Dossier Export (HTML + Markdown)
+	var exp := DossierExporter.export_case_dossier(st, cd, "go_public")
+	_assert(bool(exp.get("ok", false)) and FileAccess.file_exists(str(exp.get("html_path", ""))) and FileAccess.file_exists(str(exp.get("md_path", ""))), "DossierExporter writes shareable HTML and Markdown closure reports to user://exports/")
 
 
 

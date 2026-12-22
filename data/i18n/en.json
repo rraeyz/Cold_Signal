@@ -297,5 +297,16 @@
   "hud.objective_breaker": "OBJECTIVE: Check the hallway breaker box [E] or explore with [F] Flashlight.",
   "hud.objective_gather": "OBJECTIVE: Gather forensic evidence ({found}/{total}) — [U] UV, [2] Photo, [3] EMF.",
   "hud.objective_board": "OBJECTIVE: Open Evidence Board [Tab] to connect clues & submit Final Report.",
-  "ui.close": "Close"
+  "ui.close": "Close",
+  "map.title": "ARCHITECTURAL BLUEPRINT MAP [M]",
+  "map.legend": "Arrow: You | Blue Ring: Cold Spot | Yellow #: Marker [G] | Circle: Co-op Agent / Ping",
+  "notebook.title": "QUICK FIELD NOTEBOOK [J]",
+  "notebook.add": "+ Pin",
+  "notebook.hint_btn": "Spoiler-Free Progressive Hint (Tier 1 -> 3)",
+  "hint.ready_for_report": "All evidence gathered! Open Evidence Board [Tab] and submit your Final Report.",
+  "hint.tier1": "[Tier 1] {count} unverified clues remain on site. Check rooms with low light or closed drawers.",
+  "hint.tier2": "[Tier 2] Investigate the '{room}' area more closely.",
+  "hint.tier3": "[Tier 3] In '{room}', examine '{title}' ({method}).",
+  "closure.export_btn": "Export Bureau Dossier (HTML / MD)",
+  "closure.exported": "Dossier exported to user://exports/"
 }

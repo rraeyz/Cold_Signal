@@ -1,0 +1,167 @@
+class_name FieldNotebookOverlay
+extends PanelContainer
+
+## Quick Field Notebook (`J` key) side-drawer:
+## Lets detectives jot rapid field notes onto the Evidence Board, inspect captured
+## EVP transcripts, and request 3-Tier Spoiler-Free Progressive Hints (`H`) without
+## opening the full Corkboard.
+
+signal closed()
+
+var is_open: bool = false
+var current_hint_tier: int = 0
+
+var _title_lbl: Label = null
+var _note_input: LineEdit = null
+var _add_btn: Button = null
+var _notes_log: RichTextLabel = null
+var _hint_btn: Button = null
+var _hint_lbl: Label = null
+var _close_btn: Button = null
+
+
+func _ready() -> void:
+	BureauTheme.apply_to(self)
+	anchor_left = 0.62
+	anchor_right = 0.98
+	anchor_top = 0.08
+	anchor_bottom = 0.90
+	visible = false
+	_build_ui()
+
+
+func _build_ui() -> void:
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 18)
+	m.add_theme_constant_override("margin_right", 18)
+	m.add_theme_constant_override("margin_top", 16)
+	m.add_theme_constant_override("margin_bottom", 16)
+	add_child(m)
+
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	m.add_child(v)
+
+	var head := HBoxContainer.new()
+	v.add_child(head)
+	_title_lbl = Label.new()
+	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title_lbl.add_theme_font_size_override("font_size", 18)
+	_title_lbl.modulate = Color(0.95, 0.78, 0.42)
+	head.add_child(_title_lbl)
+
+	_close_btn = Button.new()
+	_close_btn.pressed.connect(close_notebook)
+	head.add_child(_close_btn)
+
+	var add_row := HBoxContainer.new()
+	add_row.add_theme_constant_override("separation", 6)
+	v.add_child(add_row)
+
+	_note_input = LineEdit.new()
+	_note_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_note_input.text_submitted.connect(func(_t: String) -> void: _on_add_note())
+	add_row.add_child(_note_input)
+
+	_add_btn = Button.new()
+	_add_btn.pressed.connect(_on_add_note)
+	add_row.add_child(_add_btn)
+
+	_notes_log = RichTextLabel.new()
+	_notes_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_notes_log.bbcode_enabled = true
+	v.add_child(_notes_log)
+
+	v.add_child(HSeparator.new())
+
+	_hint_btn = Button.new()
+	_hint_btn.custom_minimum_size = Vector2(0, 36)
+	_hint_btn.pressed.connect(request_next_hint)
+	v.add_child(_hint_btn)
+
+	_hint_lbl = Label.new()
+	_hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint_lbl.add_theme_font_size_override("font_size", 13)
+	_hint_lbl.modulate = Color(0.75, 0.90, 1.0)
+	v.add_child(_hint_lbl)
+
+
+func toggle_notebook() -> void:
+	if is_open:
+		close_notebook()
+	else:
+		open_notebook()
+
+
+func open_notebook() -> void:
+	is_open = true
+	visible = true
+	refresh_notes()
+
+
+func close_notebook() -> void:
+	if not is_open:
+		return
+	is_open = false
+	visible = false
+	closed.emit()
+
+
+func _on_add_note() -> void:
+	var txt := _note_input.text.strip_edges()
+	if txt.is_empty():
+		return
+	var gs := get_node_or_null("/root/GameSession")
+	if gs != null:
+		gs.dispatch({"type": "add_note", "text": txt})
+	_note_input.text = ""
+	refresh_notes()
+
+
+func request_next_hint() -> String:
+	current_hint_tier = (current_hint_tier % 3) + 1
+	var hint_text := get_progressive_hint(current_hint_tier)
+	if _hint_lbl != null:
+		_hint_lbl.text = hint_text
+	return hint_text
+
+
+func get_progressive_hint(tier: int) -> String:
+	var gs := get_node_or_null("/root/GameSession")
+	var i18n := get_node_or_null("/root/I18n")
+	if gs == null or gs.case_data == null or gs.case_state == null:
+		return "Explore rooms and inspect clues with [E]."
+	var missing_clue: Dictionary = {}
+	for c in gs.case_data.clues:
+		if not gs.case_state.is_clue_discovered(str(c["id"])):
+			missing_clue = c as Dictionary
+			break
+	if missing_clue.is_empty():
+		return str(i18n.call("t", "hint.ready_for_report")) if i18n != null else "[TIER %d] All clues found! Open Evidence Board [Tab] and lock your Final Report." % tier
+
+	var room := str(missing_clue.get("room", "hallway"))
+	var method := str(missing_clue.get("method", "inspect"))
+	var title := str(i18n.call("t", str(missing_clue.get("title_key", "")))) if i18n != null else str(missing_clue.get("id", ""))
+	if tier == 1:
+		return str(i18n.call("t", "hint.tier1", {"count": gs.case_data.clues.size() - gs.case_state.discovered_clues.size()})) if i18n != null else "[Tier 1] Unverified evidence remains in the scene."
+	elif tier == 2:
+		return str(i18n.call("t", "hint.tier2", {"room": room})) if i18n != null else "[Tier 2] Search carefully in: %s" % room
+	else:
+		return str(i18n.call("t", "hint.tier3", {"room": room, "title": title, "method": method})) if i18n != null else "[Tier 3] In %s, examine '%s' (%s)." % [room, title, method]
+
+
+func refresh_notes() -> void:
+	var i18n := get_node_or_null("/root/I18n")
+	_title_lbl.text = str(i18n.call("t", "notebook.title")) if i18n != null else "FIELD NOTEBOOK [J]"
+	_close_btn.text = str(i18n.call("t", "ui.close")) if i18n != null else "Close"
+	_add_btn.text = str(i18n.call("t", "notebook.add")) if i18n != null else "+ Pin"
+	_hint_btn.text = str(i18n.call("t", "notebook.hint_btn")) if i18n != null else "Request Spoiler-Free Hint (Tier 1 -> 3)"
+
+	var lines: Array[String] = []
+	var gs := get_node_or_null("/root/GameSession")
+	if gs != null and gs.case_state != null:
+		for n in gs.case_state.board_notes:
+			lines.append("• " + str(n.get("text", "")))
+	if lines.is_empty():
+		lines.append("[i]No field notes yet. Type above or record EVP [R].[/i]")
+	_notes_log.text = "\n".join(lines)
