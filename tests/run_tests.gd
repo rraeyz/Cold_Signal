@@ -37,6 +37,7 @@ func _run_all() -> void:
 	await _test_apartment_4b_world_and_occlusion()
 	await _test_m3_player_tools_and_photo_capture()
 	await _test_m4_menus_and_evidence_board_ui()
+	await _test_m5_full_case_playthrough_e2e()
 
 
 func _test_case_data_validation() -> void:
@@ -443,6 +444,104 @@ func _test_m4_menus_and_evidence_board_ui() -> void:
 
 	root.remove_child(game)
 	game.free()
+
+
+func _test_m5_full_case_playthrough_e2e() -> void:
+	print("\n[10] M5 Full End-to-End Case 4B Playthrough Simulation (0 SCRIPT ERROR)")
+	var gs := root.get_node_or_null("GameSession")
+	var sm := root.get_node_or_null("SaveManager")
+	_assert(gs != null and sm != null, "GameSession and SaveManager ready")
+	gs.start_new_case()
+
+	var packed := load("res://scenes/game/case_4b_main.tscn") as PackedScene
+	var game := packed.instantiate() as Case4BMain
+	root.add_child(game)
+	await process_frame
+
+	# 1. Flip breaker ON in Hallway.
+	var breaker: Interactable = game.apartment.interactables["breaker_main"] as Interactable
+	breaker.interact()
+	_assert(gs.case_state.power_on, "E2E: Electrical breaker flipped ON")
+
+	# 2. Open all doors + Study commode drawer.
+	for did in ["door_living", "door_bathroom", "door_study", "door_bedroom"]:
+		(game.apartment.interactables[did] as Interactable).interact()
+	(game.apartment.interactables["drawer_commode"] as Interactable).interact()
+	_assert(gs.case_state.is_drawer_open("drawer_commode"), "E2E: Study commode drawer opened")
+
+	# 3. Collect all 10 clues + all 6 bonus badges via real world Interactables + Camera PNG captures!
+	(game.apartment.interactables["clue_police_file"] as Interactable).interact()
+	(game.apartment.interactables["clue_stopped_clocks"] as Interactable).interact()
+	(game.apartment.interactables["clue_salt_line"] as Interactable).interact({"uv_active": true})
+	var radio_res := (game.apartment.interactables["clue_radio_tape"] as Interactable).interact()
+	if bool(radio_res.get("play_radio", false)):
+		game.hud.start_radio_transcript()
+	_assert(game.hud._radio_playing, "E2E: 104.7 MHz radio timed subtitle transcript started")
+	(game.apartment.interactables["clue_receipt"] as Interactable).interact()
+	(game.apartment.interactables["clue_notebook"] as Interactable).interact()
+	(game.apartment.interactables["clue_eviction_note"] as Interactable).interact()
+	(game.apartment.interactables["clue_mirror_uv"] as Interactable).interact({"uv_active": true})
+	(game.apartment.interactables["clue_burnt_clipping"] as Interactable).interact()
+	(game.apartment.interactables["clue_cursed_candle"] as Interactable).interact({"emf_active": true})
+	(game.apartment.interactables["clue_cursed_candle"] as Interactable).interact({"uv_active": true})
+
+	var ph1 := game.player.capture_photo("clue_mirror_uv")
+	var ph2 := game.player.capture_photo("clue_cursed_candle")
+	var p1_abs := ProjectSettings.globalize_path(str((ph1.get("photo", {}) as Dictionary).get("path", "")))
+	var p2_abs := ProjectSettings.globalize_path(str((ph2.get("photo", {}) as Dictionary).get("path", "")))
+	_assert(FileAccess.file_exists(p1_abs) and FileAccess.file_exists(p2_abs), "E2E: Mirror & Candleholder anomaly PNGs saved")
+	_assert(gs.case_state.get_discovered_clue_count() == 10, "E2E: All 10/10 clues discovered")
+	_assert(gs.case_state.get_total_badges_earned() == 6, "E2E: All 6/6 verification badges earned")
+
+	# 4. Trigger Surge while Evidence Board is open -> board auto-closes, breaker trips, survive by turning flashlight off & standing still 4s.
+	var board := game.evidence_board as EvidenceBoardUI
+	board.open_board()
+	await process_frame
+	_assert(board._card_nodes.size() == 12, "E2E: Evidence Board shows 10 clues + 2 real PNG photo cards (12 total)")
+
+	gs.dispatch({"type": "trigger_surge", "reason": "e2e_surge"})
+	_assert(not board.visible and not gs.case_state.power_on, "E2E: Surge auto-closed board and tripped breaker")
+
+	game.player.flashlight_on = false
+	for _s in range(22):
+		gs.dispatch({"type": "step_tension", "dt": 0.2, "flashlight_on": false, "player_moving": false, "board_open": false})
+	_assert(not gs.case_state.surge_active and gs.case_state.surges_survived == 1, "E2E: Survived Surge with flashlight off & still")
+
+	# 5. Open Evidence Board -> connect red string -> test wrong Final Report rejection -> submit valid S-Rank report!
+	board.open_board()
+	await process_frame
+	gs.dispatch({"type": "toggle_link", "from": "clue_receipt", "to": "clue_notebook"})
+	gs.dispatch({"type": "toggle_link", "from": "clue_burnt_clipping", "to": "clue_cursed_candle"})
+
+	# Wrong answer on Q3 -> rejected!
+	gs.dispatch({"type": "set_answer", "question_id": "q_what_happened", "option": "echo_0314", "evidence": ["clue_stopped_clocks", "clue_radio_tape", "clue_mirror_uv"]})
+	gs.dispatch({"type": "set_answer", "question_id": "q_cursed_object", "option": "cursed_candle", "evidence": ["clue_cursed_candle", "clue_burnt_clipping", "clue_notebook"]})
+	gs.dispatch({"type": "set_answer", "question_id": "q_who_hid_truth", "option": "landlord_selin", "evidence": ["clue_police_file", "clue_receipt"]})
+	var bad_res: Dictionary = gs.dispatch({"type": "submit_report"})["result"] as Dictionary
+	_assert(not bool(bad_res["accepted"]) and not game.closure_screen.visible, "E2E: Wrong Final Report rejected; CaseClosureScreen stays hidden")
+
+	# Correct answer on Q3 -> accepted S-Rank (100) + CaseClosureScreen visible!
+	gs.dispatch({"type": "set_answer", "question_id": "q_who_hid_truth", "option": "antiquarian_kemal", "evidence": ["clue_police_file", "clue_receipt", "clue_notebook"]})
+	var good_res: Dictionary = gs.dispatch({"type": "submit_report"})["result"] as Dictionary
+	_assert(bool(good_res["accepted"]) and str(good_res["rank"]) == "S" and int(good_res["score"]) == 100, "E2E: Accurate Final Report earns S-Rank (100)")
+	_assert(game.closure_screen.visible, "E2E: CaseClosureScreen automatically presented on case closure")
+
+	# 6. Full Save/Load round-trip on completed investigation.
+	var e2e_save := "user://test_e2e_case_4b.json"
+	var before_json := JSON.stringify(gs.case_state.serialize())
+	_assert(sm.save_state(gs.case_state, e2e_save), "E2E: Full investigation saved")
+	var reloaded: CaseState = sm.load_state(gs.case_data, e2e_save)
+	_assert(reloaded != null and JSON.stringify(reloaded.serialize()) == before_json, "E2E: Reloaded investigation matches byte-for-byte")
+
+	# Cleanup temporary test artifacts.
+	sm.delete_save(e2e_save)
+	for p_abs in [p1_abs, p2_abs]:
+		if FileAccess.file_exists(p_abs):
+			DirAccess.remove_absolute(p_abs)
+
+	root.remove_child(game)
+	game.free()
+
 
 
 
