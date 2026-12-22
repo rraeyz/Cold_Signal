@@ -1,0 +1,377 @@
+class_name InvestigationHUD
+extends CanvasLayer
+
+## Clean 2D Detective HUD: dynamic crosshair, [E] interact prompt, always-active Flashlight
+## indicator, 3-tool bar, 5-LED EMF meter, Camera counter, timed 104.7 MHz radio subtitles,
+## Surge alert banner, and clue/badge discovery toasts. 100% localized via I18n.
+
+var _crosshair: ColorRect = null
+var _prompt_lbl: Label = null
+var _flashlight_lbl: Label = null
+var _power_lbl: Label = null
+var _clues_lbl: Label = null
+var _board_hint_lbl: Label = null
+var _tool_labels: Array[Label] = []
+var _emf_box: HBoxContainer = null
+var _emf_leds: Array[ColorRect] = []
+var _emf_text: Label = null
+var _cam_status_lbl: Label = null
+var _surge_banner: PanelContainer = null
+var _surge_lbl: Label = null
+var _toast_lbl: Label = null
+var _subtitle_panel: PanelContainer = null
+var _subtitle_lbl: Label = null
+
+var _active_tool: int = FPSController.TOOL_INSPECT
+var _flashlight_on: bool = true
+var _uv_mode: bool = false
+var _emf_level: int = 1
+var _toast_timer: float = 0.0
+
+var _radio_playing: bool = false
+var _radio_elapsed: float = 0.0
+var _radio_lines: Array = []
+
+
+func _ready() -> void:
+	layer = 10
+	_build_hud()
+	_connect_signals()
+	refresh_all()
+
+
+func _build_hud() -> void:
+	var root_ctl := Control.new()
+	root_ctl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root_ctl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root_ctl)
+
+	# Dynamic center crosshair.
+	_crosshair = ColorRect.new()
+	_crosshair.name = "Crosshair"
+	_crosshair.size = Vector2(5, 5)
+	_crosshair.color = Color(0.88, 0.92, 0.96, 0.85)
+	_crosshair.anchor_left = 0.5
+	_crosshair.anchor_top = 0.5
+	_crosshair.anchor_right = 0.5
+	_crosshair.anchor_bottom = 0.5
+	_crosshair.offset_left = -2.5
+	_crosshair.offset_top = -2.5
+	_crosshair.offset_right = 2.5
+	_crosshair.offset_bottom = 2.5
+	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root_ctl.add_child(_crosshair)
+
+	# Center-bottom interact prompt.
+	_prompt_lbl = Label.new()
+	_prompt_lbl.name = "InteractPrompt"
+	_prompt_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt_lbl.anchor_left = 0.25
+	_prompt_lbl.anchor_right = 0.75
+	_prompt_lbl.anchor_top = 0.56
+	_prompt_lbl.anchor_bottom = 0.62
+	_prompt_lbl.add_theme_font_size_override("font_size", 18)
+	_prompt_lbl.modulate = Color(0.95, 0.92, 0.80)
+	_prompt_lbl.visible = false
+	root_ctl.add_child(_prompt_lbl)
+
+	# Top-center Surge Warning Banner.
+	_surge_banner = PanelContainer.new()
+	_surge_banner.name = "SurgeBanner"
+	_surge_banner.anchor_left = 0.18
+	_surge_banner.anchor_right = 0.82
+	_surge_banner.anchor_top = 0.04
+	_surge_banner.anchor_bottom = 0.11
+	_surge_banner.visible = false
+	var sb_style := StyleBoxFlat.new()
+	sb_style.bg_color = Color(0.55, 0.06, 0.08, 0.88)
+	sb_style.border_color = Color(1.0, 0.35, 0.35, 0.95)
+	sb_style.set_border_width_all(2)
+	sb_style.set_corner_radius_all(4)
+	_surge_banner.add_theme_stylebox_override("panel", sb_style)
+	root_ctl.add_child(_surge_banner)
+
+	_surge_lbl = Label.new()
+	_surge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_surge_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_surge_lbl.add_theme_font_size_override("font_size", 18)
+	_surge_lbl.modulate = Color(1.0, 0.94, 0.92)
+	_surge_banner.add_child(_surge_lbl)
+
+	# Top-center Toast message.
+	_toast_lbl = Label.new()
+	_toast_lbl.name = "ToastLabel"
+	_toast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast_lbl.anchor_left = 0.15
+	_toast_lbl.anchor_right = 0.85
+	_toast_lbl.anchor_top = 0.13
+	_toast_lbl.anchor_bottom = 0.19
+	_toast_lbl.add_theme_font_size_override("font_size", 17)
+	_toast_lbl.modulate = Color(0.72, 0.95, 0.86)
+	_toast_lbl.visible = false
+	root_ctl.add_child(_toast_lbl)
+
+	# Radio Transcript Subtitle Panel (bottom-center).
+	_subtitle_panel = PanelContainer.new()
+	_subtitle_panel.name = "RadioSubtitlePanel"
+	_subtitle_panel.anchor_left = 0.14
+	_subtitle_panel.anchor_right = 0.86
+	_subtitle_panel.anchor_top = 0.78
+	_subtitle_panel.anchor_bottom = 0.87
+	_subtitle_panel.visible = false
+	var sub_style := StyleBoxFlat.new()
+	sub_style.bg_color = Color(0.03, 0.04, 0.06, 0.84)
+	sub_style.set_corner_radius_all(4)
+	_subtitle_panel.add_theme_stylebox_override("panel", sub_style)
+	root_ctl.add_child(_subtitle_panel)
+
+	_subtitle_lbl = Label.new()
+	_subtitle_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_subtitle_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_subtitle_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_subtitle_lbl.add_theme_font_size_override("font_size", 16)
+	_subtitle_lbl.modulate = Color(0.86, 0.94, 1.0)
+	_subtitle_panel.add_child(_subtitle_lbl)
+
+	# Bottom-left status stack (Flashlight, Power, Clues, Tab hint).
+	var bl := VBoxContainer.new()
+	bl.anchor_left = 0.02
+	bl.anchor_top = 0.78
+	bl.anchor_right = 0.34
+	bl.anchor_bottom = 0.97
+	bl.add_theme_constant_override("separation", 5)
+	root_ctl.add_child(bl)
+
+	_flashlight_lbl = Label.new()
+	_flashlight_lbl.add_theme_font_size_override("font_size", 15)
+	bl.add_child(_flashlight_lbl)
+
+	_power_lbl = Label.new()
+	_power_lbl.add_theme_font_size_override("font_size", 14)
+	bl.add_child(_power_lbl)
+
+	_clues_lbl = Label.new()
+	_clues_lbl.add_theme_font_size_override("font_size", 15)
+	_clues_lbl.modulate = Color(0.95, 0.88, 0.68)
+	bl.add_child(_clues_lbl)
+
+	_board_hint_lbl = Label.new()
+	_board_hint_lbl.add_theme_font_size_override("font_size", 13)
+	_board_hint_lbl.modulate = Color(0.68, 0.76, 0.86)
+	bl.add_child(_board_hint_lbl)
+
+	# Bottom-right Tool Selector + EMF 5-LED Bar + Camera status.
+	var br := VBoxContainer.new()
+	br.anchor_left = 0.64
+	br.anchor_top = 0.74
+	br.anchor_right = 0.98
+	br.anchor_bottom = 0.97
+	br.alignment = BoxContainer.ALIGNMENT_END
+	br.add_theme_constant_override("separation", 6)
+	root_ctl.add_child(br)
+
+	# 5-LED EMF Meter widget.
+	var emf_panel := HBoxContainer.new()
+	emf_panel.name = "EMFMeterHUD"
+	emf_panel.alignment = BoxContainer.ALIGNMENT_END
+	emf_panel.add_theme_constant_override("separation", 6)
+	br.add_child(emf_panel)
+	_emf_box = emf_panel
+
+	_emf_text = Label.new()
+	_emf_text.add_theme_font_size_override("font_size", 14)
+	emf_panel.add_child(_emf_text)
+
+	for i in range(5):
+		var led := ColorRect.new()
+		led.custom_minimum_size = Vector2(20, 14)
+		led.color = Color(0.15, 0.17, 0.20, 0.9)
+		emf_panel.add_child(led)
+		_emf_leds.append(led)
+
+	_cam_status_lbl = Label.new()
+	_cam_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_cam_status_lbl.add_theme_font_size_override("font_size", 14)
+	_cam_status_lbl.modulate = Color(0.75, 0.92, 0.85)
+	br.add_child(_cam_status_lbl)
+
+	var tools_row := HBoxContainer.new()
+	tools_row.alignment = BoxContainer.ALIGNMENT_END
+	tools_row.add_theme_constant_override("separation", 12)
+	br.add_child(tools_row)
+
+	for _t in range(3):
+		var tl := Label.new()
+		tl.add_theme_font_size_override("font_size", 14)
+		tools_row.add_child(tl)
+		_tool_labels.append(tl)
+
+
+func _connect_signals() -> void:
+	if has_node("/root/I18n"):
+		get_node("/root/I18n").locale_changed.connect(func(_l: String) -> void: refresh_all())
+	if has_node("/root/GameSession"):
+		var gs := get_node("/root/GameSession")
+		gs.clue_discovered.connect(_on_clue_discovered)
+		gs.photo_recorded.connect(_on_photo_recorded)
+		gs.power_changed.connect(func(_p: bool) -> void: refresh_all())
+		gs.surge_started.connect(_on_surge_started)
+		gs.surge_resolved.connect(_on_surge_resolved)
+
+
+func bind_player(player: FPSController) -> void:
+	if player == null:
+		return
+	player.tool_changed.connect(func(tid: int) -> void:
+		_active_tool = tid
+		refresh_all()
+	)
+	player.flashlight_changed.connect(func(is_on: bool, is_uv: bool) -> void:
+		_flashlight_on = is_on
+		_uv_mode = is_uv
+		refresh_all()
+	)
+	player.emf_updated.connect(func(lvl: int) -> void:
+		_emf_level = lvl
+		_update_emf_leds()
+	)
+	player.hover_prompt_changed.connect(func(text: String, has_target: bool) -> void:
+		_prompt_lbl.text = text
+		_prompt_lbl.visible = has_target and not text.is_empty()
+		_crosshair.color = Color(0.98, 0.84, 0.45, 0.95) if has_target else Color(0.88, 0.92, 0.96, 0.78)
+		var sz := 9.0 if has_target else 5.0
+		_crosshair.offset_left = -sz * 0.5
+		_crosshair.offset_top = -sz * 0.5
+		_crosshair.offset_right = sz * 0.5
+		_crosshair.offset_bottom = sz * 0.5
+	)
+
+
+func start_radio_transcript() -> void:
+	var gs := get_node_or_null("/root/GameSession")
+	if gs == null or gs.case_data == null:
+		return
+	var cdef: Dictionary = gs.case_data.get_clue("clue_radio_tape")
+	_radio_lines = cdef.get("transcript_lines", []) as Array
+	_radio_elapsed = 0.0
+	_radio_playing = not _radio_lines.is_empty()
+	_subtitle_panel.visible = _radio_playing
+
+
+func show_toast(msg: String, is_alert: bool = false) -> void:
+	_toast_lbl.text = msg
+	_toast_lbl.modulate = Color(1.0, 0.52, 0.45) if is_alert else Color(0.72, 0.96, 0.86)
+	_toast_lbl.visible = true
+	_toast_timer = 4.2
+
+
+func refresh_all() -> void:
+	var i18n := get_node_or_null("/root/I18n")
+	var gs := get_node_or_null("/root/GameSession")
+	if i18n == null:
+		return
+
+	if not _flashlight_on:
+		_flashlight_lbl.text = i18n.t("hud.flashlight_off")
+		_flashlight_lbl.modulate = Color(0.55, 0.58, 0.64)
+	elif _uv_mode:
+		_flashlight_lbl.text = i18n.t("hud.flashlight_uv")
+		_flashlight_lbl.modulate = Color(0.78, 0.52, 1.0)
+	else:
+		_flashlight_lbl.text = i18n.t("hud.flashlight_normal")
+		_flashlight_lbl.modulate = Color(0.98, 0.92, 0.78)
+
+	var powered: bool = gs != null and gs.case_state != null and bool(gs.case_state.power_on)
+	_power_lbl.text = i18n.t("hud.power_on" if powered else "hud.power_off")
+	_power_lbl.modulate = Color(0.45, 0.92, 0.55) if powered else Color(0.92, 0.42, 0.38)
+
+	var found: int = gs.case_state.get_discovered_clue_count() if (gs != null and gs.case_state != null) else 0
+	var total: int = gs.case_data.clues.size() if (gs != null and gs.case_data != null) else 10
+	_clues_lbl.text = i18n.t("hud.clues_count", {"found": found, "total": total})
+	_board_hint_lbl.text = i18n.t("hud.board_hint")
+
+	var keys := ["hud.tool_inspect", "hud.tool_camera", "hud.tool_emf"]
+	for i in range(3):
+		_tool_labels[i].text = i18n.t(keys[i])
+		var selected := (i + 1) == _active_tool
+		_tool_labels[i].modulate = Color(1.0, 0.94, 0.72) if selected else Color(0.48, 0.52, 0.58)
+
+	_emf_box.visible = _active_tool == FPSController.TOOL_EMF
+	_cam_status_lbl.visible = _active_tool == FPSController.TOOL_CAMERA
+	_cam_status_lbl.text = i18n.t("hud.camera_ready")
+	_surge_lbl.text = i18n.t("hud.surge_warning")
+	_update_emf_leds()
+
+
+func _update_emf_leds() -> void:
+	var i18n := get_node_or_null("/root/I18n")
+	if i18n != null:
+		_emf_text.text = i18n.t("hud.emf_label", {"level": _emf_level})
+	var palette := [
+		Color(0.22, 0.85, 0.42), # 1 Green
+		Color(0.65, 0.90, 0.25), # 2 Yellow-Green
+		Color(0.96, 0.82, 0.22), # 3 Yellow
+		Color(0.98, 0.48, 0.16), # 4 Orange
+		Color(1.0, 0.14, 0.16),  # 5 Crimson EMF 5!
+	]
+	for i in range(_emf_leds.size()):
+		if i < _emf_level:
+			_emf_leds[i].color = palette[i]
+		else:
+			_emf_leds[i].color = Color(0.14, 0.16, 0.19, 0.85)
+
+
+func _on_clue_discovered(clue_id: String, newly_discovered: bool, badge: String, badge_added: bool) -> void:
+	refresh_all()
+	var i18n := get_node_or_null("/root/I18n")
+	var gs := get_node_or_null("/root/GameSession")
+	if i18n == null or gs == null or gs.case_data == null:
+		return
+	var cdef: Dictionary = gs.case_data.get_clue(clue_id)
+	var title: String = i18n.t(str(cdef.get("title_key", clue_id)))
+	if newly_discovered:
+		show_toast(i18n.t("hud.clue_discovered", {"title": title}), false)
+	elif badge_added:
+		show_toast(i18n.t("hud.badge_unlocked", {"badge": badge.to_upper(), "title": title}), false)
+
+
+func _on_photo_recorded(_photo: Dictionary) -> void:
+	refresh_all()
+	var i18n := get_node_or_null("/root/I18n")
+	var gs := get_node_or_null("/root/GameSession")
+	if i18n != null and gs != null and gs.case_state != null:
+		show_toast(i18n.t("hud.camera_captured", {"count": gs.case_state.photos.size()}), false)
+
+
+func _on_surge_started() -> void:
+	_surge_banner.visible = true
+	refresh_all()
+
+
+func _on_surge_resolved(outcome: String) -> void:
+	_surge_banner.visible = false
+	var i18n := get_node_or_null("/root/I18n")
+	if i18n != null:
+		var key := "hud.surge_survived" if outcome == "survived" else "hud.surge_blackout"
+		show_toast(i18n.t(key), outcome == "blackout")
+	refresh_all()
+
+
+func _process(delta: float) -> void:
+	if _toast_timer > 0.0:
+		_toast_timer -= delta
+		if _toast_timer <= 0.0:
+			_toast_lbl.visible = false
+
+	if _radio_playing:
+		_radio_elapsed += delta
+		var i18n := get_node_or_null("/root/I18n")
+		var active_key := ""
+		for line in _radio_lines:
+			if _radio_elapsed >= float(line.get("t", 0.0)):
+				active_key = str(line.get("text_key", ""))
+		if i18n != null and not active_key.is_empty():
+			_subtitle_lbl.text = i18n.t(active_key)
+		if _radio_elapsed >= 10.2:
+			_radio_playing = false
+			_subtitle_panel.visible = false

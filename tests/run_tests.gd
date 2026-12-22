@@ -35,6 +35,7 @@ func _run_all() -> void:
 	_test_deduction_engine_rejection_and_ranks()
 	_test_serialization_and_save_manager_roundtrip()
 	await _test_apartment_4b_world_and_occlusion()
+	await _test_m3_player_tools_and_photo_capture()
 
 
 func _test_case_data_validation() -> void:
@@ -342,4 +343,54 @@ func _test_apartment_4b_world_and_occlusion() -> void:
 
 	root.remove_child(apt)
 	apt.free()
+
+
+func _test_m3_player_tools_and_photo_capture() -> void:
+	print("\n[8] M3 FPS Player, Always-Active UV Flashlight, SubViewport PNG Camera, EMF & 3D Inspect")
+	var gs := root.get_node_or_null("GameSession")
+	_assert(gs != null, "GameSession autoload active in SceneTree")
+	gs.start_new_case()
+
+	var main_packed := load("res://scenes/game/case_4b_main.tscn") as PackedScene
+	_assert(main_packed != null, "scenes/game/case_4b_main.tscn loads cleanly")
+	var game := main_packed.instantiate() as Case4BMain
+	root.add_child(game)
+	await process_frame
+
+	_assert(game.player != null and game.hud != null and game.tension_fx != null and game.inspect_overlay != null, "Player, HUD, TensionFX, and Inspect3DOverlay instantiated")
+	_assert((game.player.camera.cull_mask & 2) == 0, "Main eye Camera3D EXCLUDES Layer 2 (PhotoOnly)")
+	_assert((game.player.photo_camera.cull_mask & 2) != 0, "SubViewport photo Camera3D INCLUDES Layer 2 (PhotoOnly)")
+
+	# Left-hand flashlight remains active while switching right-hand tools (1/2/3).
+	game.player.toggle_uv_mode()
+	game.player.select_tool(FPSController.TOOL_CAMERA)
+	_assert(game.player.flashlight_on and game.player.uv_mode and game.player.active_tool == FPSController.TOOL_CAMERA, "UV flashlight remains active while Camera tool is equipped")
+	game.player.select_tool(FPSController.TOOL_EMF)
+	_assert(game.player.flashlight_on and game.player.active_tool == FPSController.TOOL_EMF, "Flashlight remains active while EMF tool is equipped")
+
+	# Capture photo of bathroom mirror anomaly -> saves real PNG on disk + auto-discovers clue + photo badge.
+	game.player.select_tool(FPSController.TOOL_CAMERA)
+	var photo_res := game.player.capture_photo("clue_mirror_uv")
+	_assert(bool(photo_res.get("ok", false)), "Camera capture_photo succeeds")
+	var photo_rec: Dictionary = photo_res.get("photo", {}) as Dictionary
+	var saved_path := ProjectSettings.globalize_path(str(photo_rec.get("path", "")))
+	_assert(FileAccess.file_exists(saved_path), "Captured photo PNG written to user://photos/")
+	var verify_img := Image.new()
+	_assert(verify_img.load(saved_path) == OK and verify_img.get_width() > 0, "Captured photo PNG loads back cleanly as Image")
+	_assert(gs.case_state.is_clue_discovered("clue_mirror_uv") and gs.case_state.get_clue_badges("clue_mirror_uv").has("photo"), "Photo auto-discovered clue_mirror_uv with photo badge")
+
+	# 3D Inspect overlay opens and auto-closes cleanly when a Surge triggers!
+	game.inspect_overlay.open_for_clue("clue_notebook")
+	_assert(game.inspect_overlay.is_open, "Inspect3DOverlay opens for clue_notebook")
+	gs.dispatch({"type": "trigger_surge", "reason": "m3_test"})
+	_assert(not game.inspect_overlay.is_open, "Inspect3DOverlay auto-closes when Surge triggers")
+	gs.dispatch({"type": "resolve_surge", "outcome": "survived", "skip_fade": true})
+
+	# Clean up test photo file.
+	if FileAccess.file_exists(saved_path):
+		DirAccess.remove_absolute(saved_path)
+
+	root.remove_child(game)
+	game.free()
+
 

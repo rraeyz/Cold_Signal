@@ -1,0 +1,574 @@
+class_name FPSController
+extends CharacterBody3D
+
+## First-person detective controller (Zero 3D hands/arms/human models).
+## Left hand (always active): Normal / 365nm UV Flashlight with smooth sway & uv_reveal uniforms.
+## Right hand (1/2/3 or scroll): 1=Inspect, 2=SLR Camera (SubViewport PNG + PhotoOnly layer), 3=EMF 1-5.
+
+signal tool_changed(tool_id: int)
+signal flashlight_changed(is_on: bool, is_uv: bool)
+signal emf_updated(level: int)
+signal hover_prompt_changed(prompt: String, has_target: bool)
+signal inspect_3d_requested(clue_id: String)
+signal radio_transcript_requested()
+signal photo_captured(photo_record: Dictionary)
+signal flash_fired()
+signal blackout_triggered()
+
+const TOOL_INSPECT := 1
+const TOOL_CAMERA := 2
+const TOOL_EMF := 3
+
+const WALK_SPEED := 2.65
+const SPRINT_SPEED := 4.25
+const CROUCH_SPEED := 1.45
+const STAND_EYE_H := 1.66
+const CROUCH_EYE_H := 1.02
+const GRAVITY := 18.0
+
+var active_tool: int = TOOL_INSPECT
+var flashlight_on: bool = true
+var uv_mode: bool = false
+var is_crouching: bool = false
+var ui_locked: bool = false
+var board_or_inspect_open: bool = false
+var current_emf_level: int = 1
+var current_interactable: Interactable = null
+
+var _yaw: float = 0.0
+var _pitch: float = 0.0
+var _sway_offset: Vector2 = Vector2.ZERO
+var _bob_phase: float = 0.0
+var _footstep_timer: float = 0.0
+var _emf_beep_timer: float = 0.0
+var _camera_cooldown: float = 0.0
+var _flash_light_timer: float = 0.0
+var _uv_scan_timer: float = 0.0
+var _emf_scan_timer: float = 0.0
+var _tension_step_accum: float = 0.0
+
+var head: Node3D = null
+var camera: Camera3D = null
+var flashlight_pivot: Node3D = null
+var flashlight: SpotLight3D = null
+var camera_flash_light: OmniLight3D = null
+var interact_ray: RayCast3D = null
+var photo_viewport: SubViewport = null
+var photo_camera: Camera3D = null
+var footstep_player: AudioStreamPlayer3D = null
+
+
+func _ready() -> void:
+	collision_layer = 4 # Layer 3 (Player)
+	collision_mask = 1 | 8 # Layer 1 (World) + Layer 4 (ReverbZones)
+	_build_rig()
+	_sync_from_session()
+
+	if has_node("/root/GameSession"):
+		var gs := get_node("/root/GameSession")
+		gs.surge_resolved.connect(_on_surge_resolved)
+		gs.settings_changed.connect(_on_settings_changed)
+		_on_settings_changed(gs.settings)
+
+
+func _build_rig() -> void:
+	var col := CollisionShape3D.new()
+	col.name = "PlayerCapsule"
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.30
+	cap.height = 1.72
+	col.shape = cap
+	col.position = Vector3(0.0, 0.86, 0.0)
+	add_child(col)
+
+	head = Node3D.new()
+	head.name = "Head"
+	head.position = Vector3(0.0, STAND_EYE_H, 0.0)
+	add_child(head)
+
+	camera = Camera3D.new()
+	camera.name = "MainCamera"
+	camera.fov = 75.0
+	camera.near = 0.06
+	camera.far = 65.0
+	# Main eye camera sees World (Layer 1) + UVOnly (Layer 3), EXCLUDES PhotoOnly (Layer 2)!
+	camera.cull_mask = 1 | 4
+	camera.current = true
+	head.add_child(camera)
+
+	# Smoothly swaying flashlight pivot (Left Hand — always active alongside Camera/EMF).
+	flashlight_pivot = Node3D.new()
+	flashlight_pivot.name = "FlashlightPivot"
+	flashlight_pivot.position = Vector3(-0.18, -0.14, -0.12)
+	camera.add_child(flashlight_pivot)
+
+	flashlight = SpotLight3D.new()
+	flashlight.name = "FlashlightSpot"
+	flashlight.shadow_enabled = true # 4th and final shadow light in budget!
+	flashlight.shadow_bias = 0.03
+	flashlight.light_volumetric_fog_energy = 1.4
+	flashlight_pivot.add_child(flashlight)
+	_apply_flashlight_visuals()
+
+	# Brief camera flash burst light.
+	camera_flash_light = OmniLight3D.new()
+	camera_flash_light.name = "CameraFlashLight"
+	camera_flash_light.light_color = Color(0.95, 0.98, 1.0)
+	camera_flash_light.light_energy = 0.0
+	camera_flash_light.omni_range = 9.0
+	camera_flash_light.shadow_enabled = false
+	camera_flash_light.visible = false
+	camera.add_child(camera_flash_light)
+
+	# Interaction RayCast (Layer 2 Interactables).
+	interact_ray = RayCast3D.new()
+	interact_ray.name = "InteractRay"
+	interact_ray.target_position = Vector3(0.0, 0.0, -2.65)
+	interact_ray.collision_mask = 2
+	interact_ray.collide_with_areas = false
+	interact_ray.collide_with_bodies = true
+	camera.add_child(interact_ray)
+
+	# Dedicated SubViewport for SLR Photo Capture (sees Layer 1 + Layer 2 PhotoOnly + Layer 3!).
+	photo_viewport = SubViewport.new()
+	photo_viewport.name = "PhotoCaptureViewport"
+	photo_viewport.size = Vector2i(640, 360)
+	photo_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	photo_viewport.world_3d = get_world_3d()
+	add_child(photo_viewport)
+
+	photo_camera = Camera3D.new()
+	photo_camera.name = "PhotoCaptureCamera"
+	photo_camera.fov = 62.0
+	photo_camera.near = 0.06
+	photo_camera.far = 65.0
+	photo_camera.cull_mask = 1 | 2 | 4 # INCLUDES PhotoOnly Layer 2!
+	photo_viewport.add_child(photo_camera)
+
+	footstep_player = AudioStreamPlayer3D.new()
+	footstep_player.name = "FootstepPlayer"
+	footstep_player.bus = &"Room_Dry"
+	footstep_player.volume_db = -8.0
+	add_child(footstep_player)
+
+
+func _sync_from_session() -> void:
+	var gs := get_node_or_null("/root/GameSession")
+	if gs != null and gs.case_state != null:
+		var pos: Array = gs.case_state.player_pos
+		if pos.size() == 3:
+			global_position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
+		_yaw = float(gs.case_state.player_yaw)
+		rotation.y = _yaw
+
+
+func _on_settings_changed(s: Dictionary) -> void:
+	if camera != null and s.has("fov"):
+		camera.fov = clampf(float(s["fov"]), 60.0, 100.0)
+
+
+func set_ui_locked(locked: bool, is_board_or_inspect: bool = false) -> void:
+	ui_locked = locked
+	board_or_inspect_open = is_board_or_inspect
+	if not DisplayServer.get_name().to_lower().contains("headless"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if locked else Input.MOUSE_MODE_CAPTURED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if ui_locked:
+		return
+
+	if event is InputEventMouseMotion:
+		var mm := event as InputEventMouseMotion
+		var sens := 0.0024
+		var gs := get_node_or_null("/root/GameSession")
+		if gs != null and gs.settings.has("mouse_sensitivity"):
+			sens = float(gs.settings["mouse_sensitivity"])
+		_yaw -= mm.relative.x * sens
+		_pitch = clampf(_pitch - mm.relative.y * sens, deg_to_rad(-82.0), deg_to_rad(82.0))
+		rotation.y = _yaw
+		head.rotation.x = _pitch
+		_sway_offset.x = clampf(_sway_offset.x - mm.relative.x * 0.00055, -0.045, 0.045)
+		_sway_offset.y = clampf(_sway_offset.y + mm.relative.y * 0.00045, -0.035, 0.035)
+
+	elif event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed:
+			if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+				select_tool(1 + (active_tool % 3))
+			elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				select_tool(3 if active_tool == 1 else active_tool - 1)
+			elif mb.button_index == MOUSE_BUTTON_LEFT and active_tool == TOOL_CAMERA:
+				capture_photo()
+
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
+		if event.is_action_pressed("flashlight_toggle"):
+			toggle_flashlight()
+		elif event.is_action_pressed("uv_toggle"):
+			toggle_uv_mode()
+		elif event.is_action_pressed("tool_1"):
+			select_tool(TOOL_INSPECT)
+		elif event.is_action_pressed("tool_2"):
+			select_tool(TOOL_CAMERA)
+		elif event.is_action_pressed("tool_3"):
+			select_tool(TOOL_EMF)
+		elif event.is_action_pressed("interact"):
+			try_interact()
+
+
+func toggle_flashlight() -> void:
+	flashlight_on = not flashlight_on
+	_apply_flashlight_visuals()
+	flashlight_changed.emit(flashlight_on, uv_mode)
+	if has_node("/root/GameSession"):
+		get_node("/root/GameSession").play_ui_sound("sfx_flashlight_click")
+
+
+func toggle_uv_mode() -> void:
+	uv_mode = not uv_mode
+	if not flashlight_on:
+		flashlight_on = true
+	_apply_flashlight_visuals()
+	flashlight_changed.emit(flashlight_on, uv_mode)
+	if has_node("/root/GameSession"):
+		get_node("/root/GameSession").play_ui_sound("sfx_flashlight_click")
+
+
+func select_tool(tool_id: int) -> void:
+	var clamped := clampi(tool_id, TOOL_INSPECT, TOOL_EMF)
+	if active_tool == clamped:
+		return
+	active_tool = clamped
+	tool_changed.emit(active_tool)
+	if has_node("/root/GameSession"):
+		get_node("/root/GameSession").play_ui_sound("ui_click")
+
+
+func _apply_flashlight_visuals() -> void:
+	if flashlight == null:
+		return
+	flashlight.visible = flashlight_on
+	if uv_mode:
+		flashlight.light_color = Color("#8a3dff")
+		flashlight.light_energy = 2.3
+		flashlight.spot_angle = 29.0
+		flashlight.spot_range = 7.5
+	else:
+		flashlight.light_color = Color("#fff3de")
+		flashlight.light_energy = 2.85
+		flashlight.spot_angle = 37.0
+		flashlight.spot_range = 14.0
+
+
+func _physics_process(delta: float) -> void:
+	_camera_cooldown = maxf(0.0, _camera_cooldown - delta)
+	if _flash_light_timer > 0.0:
+		_flash_light_timer = maxf(0.0, _flash_light_timer - delta)
+		camera_flash_light.visible = _flash_light_timer > 0.0
+		camera_flash_light.light_energy = (_flash_light_timer / 0.14) * 5.5
+
+	var moving := false
+	if not ui_locked:
+		moving = _process_movement(delta)
+	else:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if not is_on_floor():
+			velocity.y -= GRAVITY * delta
+		move_and_slide()
+
+	_update_flashlight_sway_and_surge(delta, moving)
+	_update_uv_surfaces(delta)
+	_update_interaction_hover()
+	_update_emf_meter(delta)
+	_step_tension_director(delta, moving)
+
+
+func _process_movement(delta: float) -> bool:
+	var input_dir := Vector2.ZERO
+	if Input.is_action_pressed("move_forward"):
+		input_dir.y -= 1.0
+	if Input.is_action_pressed("move_back"):
+		input_dir.y += 1.0
+	if Input.is_action_pressed("move_left"):
+		input_dir.x -= 1.0
+	if Input.is_action_pressed("move_right"):
+		input_dir.x += 1.0
+
+	is_crouching = Input.is_action_pressed("crouch")
+	var target_eye := CROUCH_EYE_H if is_crouching else STAND_EYE_H
+	head.position.y = lerpf(head.position.y, target_eye, clampf(delta * 10.0, 0.0, 1.0))
+
+	var speed := CROUCH_SPEED if is_crouching else (SPRINT_SPEED if Input.is_action_pressed("sprint") else WALK_SPEED)
+	var dir := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
+
+	if dir.length() > 0.05:
+		velocity.x = dir.x * speed
+		velocity.z = dir.z * speed
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, speed * delta * 9.0)
+		velocity.z = move_toward(velocity.z, 0.0, speed * delta * 9.0)
+
+	if not is_on_floor():
+		velocity.y -= GRAVITY * delta
+
+	move_and_slide()
+
+	var horiz_speed := Vector2(velocity.x, velocity.z).length()
+	var is_moving := horiz_speed > 0.25
+	if is_moving and is_on_floor():
+		_bob_phase += delta * (10.5 if speed > WALK_SPEED else 7.2)
+		head.position.y += sin(_bob_phase) * 0.006
+		_footstep_timer -= delta
+		if _footstep_timer <= 0.0:
+			_footstep_timer = 0.36 if speed > WALK_SPEED else 0.52
+			_play_footstep()
+	else:
+		_footstep_timer = 0.12
+
+	# Persist latest player pose cleanly into CaseState (non-spammy).
+	var gs := get_node_or_null("/root/GameSession")
+	if gs != null and gs.case_state != null:
+		gs.case_state.player_pos = [global_position.x, global_position.y, global_position.z]
+		gs.case_state.player_yaw = _yaw
+
+	return is_moving
+
+
+func _play_footstep() -> void:
+	if footstep_player == null or not has_node("/root/GameSession"):
+		return
+	var gs := get_node("/root/GameSession")
+	var in_hall := absf(global_position.x) < 1.25 and global_position.z > -2.25
+	var aid := "sfx_footstep_carpet_1" if in_hall else ("sfx_footstep_wood_1" if randf() < 0.5 else "sfx_footstep_wood_2")
+	var stream: AudioStream = gs.load_audio_stream_safe(aid)
+	if stream != null:
+		footstep_player.stream = stream
+		footstep_player.pitch_scale = randf_range(0.92, 1.08)
+		footstep_player.play()
+
+
+func _update_flashlight_sway_and_surge(delta: float, moving: bool) -> void:
+	if flashlight_pivot == null or flashlight == null:
+		return
+	_sway_offset = _sway_offset.lerp(Vector2.ZERO, clampf(delta * 6.0, 0.0, 1.0))
+	var bob_x := cos(_bob_phase * 0.5) * 0.012 if moving else 0.0
+	var bob_y := sin(_bob_phase) * 0.010 if moving else 0.0
+	flashlight_pivot.position = Vector3(-0.18 + _sway_offset.x + bob_x, -0.14 + _sway_offset.y + bob_y, -0.12)
+	flashlight_pivot.rotation = Vector3(_sway_offset.y * 1.4, -_sway_offset.x * 1.4, 0.0)
+
+	# Violent 6s flashlight flicker during active Surge.
+	var gs := get_node_or_null("/root/GameSession")
+	var in_surge: bool = gs != null and gs.case_state != null and bool(gs.case_state.surge_active)
+	if flashlight_on and in_surge:
+		flashlight.visible = randf() > 0.32
+		flashlight.light_energy = (2.3 if uv_mode else 2.85) * randf_range(0.15, 1.25)
+	else:
+		flashlight.visible = flashlight_on
+		flashlight.light_energy = 2.3 if uv_mode else 2.85
+
+
+func _update_uv_surfaces(delta: float) -> void:
+	var uv_active := flashlight_on and uv_mode
+	var light_pos := flashlight.global_position if flashlight != null else global_position
+	var light_dir := -flashlight.global_transform.basis.z.normalized() if flashlight != null else Vector3.FORWARD
+	var cone_cos := cos(deg_to_rad(30.0))
+	var light_range := 7.5
+
+	_uv_scan_timer -= delta
+	var check_discover := uv_active and _uv_scan_timer <= 0.0
+	if check_discover:
+		_uv_scan_timer = 0.35
+
+	var gs := get_node_or_null("/root/GameSession")
+	for node in get_tree().get_nodes_in_group("uv_reveal_surfaces"):
+		if node is UVRevealSurface:
+			var surf := node as UVRevealSurface
+			surf.update_uv_light(light_pos, light_dir, uv_active, cone_cos, light_range)
+			if check_discover and not surf.clue_id.is_empty() and gs != null:
+				if surf.is_hit_by_uv(light_pos, light_dir, true, cone_cos, 4.2):
+					var badges: Array = gs.case_state.get_clue_badges(surf.clue_id) if gs.case_state != null else []
+					if not badges.has("uv"):
+						gs.dispatch({"type": "discover_clue", "clue_id": surf.clue_id, "badge": "uv"})
+
+
+func _update_interaction_hover() -> void:
+	if ui_locked or interact_ray == null:
+		if current_interactable != null:
+			current_interactable = null
+			hover_prompt_changed.emit("", false)
+		return
+
+	interact_ray.force_raycast_update()
+	var hit_obj := interact_ray.get_collider() if interact_ray.is_colliding() else null
+	var next_inter: Interactable = hit_obj as Interactable if hit_obj is Interactable else null
+	if next_inter != current_interactable:
+		current_interactable = next_inter
+		if current_interactable != null:
+			hover_prompt_changed.emit(current_interactable.get_prompt_text(), true)
+		else:
+			hover_prompt_changed.emit("", false)
+
+
+func try_interact() -> Dictionary:
+	if current_interactable == null:
+		return {"ok": false}
+	var res := current_interactable.interact({
+		"uv_active": flashlight_on and uv_mode,
+		"emf_active": active_tool == TOOL_EMF,
+	})
+	if bool(res.get("play_radio", false)):
+		radio_transcript_requested.emit()
+	if bool(res.get("open_inspect_3d", false)):
+		inspect_3d_requested.emit(str(res.get("clue_id", "")))
+	# Refresh prompt (e.g. door open -> close, breaker off -> on).
+	if current_interactable != null:
+		hover_prompt_changed.emit(current_interactable.get_prompt_text(), true)
+	return res
+
+
+func _update_emf_meter(delta: float) -> void:
+	var max_lvl := 1
+	var peak_clue := ""
+	for node in get_tree().get_nodes_in_group("emf_sources"):
+		if node is EMFSource:
+			var src := node as EMFSource
+			var lvl := src.sample_level(global_position)
+			if lvl > max_lvl:
+				max_lvl = lvl
+				peak_clue = src.clue_id
+
+	if max_lvl != current_emf_level:
+		current_emf_level = max_lvl
+		emf_updated.emit(current_emf_level)
+
+	if active_tool == TOOL_EMF:
+		_emf_beep_timer -= delta
+		if current_emf_level >= 2 and _emf_beep_timer <= 0.0:
+			_emf_beep_timer = lerpf(0.95, 0.16, float(current_emf_level - 2) / 3.0)
+			if has_node("/root/GameSession"):
+				get_node("/root/GameSession").play_ui_sound("sfx_emf_beep")
+
+		_emf_scan_timer -= delta
+		if current_emf_level >= 5 and not peak_clue.is_empty() and _emf_scan_timer <= 0.0:
+			_emf_scan_timer = 0.5
+			var gs := get_node_or_null("/root/GameSession")
+			if gs != null and gs.case_state != null:
+				if not gs.case_state.get_clue_badges(peak_clue).has("emf"):
+					gs.dispatch({"type": "discover_clue", "clue_id": peak_clue, "badge": "emf"})
+
+
+func capture_photo(forced_clue_id: String = "") -> Dictionary:
+	if _camera_cooldown > 0.0 and forced_clue_id.is_empty():
+		return {"ok": false, "error": "cooldown"}
+	_camera_cooldown = 0.85
+	_flash_light_timer = 0.14
+	if camera_flash_light != null:
+		camera_flash_light.visible = true
+		camera_flash_light.light_energy = 5.5
+	flash_fired.emit()
+
+	var gs := get_node_or_null("/root/GameSession")
+	if gs != null:
+		gs.play_ui_sound("sfx_camera_shutter")
+
+	# Position SubViewport photo camera at player eye (with Layer 2 PhotoOnly enabled!).
+	if photo_camera != null and camera != null:
+		photo_camera.global_transform = camera.global_transform
+	if photo_viewport != null:
+		photo_viewport.world_3d = get_world_3d()
+		photo_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+	# Detect PhotoOnly anomalies in frame!
+	var detected_clue := forced_clue_id
+	var has_silhouette := false
+	for node in get_tree().get_nodes_in_group("photo_anomalies"):
+		if node is PhotoAnomalySilhouette:
+			var anom := node as PhotoAnomalySilhouette
+			if (camera != null and anom.is_in_camera_frame(camera)) or (not forced_clue_id.is_empty() and anom.clue_id == forced_clue_id):
+				detected_clue = anom.clue_id
+				has_silhouette = true
+				break
+
+	if detected_clue.is_empty() and current_interactable != null and current_interactable.kind == "clue":
+		detected_clue = current_interactable.target_id
+
+	# Save real PNG to user://photos/.
+	var save_mgr := get_node_or_null("/root/SaveManager")
+	var photos_dir: String = str(save_mgr.ensure_photos_dir()) if save_mgr != null else "user://photos"
+	var idx: int = (int(gs.case_state.photos.size()) + 1) if (gs != null and gs.case_state != null) else 1
+	var photo_id := "photo_%03d" % idx
+	var file_path := "%s/%s.png" % [photos_dir, photo_id]
+
+	var img: Image = null
+	var is_headless := DisplayServer.get_name().to_lower().contains("headless")
+	if not is_headless and photo_viewport != null and photo_viewport.get_texture() != null:
+		img = photo_viewport.get_texture().get_image()
+	if img == null or img.is_empty():
+		# Headless dummy renderer fallback: generate clean stamped evidence PNG so disk capture always succeeds.
+		img = _generate_headless_evidence_png(detected_clue, has_silhouette)
+	img.save_png(ProjectSettings.globalize_path(file_path))
+
+	var res: Dictionary = {"ok": true, "path": file_path, "clue_id": detected_clue, "has_silhouette": has_silhouette}
+	if gs != null:
+		res = gs.dispatch({
+			"type": "record_photo",
+			"photo_id": photo_id,
+			"path": file_path,
+			"clue_id": detected_clue,
+			"has_silhouette": has_silhouette,
+			"caption_key": ("clue.%s.title" % detected_clue.replace("clue_", "")) if not detected_clue.is_empty() else "",
+		})
+		if bool(res.get("ok", false)):
+			photo_captured.emit(res.get("photo", {}) as Dictionary)
+	return res
+
+
+func _generate_headless_evidence_png(clue_id: String, has_sil: bool) -> Image:
+	var img := Image.create(320, 180, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.06, 0.08, 0.11, 1.0))
+	# Subtle flash falloff + silhouette mark if anomaly captured.
+	for y in range(180):
+		for x in range(320):
+			var dx := (float(x) / 319.0 - 0.5) * 2.0
+			var dy := (float(y) / 179.0 - 0.5) * 2.0
+			var vig := clampf(1.0 - (dx * dx + dy * dy) * 0.55, 0.15, 1.0)
+			var c := Color(0.16 * vig, 0.20 * vig, 0.26 * vig, 1.0)
+			if has_sil and absf(dx) < 0.18 and dy > -0.55 and dy < 0.65:
+				c = Color(0.02, 0.02, 0.04, 1.0)
+			img.set_pixel(x, y, c)
+	if not clue_id.is_empty():
+		img.set_pixel(0, 0, Color(0.3, 0.8, 0.6, 1.0))
+	return img
+
+
+func _step_tension_director(delta: float, moving: bool) -> void:
+	_tension_step_accum += delta
+	if _tension_step_accum < 0.2:
+		return
+	var step_dt := _tension_step_accum
+	_tension_step_accum = 0.0
+
+	var gs := get_node_or_null("/root/GameSession")
+	if gs == null or gs.case_state == null:
+		return
+	var in_darkness: bool = (not bool(gs.case_state.power_on)) and (not flashlight_on)
+	gs.dispatch({
+		"type": "step_tension",
+		"dt": step_dt,
+		"in_darkness": in_darkness,
+		"board_open": board_or_inspect_open,
+		"flashlight_on": flashlight_on,
+		"player_moving": moving,
+	})
+
+
+func _on_surge_resolved(outcome: String) -> void:
+	if outcome == "blackout":
+		blackout_triggered.emit()
+		global_position = Vector3(0.0, 0.0, 1.4)
+		_yaw = 0.0
+		_pitch = 0.0
+		rotation.y = 0.0
+		if head != null:
+			head.rotation.x = 0.0
