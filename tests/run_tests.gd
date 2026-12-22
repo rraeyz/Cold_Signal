@@ -38,6 +38,7 @@ func _run_all() -> void:
 	await _test_m3_player_tools_and_photo_capture()
 	await _test_m4_menus_and_evidence_board_ui()
 	await _test_m5_full_case_playthrough_e2e()
+	await _test_m7_radio_tuner_notes_and_lightbox()
 
 
 func _test_case_data_validation() -> void:
@@ -547,6 +548,58 @@ func _test_m5_full_case_playthrough_e2e() -> void:
 
 	root.remove_child(game)
 	game.free()
+
+
+func _test_m7_radio_tuner_notes_and_lightbox() -> void:
+	print("\n[11] M7 Analog 104.7 Radio Tuner, Sticky Notes, Auto-Arrange, Photo Lightbox & Field Tips")
+	var gs := root.get_node_or_null("GameSession")
+	gs.start_new_case()
+	var packed := load("res://scenes/game/case_4b_main.tscn") as PackedScene
+	var game := packed.instantiate() as Case4BMain
+	root.add_child(game)
+	await process_frame
+
+	# Radio Tuner scans ghost stations and locks onto 104.7 MHz.
+	game.radio_tuner.open_tuner("clue_radio_tape")
+	_assert(game.radio_tuner.is_open and not game.radio_tuner.is_locked, "RadioTuner opens unlocked at 92.4 MHz")
+	game.radio_tuner.tune_to(98.2)
+	_assert(game.radio_tuner._ghost_lbl.text.find("98.2") >= 0, "RadioTuner intercepts 98.2 MHz ghost numbers station")
+	game.radio_tuner.tune_to(104.7)
+	_assert(game.radio_tuner.is_locked and gs.case_state.is_clue_discovered("clue_radio_tape"), "Locking 104.7 MHz unlocks signal & discovers clue_radio_tape")
+	game.radio_tuner._on_play_tape()
+	_assert(not game.radio_tuner.is_open and game.hud._radio_playing, "Playing tape closes tuner and starts timed HUD subtitles")
+
+	# Sticky Notes + Auto-Arrange + Photo Lightbox + Bureau Field Tip.
+	var add_n: Dictionary = gs.dispatch({"type": "add_note", "text": "Verify KS-78 receipt"})
+	_assert(bool(add_n["ok"]) and gs.case_state.board_notes.size() == 1, "Sticky note added to CaseState")
+	gs.dispatch({"type": "toggle_link", "from": "clue_radio_tape", "to": str(add_n["card_id"])})
+	var ph := game.player.capture_photo("clue_mirror_uv")
+	var ph_rec: Dictionary = ph.get("photo", {}) as Dictionary
+	var ph_abs := ProjectSettings.globalize_path(str(ph_rec.get("path", "")))
+
+	var board := game.evidence_board as EvidenceBoardUI
+	board.open_board()
+	await process_frame
+	_assert(board._card_nodes.has(str(add_n["card_id"])), "Sticky note rendered on corkboard")
+	gs.dispatch({"type": "auto_arrange_board"})
+	board.open_photo_lightbox(ph_rec)
+	_assert(board._lightbox_root.visible, "Forensic Photo Lightbox opens cleanly")
+	var tip := board.get_bureau_field_tip()
+	_assert(not tip.is_empty(), "Bureau Field Tip returns actionable localized guidance")
+
+	# Photo enhance shader compiles cleanly.
+	var psh := load("res://shaders/photo_enhance.gdshader") as Shader
+	_assert(psh != null and not psh.code.is_empty(), "shaders/photo_enhance.gdshader loads cleanly")
+
+	# Delete note cleans up links & cards.
+	gs.dispatch({"type": "delete_note", "note_id": str(add_n["note_id"])})
+	_assert(gs.case_state.board_notes.is_empty() and gs.case_state.board_links.is_empty(), "Deleting sticky note cleans up red strings")
+
+	if FileAccess.file_exists(ph_abs):
+		DirAccess.remove_absolute(ph_abs)
+	root.remove_child(game)
+	game.free()
+
 
 
 

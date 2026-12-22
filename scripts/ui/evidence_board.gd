@@ -1,9 +1,10 @@
 class_name EvidenceBoardUI
 extends Control
 
-## 2D Corkboard Evidence Board, 2D Suspect Police Dossiers, and 3-Question Final Report.
-## Features draggable clue & real-PNG photo cards, freeform red string (`board_links`),
-## progressive verification badges (UV/EMF/PHOTO), and live contradiction hints.
+## 2D Corkboard Evidence Board, 2D Suspect Police Dossiers, Final Report, and Field Log.
+## Features draggable clue cards, real-PNG photo cards + Forensic High-Contrast Lightbox,
+## draggable detective sticky notes, freeform red string (`board_links`), Auto-Arrange,
+## progressive verification badges (UV/EMF/PHOTO), Bureau Field Tips, and live EN/TR i18n.
 
 signal closed()
 
@@ -15,6 +16,9 @@ var _close_btn: Button = null
 var _cork_canvas: Control = null
 var _link_btn: Button = null
 var _clear_links_btn: Button = null
+var _arrange_btn: Button = null
+var _note_input: LineEdit = null
+var _add_note_btn: Button = null
 var _empty_lbl: Label = null
 var _detail_title: Label = null
 var _detail_body: RichTextLabel = null
@@ -24,6 +28,15 @@ var _link_first_card: String = ""
 var _dragging_card_id: String = ""
 var _drag_offset: Vector2 = Vector2.ZERO
 
+# Forensic Photo Lightbox modal
+var _lightbox_root: Control = null
+var _lightbox_tex: TextureRect = null
+var _lightbox_shader: ShaderMaterial = null
+var _lightbox_meta_lbl: Label = null
+var _lightbox_enhance_btn: Button = null
+var _lightbox_close_btn: Button = null
+var _lightbox_enhanced: bool = false
+
 # Suspects tab widgets
 var _suspects_box: VBoxContainer = null
 
@@ -32,7 +45,14 @@ var _report_scroll_box: VBoxContainer = null
 var _report_error_box: PanelContainer = null
 var _report_error_lbl: RichTextLabel = null
 var _submit_btn: Button = null
-var _question_widgets: Dictionary = {} # qid -> {option_btn: OptionButton, checks: Dictionary[cid -> CheckBox], count_lbl: Label}
+var _question_widgets: Dictionary = {}
+
+# Field Log tab widgets
+var _log_box: VBoxContainer = null
+var _tip_btn: Button = null
+var _tip_lbl: Label = null
+var _replay_btn: Button = null
+var _radio_log_lbl: RichTextLabel = null
 
 
 func _ready() -> void:
@@ -68,6 +88,8 @@ func toggle_board() -> void:
 
 func open_board() -> void:
 	visible = true
+	if _lightbox_root != null:
+		_lightbox_root.visible = false
 	rebuild_all()
 
 
@@ -75,6 +97,8 @@ func close_board() -> void:
 	if not visible:
 		return
 	visible = false
+	if _lightbox_root != null:
+		_lightbox_root.visible = false
 	_link_mode = false
 	_link_first_card = ""
 	_dragging_card_id = ""
@@ -114,7 +138,7 @@ func _build_ui() -> void:
 	_close_btn.pressed.connect(close_board)
 	header.add_child(_close_btn)
 
-	# 3-Tab workspace: Corkboard | Police Dossiers | Final Report.
+	# 4-Tab workspace: Corkboard | Police Dossiers | Final Report | Field Log.
 	_tab_container = TabContainer.new()
 	_tab_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root_vbox.add_child(_tab_container)
@@ -122,6 +146,8 @@ func _build_ui() -> void:
 	_build_corkboard_tab()
 	_build_suspects_tab()
 	_build_report_tab()
+	_build_field_log_tab()
+	_build_photo_lightbox()
 	_refresh_static_labels()
 
 
@@ -137,18 +163,18 @@ func _build_corkboard_tab() -> void:
 	left_col.add_theme_constant_override("separation", 8)
 	tab.add_child(left_col)
 
-	# Toolbar for Red String mode.
+	# Toolbar: Red String Mode | Clear | Auto-Arrange | Sticky Note creator.
 	var toolbar := HBoxContainer.new()
-	toolbar.add_theme_constant_override("separation", 10)
+	toolbar.add_theme_constant_override("separation", 8)
 	left_col.add_child(toolbar)
 
 	_link_btn = Button.new()
-	_link_btn.custom_minimum_size = Vector2(240, 34)
+	_link_btn.custom_minimum_size = Vector2(205, 34)
 	_link_btn.pressed.connect(_on_toggle_link_mode)
 	toolbar.add_child(_link_btn)
 
 	_clear_links_btn = Button.new()
-	_clear_links_btn.custom_minimum_size = Vector2(140, 34)
+	_clear_links_btn.custom_minimum_size = Vector2(118, 34)
 	_clear_links_btn.pressed.connect(func() -> void:
 		var gs := get_node_or_null("/root/GameSession")
 		if gs != null:
@@ -156,6 +182,26 @@ func _build_corkboard_tab() -> void:
 			_cork_canvas.queue_redraw()
 	)
 	toolbar.add_child(_clear_links_btn)
+
+	_arrange_btn = Button.new()
+	_arrange_btn.custom_minimum_size = Vector2(120, 34)
+	_arrange_btn.pressed.connect(func() -> void:
+		var gs := get_node_or_null("/root/GameSession")
+		if gs != null:
+			gs.dispatch({"type": "auto_arrange_board"})
+			_rebuild_corkboard_cards()
+	)
+	toolbar.add_child(_arrange_btn)
+
+	_note_input = LineEdit.new()
+	_note_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_note_input.custom_minimum_size = Vector2(140, 34)
+	toolbar.add_child(_note_input)
+
+	_add_note_btn = Button.new()
+	_add_note_btn.custom_minimum_size = Vector2(124, 34)
+	_add_note_btn.pressed.connect(_on_add_sticky_note)
+	toolbar.add_child(_add_note_btn)
 
 	# Corkboard surface with custom red-string drawing.
 	var cork_panel := PanelContainer.new()
@@ -278,19 +324,148 @@ func _build_report_tab() -> void:
 	outer.add_child(_submit_btn)
 
 
+func _build_field_log_tab() -> void:
+	var outer := VBoxContainer.new()
+	outer.name = "FieldLogTab"
+	outer.add_theme_constant_override("separation", 12)
+	_tab_container.add_child(outer)
+
+	var m := MarginContainer.new()
+	m.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	m.add_theme_constant_override("margin_left", 24)
+	m.add_theme_constant_override("margin_right", 24)
+	m.add_theme_constant_override("margin_top", 16)
+	m.add_theme_constant_override("margin_bottom", 16)
+	outer.add_child(m)
+
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	m.add_child(v)
+
+	# Bureau Field Tip helper row.
+	var tip_row := HBoxContainer.new()
+	tip_row.add_theme_constant_override("separation", 12)
+	v.add_child(tip_row)
+
+	_tip_btn = Button.new()
+	_tip_btn.custom_minimum_size = Vector2(240, 38)
+	_tip_btn.pressed.connect(_on_request_field_tip)
+	tip_row.add_child(_tip_btn)
+
+	_replay_btn = Button.new()
+	_replay_btn.custom_minimum_size = Vector2(240, 38)
+	_replay_btn.pressed.connect(_on_replay_radio_transcript)
+	tip_row.add_child(_replay_btn)
+
+	_tip_lbl = Label.new()
+	_tip_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tip_lbl.modulate = Color(0.95, 0.88, 0.62)
+	v.add_child(_tip_lbl)
+
+	_radio_log_lbl = RichTextLabel.new()
+	_radio_log_lbl.fit_content = true
+	_radio_log_lbl.visible = false
+	_radio_log_lbl.add_theme_font_size_override("normal_font_size", 14)
+	v.add_child(_radio_log_lbl)
+
+	v.add_child(HSeparator.new())
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(scroll)
+
+	_log_box = VBoxContainer.new()
+	_log_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_log_box.add_theme_constant_override("separation", 8)
+	scroll.add_child(_log_box)
+
+
+func _build_photo_lightbox() -> void:
+	_lightbox_root = ColorRect.new()
+	_lightbox_root.name = "PhotoLightbox"
+	_lightbox_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_lightbox_root.color = Color(0.01, 0.015, 0.025, 0.95)
+	_lightbox_root.visible = false
+	add_child(_lightbox_root)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_lightbox_root.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(760, 520)
+	center.add_child(panel)
+
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 20)
+	m.add_theme_constant_override("margin_right", 20)
+	m.add_theme_constant_override("margin_top", 18)
+	m.add_theme_constant_override("margin_bottom", 18)
+	panel.add_child(m)
+
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	m.add_child(v)
+
+	_lightbox_meta_lbl = Label.new()
+	_lightbox_meta_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lightbox_meta_lbl.add_theme_font_size_override("font_size", 16)
+	v.add_child(_lightbox_meta_lbl)
+
+	_lightbox_tex = TextureRect.new()
+	_lightbox_tex.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_lightbox_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_lightbox_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var sh := load("res://shaders/photo_enhance.gdshader") as Shader
+	_lightbox_shader = ShaderMaterial.new()
+	_lightbox_shader.shader = sh
+	_lightbox_shader.set_shader_parameter("enhance_strength", 0.0)
+	_lightbox_tex.material = _lightbox_shader
+	v.add_child(_lightbox_tex)
+
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	v.add_child(row)
+
+	_lightbox_enhance_btn = Button.new()
+	_lightbox_enhance_btn.custom_minimum_size = Vector2(260, 38)
+	_lightbox_enhance_btn.pressed.connect(func() -> void:
+		_lightbox_enhanced = not _lightbox_enhanced
+		_lightbox_shader.set_shader_parameter("enhance_strength", 1.0 if _lightbox_enhanced else 0.0)
+		_refresh_static_labels()
+	)
+	row.add_child(_lightbox_enhance_btn)
+
+	_lightbox_close_btn = Button.new()
+	_lightbox_close_btn.custom_minimum_size = Vector2(160, 38)
+	_lightbox_close_btn.pressed.connect(func() -> void: _lightbox_root.visible = false)
+	row.add_child(_lightbox_close_btn)
+
+
 func _refresh_static_labels() -> void:
 	var i18n := get_node_or_null("/root/I18n")
+	var gs := get_node_or_null("/root/GameSession")
 	if i18n == null:
 		return
-	_title_lbl.text = i18n.t("board.title")
+	var case_title: String = str(i18n.t(gs.case_data.title_key)) if (gs != null and gs.case_data != null and not gs.case_data.title_key.is_empty()) else str(i18n.t("board.title"))
+	_title_lbl.text = "%s — %s" % [i18n.t("board.tab_board").to_upper(), case_title]
 	_close_btn.text = i18n.t("board.close")
 	_tab_container.set_tab_title(0, i18n.t("board.tab_board"))
 	_tab_container.set_tab_title(1, i18n.t("board.tab_suspects"))
 	_tab_container.set_tab_title(2, i18n.t("board.tab_report"))
+	_tab_container.set_tab_title(3, i18n.t("board.tab_log"))
 	_link_btn.text = i18n.t("board.link_mode_on" if _link_mode else "board.link_mode")
 	_clear_links_btn.text = i18n.t("board.clear_links")
+	_arrange_btn.text = i18n.t("board.auto_arrange")
+	_note_input.placeholder_text = i18n.t("board.note_placeholder")
+	_add_note_btn.text = i18n.t("board.add_note")
 	_empty_lbl.text = i18n.t("board.no_clues")
 	_submit_btn.text = i18n.t("report.submit")
+	_tip_btn.text = i18n.t("board.field_tip_btn")
+	_replay_btn.text = i18n.t("board.replay_radio")
+	_lightbox_enhance_btn.text = i18n.t("board.photo_enhance_on" if _lightbox_enhanced else "board.photo_enhance")
+	_lightbox_close_btn.text = i18n.t("menu.back")
 
 
 func rebuild_all() -> void:
@@ -298,6 +473,7 @@ func rebuild_all() -> void:
 	_rebuild_corkboard_cards()
 	_rebuild_suspects()
 	_rebuild_report_form()
+	_rebuild_field_log()
 
 
 func _rebuild_corkboard_cards() -> void:
@@ -327,7 +503,6 @@ func _rebuild_corkboard_cards() -> void:
 		_card_nodes[str(cid)] = card
 		total_cards += 1
 
-	# Real PNG Photo Cards!
 	for p in state.photos:
 		var photo_rec: Dictionary = p as Dictionary
 		var pid := str(photo_rec.get("id", ""))
@@ -337,6 +512,17 @@ func _rebuild_corkboard_cards() -> void:
 		pcard.position = Vector2(clampf(float(pos_dict.get("x", 580.0)), 8.0, 740.0), clampf(float(pos_dict.get("y", 30.0)), 8.0, 440.0))
 		_cork_canvas.add_child(pcard)
 		_card_nodes[card_id] = pcard
+		total_cards += 1
+
+	for note in state.board_notes:
+		var nrec: Dictionary = note as Dictionary
+		var nid := str(nrec.get("id", ""))
+		var card_id := "note:%s" % nid
+		var ncard := _create_note_card(card_id, nrec)
+		var pos_dict: Dictionary = state.board_cards.get(card_id, {"x": 40.0, "y": 330.0})
+		ncard.position = Vector2(clampf(float(pos_dict.get("x", 40.0)), 8.0, 740.0), clampf(float(pos_dict.get("y", 330.0)), 8.0, 440.0))
+		_cork_canvas.add_child(ncard)
+		_card_nodes[card_id] = ncard
 		total_cards += 1
 
 	_empty_lbl.visible = total_cards == 0
@@ -381,7 +567,6 @@ func _create_clue_card(cid: String, cdef: Dictionary, badges: Array, i18n: Node)
 	s.add_theme_font_size_override("font_size", 11)
 	s.modulate = Color(0.24, 0.22, 0.20)
 	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	s.clip_text = false
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(s)
 
@@ -398,15 +583,15 @@ func _create_clue_card(cid: String, cdef: Dictionary, badges: Array, i18n: Node)
 		bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(bl)
 
-	card.gui_input.connect(_on_card_gui_input.bind(cid, card))
+	card.gui_input.connect(_on_card_gui_input.bind(cid, card, {}))
 	return card
 
 
 func _create_photo_card(card_id: String, photo_rec: Dictionary, i18n: Node) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.name = "Card_%s" % card_id.replace(":", "_")
-	card.custom_minimum_size = Vector2(180, 148)
-	card.size = Vector2(180, 148)
+	card.custom_minimum_size = Vector2(180, 152)
+	card.size = Vector2(180, 152)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.95, 0.95, 0.93, 1.0)
 	style.border_color = Color(0.18, 0.18, 0.20, 1.0)
@@ -423,7 +608,7 @@ func _create_photo_card(card_id: String, photo_rec: Dictionary, i18n: Node) -> P
 
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_theme_constant_override("separation", 4)
+	v.add_theme_constant_override("separation", 3)
 	m.add_child(v)
 
 	var tr := TextureRect.new()
@@ -440,7 +625,7 @@ func _create_photo_card(card_id: String, photo_rec: Dictionary, i18n: Node) -> P
 
 	var cap := Label.new()
 	var cap_key := str(photo_rec.get("caption_key", ""))
-	cap.text = i18n.t(cap_key) if not cap_key.is_empty() else str(photo_rec.get("id", "PHOTO"))
+	cap.text = i18n.t(cap_key) if (not cap_key.is_empty() and i18n.has_key(cap_key)) else str(photo_rec.get("id", ""))
 	cap.add_theme_font_size_override("font_size", 11)
 	cap.modulate = Color(0.12, 0.12, 0.12)
 	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -454,16 +639,95 @@ func _create_photo_card(card_id: String, photo_rec: Dictionary, i18n: Node) -> P
 		sil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(sil)
 
-	card.gui_input.connect(_on_card_gui_input.bind(card_id, card))
+	card.gui_input.connect(_on_card_gui_input.bind(card_id, card, photo_rec))
 	return card
 
 
-func _on_card_gui_input(event: InputEvent, card_id: String, card: Control) -> void:
+func _create_note_card(card_id: String, note_rec: Dictionary) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.name = "Card_%s" % card_id.replace(":", "_")
+	card.custom_minimum_size = Vector2(175, 92)
+	card.size = Vector2(175, 92)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.98, 0.90, 0.48, 1.0)
+	style.border_color = Color(0.55, 0.44, 0.12, 1.0)
+	style.set_border_width_all(2)
+	card.add_theme_stylebox_override("panel", style)
+
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 8)
+	m.add_theme_constant_override("margin_right", 8)
+	m.add_theme_constant_override("margin_top", 8)
+	m.add_theme_constant_override("margin_bottom", 8)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(m)
+
+	var lbl := Label.new()
+	lbl.text = str(note_rec.get("text", ""))
+	lbl.add_theme_font_size_override("font_size", 12)
+	lbl.modulate = Color(0.12, 0.10, 0.04)
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.add_child(lbl)
+
+	card.gui_input.connect(_on_card_gui_input.bind(card_id, card, {}))
+	return card
+
+
+func open_photo_lightbox(photo_rec: Dictionary) -> void:
+	if _lightbox_root == null or photo_rec.is_empty():
+		return
+	var i18n := get_node_or_null("/root/I18n")
+	var gs := get_node_or_null("/root/GameSession")
+	var abs_p := ProjectSettings.globalize_path(str(photo_rec.get("path", "")))
+	if FileAccess.file_exists(abs_p):
+		var img := Image.new()
+		if img.load(abs_p) == OK:
+			_lightbox_tex.texture = ImageTexture.create_from_image(img)
+	var cid := str(photo_rec.get("clue_id", ""))
+	var room_txt := "-"
+	if gs != null and gs.case_data != null and not cid.is_empty():
+		var cdef: Dictionary = gs.case_data.get_clue(cid)
+		var rdef: Dictionary = gs.case_data.get_room(str(cdef.get("room", "")))
+		if i18n != null and rdef.has("name_key"):
+			room_txt = i18n.t(str(rdef["name_key"]))
+	var anom_txt := ""
+	if i18n != null:
+		anom_txt = i18n.t("board.yes" if bool(photo_rec.get("has_silhouette", false)) else "board.no")
+		_lightbox_meta_lbl.text = i18n.t("board.photo_meta", {
+			"id": str(photo_rec.get("id", "")),
+			"room": room_txt,
+			"anomaly": anom_txt,
+		})
+	_lightbox_enhanced = false
+	_lightbox_shader.set_shader_parameter("enhance_strength", 0.0)
+	_refresh_static_labels()
+	_lightbox_root.visible = true
+
+
+func _on_add_sticky_note() -> void:
+	var gs := get_node_or_null("/root/GameSession")
+	var i18n := get_node_or_null("/root/I18n")
+	if gs == null:
+		return
+	var txt := _note_input.text.strip_edges()
+	if txt.is_empty() and i18n != null:
+		txt = i18n.t("board.note_default")
+	gs.dispatch({"type": "add_note", "text": txt})
+	gs.play_ui_sound("ui_pin_card")
+	_note_input.text = ""
+	_rebuild_corkboard_cards()
+
+
+func _on_card_gui_input(event: InputEvent, card_id: String, card: Control, photo_rec: Dictionary) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.double_click and not photo_rec.is_empty():
+				open_photo_lightbox(photo_rec)
+				return
 			if mb.pressed:
-				_show_card_detail(card_id)
+				_show_card_detail(card_id, photo_rec)
 				if _link_mode:
 					_handle_link_click(card_id)
 				else:
@@ -510,7 +774,6 @@ func _on_cork_draw() -> void:
 	var gs := get_node_or_null("/root/GameSession")
 	if gs == null or gs.case_state == null:
 		return
-	# Draw pushpins & crimson red strings connecting linked cards.
 	for link in gs.case_state.board_links:
 		var a := str(link.get("from", ""))
 		var b := str(link.get("to", ""))
@@ -524,14 +787,21 @@ func _on_cork_draw() -> void:
 			_cork_canvas.draw_circle(pb, 5.0, Color(0.95, 0.22, 0.20))
 
 
-func _show_card_detail(card_id: String) -> void:
+func _show_card_detail(card_id: String, photo_rec: Dictionary = {}) -> void:
 	var gs := get_node_or_null("/root/GameSession")
 	var i18n := get_node_or_null("/root/I18n")
 	if gs == null or gs.case_data == null or i18n == null:
 		return
 	if card_id.begins_with("photo:"):
-		_detail_title.text = card_id
-		_detail_body.text = i18n.t("board.photos_header", {"count": gs.case_state.photos.size()})
+		_detail_title.text = i18n.t("board.photos_header", {"count": gs.case_state.photos.size()})
+		_detail_body.text = "%s\n%s" % [str(photo_rec.get("id", card_id)), i18n.t("board.photo_zoom_hint")]
+		return
+	if card_id.begins_with("note:"):
+		_detail_title.text = i18n.t("board.add_note")
+		for n in gs.case_state.board_notes:
+			if "note:%s" % str(n.get("id", "")) == card_id:
+				_detail_body.text = str(n.get("text", ""))
+				return
 		return
 	var cdef: Dictionary = gs.case_data.get_clue(card_id)
 	if not cdef.is_empty():
@@ -547,7 +817,6 @@ func _rebuild_suspects() -> void:
 	if gs == null or gs.case_data == null or i18n == null:
 		return
 
-	# Case 4B incident brief header.
 	var brief := Label.new()
 	brief.text = "%s\n%s" % [i18n.t(gs.case_data.subtitle_key), i18n.t(gs.case_data.summary_key)]
 	brief.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -688,6 +957,67 @@ func _rebuild_report_form() -> void:
 			"checks": checks,
 			"count_lbl": count_lbl,
 		}
+
+
+func _rebuild_field_log() -> void:
+	for ch in _log_box.get_children():
+		ch.queue_free()
+	var gs := get_node_or_null("/root/GameSession")
+	var i18n := get_node_or_null("/root/I18n")
+	if gs == null or gs.case_data == null or gs.case_state == null or i18n == null:
+		return
+
+	var discovered: Array = gs.case_state.discovered_clues.keys()
+	discovered.sort_custom(func(a: Variant, b: Variant) -> bool:
+		var ta := float((gs.case_state.discovered_clues[a] as Dictionary).get("discovered_at", 0.0))
+		var tb := float((gs.case_state.discovered_clues[b] as Dictionary).get("discovered_at", 0.0))
+		return ta < tb
+	)
+
+	for cid_v in discovered:
+		var cid := str(cid_v)
+		var cdef: Dictionary = gs.case_data.get_clue(cid)
+		var rdef: Dictionary = gs.case_data.get_room(str(cdef.get("room", "")))
+		var rname: String = i18n.t(str(rdef.get("name_key", ""))) if rdef.has("name_key") else ""
+		var entry_lbl := Label.new()
+		entry_lbl.text = "• [%s] %s — %s" % [rname, i18n.t(str(cdef.get("title_key", cid))), i18n.t(str(cdef.get("summary_key", "")))]
+		entry_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		entry_lbl.add_theme_font_size_override("font_size", 14)
+		_log_box.add_child(entry_lbl)
+
+
+func get_bureau_field_tip() -> String:
+	var gs := get_node_or_null("/root/GameSession")
+	var i18n := get_node_or_null("/root/I18n")
+	if gs == null or gs.case_data == null or gs.case_state == null or i18n == null:
+		return ""
+	for c in gs.case_data.clues:
+		var cid := str(c["id"])
+		if not gs.case_state.is_clue_discovered(cid):
+			var rdef: Dictionary = gs.case_data.get_room(str(c.get("room", "")))
+			var rname: String = i18n.t(str(rdef.get("name_key", ""))) if rdef.has("name_key") else str(c.get("room", ""))
+			return i18n.t("board.field_tip_next", {"room": rname})
+	if gs.case_state.get_total_badges_earned() < gs.case_data.get_total_bonus_badges():
+		return i18n.t("board.field_tip_badges")
+	return i18n.t("board.field_tip_all_found")
+
+
+func _on_request_field_tip() -> void:
+	_tip_lbl.text = get_bureau_field_tip()
+
+
+func _on_replay_radio_transcript() -> void:
+	var gs := get_node_or_null("/root/GameSession")
+	var i18n := get_node_or_null("/root/I18n")
+	if gs == null or gs.case_data == null or i18n == null:
+		return
+	var lines: PackedStringArray = []
+	for c in gs.case_data.clues:
+		if c.has("transcript_lines"):
+			for tl in c["transcript_lines"]:
+				lines.append(i18n.t(str(tl.get("text_key", ""))))
+	_radio_log_lbl.text = "\n".join(lines)
+	_radio_log_lbl.visible = not lines.is_empty()
 
 
 func _sync_question_to_state(qid: String) -> void:

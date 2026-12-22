@@ -19,6 +19,7 @@ var drawers: Dictionary = {}            # drawer_id -> bool (open)
 var power_on: bool = false
 var board_cards: Dictionary = {}        # card_id -> {x: float, y: float, pinned: bool}
 var board_links: Array = []             # [{from: String, to: String}]
+var board_notes: Array = []             # [{id: String, text: String}]
 var report_answers: Dictionary = {}     # question_id -> {option: String, evidence: Array[String]}
 var report_submitted: bool = false
 var report_result: Dictionary = {}
@@ -76,6 +77,12 @@ func apply_action(action: Dictionary) -> Dictionary:
 		"clear_links":
 			board_links.clear()
 			return {"ok": true, "type": "clear_links", "seq": action_seq}
+		"add_note":
+			return _act_add_note(action)
+		"delete_note":
+			return _act_delete_note(action)
+		"auto_arrange_board":
+			return _act_auto_arrange_board()
 		"set_answer":
 			return _act_set_answer(action)
 		"submit_report":
@@ -242,6 +249,69 @@ func _act_toggle_link(action: Dictionary) -> Dictionary:
 			return {"ok": true, "type": "toggle_link", "added": false, "from": first, "to": second, "seq": action_seq}
 	board_links.append({"from": first, "to": second})
 	return {"ok": true, "type": "toggle_link", "added": true, "from": first, "to": second, "seq": action_seq}
+
+
+func _act_add_note(action: Dictionary) -> Dictionary:
+	var note_text := str(action.get("text", "")).strip_edges()
+	if note_text.is_empty():
+		return {"ok": false, "error": "empty_note_text"}
+	var nid := str(action.get("note_id", "note_%03d" % (board_notes.size() + 1)))
+	board_notes.append({"id": nid, "text": note_text})
+	var card_id := "note:%s" % nid
+	var x := float(action.get("x", 40.0 + float((board_notes.size() - 1) % 4) * 190.0))
+	var y := float(action.get("y", 330.0))
+	board_cards[card_id] = {"x": x, "y": y, "pinned": true}
+	return {"ok": true, "type": "add_note", "note_id": nid, "card_id": card_id, "text": note_text, "seq": action_seq}
+
+
+func _act_delete_note(action: Dictionary) -> Dictionary:
+	var nid := str(action.get("note_id", ""))
+	if nid.is_empty():
+		return {"ok": false, "error": "missing_note_id"}
+	var removed := false
+	for i in range(board_notes.size() - 1, -1, -1):
+		if str(board_notes[i].get("id", "")) == nid:
+			board_notes.remove_at(i)
+			removed = true
+	var card_id := "note:%s" % nid
+	board_cards.erase(card_id)
+	for i in range(board_links.size() - 1, -1, -1):
+		var l: Dictionary = board_links[i]
+		if str(l.get("from", "")) == card_id or str(l.get("to", "")) == card_id:
+			board_links.remove_at(i)
+	return {"ok": removed, "type": "delete_note", "note_id": nid, "seq": action_seq}
+
+
+func _act_auto_arrange_board() -> Dictionary:
+	var cids := discovered_clues.keys()
+	cids.sort()
+	var col := 0
+	var row := 0
+	for cid in cids:
+		board_cards[str(cid)] = {
+			"x": 16.0 + float(col) * 218.0,
+			"y": 16.0 + float(row) * 130.0,
+			"pinned": true,
+		}
+		col += 1
+		if col >= 3:
+			col = 0
+			row += 1
+	for i in range(photos.size()):
+		var pid := str((photos[i] as Dictionary).get("id", ""))
+		board_cards["photo:%s" % pid] = {
+			"x": 676.0,
+			"y": 16.0 + float(i) * 158.0,
+			"pinned": true,
+		}
+	for j in range(board_notes.size()):
+		var nid := str((board_notes[j] as Dictionary).get("id", ""))
+		board_cards["note:%s" % nid] = {
+			"x": 16.0 + float(j % 3) * 218.0,
+			"y": 16.0 + float(row + 1) * 130.0,
+			"pinned": true,
+		}
+	return {"ok": true, "type": "auto_arrange_board", "seq": action_seq}
 
 
 func _act_set_answer(action: Dictionary) -> Dictionary:
@@ -428,6 +498,10 @@ func serialize() -> Dictionary:
 			"total_clues": int(report_result.get("total_clues", 0)),
 		}
 
+	var notes_copy: Array = []
+	for n in board_notes:
+		notes_copy.append({"id": str(n.get("id", "")), "text": str(n.get("text", ""))})
+
 	return {
 		"version": SERIALIZATION_VERSION,
 		"case_id": case_id,
@@ -438,6 +512,7 @@ func serialize() -> Dictionary:
 		"power_on": power_on,
 		"board_cards": cards_copy,
 		"board_links": links_copy,
+		"board_notes": notes_copy,
 		"report_answers": answers_copy,
 		"report_submitted": report_submitted,
 		"report_result": rr_copy,
@@ -471,6 +546,7 @@ func deserialize(data: Dictionary) -> bool:
 	power_on = bool(data.get("power_on", false))
 	board_cards = (data.get("board_cards", {}) as Dictionary).duplicate(true)
 	board_links = (data.get("board_links", []) as Array).duplicate(true)
+	board_notes = (data.get("board_notes", []) as Array).duplicate(true)
 	report_answers = (data.get("report_answers", {}) as Dictionary).duplicate(true)
 	report_submitted = bool(data.get("report_submitted", false))
 	report_result = (data.get("report_result", {}) as Dictionary).duplicate(true)

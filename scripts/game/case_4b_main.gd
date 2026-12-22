@@ -5,11 +5,12 @@ extends Node3D
 ## TensionFX, InvestigationHUD, Inspect3DOverlay, and (plugged in M4)
 ## EvidenceBoardUI, PauseMenu, and CaseClosureScreen.
 
-var apartment: Apartment4B = null
+var apartment: Node3D = null
 var player: FPSController = null
 var tension_fx: TensionFX = null
 var hud: InvestigationHUD = null
 var inspect_overlay: Inspect3DOverlay = null
+var radio_tuner: RadioTunerOverlay = null
 var evidence_board: Control = null
 var pause_menu: Control = null
 var closure_screen: Control = null
@@ -21,9 +22,14 @@ func _ready() -> void:
 	if has_node("/root/GameSession"):
 		get_node("/root/GameSession").ensure_active_case()
 
-	# 1. Apartment 4B 3D world.
-	var apt_scene := load("res://scenes/world/apartment_4b.tscn") as PackedScene
-	apartment = apt_scene.instantiate() as Apartment4B
+	# 1. Active Case 3D world (supports multi-case worlds!).
+	var world_scene_path := "res://scenes/world/apartment_4b.tscn"
+	if has_node("/root/GameSession"):
+		var gs := get_node("/root/GameSession")
+		if gs.has_method("get_active_world_scene_path"):
+			world_scene_path = str(gs.call("get_active_world_scene_path"))
+	var apt_scene := load(world_scene_path) as PackedScene
+	apartment = apt_scene.instantiate() as Node3D
 	add_child(apartment)
 
 	# 2. FPS Detective Player.
@@ -42,7 +48,7 @@ func _ready() -> void:
 	add_child(hud)
 	hud.bind_player(player)
 
-	# 5. Overlay UI Layer (Inspect 3D + M4 Board / Pause / Closure).
+	# 5. Overlay UI Layer (Inspect 3D + Analog Radio Tuner + Evidence Board / Pause / Closure).
 	_ui_layer = CanvasLayer.new()
 	_ui_layer.name = "OverlayLayer"
 	_ui_layer.layer = 20
@@ -53,26 +59,47 @@ func _ready() -> void:
 	_ui_layer.add_child(inspect_overlay)
 	inspect_overlay.closed.connect(_sync_input_lock)
 
+	radio_tuner = RadioTunerOverlay.new()
+	radio_tuner.name = "RadioTunerOverlay"
+	_ui_layer.add_child(radio_tuner)
+	radio_tuner.closed.connect(_sync_input_lock)
+	radio_tuner.tape_playback_requested.connect(func(clue_id: String) -> void:
+		hud.start_radio_transcript(clue_id)
+		if apartment != null and apartment.has_method("play_radio_tape_audio"):
+			apartment.call("play_radio_tape_audio")
+	)
+
 	_mount_optional_ui_screens()
 
-	# Wire player events -> FX, HUD, Inspect, Apartment audio.
+	# Wire player events -> FX, HUD, Inspect, Analog Radio Tuner.
 	player.tool_changed.connect(func(tid: int) -> void:
 		tension_fx.set_camera_viewfinder(tid == FPSController.TOOL_CAMERA)
 	)
 	player.flash_fired.connect(tension_fx.trigger_flash)
 	player.blackout_triggered.connect(tension_fx.trigger_blackout)
 	player.inspect_3d_requested.connect(_open_inspect_3d)
-	player.radio_transcript_requested.connect(func() -> void:
-		hud.start_radio_transcript()
-		if apartment != null:
-			apartment.play_radio_tape_audio()
-	)
+	player.radio_transcript_requested.connect(_open_radio_tuner)
 
 	if has_node("/root/GameSession"):
 		var gs := get_node("/root/GameSession")
 		gs.ui_force_close_requested.connect(_on_force_close_ui)
 		gs.report_evaluated.connect(_on_report_evaluated)
 
+	_sync_input_lock()
+
+
+func _open_radio_tuner() -> void:
+	if radio_tuner == null:
+		return
+	var radio_clue_id := "clue_radio_tape"
+	if has_node("/root/GameSession"):
+		var gs := get_node("/root/GameSession")
+		if gs.case_data != null:
+			for c in gs.case_data.clues:
+				if str(c.get("method", "")) == "play_audio":
+					radio_clue_id = str(c["id"])
+					break
+	radio_tuner.open_tuner(radio_clue_id)
 	_sync_input_lock()
 
 
@@ -110,6 +137,8 @@ func _open_inspect_3d(clue_id: String) -> void:
 func _on_force_close_ui(_reason: String) -> void:
 	if inspect_overlay != null and inspect_overlay.is_open:
 		inspect_overlay.close_overlay()
+	if radio_tuner != null and radio_tuner.is_open:
+		radio_tuner.close_tuner()
 	if evidence_board != null and evidence_board.visible and evidence_board.has_method("close_board"):
 		evidence_board.call("close_board")
 	_sync_input_lock()
@@ -133,6 +162,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 			if inspect_overlay != null and inspect_overlay.is_open:
 				inspect_overlay.close_overlay()
+			if radio_tuner != null and radio_tuner.is_open:
+				radio_tuner.close_tuner()
 			if evidence_board != null and evidence_board.has_method("toggle_board"):
 				evidence_board.call("toggle_board")
 				_sync_input_lock()
@@ -141,6 +172,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 			if inspect_overlay != null and inspect_overlay.is_open:
 				inspect_overlay.close_overlay()
+				_sync_input_lock()
+				return
+			if radio_tuner != null and radio_tuner.is_open:
+				radio_tuner.close_tuner()
 				_sync_input_lock()
 				return
 			if evidence_board != null and evidence_board.visible and evidence_board.has_method("close_board"):
@@ -154,18 +189,23 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(_delta: float) -> void:
 	if apartment != null and player != null and hud != null:
-		var rid := apartment.get_room_id_at(player.global_position)
-		var temp := apartment.get_ambient_temperature_c(player.global_position)
-		hud.update_room_and_temp(rid, temp)
+		if apartment.has_method("get_room_id_at") and apartment.has_method("get_ambient_temperature_c"):
+			var rid: String = str(apartment.call("get_room_id_at", player.global_position))
+			var temp: float = float(apartment.call("get_ambient_temperature_c", player.global_position))
+			hud.update_room_and_temp(rid, temp)
+			if tension_fx != null and tension_fx.has_method("set_cold_factor"):
+				var cold := clampf((6.0 - temp) / 8.0, 0.0, 1.0)
+				tension_fx.call("set_cold_factor", cold)
 
 
 func _sync_input_lock() -> void:
 	var inspect_open := inspect_overlay != null and inspect_overlay.is_open
+	var tuner_open := radio_tuner != null and radio_tuner.is_open
 	var board_open := evidence_board != null and evidence_board.visible
 	var pause_open := pause_menu != null and pause_menu.visible
 	var closure_open := closure_screen != null and closure_screen.visible
-	var any_ui := inspect_open or board_open or pause_open or closure_open
+	var any_ui := inspect_open or tuner_open or board_open or pause_open or closure_open
 	if player != null:
-		player.set_ui_locked(any_ui, inspect_open or board_open)
+		player.set_ui_locked(any_ui, inspect_open or tuner_open or board_open)
 	if hud != null:
 		hud.visible = not (board_open or pause_open or closure_open)
