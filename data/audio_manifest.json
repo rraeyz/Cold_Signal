@@ -24,7 +24,8 @@
   "kenney_packs": [
     {
       "id": "kenney_interface_sounds",
-      "url": "https://kenney.nl/media/pages/assets/interface-sounds/02535a5a26-1677661830/kenney_interface-sounds.zip",
+      "page_url": "https://kenney.nl/assets/interface-sounds",
+      "zip_glob": "*interface*sound*.zip",
       "license": "CC0 1.0",
       "extract_map": {
         "Audio/click_001.ogg": "assets/audio/ui/click.ogg",
@@ -36,7 +37,8 @@
     },
     {
       "id": "kenney_impact_sounds",
-      "url": "https://kenney.nl/media/pages/assets/impact-sounds/9b8f30df4e-1677661708/kenney_impact-sounds.zip",
+      "page_url": "https://kenney.nl/assets/impact-sounds",
+      "zip_glob": "*impact*sound*.zip",
       "license": "CC0 1.0",
       "extract_map": {
         "Audio/footstep_wood_000.ogg": "assets/audio/sfx/footstep_wood_1.ogg",
