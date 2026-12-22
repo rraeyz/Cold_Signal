@@ -55,6 +55,17 @@ func _ready() -> void:
 	_build_bathroom_reverb_zone_and_audio()
 	WorldOptHelper.ensure_shadow_manager(_world_root, 4)
 
+	var atmo := AtmosphereFX.new()
+	atmo.cold_spot_pos = Vector3(4.35, 0.55, -4.45)
+	atmo.center_pos = Vector3(1.5, 1.4, -1.8)
+	_world_root.add_child(atmo)
+	AtmosphereFX.add_uv_footprint_trail(_world_root, [
+		Vector3(-0.35, 0.015, 0.65),
+		Vector3(-0.85, 0.015, 0.05),
+		Vector3(-1.55, 0.015, -0.45),
+		Vector3(-2.35, 0.015, -0.75),
+	], "clue_salt_line")
+
 	if has_node("/root/GameSession"):
 		var gs := get_node("/root/GameSession")
 		gs.ensure_active_case()

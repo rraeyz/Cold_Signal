@@ -28,7 +28,12 @@ var _controls_body: Label = null
 var _controls_back_btn: Button = null
 
 
+var _first_run_wizard: FirstRunWizard = null
+var _menu_diorama: MenuDiorama = null
+
+
 func _ready() -> void:
+	BureauTheme.apply_to(self)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	if not DisplayServer.get_name().to_lower().contains("headless"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -38,6 +43,21 @@ func _ready() -> void:
 	if has_node("/root/I18n"):
 		get_node("/root/I18n").locale_changed.connect(func(_l: String) -> void: refresh_text())
 	refresh_text()
+	_maybe_show_first_run_wizard()
+
+
+func _maybe_show_first_run_wizard() -> void:
+	if DisplayServer.get_name().to_lower().contains("headless"):
+		return
+	var gs := get_node_or_null("/root/GameSession")
+	if gs != null and not bool(gs.settings.get("first_run_complete", false)):
+		open_first_run_wizard()
+
+
+func open_first_run_wizard() -> void:
+	if _first_run_wizard != null:
+		_menu_card.visible = false
+		_first_run_wizard.open_wizard()
 
 
 func _build_ui() -> void:
@@ -46,13 +66,16 @@ func _build_ui() -> void:
 	bg.color = Color(0.025, 0.032, 0.048, 1.0)
 	add_child(bg)
 
+	_menu_diorama = MenuDiorama.new()
+	add_child(_menu_diorama)
+
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
 	var card_style := StyleBoxFlat.new()
-	card_style.bg_color = Color(0.06, 0.08, 0.12, 0.96)
-	card_style.border_color = Color(0.28, 0.38, 0.52, 0.9)
+	card_style.bg_color = Color(0.055, 0.072, 0.108, 0.92)
+	card_style.border_color = Color(0.32, 0.42, 0.56, 0.9)
 	card_style.set_border_width_all(2)
 	card_style.set_corner_radius_all(6)
 
@@ -60,6 +83,13 @@ func _build_ui() -> void:
 	_menu_card.custom_minimum_size = Vector2(600, 560)
 	_menu_card.add_theme_stylebox_override("panel", card_style)
 	center.add_child(_menu_card)
+
+	_first_run_wizard = FirstRunWizard.new()
+	_first_run_wizard.completed.connect(func(_s: Dictionary) -> void:
+		_menu_card.visible = true
+		refresh_text()
+	)
+	center.add_child(_first_run_wizard)
 
 	var m := MarginContainer.new()
 	m.add_theme_constant_override("margin_left", 34)

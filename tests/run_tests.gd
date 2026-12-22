@@ -42,6 +42,7 @@ func _run_all() -> void:
 	await _test_m9_case_02_karasu_full_e2e()
 	_test_m10_coop_sync_and_real_audio()
 	await _test_m12_optimization_and_calibration()
+	await _test_m13_theme_wizard_briefing_juice_and_atmosphere()
 
 
 func _test_case_data_validation() -> void:
@@ -305,7 +306,7 @@ func _test_apartment_4b_world_and_occlusion() -> void:
 
 	# Verify UV reveal surfaces exist.
 	var uv_nodes := get_nodes_in_group("uv_reveal_surfaces")
-	_assert(uv_nodes.size() == 3, "3 UVRevealSurface nodes present (salt_line, mirror, KS-78)")
+	_assert(uv_nodes.size() >= 3, "At least 3 UVRevealSurface nodes present (salt_line, mirror, KS-78 + footprints: %d)" % uv_nodes.size())
 
 	# Verify EMF Level 5 within 1.5m of cursed candleholder.
 	var emf_nodes := get_nodes_in_group("emf_sources")
@@ -802,6 +803,70 @@ func _test_m12_optimization_and_calibration() -> void:
 	_assert(ls._tip_lbl != null, "LoadingScreen mounts tip label cleanly")
 	root.remove_child(ls)
 	ls.free()
+
+	root.remove_child(apt)
+	apt.free()
+
+
+func _test_m13_theme_wizard_briefing_juice_and_atmosphere() -> void:
+	print("\n[15] M13 BureauTheme, FirstRunWizard, CaseBriefing, FPS Juice, Door Peek & AtmosphereFX")
+	var th := BureauTheme.get_theme()
+	_assert(th != null, "BureauTheme builds and caches custom Detective Noir Theme")
+
+	var wiz := FirstRunWizard.new()
+	root.add_child(wiz)
+	await process_frame
+	wiz.open_wizard()
+	_assert(wiz.visible and wiz._gamma_strip_rects.size() == 5, "FirstRunWizard opens with 5-step live Gamma calibration strip")
+	wiz._gamma_slider.value = 1.20
+	wiz._on_finish_pressed()
+	_assert(not wiz.visible, "FirstRunWizard saves settings and closes cleanly")
+	root.remove_child(wiz)
+	wiz.free()
+
+	var gs := root.get_node_or_null("GameSession")
+	if gs != null:
+		gs.start_case_by_id("case_01_4b")
+		var br := CaseBriefingOverlay.new()
+		root.add_child(br)
+		await process_frame
+		br.open_for_case("case_01_4b")
+		_assert(br.is_open and br._archive_box.get_child_count() == 3, "CaseBriefingOverlay opens with 3 Pre-Case Archive clippings")
+		br._toggle_lead("Lead 1", true)
+		br._toggle_lead("Lead 2", true)
+		br.close_briefing()
+		_assert(not br.is_open and gs.case_state.board_notes.size() >= 2, "Closing briefing pins selected archive leads to Evidence Board")
+		root.remove_child(br)
+		br.free()
+
+	# Verify FPS Juice + Quiet Door Peek + AtmosphereFX + UV Footprints
+	var apt := (load("res://scenes/world/apartment_4b.tscn") as PackedScene).instantiate() as Apartment4B
+	root.add_child(apt)
+	await process_frame
+	var atmo := apt.find_child("AtmosphereFX", true, false) as AtmosphereFX
+	_assert(atmo != null, "Apartment 4B mounts AtmosphereFX (Lightning, Dust, Cold Mist)")
+	if atmo != null:
+		atmo.trigger_lightning_now()
+		_assert(atmo._flash_light != null and not atmo._flash_light.shadow_enabled, "LightningController uses 0 extra shadow lights")
+	var uv_fps := apt.find_child("UVFootprint_00", true, false)
+	_assert(uv_fps != null, "Apartment 4B includes UV-only forensic footprint trail")
+
+	var door_inter: Interactable = apt.interactables.get("door_bathroom") as Interactable
+	_assert(door_inter != null, "Bathroom door interactable available for Shift+E peek test")
+	if door_inter != null:
+		var peek_res := door_inter.interact({"peek_mode": true})
+		_assert(bool(peek_res.get("ok", false)) and bool(peek_res.get("peek", false)) and bool(peek_res.get("quiet", false)), "Shift+E quiet door peek opens gently without loud noise")
+
+	var plr := FPSController.new()
+	root.add_child(plr)
+	await process_frame
+	_assert(plr.ceiling_guard_ray != null and plr.can_stand_up(), "FPSController mounts ceiling_guard_ray for safe uncrouching")
+	_assert(plr.floor_surface_ray != null and not plr.detect_floor_surface().is_empty(), "FPSController detects floor surface for surface-aware footsteps")
+	plr.toggle_flashlight()
+	plr.toggle_flashlight()
+	_assert(plr._flashlight_warmup == 0.0, "Flashlight triggers 0.06s incandescent filament warmup on switch-on")
+	root.remove_child(plr)
+	plr.free()
 
 	root.remove_child(apt)
 	apt.free()

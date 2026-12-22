@@ -6,15 +6,19 @@ extends StaticBody3D
 
 signal interacted(interactable: Interactable, result: Dictionary)
 
-@export_enum("clue", "door", "drawer", "breaker", "radio") var kind: String = "clue"
+@export_enum("clue", "door", "drawer", "breaker", "radio", "faucet", "light_switch", "keypad_safe", "cassette", "command_hub") var kind: String = "clue"
 @export var target_id: String = ""
 @export var inspect_3d: bool = false
 @export var pivot_node_path: NodePath
 @export var open_angle_deg: float = 88.0
+@export var peek_angle_deg: float = 20.0
 @export var slide_offset: Vector3 = Vector3(0.0, 0.0, 0.42)
 @export var requires_uv_badge: bool = false
+@export var is_locked: bool = false
+@export var lock_code: String = ""
 
 var _is_open: bool = false
+var _is_peeking: bool = false
 var _closed_transform: Transform3D = Transform3D.IDENTITY
 var _pivot_node: Node3D = null
 var _tween: Tween = null
@@ -53,6 +57,8 @@ func get_prompt_text() -> String:
 
 	match kind:
 		"door":
+			if is_locked:
+				return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.door_locked")})
 			var key := "hud.interact_close_door" if _is_open else "hud.interact_open_door"
 			return i18n.t("hud.interact_prompt", {"action": i18n.t(key)})
 		"drawer":
@@ -64,6 +70,16 @@ func get_prompt_text() -> String:
 			return i18n.t("hud.interact_prompt", {"action": i18n.t(key)})
 		"radio":
 			return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.interact_play_radio")})
+		"faucet":
+			return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.interact_faucet")})
+		"light_switch":
+			return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.interact_light_switch")})
+		"keypad_safe":
+			return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.interact_keypad")})
+		"cassette":
+			return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.interact_cassette")})
+		"command_hub":
+			return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.interact_command_hub")})
 		_:
 			var title := target_id
 			if gs != null and gs.case_data != null:
@@ -81,17 +97,44 @@ func interact(context: Dictionary = {}) -> Dictionary:
 
 	match kind:
 		"door":
-			var next_open := not _is_open
-			res = gs.dispatch({"type": "set_door_open", "door_id": target_id, "open": next_open})
+			if is_locked:
+				res = {"ok": false, "locked": true, "door_id": target_id}
+				interacted.emit(self, res)
+				return res
+			var peek: bool = bool(context.get("peek_mode", false))
+			if peek and not _is_open:
+				_is_peeking = not _is_peeking
+				set_open_visual(_is_peeking, false, true)
+				res = {"ok": true, "door_id": target_id, "peek": _is_peeking, "quiet": true}
+			else:
+				_is_peeking = false
+				var next_open := not _is_open
+				res = gs.dispatch({"type": "set_door_open", "door_id": target_id, "open": next_open})
+				res["loud"] = true
 		"drawer":
 			var next_open := not _is_open
 			res = gs.dispatch({"type": "set_drawer_open", "drawer_id": target_id, "open": next_open})
 		"breaker":
-			var cur_on: bool = gs.case_state != null and bool(gs.case_state.power_on)
-			res = gs.dispatch({"type": "set_power_on", "on": not cur_on})
+			if bool(context.get("open_panel", false)):
+				res = {"ok": true, "open_breaker_panel": true, "target_id": target_id}
+			else:
+				var cur_on: bool = gs.case_state != null and bool(gs.case_state.power_on)
+				res = gs.dispatch({"type": "set_power_on", "on": not cur_on})
 		"radio":
 			res = gs.dispatch({"type": "discover_clue", "clue_id": target_id})
 			res["play_radio"] = true
+		"faucet":
+			_is_open = not _is_open
+			res = {"ok": true, "faucet_on": _is_open, "target_id": target_id}
+		"light_switch":
+			_is_open = not _is_open
+			res = {"ok": true, "switch_on": _is_open, "room_id": target_id}
+		"keypad_safe":
+			res = {"ok": true, "open_keypad": true, "target_id": target_id, "lock_code": lock_code}
+		"cassette":
+			res = {"ok": true, "collect_cassette": target_id}
+		"command_hub":
+			res = {"ok": true, "open_command_hub": true}
 		"clue":
 			var badge := ""
 			if bool(context.get("uv_active", false)):
@@ -108,16 +151,17 @@ func interact(context: Dictionary = {}) -> Dictionary:
 
 func _on_door_changed(door_id: String, is_open: bool) -> void:
 	if kind == "door" and door_id == target_id:
-		set_open_visual(is_open, false)
+		_is_peeking = false
+		set_open_visual(is_open, false, false)
 
 
 func _on_drawer_changed(drawer_id: String, is_open: bool) -> void:
 	if kind == "drawer" and drawer_id == target_id:
-		set_open_visual(is_open, false)
+		set_open_visual(is_open, false, false)
 
 
-func set_open_visual(open: bool, instant: bool = false) -> void:
-	_is_open = open
+func set_open_visual(open: bool, instant: bool = false, is_peek: bool = false) -> void:
+	_is_open = open and not is_peek
 	if _pivot_node == null:
 		return
 	if _tween != null and _tween.is_valid():
@@ -126,7 +170,8 @@ func set_open_visual(open: bool, instant: bool = false) -> void:
 	var target_xform := _closed_transform
 	if kind == "door":
 		if open:
-			target_xform = _closed_transform.rotated_local(Vector3.UP, deg_to_rad(open_angle_deg))
+			var ang := peek_angle_deg if is_peek else open_angle_deg
+			target_xform = _closed_transform.rotated_local(Vector3.UP, deg_to_rad(ang))
 	elif kind == "drawer":
 		if open:
 			target_xform = _closed_transform.translated_local(slide_offset)
@@ -138,4 +183,4 @@ func set_open_visual(open: bool, instant: bool = false) -> void:
 	_tween = create_tween()
 	_tween.set_trans(Tween.TRANS_CUBIC)
 	_tween.set_ease(Tween.EASE_OUT)
-	_tween.tween_property(_pivot_node, "transform", target_xform, 0.42)
+	_tween.tween_property(_pivot_node, "transform", target_xform, 0.72 if is_peek else 0.42)

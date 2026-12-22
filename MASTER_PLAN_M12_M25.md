@@ -24,11 +24,11 @@
 - [x] **12.5** Build `scripts/ui/loading_screen.gd` (`ResourceLoader.load_threaded_request` async non-freezing loader + 25+ EN/TR tips & archive snippets) + `scripts/core/graphics_manager.gd` (`Low / Medium / High / Ultra RTX` presets & gamma).
 
 ## M13 — Bureau UI Theme, First-Run Wizard, Cinematic Briefing, FPS Juice & Atmosphere
-- [ ] **13.1** Build custom Detective Noir UI Theme (`scripts/ui/bureau_theme.gd` + `assets/themes/bureau_theme.tres`).
-- [ ] **13.2** Build First-Run Setup Wizard (`scripts/ui/first_run_wizard.gd`: EN/TR, Live Gamma Calibration bar, Audio, Difficulty, Streamer Visibility) + Live 3D Title Screen Diorama in `MainMenu` (with headless/low-spec 2D fallback).
-- [ ] **13.3** Build Cinematic Typewriter + Live 104.7 MHz Oscilloscope Briefing (`scripts/ui/case_briefing_overlay.gd`, `[SPACE]` skip) + Pre-Case Bureau Archive Desk (pin up to 3 starting leads).
-- [ ] **13.4** Upgrade `scripts/player/fps_controller.gd`: strafe tilt, RMB zoom (`75°->48°`), `Shift+E` quiet door peek (`20°` vs loud Tension noise), `ShapeCast3D` uncrouch ceiling guard, 0.06s flashlight warmup, context crosshair, flash afterimage, EMF 5 tremor, stamina/breath & composure.
-- [ ] **13.5** Build `scripts/world/atmosphere_fx.gd`: `LightningController` (0 shadow lights), `GPUParticles3D` dust/cold mist, exterior silhouette + `street_lamp_01` glow, tension-scaled dynamic rain, 3 Visual Atmosphere profiles (`Cold Noir`, `High Visibility / Streamer`, `1978 Retro Film`), and UV footprints/handprints in maps.
+- [x] **13.1** Build custom Detective Noir UI Theme (`scripts/ui/bureau_theme.gd` + `assets/themes/bureau_theme.tres`).
+- [x] **13.2** Build First-Run Setup Wizard (`scripts/ui/first_run_wizard.gd`: EN/TR, Live Gamma Calibration bar, Audio, Difficulty, Streamer Visibility) + Live 3D Title Screen Diorama in `MainMenu` (with headless/low-spec 2D fallback).
+- [x] **13.3** Build Cinematic Typewriter + Live 104.7 MHz Oscilloscope Briefing (`scripts/ui/case_briefing_overlay.gd`, `[SPACE]` skip) + Pre-Case Bureau Archive Desk (pin up to 3 starting leads).
+- [x] **13.4** Upgrade `scripts/player/fps_controller.gd`: strafe tilt, RMB zoom (`75°->48°`), `Shift+E` quiet door peek (`20°` vs loud Tension noise), `ShapeCast3D` uncrouch ceiling guard, 0.06s flashlight warmup, context crosshair, flash afterimage, EMF 5 tremor, stamina/breath & composure.
+- [x] **13.5** Build `scripts/world/atmosphere_fx.gd`: `LightningController` (0 shadow lights), `GPUParticles3D` dust/cold mist, exterior silhouette + `street_lamp_01` glow, tension-scaled dynamic rain, 3 Visual Atmosphere profiles (`Cold Noir`, `High Visibility / Streamer`, `1978 Retro Film`), and UV footprints/handprints in maps.
 
 ## M14 — Interactive World Systems, Radio Cipher, Forensic Tools & Polaroid Camera
 - [ ] **14.1** Build 4-Circuit Interactive Breaker Panel (`Main`, `Hall/Bath`, `Living`, `Study/Bed`) + Room Wall Light Switches + Interactive Bathroom Faucet (drives mirror fog).

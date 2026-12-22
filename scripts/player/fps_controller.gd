@@ -30,15 +30,24 @@ var active_tool: int = TOOL_INSPECT
 var flashlight_on: bool = true
 var uv_mode: bool = false
 var is_crouching: bool = false
+var is_zooming: bool = false
 var ui_locked: bool = false
 var board_or_inspect_open: bool = false
 var current_emf_level: int = 1
 var current_interactable: Interactable = null
+var stamina: float = 100.0
+var base_fov: float = 75.0
+var head_bob_enabled: bool = true
+var invert_y: bool = false
+var toggle_crouch: bool = false
 
 var _yaw: float = 0.0
 var _pitch: float = 0.0
+var _roll_deg: float = 0.0
+var _flashlight_warmup: float = 1.0
 var _sway_offset: Vector2 = Vector2.ZERO
 var _bob_phase: float = 0.0
+var _breath_phase: float = 0.0
 var _footstep_timer: float = 0.0
 var _emf_beep_timer: float = 0.0
 var _camera_cooldown: float = 0.0
@@ -53,12 +62,15 @@ var flashlight_pivot: Node3D = null
 var flashlight: SpotLight3D = null
 var camera_flash_light: OmniLight3D = null
 var interact_ray: RayCast3D = null
+var ceiling_guard_ray: RayCast3D = null
+var floor_surface_ray: RayCast3D = null
 var photo_viewport: SubViewport = null
 var photo_camera: Camera3D = null
 var footstep_player: AudioStreamPlayer3D = null
 
 
 func _ready() -> void:
+	add_to_group("player")
 	collision_layer = 4 # Layer 3 (Player)
 	collision_mask = 1 | 8 # Layer 1 (World) + Layer 4 (ReverbZones)
 	_build_rig()
@@ -88,7 +100,7 @@ func _build_rig() -> void:
 
 	camera = Camera3D.new()
 	camera.name = "MainCamera"
-	camera.fov = 75.0
+	camera.fov = base_fov
 	camera.near = 0.06
 	camera.far = 65.0
 	# Main eye camera sees World (Layer 1) + UVOnly (Layer 3), EXCLUDES PhotoOnly (Layer 2)!
@@ -104,7 +116,8 @@ func _build_rig() -> void:
 
 	flashlight = SpotLight3D.new()
 	flashlight.name = "FlashlightSpot"
-	flashlight.shadow_enabled = true # 4th and final shadow light in budget!
+	flashlight.add_to_group("player_flashlight")
+	flashlight.shadow_enabled = true
 	flashlight.shadow_bias = 0.03
 	flashlight.light_volumetric_fog_energy = 1.4
 	flashlight_pivot.add_child(flashlight)
@@ -128,6 +141,22 @@ func _build_rig() -> void:
 	interact_ray.collide_with_areas = false
 	interact_ray.collide_with_bodies = true
 	camera.add_child(interact_ray)
+
+	# Ceiling guard RayCast so uncrouching under tables/low props never clips or gets stuck.
+	ceiling_guard_ray = RayCast3D.new()
+	ceiling_guard_ray.name = "CeilingGuardRay"
+	ceiling_guard_ray.position = Vector3(0.0, 0.90, 0.0)
+	ceiling_guard_ray.target_position = Vector3(0.0, 0.90, 0.0)
+	ceiling_guard_ray.collision_mask = 1
+	add_child(ceiling_guard_ray)
+
+	# Surface-aware footstep RayCast (reads `surface_type` metadata from floor slabs).
+	floor_surface_ray = RayCast3D.new()
+	floor_surface_ray.name = "FloorSurfaceRay"
+	floor_surface_ray.position = Vector3(0.0, 0.25, 0.0)
+	floor_surface_ray.target_position = Vector3(0.0, -0.55, 0.0)
+	floor_surface_ray.collision_mask = 1
+	add_child(floor_surface_ray)
 
 	# Dedicated SubViewport for SLR Photo Capture (sees Layer 1 + Layer 2 PhotoOnly + Layer 3!).
 	photo_viewport = SubViewport.new()
@@ -163,15 +192,29 @@ func _sync_from_session() -> void:
 
 
 func _on_settings_changed(s: Dictionary) -> void:
-	if camera != null and s.has("fov"):
-		camera.fov = clampf(float(s["fov"]), 60.0, 100.0)
+	if s.has("fov"):
+		base_fov = clampf(float(s["fov"]), 60.0, 100.0)
+		if camera != null and not is_zooming:
+			camera.fov = base_fov
+	head_bob_enabled = bool(s.get("head_bob", true))
+	invert_y = bool(s.get("invert_y", false))
+	toggle_crouch = bool(s.get("toggle_crouch", false))
 
 
 func set_ui_locked(locked: bool, is_board_or_inspect: bool = false) -> void:
 	ui_locked = locked
 	board_or_inspect_open = is_board_or_inspect
+	if locked:
+		is_zooming = false
 	if not DisplayServer.get_name().to_lower().contains("headless"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if locked else Input.MOUSE_MODE_CAPTURED
+
+
+func can_stand_up() -> bool:
+	if ceiling_guard_ray == null:
+		return true
+	ceiling_guard_ray.force_raycast_update()
+	return not ceiling_guard_ray.is_colliding()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -184,8 +227,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		var gs := get_node_or_null("/root/GameSession")
 		if gs != null and gs.settings.has("mouse_sensitivity"):
 			sens = float(gs.settings["mouse_sensitivity"])
+		if is_zooming:
+			sens *= 0.65
+		var y_sign := -1.0 if invert_y else 1.0
 		_yaw -= mm.relative.x * sens
-		_pitch = clampf(_pitch - mm.relative.y * sens, deg_to_rad(-82.0), deg_to_rad(82.0))
+		_pitch = clampf(_pitch - mm.relative.y * sens * y_sign, deg_to_rad(-82.0), deg_to_rad(82.0))
 		rotation.y = _yaw
 		head.rotation.x = _pitch
 		_sway_offset.x = clampf(_sway_offset.x - mm.relative.x * 0.00055, -0.045, 0.045)
@@ -193,7 +239,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.pressed:
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
+			is_zooming = mb.pressed
+		elif mb.pressed:
 			if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
 				select_tool(1 + (active_tool % 3))
 			elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -214,10 +262,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			select_tool(TOOL_EMF)
 		elif event.is_action_pressed("interact"):
 			try_interact()
+		elif toggle_crouch and event.is_action_pressed("crouch"):
+			if is_crouching:
+				if can_stand_up():
+					is_crouching = false
+			else:
+				is_crouching = true
 
 
 func toggle_flashlight() -> void:
 	flashlight_on = not flashlight_on
+	if flashlight_on:
+		_flashlight_warmup = 0.0
 	_apply_flashlight_visuals()
 	flashlight_changed.emit(flashlight_on, uv_mode)
 	if has_node("/root/GameSession"):
@@ -228,6 +284,7 @@ func toggle_uv_mode() -> void:
 	uv_mode = not uv_mode
 	if not flashlight_on:
 		flashlight_on = true
+		_flashlight_warmup = 0.0
 	_apply_flashlight_visuals()
 	flashlight_changed.emit(flashlight_on, uv_mode)
 	if has_node("/root/GameSession"):
@@ -267,6 +324,11 @@ func _physics_process(delta: float) -> void:
 		camera_flash_light.visible = _flash_light_timer > 0.0
 		camera_flash_light.light_energy = (_flash_light_timer / 0.14) * 5.5
 
+	# Smooth focus-zoom FOV transition (RMB 75 -> 48 deg).
+	if camera != null:
+		var target_fov := 48.0 if (is_zooming and not ui_locked) else base_fov
+		camera.fov = lerpf(camera.fov, target_fov, clampf(delta * 11.0, 0.0, 1.0))
+
 	var moving := false
 	if not ui_locked:
 		moving = _process_movement(delta)
@@ -295,11 +357,42 @@ func _process_movement(delta: float) -> bool:
 	if Input.is_action_pressed("move_right"):
 		input_dir.x += 1.0
 
-	is_crouching = Input.is_action_pressed("crouch")
+	# Gamepad left-stick movement support (deadzone 0.18).
+	var joy_x := Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
+	var joy_y := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
+	if absf(joy_x) > 0.18:
+		input_dir.x = clampf(input_dir.x + joy_x, -1.0, 1.0)
+	if absf(joy_y) > 0.18:
+		input_dir.y = clampf(input_dir.y + joy_y, -1.0, 1.0)
+
+	# Gamepad right-stick look support.
+	var r_x := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+	var r_y := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+	if absf(r_x) > 0.16 or absf(r_y) > 0.16:
+		var look_spd := 2.1 * delta
+		var y_sign := -1.0 if invert_y else 1.0
+		_yaw -= r_x * look_spd
+		_pitch = clampf(_pitch - r_y * look_spd * y_sign, deg_to_rad(-82.0), deg_to_rad(82.0))
+		rotation.y = _yaw
+		head.rotation.x = _pitch
+
+	if not toggle_crouch:
+		var want_crouch := Input.is_action_pressed("crouch")
+		if want_crouch:
+			is_crouching = true
+		elif is_crouching and can_stand_up():
+			is_crouching = false
+
 	var target_eye := CROUCH_EYE_H if is_crouching else STAND_EYE_H
 	head.position.y = lerpf(head.position.y, target_eye, clampf(delta * 10.0, 0.0, 1.0))
 
-	var speed := CROUCH_SPEED if is_crouching else (SPRINT_SPEED if Input.is_action_pressed("sprint") else WALK_SPEED)
+	var trying_sprint := Input.is_action_pressed("sprint") and not is_crouching and input_dir.length() > 0.15 and stamina > 8.0
+	if trying_sprint:
+		stamina = maxf(0.0, stamina - delta * 22.0)
+	else:
+		stamina = minf(100.0, stamina + delta * 14.0)
+
+	var speed := CROUCH_SPEED if is_crouching else (SPRINT_SPEED if trying_sprint else WALK_SPEED)
 	var dir := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
 	if dir.length() > 0.05:
@@ -314,11 +407,22 @@ func _process_movement(delta: float) -> bool:
 
 	move_and_slide()
 
+	# Smooth strafe tilt + subtle EMF-5 tremor + breath sway.
+	var target_roll := -input_dir.x * 1.45 if head_bob_enabled else 0.0
+	_roll_deg = lerpf(_roll_deg, target_roll, clampf(delta * 8.0, 0.0, 1.0))
+	var tremor := 0.0
+	if active_tool == TOOL_EMF and current_emf_level >= 5:
+		tremor = sin(Time.get_ticks_msec() * 0.045) * 0.35
+	_breath_phase += delta * (3.6 if stamina < 35.0 else 1.5)
+	if camera != null:
+		camera.rotation_degrees.z = _roll_deg + tremor
+
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()
 	var is_moving := horiz_speed > 0.25
 	if is_moving and is_on_floor():
 		_bob_phase += delta * (10.5 if speed > WALK_SPEED else 7.2)
-		head.position.y += sin(_bob_phase) * 0.006
+		if head_bob_enabled:
+			head.position.y += sin(_bob_phase) * 0.006
 		_footstep_timer -= delta
 		if _footstep_timer <= 0.0:
 			_footstep_timer = 0.36 if speed > WALK_SPEED else 0.52
@@ -326,7 +430,6 @@ func _process_movement(delta: float) -> bool:
 	else:
 		_footstep_timer = 0.12
 
-	# Persist latest player pose cleanly into CaseState (non-spammy).
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null and gs.case_state != null:
 		gs.case_state.player_pos = [global_position.x, global_position.y, global_position.z]
@@ -335,13 +438,40 @@ func _process_movement(delta: float) -> bool:
 	return is_moving
 
 
+func detect_floor_surface() -> String:
+	if floor_surface_ray != null:
+		floor_surface_ray.force_raycast_update()
+		if floor_surface_ray.is_colliding():
+			var col := floor_surface_ray.get_collider()
+			if col != null and col.has_meta("surface_type"):
+				return str(col.get_meta("surface_type"))
+	if absf(global_position.x) < 1.25 and global_position.z > -2.25:
+		return "carpet"
+	if global_position.x < -1.25:
+		return "tile"
+	return "wood"
+
+
 func _play_footstep() -> void:
 	if footstep_player == null or not has_node("/root/GameSession"):
 		return
 	var gs := get_node("/root/GameSession")
-	var in_hall := absf(global_position.x) < 1.25 and global_position.z > -2.25
-	var aid := "sfx_footstep_carpet_1" if in_hall else ("sfx_footstep_wood_1" if randf() < 0.5 else "sfx_footstep_wood_2")
+	var surf := detect_floor_surface()
+	var aid := "sfx_footstep_wood_1"
+	match surf:
+		"carpet":
+			aid = "sfx_footstep_carpet_1"
+		"tile":
+			aid = "sfx_footstep_tile_1"
+		"concrete":
+			aid = "sfx_footstep_concrete_1"
+		"metal":
+			aid = "sfx_footstep_metal_1"
+		_:
+			aid = "sfx_footstep_wood_1" if randf() < 0.5 else "sfx_footstep_wood_2"
 	var stream: AudioStream = gs.load_audio_stream_safe(aid)
+	if stream == null:
+		stream = gs.load_audio_stream_safe("sfx_footstep_wood_1")
 	if stream != null:
 		footstep_player.stream = stream
 		footstep_player.pitch_scale = randf_range(0.92, 1.08)
@@ -352,20 +482,25 @@ func _update_flashlight_sway_and_surge(delta: float, moving: bool) -> void:
 	if flashlight_pivot == null or flashlight == null:
 		return
 	_sway_offset = _sway_offset.lerp(Vector2.ZERO, clampf(delta * 6.0, 0.0, 1.0))
-	var bob_x := cos(_bob_phase * 0.5) * 0.012 if moving else 0.0
-	var bob_y := sin(_bob_phase) * 0.010 if moving else 0.0
-	flashlight_pivot.position = Vector3(-0.18 + _sway_offset.x + bob_x, -0.14 + _sway_offset.y + bob_y, -0.12)
+	var bob_x := cos(_bob_phase * 0.5) * 0.012 if (moving and head_bob_enabled) else 0.0
+	var bob_y := sin(_bob_phase) * 0.010 if (moving and head_bob_enabled) else 0.0
+	var breath_y := sin(_breath_phase) * (0.008 if stamina < 35.0 else 0.0025)
+	flashlight_pivot.position = Vector3(-0.18 + _sway_offset.x + bob_x, -0.14 + _sway_offset.y + bob_y + breath_y, -0.12)
 	flashlight_pivot.rotation = Vector3(_sway_offset.y * 1.4, -_sway_offset.x * 1.4, 0.0)
 
-	# Violent 6s flashlight flicker during active Surge.
+	# 0.06s incandescent filament warmup when switched ON.
+	if flashlight_on and _flashlight_warmup < 1.0:
+		_flashlight_warmup = minf(1.0, _flashlight_warmup + delta / 0.06)
+
+	var base_e := (2.3 if uv_mode else 2.85) * _flashlight_warmup
 	var gs := get_node_or_null("/root/GameSession")
 	var in_surge: bool = gs != null and gs.case_state != null and bool(gs.case_state.surge_active)
 	if flashlight_on and in_surge:
 		flashlight.visible = randf() > 0.32
-		flashlight.light_energy = (2.3 if uv_mode else 2.85) * randf_range(0.15, 1.25)
+		flashlight.light_energy = base_e * randf_range(0.15, 1.25)
 	else:
 		flashlight.visible = flashlight_on
-		flashlight.light_energy = 2.3 if uv_mode else 2.85
+		flashlight.light_energy = base_e
 
 
 func _update_uv_surfaces(delta: float) -> void:
@@ -410,18 +545,23 @@ func _update_interaction_hover() -> void:
 			hover_prompt_changed.emit("", false)
 
 
-func try_interact() -> Dictionary:
+func try_interact(force_peek: bool = false) -> Dictionary:
 	if current_interactable == null:
 		return {"ok": false}
+	var peek := force_peek or Input.is_action_pressed("sprint")
 	var res := current_interactable.interact({
 		"uv_active": flashlight_on and uv_mode,
 		"emf_active": active_tool == TOOL_EMF,
+		"peek_mode": peek,
 	})
+	if bool(res.get("loud", false)) and has_node("/root/GameSession"):
+		var gs := get_node("/root/GameSession")
+		if gs.case_state != null:
+			gs.case_state.tension = minf(100.0, gs.case_state.tension + 2.5)
 	if bool(res.get("play_radio", false)):
 		radio_transcript_requested.emit()
 	if bool(res.get("open_inspect_3d", false)):
 		inspect_3d_requested.emit(str(res.get("clue_id", "")))
-	# Refresh prompt (e.g. door open -> close, breaker off -> on).
 	if current_interactable != null:
 		hover_prompt_changed.emit(current_interactable.get_prompt_text(), true)
 	return res

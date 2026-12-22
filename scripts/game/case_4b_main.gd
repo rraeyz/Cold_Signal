@@ -69,6 +69,12 @@ func _ready() -> void:
 			apartment.call("play_radio_tape_audio")
 	)
 
+	var briefing := CaseBriefingOverlay.new()
+	briefing.name = "CaseBriefingOverlay"
+	_ui_layer.add_child(briefing)
+	briefing.briefing_finished.connect(func(_leads: Array) -> void: _sync_input_lock())
+	set_meta("briefing_overlay", briefing)
+
 	_mount_optional_ui_screens()
 
 	# Wire player events -> FX, HUD, Inspect, Analog Radio Tuner.

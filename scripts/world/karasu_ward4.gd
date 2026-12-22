@@ -50,6 +50,16 @@ func _ready() -> void:
 	_build_hydro_reverb_and_audio()
 	WorldOptHelper.ensure_shadow_manager(_world_root, 4)
 
+	var atmo := AtmosphereFX.new()
+	atmo.cold_spot_pos = Vector3(-3.35, 0.65, -0.65)
+	atmo.center_pos = Vector3(1.0, 1.5, -1.8)
+	_world_root.add_child(atmo)
+	AtmosphereFX.add_uv_footprint_trail(_world_root, [
+		Vector3(0.0, 0.015, 0.75),
+		Vector3(-0.95, 0.015, 0.15),
+		Vector3(-2.15, 0.015, -0.40),
+	], "clue_k2_scorch_alcove")
+
 	if has_node("/root/GameSession"):
 		var gs := get_node("/root/GameSession")
 		gs.ensure_active_case()
