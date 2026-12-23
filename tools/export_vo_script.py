@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Exports all Cold Signal voiceover / radio transcript / suspect / briefing cues
-into `docs/VO_SCRIPT_TR_EN.md` and `docs/vo_script_tr_en.csv` for recording
+into `.qa/VO_SCRIPT_TR_EN.md` and `docs/vo_script_tr_en.csv` for recording
 optional TR & EN voice packs (`assets/audio/vo/{en,tr}/<cue_id>.ogg`).
 """
 import csv
@@ -115,7 +115,8 @@ def main() -> int:
             f"{r['en_text'].replace('|', '/')} | {r['tr_text'].replace('|', '/')} |"
         )
 
-    md_path = docs / "VO_SCRIPT_TR_EN.md"
+    md_path = ROOT / ".qa" / "VO_SCRIPT_TR_EN.md"
+    md_path.parent.mkdir(exist_ok=True)
     md_path.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
     print(f"Exported {len(rows)} bilingual VO cues -> {md_path.relative_to(ROOT)} & {csv_path.relative_to(ROOT)}")
     return 0

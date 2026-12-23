@@ -49,4 +49,4 @@ godot --headless --path . --script res://tests/run_tests.gd
 
 ## 5. Adding Optional Voiceover Packs
 
-Run `python3 tools/export_vo_script.py` to generate `docs/VO_SCRIPT_TR_EN.md` and `docs/vo_script_tr_en.csv`. Place matching `.ogg` recordings into `assets/audio/vo/en/` or `assets/audio/vo/tr/`.
+Run `python3 tools/export_vo_script.py` to generate `.qa/VO_SCRIPT_TR_EN.md` and `docs/vo_script_tr_en.csv`. Place matching `.ogg` recordings into `assets/audio/vo/en/` or `assets/audio/vo/tr/`.

@@ -76,10 +76,10 @@ func _run() -> void:
 		root.remove_child(inst)
 		inst.free()
 
-	var global_docs := ProjectSettings.globalize_path("res://docs")
+	var global_docs := ProjectSettings.globalize_path("res://.qa")
 	DirAccess.make_dir_recursive_absolute(global_docs)
 
-	var jf := FileAccess.open("res://docs/BENCHMARK_REPORT.json", FileAccess.WRITE)
+	var jf := FileAccess.open("res://.qa/BENCHMARK_REPORT.json", FileAccess.WRITE)
 	if jf != null:
 		jf.store_string(JSON.stringify({"all_pass": all_pass, "maps": results}, "  ") + "\n")
 		jf.close()
@@ -97,12 +97,12 @@ func _run() -> void:
 			r["case_id"], r["load_ms"], r["phys_step_ms"], r["nodes"], r["active_shadows"],
 			r["occluders"], r["asset_slots"], r["probes"], r["decals"], "PASS" if bool(r["shadow_budget_ok"]) else "FAIL"
 		])
-	var mf := FileAccess.open("res://docs/BENCHMARK_REPORT.md", FileAccess.WRITE)
+	var mf := FileAccess.open("res://.qa/BENCHMARK_REPORT.md", FileAccess.WRITE)
 	if mf != null:
 		mf.store_string("\n".join(md) + "\n")
 		mf.close()
 
-	print("=== Saved docs/BENCHMARK_REPORT.{json,md} ===")
+	print("=== Saved .qa/BENCHMARK_REPORT.{json,md} ===")
 	quit(0 if all_pass else 1)
 
 

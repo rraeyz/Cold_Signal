@@ -4,7 +4,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tools/prepare_bake_scenes.gd
 ## Audits all 5 3D world scenes, applies GI_MODE_STATIC to static architectural meshes and
 ## GI_MODE_DYNAMIC to AssetSlot props, validates LightmapGI/VoxelGI skeletons, and emits
-## `docs/RTX_BAKE_CHECKLIST.json` for instant local RTX 4050 LightmapGI + VoxelGI baking.
+## `.qa/RTX_BAKE_CHECKLIST.json` for instant local RTX 4050 LightmapGI + VoxelGI baking.
 
 const WORLD_SCENES: Array[String] = [
 	"res://scenes/world/bureau_training.tscn",
@@ -48,13 +48,13 @@ func _run() -> void:
 		"godot_version": Engine.get_version_info().get("string", "4.6.2"),
 		"scenes": report,
 	}
-	var global_docs := ProjectSettings.globalize_path("res://docs")
+	var global_docs := ProjectSettings.globalize_path("res://.qa")
 	DirAccess.make_dir_recursive_absolute(global_docs)
-	var f := FileAccess.open("res://docs/RTX_BAKE_CHECKLIST.json", FileAccess.WRITE)
+	var f := FileAccess.open("res://.qa/RTX_BAKE_CHECKLIST.json", FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(out, "  ") + "\n")
 		f.close()
-	print("=== Saved docs/RTX_BAKE_CHECKLIST.json (%d scenes verified) ===" % report.size())
+	print("=== Saved .qa/RTX_BAKE_CHECKLIST.json (%d scenes verified) ===" % report.size())
 	quit(0)
 
 

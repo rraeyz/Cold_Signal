@@ -4,7 +4,7 @@
 
 > Oyuncu kendi yaptığı bir deneyi hatırlasın. “Şalteri ben indirdim. Radyonun fişini de çıkardım. O hâlde az önce kaydettiğim dokuz saniye nereden geldi?”
 
-Bu dosya geliştirme sırasını belirler. Eski PLAN arşivde, YAPILACAKLAR.md görsel hata geçmişi, MASTER_PLAN_M12_M25.md uzun vadeli fikir havuzudur. Çelişki varsa bu planı izle. Buradaki kutular yapılacak işlerdir. Başlangıç ölçümleri düzeltilmiş sonuç sayılmaz. Süreler ve görsel eşikler ilk deneme değerleridir. Gerçek ölçüme göre değiştirirsen nedenini kaydet.
+Bu dosya geliştirme sırasını belirler. Önceki yol haritalarına gerekirse Git geçmişinden ulaşılabilir. Buradaki kutular yapılacak işlerdir. Başlangıç ölçümleri düzeltilmiş sonuç sayılmaz. Süreler ve görsel eşikler ilk deneme değerleridir. Gerçek ölçüme göre değiştirirsen nedenini kaydet.
 
 ## 1. Ürün kararı ve çalışma biçimi
 
@@ -537,7 +537,7 @@ Kalite ayarı zorunlu delil, kapı fizik şekli, saat kadranı, UV metni, etkile
 2. Lisansları doğrulanmış dağıtılabilir dosyaları sürümlü arşivle, veri manifest'inde dosya yolu, boyut, sürüm ve hash tut. Tekrarlanabilir kaynak indirme veya özel CI artifact kullan. Güvenli saklanan erişim bilgilerini loga yazma. İndirilemeyen, bozuk veya eksik zorunlu kaynakta yayın dursun. Önbellek anahtarını manifest içeriğinden türet. Büyük ikili dosyaları doğrudan normal Git geçmişine koyma.
 3. Kaynak makinede python3 tools/fetch_assets.py --all ve python3 tools/fetch_audio.py --audit-only sonuçlarını denetle. Sadece var mı kontrolü yeterli değil. Model doğru mesh mi, ses gerçekten duyuluyor mu, zorunlu metin var mı, kalibrasyon güncel mi. Yeni hazırlık adımı bitince Godot import çalıştır. Yerel import çıktısını başka işletim sistemine kopyalama.
 4. AssetSlot._try_load_model_node res:// yolunu globalize edip fiziksel klasör tarıyor. Paket içindeki içe aktarılmış kaynaklarda bu varsayıma dayanma. Hazırlık aşamasında asset_id → doğrudan res://...gltf veya .tscn içeren indeks üret. ResourceLoader.exists/load kullan. GLTFDocument ham dosya yolu yalnız editör geliştirme geri dönüşü. Decal, ses, HDRI ve tüm JSON yollarını da gerçek PCK içinde test et.
-5. export_presets.cfg içindeki data/* ve docs/*.md filtrelerini kontrol et. data/cases, data/i18n, sorgu, manifest ve kalibrasyon dosyalarının her birini paket içinden aç. Gereksiz tasarım belgelerini, çözüm içeren metinleri ve geliştirici araçlarını dağıtma. Yeni docs/archive yolunu da hariç tut. Dosya isimlerinde Linux büyük/küçük harf duyarlılığına göre kontrol et.
+5. export_presets.cfg içindeki data/* ve docs/*.md filtrelerini kontrol et. data/cases, data/i18n, sorgu, manifest ve kalibrasyon dosyalarının her birini paket içinden aç. Gereksiz tasarım belgelerini, çözüm içeren metinleri ve geliştirici araçlarını dağıtma. Dosya isimlerinde Linux büyük/küçük harf duyarlılığına göre kontrol et.
 6. .github/workflows/ci.yml import adımındaki || true ile hata gizlemeyi bırak. Testleri hızlı veri, gerçek sahne, GPU, ağ ve export olarak ayır. Hızlı CI eksik büyük varlıklarla çalışabiliyorsa raporun adı açıkça “yapısal”. Release aşamasında CIGuidePlaceholder, boş ses ve sentetik fotoğraf yasak. İki platformu ayrı temiz dizinlerde oyun kaynak ağacı olmadan başlat.
 7. **Kabul** paket menü → 4B → çekmece → ilk kanıt → fotoğraf → kaydet → masaüstüne çık → devam → rapor. İnternet kapalı tekrar yap. Ses, şamdan, fener, Türkçe karakterler ve kaydedilmiş görsel gerçekten var. Yayın provası test arşiviyle yapılır. Etiket basma ve mağazaya yükleme ayrı karar.
 

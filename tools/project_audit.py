@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Full Project Audit & Metrics Reporter -> generates `docs/AUDIT_REPORT.md`.
+Full Project Audit & Metrics Reporter -> generates `.qa/AUDIT_REPORT.md`.
 """
 import json
 import subprocess
@@ -55,7 +55,7 @@ def main() -> int:
     for c in cases:
         lines.append(f"- `{c['id']}` → `{c['world_scene']}` (`{c['data_path']}`)")
 
-    docs = ROOT / "docs"
+    docs = ROOT / ".qa"
     docs.mkdir(exist_ok=True)
     out = docs / "AUDIT_REPORT.md"
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")

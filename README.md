@@ -14,12 +14,12 @@
 - **High-FPS Optimization:** `BoxOccluder3D` wall culling across all rooms (41 occluders in 16-room Complex), `DynamicShadowManager` capping active world shadows `<= 4`, 4 Graphics Quality Presets (`Low`/`Medium`/`High`/`Ultra`), async threaded `LoadingScreen`.
 - **Zero-Cost 1–4 Player Co-op:** `ENetMultiplayerPeer` Host = Server, UDP LAN/Virtual-LAN auto-discovery, 4 Specialist Roles (*Bureau Lead*, *Signal Analyst*, *Forensic Photographer*, *Field Technician*), non-human 4-color remote avatars, `Q` / `F1–F4` 3D pings.
 - **Tactile Forensic Toolkit:** Normal/UV Flashlight, SLR Camera (captures Layer 2 `PhotoOnly` silhouettes + Polaroid Reveal + Darkroom Gallery), 5-LED EMF Meter, Point IR Thermometer (`V`), Crime Markers (`G`), 4s EVP Recorder (`R`), Analog Radio Decryptor, 4-Circuit Breaker Panel, Seeded Safe Keypad, `Tab` Evidence Board (zoom, 3-color strings, suspect profiling, timeline, Obra Dinn partial lock-in), `M` Blueprint Map, `J` Field Notebook, HTML/MD Dossier Exporter.
-- **Full Settings, Accessibility & QA:** First-Run Gamma Wizard, 4-Tab Settings (Live Gamma, 5 Audio Buses, Keybind Remapping, Gamepad, Closed Captions, Colorblind EMF, 3 Difficulties, 5 Mutators), Atomic `.tmp`/`.bak` SaveManager + 3 Manual Slots, 12 Achievements, Speedrun Timer, `F9` Dev Console, and **367 headless automated assertions (0 FAIL, 0 `SCRIPT ERROR`)**.
+- **Full Settings, Accessibility & QA:** First-Run Gamma Wizard, 4-Tab Settings (Live Gamma, 5 Audio Buses, Keybind Remapping, Gamepad, Closed Captions, Colorblind EMF, 3 Difficulties, 5 Mutators), Atomic `.tmp`/`.bak` SaveManager + 3 Manual Slots, 12 Achievements, Speedrun Timer, `F9` Dev Console, and a headless regression suite.
 
 ## Quick Start
 ```bash
-python3 tools/fetch_assets.py        # Fetch 90 verified CC0 visual assets (gitignored)
-python3 tools/fetch_audio.py         # Fetch CC0 audio packs (gitignored)
+python3 tools/fetch_assets.py        # Fetch visual assets (gitignored)
+python3 tools/fetch_audio.py         # Import local CC0 audio packs (gitignored)
 python3 tools/verify_project.py      # Verify manifests, 554/554 EN/TR parity & red lines
 python3 tools/lint_gdscript.py       # Static GDScript quality & red-line linter
 python3 tools/analyze_cases.py       # Graph-theory zero-soft-lock verification across all 5 cases
@@ -27,4 +27,6 @@ godot --headless --path . --script res://tools/benchmark_scenes.gd
 godot --headless --path . --script res://tests/run_tests.gd
 ```
 
-See [LOCAL_HANDOFF.md](LOCAL_HANDOFF.md) for RTX 4050 `LightmapGI` + `VoxelGI` baking and local release packaging, and [MODDING_AND_CASES.md](MODDING_AND_CASES.md) for custom case authoring.
+See [plan.md](plan.md) for the current 4B development plan, lighting and release checks. See [MODDING_AND_CASES.md](MODDING_AND_CASES.md) for custom case authoring.
+
+The benchmark, `python3 tools/project_audit.py` and `godot --headless --path . --script res://tools/prepare_bake_scenes.gd` write local reports to `.qa/`. Run `python3 tools/export_vo_script.py` to regenerate the recording sheet from the bilingual content.
