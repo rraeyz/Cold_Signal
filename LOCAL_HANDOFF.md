@@ -80,5 +80,17 @@ Open the project in the Godot 4.6.2 Editor (`Forward+`):
 ## Step 5 — Final Export (Windows & Linux)
 
 1. Install **Godot 4.6.2 Export Templates** in Editor -> `Manage Export Templates`.
-2. Export `Windows Desktop (x86_64)` and `Linux (x86_64)` builds (or tag `git tag v1.0.0 && git push --tags` to trigger `.github/workflows/release.yml`).
+2. Export `Windows Desktop (x86_64)` and `Linux (x86_64)` builds directly via `export_presets.cfg`, or push a release tag (`git tag v1.0.0 && git push --tags`) to trigger `.github/workflows/release.yml` which builds & publishes both `.zip` releases automatically!
 3. Use `docs/STORE_PAGE_TR_EN.md` for Steam / itch.io bilingual store copy and `docs/AUDIT_REPORT.md` / `docs/BENCHMARK_REPORT.md` as release QA evidence.
+
+---
+
+## Step 6 — Optional 1-Click Google Colab GPU Render (`tools/Cold_Signal_Colab_GPU.ipynb`) & M23–M25 Checklist
+
+- Open `tools/Cold_Signal_Colab_GPU.ipynb` in Google Colab (`T4 / L4 GPU` runtime) and click **Run All** to fetch all 89 CC0 models, run all 389 automated tests, and render 1080p **Forward+ (Volumetric Fog + SSIL + SSR + LiveMirror)** Steam store screenshots directly to your Google Drive.
+- New M23–M25 live playtest checkpoints:
+  - **Main Menu:** Live 3D rainy-window desk diorama (`MenuDiorama`) + left-rail AAA layout.
+  - **4th-Floor Entry Landing:** Start outside Apartment 4B, cross yellow police tape, open brass-plaqued Door `4B` (`[E]`).
+  - **Live Planar Mirror (`LiveMirror`):** Inspect Bathroom mirror for live room reflection + tension-driven paranormal distortion.
+  - **Detective Signature:** Press **`[I]`** to interrogate suspects & expose lies with evidence, inspect clickable paper document hotspots from the Evidence Board (`Tab`), reconstruct chronology in the **Timeline** tab, cycle 4 **Darkroom Photo Filters**, and press **`[H]`** anytime for non-spoiler Bureau Dispatch hints.
+
