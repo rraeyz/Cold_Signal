@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "cases": {
+    "case_01_4b": {
+      "suspects": [
+        {
+          "id": "kemal_demir",
+          "name": "Kemal Demir",
+          "role_key": "suspect.kemal.role",
+          "statements": [
+            {
+              "id": "k_s1",
+              "text_key": "interrog.kemal.s1",
+              "contradiction_clues": []
+            },
+            {
+              "id": "k_s2",
+              "text_key": "interrog.kemal.s2",
+              "contradiction_clues": ["clue_receipt", "clue_notebook", "clue_cursed_candle"],
+              "confession_key": "interrog.kemal.confession"
+            },
+            {
+              "id": "k_s3",
+              "text_key": "interrog.kemal.s3",
+              "contradiction_clues": ["clue_burnt_clipping", "clue_cursed_candle"],
+              "confession_key": "interrog.kemal.confession"
+            }
+          ]
+        },
+        {
+          "id": "selin_aksoy",
+          "name": "Selin Aksoy",
+          "role_key": "suspect.selin.role",
+          "statements": [
+            {
+              "id": "s_s1",
+              "text_key": "interrog.selin.s1",
+              "contradiction_clues": []
+            },
+            {
+              "id": "s_s2",
+              "text_key": "interrog.selin.s2",
+              "contradiction_clues": ["clue_eviction_note", "clue_police_file"],
+              "confession_key": "interrog.selin.confession"
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {"id": "tl_1978", "order": 1, "date_key": "timeline.4b.d1", "label_key": "timeline.4b.e1", "clue_id": "clue_burnt_clipping"},
+        {"id": "tl_nov09", "order": 2, "date_key": "timeline.4b.d2", "label_key": "timeline.4b.e2", "clue_id": "clue_receipt"},
+        {"id": "tl_nov12", "order": 3, "date_key": "timeline.4b.d3", "label_key": "timeline.4b.e3", "clue_id": "clue_eviction_note"},
+        {"id": "tl_nov14", "order": 4, "date_key": "timeline.4b.d4", "label_key": "timeline.4b.e4", "clue_id": "clue_radio_tape"}
+      ]
+    }
+  },
+  "documents": {
+    "clue_police_file": {
+      "header_key": "doc.police.header",
+      "body_key": "doc.police.body",
+      "hotspots": [
+        {"id": "hs_0314", "label_key": "doc.hs.0314", "note_key": "doc.hs.0314.note"},
+        {"id": "hs_kemal", "label_key": "doc.hs.kemal", "note_key": "doc.hs.kemal.note"}
+      ]
+    },
+    "clue_receipt": {
+      "header_key": "doc.receipt.header",
+      "body_key": "doc.receipt.body",
+      "hotspots": [
+        {"id": "hs_ks78", "label_key": "doc.hs.ks78", "note_key": "doc.hs.ks78.note"},
+        {"id": "hs_nov09", "label_key": "doc.hs.nov09", "note_key": "doc.hs.nov09.note"}
+      ]
+    },
+    "clue_eviction_note": {
+      "header_key": "doc.eviction.header",
+      "body_key": "doc.eviction.body",
+      "hotspots": [
+        {"id": "hs_nov12", "label_key": "doc.hs.nov12", "note_key": "doc.hs.nov12.note"}
+      ]
+    },
+    "clue_burnt_clipping": {
+      "header_key": "doc.clipping.header",
+      "body_key": "doc.clipping.body",
+      "hotspots": [
+        {"id": "hs_1978", "label_key": "doc.hs.1978", "note_key": "doc.hs.1978.note"},
+        {"id": "hs_sanatorium", "label_key": "doc.hs.sanatorium", "note_key": "doc.hs.sanatorium.note"}
+      ]
+    },
+    "clue_notebook": {
+      "header_key": "doc.notebook.header",
+      "body_key": "doc.notebook.body",
+      "hotspots": [
+        {"id": "hs_1047", "label_key": "doc.hs.1047", "note_key": "doc.hs.1047.note"},
+        {"id": "hs_stamp", "label_key": "doc.hs.stamp", "note_key": "doc.hs.stamp.note"}
+      ]
+    }
+  }
+}

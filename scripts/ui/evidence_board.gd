@@ -7,9 +7,12 @@ extends Control
 ## progressive verification badges (UV/EMF/PHOTO), Bureau Field Tips, and live EN/TR i18n.
 
 signal closed()
+signal interrogation_requested()
+signal document_requested(clue_id: String)
 
 var _title_lbl: Label = null
 var _tab_container: TabContainer = null
+var _interrog_btn: Button = null
 var _close_btn: Button = null
 
 # Corkboard tab widgets
@@ -22,6 +25,8 @@ var _add_note_btn: Button = null
 var _empty_lbl: Label = null
 var _detail_title: Label = null
 var _detail_body: RichTextLabel = null
+var _open_doc_btn: Button = null
+var _selected_detail_clue: String = ""
 var _card_nodes: Dictionary = {} # card_id -> Control
 var _link_mode: bool = false
 var _link_first_card: String = ""
@@ -36,6 +41,7 @@ var _lightbox_meta_lbl: Label = null
 var _lightbox_enhance_btn: Button = null
 var _lightbox_close_btn: Button = null
 var _lightbox_enhanced: bool = false
+var _lightbox_filter_mode: int = 0 # 0=Normal, 1=HighContrast, 2=Negative, 3=UVBoost
 
 # Suspects tab widgets
 var _suspects_box: VBoxContainer = null
@@ -53,6 +59,13 @@ var _tip_btn: Button = null
 var _tip_lbl: Label = null
 var _replay_btn: Button = null
 var _radio_log_lbl: RichTextLabel = null
+
+# Timeline Reconstruction tab widgets
+var _timeline_box: VBoxContainer = null
+var _timeline_status_lbl: Label = null
+var _timeline_verify_btn: Button = null
+var _timeline_order: Array[Dictionary] = []
+var timeline_verified: bool = false
 
 
 func _ready() -> void:
@@ -133,12 +146,21 @@ func _build_ui() -> void:
 	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title_lbl)
 
+	_interrog_btn = Button.new()
+	_interrog_btn.custom_minimum_size = Vector2(210, 36)
+	_interrog_btn.modulate = Color(1.0, 0.88, 0.56)
+	_interrog_btn.pressed.connect(func() -> void:
+		close_board()
+		interrogation_requested.emit()
+	)
+	header.add_child(_interrog_btn)
+
 	_close_btn = Button.new()
 	_close_btn.custom_minimum_size = Vector2(130, 36)
 	_close_btn.pressed.connect(close_board)
 	header.add_child(_close_btn)
 
-	# 4-Tab workspace: Corkboard | Police Dossiers | Final Report | Field Log.
+	# 5-Tab workspace: Corkboard | Police Dossiers | Final Report | Field Log | Timeline.
 	_tab_container = TabContainer.new()
 	_tab_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root_vbox.add_child(_tab_container)
@@ -147,6 +169,7 @@ func _build_ui() -> void:
 	_build_suspects_tab()
 	_build_report_tab()
 	_build_field_log_tab()
+	_build_timeline_tab()
 	_build_photo_lightbox()
 	_refresh_static_labels()
 
@@ -257,6 +280,17 @@ func _build_corkboard_tab() -> void:
 	_detail_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail_body.add_theme_font_size_override("normal_font_size", 15)
 	rv.add_child(_detail_body)
+
+	_open_doc_btn = Button.new()
+	_open_doc_btn.custom_minimum_size = Vector2(0, 36)
+	_open_doc_btn.visible = false
+	_open_doc_btn.modulate = Color(0.96, 0.84, 0.56)
+	_open_doc_btn.pressed.connect(func() -> void:
+		if not _selected_detail_clue.is_empty():
+			close_board()
+			document_requested.emit(_selected_detail_clue)
+	)
+	rv.add_child(_open_doc_btn)
 
 
 func _build_suspects_tab() -> void:
@@ -429,10 +463,11 @@ func _build_photo_lightbox() -> void:
 	v.add_child(row)
 
 	_lightbox_enhance_btn = Button.new()
-	_lightbox_enhance_btn.custom_minimum_size = Vector2(260, 38)
+	_lightbox_enhance_btn.custom_minimum_size = Vector2(280, 38)
 	_lightbox_enhance_btn.pressed.connect(func() -> void:
-		_lightbox_enhanced = not _lightbox_enhanced
-		_lightbox_shader.set_shader_parameter("enhance_strength", 1.0 if _lightbox_enhanced else 0.0)
+		_lightbox_filter_mode = (_lightbox_filter_mode + 1) % 4
+		_lightbox_enhanced = _lightbox_filter_mode > 0
+		_apply_lightbox_filter()
 		_refresh_static_labels()
 	)
 	row.add_child(_lightbox_enhance_btn)
@@ -443,6 +478,160 @@ func _build_photo_lightbox() -> void:
 	row.add_child(_lightbox_close_btn)
 
 
+func _apply_lightbox_filter() -> void:
+	if _lightbox_shader != null:
+		_lightbox_shader.set_shader_parameter("enhance_strength", 1.0 if _lightbox_filter_mode >= 1 else 0.0)
+	if _lightbox_tex != null:
+		match _lightbox_filter_mode:
+			0:
+				_lightbox_tex.modulate = Color(1.0, 1.0, 1.0, 1.0)
+			1:
+				_lightbox_tex.modulate = Color(1.25, 1.25, 1.25, 1.0)
+			2:
+				_lightbox_tex.modulate = Color(0.75, 0.92, 1.18, 1.0)
+			3:
+				_lightbox_tex.modulate = Color(0.82, 0.56, 1.35, 1.0)
+
+
+func _build_timeline_tab() -> void:
+	var tab := MarginContainer.new()
+	tab.name = "TimelineTab"
+	tab.add_theme_constant_override("margin_left", 24)
+	tab.add_theme_constant_override("margin_right", 24)
+	tab.add_theme_constant_override("margin_top", 18)
+	tab.add_theme_constant_override("margin_bottom", 18)
+	_tab_container.add_child(tab)
+
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	tab.add_child(v)
+
+	var intro := Label.new()
+	intro.name = "TimelineIntro"
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.add_theme_font_size_override("font_size", 15)
+	intro.modulate = Color(0.84, 0.89, 0.96)
+	v.add_child(intro)
+
+	_timeline_box = VBoxContainer.new()
+	_timeline_box.add_theme_constant_override("separation", 8)
+	v.add_child(_timeline_box)
+
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 14)
+	v.add_child(footer)
+
+	_timeline_verify_btn = Button.new()
+	_timeline_verify_btn.custom_minimum_size = Vector2(240, 40)
+	_timeline_verify_btn.pressed.connect(validate_timeline)
+	footer.add_child(_timeline_verify_btn)
+
+	_timeline_status_lbl = Label.new()
+	_timeline_status_lbl.add_theme_font_size_override("font_size", 15)
+	footer.add_child(_timeline_status_lbl)
+
+	_init_timeline_data()
+
+
+func _init_timeline_data() -> void:
+	_timeline_order.clear()
+	var path := "res://data/interrogations.json"
+	if FileAccess.file_exists(path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if typeof(parsed) == TYPE_DICTIONARY:
+			var cases_map: Dictionary = (parsed as Dictionary).get("cases", {}) as Dictionary
+			var cblock: Dictionary = cases_map.get("case_01_4b", {}) as Dictionary
+			var raw: Array = cblock.get("timeline", []) as Array
+			# Start intentionally scrambled so the detective actively reconstructs chronology!
+			var idx_order := [2, 0, 3, 1]
+			for idx in idx_order:
+				if idx < raw.size():
+					_timeline_order.append(raw[idx] as Dictionary)
+
+
+func move_timeline_item(index: int, delta_i: int) -> void:
+	var nxt := index + delta_i
+	if index < 0 or index >= _timeline_order.size() or nxt < 0 or nxt >= _timeline_order.size():
+		return
+	var tmp: Dictionary = _timeline_order[index]
+	_timeline_order[index] = _timeline_order[nxt]
+	_timeline_order[nxt] = tmp
+	timeline_verified = false
+	_rebuild_timeline()
+
+
+func validate_timeline() -> bool:
+	var i18n := get_node_or_null("/root/I18n")
+	var ok := true
+	for i in range(_timeline_order.size()):
+		if int(_timeline_order[i].get("order", i + 1)) != i + 1:
+			ok = false
+			break
+	timeline_verified = ok
+	if _timeline_status_lbl != null:
+		if ok:
+			_timeline_status_lbl.modulate = Color(0.42, 0.94, 0.56)
+			_timeline_status_lbl.text = str(i18n.t("timeline.verified")) if i18n != null else "Timeline verified!"
+		else:
+			_timeline_status_lbl.modulate = Color(0.96, 0.45, 0.42)
+			_timeline_status_lbl.text = str(i18n.t("timeline.wrong")) if i18n != null else "Chronological mismatch — re-check dates."
+	return ok
+
+
+func _rebuild_timeline() -> void:
+	if _timeline_box == null:
+		return
+	for ch in _timeline_box.get_children():
+		ch.queue_free()
+	var i18n := get_node_or_null("/root/I18n")
+	if _timeline_order.is_empty():
+		_init_timeline_data()
+	for i in range(_timeline_order.size()):
+		var ev: Dictionary = _timeline_order[i]
+		var card := PanelContainer.new()
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(0.10, 0.14, 0.12, 0.95) if timeline_verified else Color(0.10, 0.12, 0.16, 0.95)
+		st.border_color = Color(0.38, 0.85, 0.50, 0.9) if timeline_verified else Color(0.45, 0.36, 0.24, 0.8)
+		st.set_border_width_all(2)
+		st.set_corner_radius_all(4)
+		st.set_content_margin_all(10)
+		card.add_theme_stylebox_override("panel", st)
+
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 12)
+		card.add_child(h)
+
+		var num := Label.new()
+		num.text = "#%d" % (i + 1)
+		num.add_theme_font_size_override("font_size", 18)
+		num.modulate = Color(0.96, 0.78, 0.36)
+		h.add_child(num)
+
+		var txt := Label.new()
+		var dstr := str(i18n.t(str(ev.get("date_key", "")))) if i18n != null else ""
+		var lstr := str(i18n.t(str(ev.get("label_key", "")))) if i18n != null else ""
+		txt.text = "%s  —  %s" % [dstr, lstr]
+		txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		txt.add_theme_font_size_override("font_size", 15)
+		h.add_child(txt)
+
+		var up := Button.new()
+		up.text = "▲"
+		up.disabled = i == 0
+		var idx_u := i
+		up.pressed.connect(func() -> void: move_timeline_item(idx_u, -1))
+		h.add_child(up)
+
+		var dn := Button.new()
+		dn.text = "▼"
+		dn.disabled = i == _timeline_order.size() - 1
+		var idx_d := i
+		dn.pressed.connect(func() -> void: move_timeline_item(idx_d, 1))
+		h.add_child(dn)
+
+		_timeline_box.add_child(card)
+
+
 func _refresh_static_labels() -> void:
 	var i18n := get_node_or_null("/root/I18n")
 	var gs := get_node_or_null("/root/GameSession")
@@ -450,11 +639,17 @@ func _refresh_static_labels() -> void:
 		return
 	var case_title: String = str(i18n.t(gs.case_data.title_key)) if (gs != null and gs.case_data != null and not gs.case_data.title_key.is_empty()) else str(i18n.t("board.title"))
 	_title_lbl.text = "%s — %s" % [i18n.t("board.tab_board").to_upper(), case_title]
+	if _interrog_btn != null:
+		_interrog_btn.text = "☎ " + str(i18n.t("interrog.open_btn"))
 	_close_btn.text = i18n.t("board.close")
 	_tab_container.set_tab_title(0, i18n.t("board.tab_board"))
 	_tab_container.set_tab_title(1, i18n.t("board.tab_suspects"))
 	_tab_container.set_tab_title(2, i18n.t("board.tab_report"))
 	_tab_container.set_tab_title(3, i18n.t("board.tab_log"))
+	if _tab_container.get_tab_count() >= 5:
+		_tab_container.set_tab_title(4, i18n.t("board.tab_timeline"))
+	if _timeline_verify_btn != null:
+		_timeline_verify_btn.text = i18n.t("timeline.verify_btn")
 	_link_btn.text = i18n.t("board.link_mode_on" if _link_mode else "board.link_mode")
 	_clear_links_btn.text = i18n.t("board.clear_links")
 	_arrange_btn.text = i18n.t("board.auto_arrange")
@@ -464,7 +659,8 @@ func _refresh_static_labels() -> void:
 	_submit_btn.text = i18n.t("report.submit")
 	_tip_btn.text = i18n.t("board.field_tip_btn")
 	_replay_btn.text = i18n.t("board.replay_radio")
-	_lightbox_enhance_btn.text = i18n.t("board.photo_enhance_on" if _lightbox_enhanced else "board.photo_enhance")
+	var fkeys := ["board.photo_enhance", "board.photo_enhance_on", "board.photo_filter_neg", "board.photo_filter_uv"]
+	_lightbox_enhance_btn.text = i18n.t(fkeys[_lightbox_filter_mode % fkeys.size()])
 	_lightbox_close_btn.text = i18n.t("menu.back")
 
 
@@ -474,6 +670,7 @@ func rebuild_all() -> void:
 	_rebuild_suspects()
 	_rebuild_report_form()
 	_rebuild_field_log()
+	_rebuild_timeline()
 
 
 func _rebuild_corkboard_cards() -> void:
@@ -807,6 +1004,11 @@ func _show_card_detail(card_id: String, photo_rec: Dictionary = {}) -> void:
 	if not cdef.is_empty():
 		_detail_title.text = i18n.t(str(cdef.get("title_key", card_id)))
 		_detail_body.text = i18n.t(str(cdef.get("detail_key", "")))
+		_selected_detail_clue = card_id
+		if _open_doc_btn != null:
+			var doc_clues := ["clue_police_file", "clue_receipt", "clue_eviction_note", "clue_burnt_clipping", "clue_notebook"]
+			_open_doc_btn.visible = doc_clues.has(card_id)
+			_open_doc_btn.text = "🔍 " + str(i18n.t("doc.open_btn"))
 
 
 func _rebuild_suspects() -> void:

@@ -36,6 +36,7 @@ var occluded_players: Dictionary = {}     # audio_id -> OccludedAudioPlayer3D
 var ambient_players: Array[AudioStreamPlayer] = []
 var animator: WorldAnimator = null
 var live_mirror: LiveMirror = null
+var storm: StormLightning = null
 
 @onready var _world_root: Node3D = Node3D.new()
 
@@ -47,6 +48,10 @@ func _ready() -> void:
 	animator = WorldAnimator.new()
 	animator.name = "WorldAnimator"
 	_world_root.add_child(animator)
+
+	storm = StormLightning.new()
+	storm.name = "StormLightning"
+	_world_root.add_child(storm)
 
 	_setup_environment_and_gi()
 	_build_five_rooms_architecture()
@@ -285,6 +290,24 @@ func _build_five_rooms_architecture() -> void:
 	if animator != null:
 		animator.register_draft_sway(tape_pivot, 1.8)
 
+	# Weathered welcome doormat outside Door 4B & apartment directory board on West landing wall
+	var mat_doormat := PBRMaterialLoader.get_pbr_material("dirty_carpet", Vector2(1.2, 0.8), Color(0.22, 0.16, 0.12), 0.96)
+	_add_trim_box(arch, Vector3(0.0, 0.012, 2.72), Vector3(0.84, 0.02, 0.48), mat_doormat)
+	var board_frame := MeshInstance3D.new()
+	var bfbm := BoxMesh.new()
+	bfbm.size = Vector3(0.56, 0.44, 0.04)
+	board_frame.mesh = bfbm
+	board_frame.position = Vector3(1.12, 1.56, 2.34)
+	board_frame.material_override = mat_trim
+	arch.add_child(board_frame)
+	var dir_lbl := Label3D.new()
+	dir_lbl.text = "KARASU APT. — 4. KAT\n4A: BOŞ / VACANT\n4B: M. KAYA"
+	dir_lbl.font_size = 24
+	dir_lbl.pixel_size = 0.0022
+	dir_lbl.modulate = Color(0.92, 0.88, 0.76)
+	dir_lbl.position = Vector3(1.12, 1.56, 2.365)
+	arch.add_child(dir_lbl)
+
 	# East Living Room exterior wall (x = 6.25, z[-2.25, 2.25]) with window opening z[-0.7, 0.7].
 	_add_wall_z_with_window(arch, "Wall_Living_E", 6.25, -2.25, 2.25, -0.75, 0.75, 0.9, 2.25, mat_living_wall, mat_trim)
 
@@ -515,6 +538,33 @@ func _create_hinged_door(parent: Node3D, door_id: String, center: Vector3, align
 	bs.size = leaf_sz
 	cs.shape = bs
 	inter.add_child(cs)
+
+	# Realistic metallic brass door handle & keyhole lock plate on BOTH faces of every door!
+	var brass_mat := StandardMaterial3D.new()
+	brass_mat.albedo_color = Color(0.76, 0.62, 0.30)
+	brass_mat.metallic = 0.88
+	brass_mat.roughness = 0.28
+	for side_s in [-1.0, 1.0]:
+		var plate := MeshInstance3D.new()
+		var pbm := BoxMesh.new()
+		var lever := MeshInstance3D.new()
+		var lbm := BoxMesh.new()
+		if aligned_z:
+			pbm.size = Vector3(0.012, 0.18, 0.045)
+			plate.position = Vector3(side_s * (leaf_t * 0.5 + 0.006), -0.06, leaf_w * 0.36)
+			lbm.size = Vector3(0.055, 0.022, 0.11)
+			lever.position = Vector3(side_s * (leaf_t * 0.5 + 0.032), -0.02, leaf_w * 0.32)
+		else:
+			pbm.size = Vector3(0.045, 0.18, 0.012)
+			plate.position = Vector3(leaf_w * 0.36, -0.06, side_s * (leaf_t * 0.5 + 0.006))
+			lbm.size = Vector3(0.11, 0.022, 0.055)
+			lever.position = Vector3(leaf_w * 0.32, -0.02, side_s * (leaf_t * 0.5 + 0.032))
+		plate.mesh = pbm
+		plate.material_override = brass_mat
+		inter.add_child(plate)
+		lever.mesh = lbm
+		lever.material_override = brass_mat
+		inter.add_child(lever)
 
 	interactables[door_id] = inter
 

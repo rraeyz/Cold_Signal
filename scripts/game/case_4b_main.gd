@@ -231,6 +231,22 @@ func _open_radio_tuner() -> void:
 
 
 func _mount_optional_ui_screens() -> void:
+	var interrog := InterrogationOverlay.new()
+	interrog.name = "InterrogationOverlay"
+	_ui_layer.add_child(interrog)
+	interrog.closed.connect(_sync_input_lock)
+	interrog.contradiction_exposed.connect(func(_sid: String, _cid: String) -> void:
+		if hud != null and has_node("/root/I18n"):
+			hud.show_toast(str(get_node("/root/I18n").t("interrog.contradiction_hit")), false)
+	)
+	set_meta("interrogation_overlay", interrog)
+
+	var doc_reader := DocumentReaderOverlay.new()
+	doc_reader.name = "DocumentReaderOverlay"
+	_ui_layer.add_child(doc_reader)
+	doc_reader.closed.connect(_sync_input_lock)
+	set_meta("document_reader", doc_reader)
+
 	if ResourceLoader.exists("res://scripts/ui/evidence_board.gd"):
 		var board_scr := load("res://scripts/ui/evidence_board.gd") as Script
 		evidence_board = board_scr.new() as Control
@@ -238,6 +254,16 @@ func _mount_optional_ui_screens() -> void:
 		_ui_layer.add_child(evidence_board)
 		if evidence_board.has_signal("closed"):
 			evidence_board.connect("closed", _sync_input_lock)
+		if evidence_board.has_signal("interrogation_requested"):
+			evidence_board.connect("interrogation_requested", func() -> void:
+				interrog.open_interrogation()
+				_sync_input_lock()
+			)
+		if evidence_board.has_signal("document_requested"):
+			evidence_board.connect("document_requested", func(cid: String) -> void:
+				if doc_reader.open_document(cid):
+					_sync_input_lock()
+			)
 
 	if ResourceLoader.exists("res://scripts/ui/pause_menu.gd"):
 		var pause_scr := load("res://scripts/ui/pause_menu.gd") as Script
@@ -253,6 +279,31 @@ func _mount_optional_ui_screens() -> void:
 		closure_screen.name = "CaseClosureScreen"
 		_ui_layer.add_child(closure_screen)
 
+	# Atmospheric Bureau Arrival Radio Dispatch intro toast on entering a scene!
+	if hud != null and has_node("/root/I18n") and not DisplayServer.get_name().to_lower().contains("headless"):
+		var gs := get_node_or_null("/root/GameSession")
+		var cid := str(gs.active_case_id) if gs != null else "case_01_4b"
+		var akey := "dispatch.arrival_4b" if cid == "case_01_4b" else "dispatch.arrival_generic"
+		hud.show_toast(str(get_node("/root/I18n").t(akey)), false)
+
+
+func request_dispatch_hint() -> String:
+	var gs := get_node_or_null("/root/GameSession")
+	var i18n := get_node_or_null("/root/I18n")
+	if gs == null or i18n == null:
+		return ""
+	var ppos := player.global_position if player != null else Vector3.ZERO
+	var h := DispatchHintService.get_next_hint(gs.case_data, gs.case_state, ppos)
+	var params: Dictionary = h.get("params", {}) as Dictionary
+	var fmt: Dictionary = {}
+	if params.has("room_key"):
+		fmt["room"] = str(i18n.t(str(params["room_key"])))
+	var msg := str(i18n.t(str(h.get("key", "hint.ready_for_board")), fmt))
+	if hud != null:
+		hud.show_toast(msg, false)
+	gs.play_ui_sound("sfx_flashlight_click")
+	return msg
+
 
 func _open_inspect_3d(clue_id: String) -> void:
 	if inspect_overlay == null:
@@ -266,6 +317,10 @@ func _on_force_close_ui(_reason: String) -> void:
 		inspect_overlay.close_overlay()
 	if radio_tuner != null and radio_tuner.is_open:
 		radio_tuner.close_tuner()
+	if has_meta("interrogation_overlay"):
+		(get_meta("interrogation_overlay") as InterrogationOverlay).close_interrogation()
+	if has_meta("document_reader"):
+		(get_meta("document_reader") as DocumentReaderOverlay).close_document()
 	if evidence_board != null and evidence_board.visible and evidence_board.has_method("close_board"):
 		evidence_board.call("close_board")
 	_sync_input_lock()
@@ -331,6 +386,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				else:
 					chm.open_monitor()
 				_sync_input_lock()
+		elif kc == KEY_I:
+			if has_meta("interrogation_overlay"):
+				var io: InterrogationOverlay = get_meta("interrogation_overlay") as InterrogationOverlay
+				if io.visible:
+					io.close_interrogation()
+				else:
+					io.open_interrogation()
+				_sync_input_lock()
+		elif kc == KEY_H:
+			request_dispatch_hint()
 		elif kc == KEY_F9:
 			if has_meta("dev_console"):
 				var dc: DevConsoleOverlay = get_meta("dev_console") as DevConsoleOverlay
@@ -387,14 +452,16 @@ func _sync_input_lock() -> void:
 	var board_open := evidence_board != null and evidence_board.visible
 	var pause_open := pause_menu != null and pause_menu.visible
 	var closure_open := closure_screen != null and closure_screen.visible
+	var interrog_open := has_meta("interrogation_overlay") and (get_meta("interrogation_overlay") as InterrogationOverlay).visible
+	var doc_open := has_meta("document_reader") and (get_meta("document_reader") as DocumentReaderOverlay).visible
 	var map_open := has_meta("blueprint_map") and (get_meta("blueprint_map") as BlueprintMapOverlay).is_open
 	var nb_open := has_meta("field_notebook") and (get_meta("field_notebook") as FieldNotebookOverlay).is_open
 	var bp_open := has_meta("breaker_panel") and (get_meta("breaker_panel") as BreakerPanelOverlay).is_open
 	var kp_open := has_meta("keypad_overlay") and (get_meta("keypad_overlay") as KeypadOverlay).is_open
 	var hub_open := has_meta("command_hub_monitor") and (get_meta("command_hub_monitor") as CommandHubMonitor).is_open
 	var dev_open := has_meta("dev_console") and (get_meta("dev_console") as DevConsoleOverlay).is_open
-	var any_ui := inspect_open or tuner_open or board_open or pause_open or closure_open or map_open or nb_open or bp_open or kp_open or hub_open or dev_open
+	var any_ui := inspect_open or tuner_open or board_open or pause_open or closure_open or interrog_open or doc_open or map_open or nb_open or bp_open or kp_open or hub_open or dev_open
 	if player != null:
-		player.set_ui_locked(any_ui, inspect_open or tuner_open or board_open or map_open or nb_open or hub_open or dev_open)
+		player.set_ui_locked(any_ui, inspect_open or tuner_open or board_open or interrog_open or doc_open or map_open or nb_open or hub_open or dev_open)
 	if hud != null:
-		hud.visible = not (board_open or pause_open or closure_open)
+		hud.visible = not (board_open or pause_open or closure_open or interrog_open or doc_open)

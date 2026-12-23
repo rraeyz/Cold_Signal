@@ -53,6 +53,7 @@ func _run_all() -> void:
 	await _test_m21_bake_prep_dev_console_and_audits()
 	await _test_m22_five_map_physics_qa_and_regression()
 	await _test_m24_immersion_mirror_landing_and_animations()
+	await _test_m25_interrogation_docs_timeline_storm_and_hints()
 
 
 func _test_case_data_validation() -> void:
@@ -1570,6 +1571,71 @@ func _test_m24_immersion_mirror_landing_and_animations() -> void:
 	p.free()
 	root.remove_child(apt)
 	apt.free()
+
+
+func _test_m25_interrogation_docs_timeline_storm_and_hints() -> void:
+	print("\n[26] M25 Suspect Interrogation, Document Hotspots, Timeline, StormLightning, Hints & Release")
+	var gs := root.get_node("GameSession")
+	gs.start_case_by_id("case_01_4b")
+	gs.dispatch({"type": "discover_clue", "clue_id": "clue_receipt"})
+	gs.dispatch({"type": "discover_clue", "clue_id": "clue_notebook"})
+
+	# 1. Suspect Interrogation contradiction engine
+	var io := InterrogationOverlay.new()
+	root.add_child(io)
+	io.open_interrogation()
+	var wrong_res := io.present_evidence("clue_receipt") # stmt 0 has no contradiction
+	_assert(bool(wrong_res.get("ok", false)) and not bool(wrong_res.get("exposed", true)), "InterrogationOverlay does not falsely expose truthful statement")
+	io._step_statement(1) # stmt 1 = Kemal's 'ordinary candleholder' lie!
+	var hit_res := io.present_evidence("clue_receipt")
+	_assert(bool(hit_res.get("exposed", false)) and io.exposed_suspects.has("kemal_demir"), "InterrogationOverlay exposes Kemal Demir lie & logs confession via clue_receipt")
+	root.remove_child(io)
+	io.free()
+
+	# 2. Interactive Document Hotspot Reader
+	var dr := DocumentReaderOverlay.new()
+	root.add_child(dr)
+	_assert(dr.open_document("clue_receipt"), "DocumentReaderOverlay opens weathered receipt dossier")
+	_assert(dr.click_hotspot("hs_ks78") and dr.verified_hotspots.has("hs_ks78"), "DocumentReaderOverlay verifies clickable KS-78 forensic hotspot")
+	root.remove_child(dr)
+	dr.free()
+
+	# 3. Timeline Reconstruction + 5-Tab EvidenceBoardUI
+	var eb := EvidenceBoardUI.new()
+	root.add_child(eb)
+	eb.open_board()
+	_assert(eb._tab_container.get_tab_count() == 5, "EvidenceBoardUI mounts all 5 tabs including Timeline Reconstruction")
+	_assert(not eb.validate_timeline(), "Timeline starts scrambled before detective orders events")
+	# Sort into chronological order (1, 2, 3, 4) and verify
+	eb._timeline_order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("order", 0)) < int(b.get("order", 0)))
+	_assert(eb.validate_timeline() and eb.timeline_verified, "Timeline validates chronological sequence (1978 -> Nov 09 -> Nov 12 -> Nov 14 03:14)")
+	root.remove_child(eb)
+	eb.free()
+
+	# 4. StormLightning & zero extra shadows
+	var st := StormLightning.new()
+	root.add_child(st)
+	st.trigger_strike(0.5)
+	_assert(st.strike_count == 1 and not st._flash_light.shadow_enabled, "StormLightning fires double-pulse strike with shadow_enabled=false")
+	root.remove_child(st)
+	st.free()
+
+	# 5. DispatchHintService ([H] non-spoiler guidance)
+	var h1 := DispatchHintService.get_next_hint(gs.case_data, gs.case_state, Vector3(0.0, 0.0, 3.85))
+	_assert(str(h1.get("key", "")) == "hint.cross_door_4b", "DispatchHintService guides player through Door 4B from landing")
+	gs.dispatch({"type": "set_door_open", "door_id": "door_entry_4b", "open": true})
+	var h2 := DispatchHintService.get_next_hint(gs.case_data, gs.case_state, Vector3(0.0, 0.0, 1.4))
+	_assert(str(h2.get("key", "")) == "hint.search_room" or str(h2.get("key", "")) == "hint.flip_breaker", "DispatchHintService adapts hint inside apartment (%s)" % str(h2.get("key", "")))
+	for c in gs.case_data.clues:
+		gs.dispatch({"type": "discover_clue", "clue_id": str(c["id"])})
+	var h_done := DispatchHintService.get_next_hint(gs.case_data, gs.case_state, Vector3(0.0, 0.0, 1.4))
+	_assert(str(h_done.get("key", "")) == "hint.ready_for_board", "DispatchHintService recommends Interrogation/Board once all clues found")
+
+	# 6. Colab GPU Notebook & Release Export Pipeline files
+	_assert(FileAccess.file_exists("res://tools/Cold_Signal_Colab_GPU.ipynb"), "1-click Google Colab GPU notebook exists")
+	_assert(FileAccess.file_exists("res://export_presets.cfg"), "Windows & Linux export_presets.cfg exists")
+	_assert(FileAccess.file_exists("res://.github/workflows/release.yml"), "Automated GitHub Actions release workflow exists")
+
 
 
 
