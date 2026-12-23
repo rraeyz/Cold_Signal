@@ -41,13 +41,21 @@ var head_bob_enabled: bool = true
 var invert_y: bool = false
 var toggle_crouch: bool = false
 
+const STAND_CAPSULE_H := 1.72
+const CROUCH_CAPSULE_H := 1.08
+
 var _yaw: float = 0.0
 var _pitch: float = 0.0
 var _roll_deg: float = 0.0
 var _flashlight_warmup: float = 1.0
 var _sway_offset: Vector2 = Vector2.ZERO
 var _bob_phase: float = 0.0
+var _prev_bob_sin: float = 0.0
 var _breath_phase: float = 0.0
+var _land_dip: float = 0.0
+var _tool_switch_dip: float = 0.0
+var _was_on_floor: bool = true
+var _last_air_vy: float = 0.0
 var _footstep_timer: float = 0.0
 var _emf_beep_timer: float = 0.0
 var _camera_cooldown: float = 0.0
@@ -56,6 +64,8 @@ var _uv_scan_timer: float = 0.0
 var _emf_scan_timer: float = 0.0
 var _tension_step_accum: float = 0.0
 
+var _capsule_col: CollisionShape3D = null
+var _capsule_shape: CapsuleShape3D = null
 var head: Node3D = null
 var camera: Camera3D = null
 var flashlight_pivot: Node3D = null
@@ -85,14 +95,14 @@ func _ready() -> void:
 
 
 func _build_rig() -> void:
-	var col := CollisionShape3D.new()
-	col.name = "PlayerCapsule"
-	var cap := CapsuleShape3D.new()
-	cap.radius = 0.30
-	cap.height = 1.72
-	col.shape = cap
-	col.position = Vector3(0.0, 0.86, 0.0)
-	add_child(col)
+	_capsule_col = CollisionShape3D.new()
+	_capsule_col.name = "PlayerCapsule"
+	_capsule_shape = CapsuleShape3D.new()
+	_capsule_shape.radius = 0.30
+	_capsule_shape.height = STAND_CAPSULE_H
+	_capsule_col.shape = _capsule_shape
+	_capsule_col.position = Vector3(0.0, STAND_CAPSULE_H * 0.5, 0.0)
+	add_child(_capsule_col)
 
 	head = Node3D.new()
 	head.name = "Head"
@@ -104,8 +114,8 @@ func _build_rig() -> void:
 	camera.fov = base_fov
 	camera.near = 0.06
 	camera.far = 65.0
-	# Main eye camera sees World (Layer 1) + UVOnly (Layer 3), EXCLUDES PhotoOnly (Layer 2)!
-	camera.cull_mask = 1 | 4
+	# Main eye camera sees World (Layer 1) + UVOnly (Layer 3) + LiveMirrors (Layer 5), EXCLUDES PhotoOnly (Layer 2)!
+	camera.cull_mask = 1 | 4 | 16
 	camera.current = true
 	head.add_child(camera)
 
@@ -159,7 +169,7 @@ func _build_rig() -> void:
 	floor_surface_ray.collision_mask = 1
 	add_child(floor_surface_ray)
 
-	# Dedicated SubViewport for SLR Photo Capture (sees Layer 1 + Layer 2 PhotoOnly + Layer 3!).
+	# Dedicated SubViewport for SLR Photo Capture (sees Layer 1 + Layer 2 PhotoOnly + Layer 3 + Layer 5 Mirrors!).
 	photo_viewport = SubViewport.new()
 	photo_viewport.name = "PhotoCaptureViewport"
 	photo_viewport.size = Vector2i(640, 360)
@@ -172,7 +182,7 @@ func _build_rig() -> void:
 	photo_camera.fov = 62.0
 	photo_camera.near = 0.06
 	photo_camera.far = 65.0
-	photo_camera.cull_mask = 1 | 2 | 4 # INCLUDES PhotoOnly Layer 2!
+	photo_camera.cull_mask = 1 | 2 | 4 | 16 # INCLUDES PhotoOnly Layer 2 & LiveMirrors Layer 5!
 	photo_viewport.add_child(photo_camera)
 
 	footstep_player = AudioStreamPlayer3D.new()
@@ -308,6 +318,7 @@ func select_tool(tool_id: int) -> void:
 	if active_tool == clamped:
 		return
 	active_tool = clamped
+	_tool_switch_dip = 1.0
 	tool_changed.emit(active_tool)
 	if has_node("/root/GameSession"):
 		get_node("/root/GameSession").play_ui_sound("ui_click")
@@ -331,15 +342,13 @@ func _apply_flashlight_visuals() -> void:
 
 func _physics_process(delta: float) -> void:
 	_camera_cooldown = maxf(0.0, _camera_cooldown - delta)
+	_tool_switch_dip = lerpf(_tool_switch_dip, 0.0, clampf(delta * 9.0, 0.0, 1.0))
+	_land_dip = lerpf(_land_dip, 0.0, clampf(delta * 10.0, 0.0, 1.0))
+
 	if _flash_light_timer > 0.0:
 		_flash_light_timer = maxf(0.0, _flash_light_timer - delta)
 		camera_flash_light.visible = _flash_light_timer > 0.0
 		camera_flash_light.light_energy = (_flash_light_timer / 0.14) * 5.5
-
-	# Smooth focus-zoom FOV transition (RMB 75 -> 48 deg).
-	if camera != null:
-		var target_fov := 48.0 if (is_zooming and not ui_locked) else base_fov
-		camera.fov = lerpf(camera.fov, target_fov, clampf(delta * 11.0, 0.0, 1.0))
 
 	var moving := false
 	if not ui_locked:
@@ -350,6 +359,13 @@ func _physics_process(delta: float) -> void:
 		if not is_on_floor():
 			velocity.y -= GRAVITY * delta
 		move_and_slide()
+
+	# Smooth focus-zoom (RMB 48 deg) and sprint FOV kick (+4.5 deg).
+	if camera != null:
+		var horiz := Vector2(velocity.x, velocity.z).length()
+		var sprinting_now := horiz > WALK_SPEED + 0.45 and not is_crouching and not ui_locked
+		var target_fov := 48.0 if (is_zooming and not ui_locked) else (base_fov + 4.5 if sprinting_now else base_fov)
+		camera.fov = lerpf(camera.fov, target_fov, clampf(delta * 9.5, 0.0, 1.0))
 
 	_update_flashlight_sway_and_surge(delta, moving)
 	_update_uv_surfaces(delta)
@@ -395,8 +411,11 @@ func _process_movement(delta: float) -> bool:
 		elif is_crouching and can_stand_up():
 			is_crouching = false
 
-	var target_eye := CROUCH_EYE_H if is_crouching else STAND_EYE_H
-	head.position.y = lerpf(head.position.y, target_eye, clampf(delta * 10.0, 0.0, 1.0))
+	# Real physical capsule height transition when crouching/standing.
+	if _capsule_shape != null and _capsule_col != null:
+		var target_h := CROUCH_CAPSULE_H if is_crouching else STAND_CAPSULE_H
+		_capsule_shape.height = lerpf(_capsule_shape.height, target_h, clampf(delta * 10.0, 0.0, 1.0))
+		_capsule_col.position.y = _capsule_shape.height * 0.5
 
 	var trying_sprint := Input.is_action_pressed("sprint") and not is_crouching and input_dir.length() > 0.15 and stamina > 8.0
 	if trying_sprint:
@@ -407,42 +426,70 @@ func _process_movement(delta: float) -> bool:
 	var speed := CROUCH_SPEED if is_crouching else (SPRINT_SPEED if trying_sprint else WALK_SPEED)
 	var dir := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
+	# Grounded detective movement inertia (smooth accel/decel).
 	if dir.length() > 0.05:
-		velocity.x = dir.x * speed
-		velocity.z = dir.z * speed
+		velocity.x = move_toward(velocity.x, dir.x * speed, speed * delta * 12.5)
+		velocity.z = move_toward(velocity.z, dir.z * speed, speed * delta * 12.5)
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, speed * delta * 9.0)
-		velocity.z = move_toward(velocity.z, 0.0, speed * delta * 9.0)
+		velocity.x = move_toward(velocity.x, 0.0, speed * delta * 10.5)
+		velocity.z = move_toward(velocity.z, 0.0, speed * delta * 10.5)
 
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
+		_last_air_vy = velocity.y
 
 	move_and_slide()
 
-	# Smooth strafe tilt + subtle EMF-5 tremor + breath sway.
-	var target_roll := -input_dir.x * 1.45 if head_bob_enabled else 0.0
-	_roll_deg = lerpf(_roll_deg, target_roll, clampf(delta * 8.0, 0.0, 1.0))
+	# Landing impact camera dip & thud footstep.
+	var on_floor_now := is_on_floor()
+	if on_floor_now and not _was_on_floor and _last_air_vy < -2.2:
+		_land_dip = clampf(absf(_last_air_vy) * 0.018, 0.02, 0.09)
+		_play_footstep()
+		_last_air_vy = 0.0
+	_was_on_floor = on_floor_now
+
+	var gs := get_node_or_null("/root/GameSession")
+	var tension_val := float(gs.case_state.tension) if (gs != null and gs.case_state != null) else 0.0
+
+	# Smooth strafe tilt + subtle EMF-5 tremor + heartbeat surge pulse + breath sway.
+	var target_roll := -input_dir.x * 1.65 if head_bob_enabled else 0.0
+	_roll_deg = lerpf(_roll_deg, target_roll, clampf(delta * 8.5, 0.0, 1.0))
 	var tremor := 0.0
 	if active_tool == TOOL_EMF and current_emf_level >= 5:
-		tremor = sin(Time.get_ticks_msec() * 0.045) * 0.35
-	_breath_phase += delta * (3.6 if stamina < 35.0 else 1.5)
+		tremor = sin(Time.get_ticks_msec() * 0.045) * 0.38
+	elif tension_val >= 72.0 and head_bob_enabled:
+		tremor = sin(Time.get_ticks_msec() * 0.018) * 0.18
+	_breath_phase += delta * (3.6 if stamina < 35.0 or tension_val >= 70.0 else 1.55)
 	if camera != null:
 		camera.rotation_degrees.z = _roll_deg + tremor
 
+	# Figure-8 Lissajous procedural head-bob synced to footstep cadence!
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()
 	var is_moving := horiz_speed > 0.25
-	if is_moving and is_on_floor():
-		_bob_phase += delta * (10.5 if speed > WALK_SPEED else 7.2)
+	var target_eye := CROUCH_EYE_H if is_crouching else STAND_EYE_H
+	var bob_y_off := 0.0
+	var bob_x_off := 0.0
+	if is_moving and on_floor_now:
+		var cadence := 11.4 if trying_sprint else (5.6 if is_crouching else 7.8)
+		_bob_phase += delta * cadence
+		var cur_sin := sin(_bob_phase)
 		if head_bob_enabled:
-			head.position.y += sin(_bob_phase) * 0.006
-		_footstep_timer -= delta
-		if _footstep_timer <= 0.0:
-			_footstep_timer = 0.36 if speed > WALK_SPEED else 0.52
+			var amp_y := 0.036 if trying_sprint else (0.014 if is_crouching else 0.024)
+			var amp_x := 0.022 if trying_sprint else (0.008 if is_crouching else 0.014)
+			bob_y_off = cur_sin * amp_y
+			bob_x_off = cos(_bob_phase * 0.5) * amp_x
+		# Trigger footstep right at bottom trough of stride cycle!
+		if _prev_bob_sin >= -0.82 and cur_sin < -0.82:
 			_play_footstep()
+		_prev_bob_sin = cur_sin
 	else:
-		_footstep_timer = 0.12
+		_prev_bob_sin = 0.0
+		if head_bob_enabled:
+			bob_y_off = sin(_breath_phase) * (0.010 if stamina < 35.0 or tension_val >= 70.0 else 0.004)
 
-	var gs := get_node_or_null("/root/GameSession")
+	var desired_head := Vector3(bob_x_off, target_eye + bob_y_off - _land_dip, 0.0)
+	head.position = head.position.lerp(desired_head, clampf(delta * 14.0, 0.0, 1.0))
+
 	if gs != null and gs.case_state != null:
 		gs.case_state.player_pos = [global_position.x, global_position.y, global_position.z]
 		gs.case_state.player_yaw = _yaw
@@ -494,11 +541,11 @@ func _update_flashlight_sway_and_surge(delta: float, moving: bool) -> void:
 	if flashlight_pivot == null or flashlight == null:
 		return
 	_sway_offset = _sway_offset.lerp(Vector2.ZERO, clampf(delta * 6.0, 0.0, 1.0))
-	var bob_x := cos(_bob_phase * 0.5) * 0.012 if (moving and head_bob_enabled) else 0.0
-	var bob_y := sin(_bob_phase) * 0.010 if (moving and head_bob_enabled) else 0.0
-	var breath_y := sin(_breath_phase) * (0.008 if stamina < 35.0 else 0.0025)
-	flashlight_pivot.position = Vector3(-0.18 + _sway_offset.x + bob_x, -0.14 + _sway_offset.y + bob_y + breath_y, -0.12)
-	flashlight_pivot.rotation = Vector3(_sway_offset.y * 1.4, -_sway_offset.x * 1.4, 0.0)
+	var bob_x := cos(_bob_phase * 0.5) * 0.015 if (moving and head_bob_enabled) else 0.0
+	var bob_y := sin(_bob_phase) * 0.012 if (moving and head_bob_enabled) else 0.0
+	var breath_y := sin(_breath_phase) * (0.008 if stamina < 35.0 else 0.003)
+	flashlight_pivot.position = Vector3(-0.18 + _sway_offset.x + bob_x, -0.14 + _sway_offset.y + bob_y + breath_y - _tool_switch_dip * 0.055, -0.12)
+	flashlight_pivot.rotation = Vector3(_sway_offset.y * 1.4 - _tool_switch_dip * 0.18, -_sway_offset.x * 1.4, 0.0)
 
 	# 0.06s incandescent filament warmup when switched ON.
 	if flashlight_on and _flashlight_warmup < 1.0:

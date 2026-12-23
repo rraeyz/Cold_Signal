@@ -42,6 +42,8 @@ var _polaroid_tex: TextureRect = null
 var _polaroid_lbl: Label = null
 var _polaroid_timer: float = 0.0
 var _polaroid_total: float = 4.2
+var _player_ref: FPSController = null
+var _watch_elapsed: float = 0.0
 
 
 func _ready() -> void:
@@ -296,6 +298,7 @@ func _connect_signals() -> void:
 func bind_player(player: FPSController) -> void:
 	if player == null:
 		return
+	_player_ref = player
 	player.tool_changed.connect(func(tid: int) -> void:
 		_active_tool = tid
 		refresh_all()
@@ -351,12 +354,27 @@ func _refresh_room_watch() -> void:
 	if i18n == null or _room_watch_lbl == null:
 		return
 	var room_name := _current_room_id
-	if gs != null and gs.case_data != null:
+	var active_cid := str(gs.active_case_id) if gs != null else "case_01_4b"
+	if active_cid == "case_01_4b" and _current_room_id == "hallway" and _player_ref != null and is_instance_valid(_player_ref) and _player_ref.global_position.z > 2.30:
+		room_name = i18n.t("room.entry_landing")
+	elif gs != null and gs.case_data != null:
 		var rdef: Dictionary = gs.case_data.get_room(_current_room_id)
 		if rdef.has("name_key"):
 			room_name = i18n.t(str(rdef["name_key"]))
 	var temp_str := "%.1f" % _current_temp_c
-	_room_watch_lbl.text = i18n.t("hud.room_clock", {"room": room_name, "temp": temp_str})
+	if active_cid == "case_01_4b":
+		# Time anomaly inside Apartment 4B: clock stays trapped at 03:14 (briefly glitches to 03:15).
+		var glitch := fmod(_watch_elapsed, 15.0) > 14.65
+		var base_txt := str(i18n.t("hud.room_clock", {"room": room_name, "temp": temp_str}))
+		_room_watch_lbl.text = base_txt.replace("03:14", "03:15") if glitch else base_txt
+	else:
+		# Live ticking operational clock in other maps (03:14:00 -> 03:14:01 -> ...).
+		var total_s := 3 * 3600 + 14 * 60 + int(_watch_elapsed)
+		var hh := (total_s / 3600) % 24
+		var mm := (total_s / 60) % 60
+		var ss := total_s % 60
+		var live_clock := "%02d:%02d:%02d" % [hh, mm, ss]
+		_room_watch_lbl.text = "%s  |  %s  |  %s°C" % [room_name, live_clock, temp_str]
 	var is_cold := _current_temp_c <= 4.0
 	_cold_spot_lbl.visible = is_cold
 	if is_cold:
@@ -499,6 +517,7 @@ func _on_surge_resolved(outcome: String) -> void:
 
 
 func _process(delta: float) -> void:
+	_watch_elapsed += delta
 	if _toast_timer > 0.0:
 		_toast_timer -= delta
 		if _toast_timer <= 0.0:

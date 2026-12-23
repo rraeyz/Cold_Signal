@@ -132,14 +132,52 @@ func _build_probes_and_decals() -> void:
 
 
 func _build_slots_and_clues() -> void:
+	var t_anim := WorldAnimator.new()
+	t_anim.name = "WorldAnimator"
+	_world_root.add_child(t_anim)
+
+	var steel_mat := PBRMaterialLoader.get_pbr_material("blue_metal_plate", Vector2(2.0, 1.0), Color(0.14, 0.17, 0.21))
+	for bz in [-4.5, -1.2, 1.4]:
+		var b := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(6.8, 0.16, 0.18)
+		b.mesh = bm
+		b.position = Vector3(0.0, 2.74, bz)
+		b.material_override = steel_mat
+		_world_root.add_child(b)
+
+	# Real Live Planar Reflection Mirror in Darkroom calibration bay!
+	var tut_mirror := LiveMirror.new()
+	tut_mirror.name = "TrainingMirrorGlass"
+	tut_mirror.mirror_size = Vector2(0.58, 0.80)
+	tut_mirror.position = Vector3(0.0, 1.48, -6.24)
+	tut_mirror.rotation_degrees = Vector3(0.0, 0.0, 0.0)
+	_world_root.add_child(tut_mirror)
+
 	_place_slot("metal_office_desk", Vector3(-1.4, 0.0, 0.2), Vector3(1.5, 0.78, 0.78))
+	_place_slot("modern_arm_chair_01", Vector3(-1.4, 0.0, 1.1), Vector3(0.68, 0.88, 0.68), true, 180.0)
+	_place_slot("classic_laptop", Vector3(-1.45, 0.78, 0.05), Vector3(0.36, 0.24, 0.28), false, 10.0)
+	_place_slot("desk_lamp_arm_01", Vector3(-2.0, 0.78, 0.10), Vector3(0.24, 0.52, 0.34), false, 45.0)
+	_place_slot("Camera_01", Vector3(-1.85, 0.78, 0.42), Vector3(0.16, 0.12, 0.14), false, -25.0)
 	_place_slot("clipboard", Vector3(-1.6, 0.78, 0.2), Vector3(0.24, 0.03, 0.32), false)
 	_place_slot("office_notepads", Vector3(-1.2, 0.78, 0.35), Vector3(0.28, 0.06, 0.22), false)
 	_place_slot("vintage_radio_transceiver", Vector3(-0.9, 0.78, 0.1), Vector3(0.42, 0.24, 0.28), false)
+	_place_slot("steel_frame_shelves_01", Vector3(-3.0, 0.0, -1.2), Vector3(0.95, 1.75, 0.42), true, 90.0)
+	_place_slot("steel_frame_shelves_02", Vector3(2.9, 0.0, -1.2), Vector3(0.95, 1.75, 0.42), true, -90.0)
+	_place_slot("metal_tool_chest", Vector3(2.8, 0.0, 1.8), Vector3(0.65, 0.48, 0.36), true, -90.0)
+	_place_slot("old_military_crate", Vector3(-2.6, 0.0, 1.8), Vector3(0.62, 0.40, 0.42), true, 22.0)
+	_place_slot("korean_fire_extinguisher_01", Vector3(3.1, 0.0, 0.1), Vector3(0.20, 0.56, 0.20), false)
+	_place_slot("fire_alarm", Vector3(-3.36, 1.62, 0.6), Vector3(0.16, 0.22, 0.10), false, 90.0)
+	_place_slot("industrial_wall_lamp", Vector3(-3.36, 2.08, -0.4), Vector3(0.18, 0.24, 0.20), false, 90.0)
+	_place_slot("modular_pipes", Vector3(-3.32, 2.52, -3.5), Vector3(0.22, 0.22, 3.0), false, 90.0)
 	_place_slot("power_box_01", Vector3(3.32, 1.25, 0.8), Vector3(0.42, 0.56, 0.22), false, -90.0)
 	_place_slot("ornate_mirror_01", Vector3(0.0, 1.35, -6.32), Vector3(0.65, 0.90, 0.06), false)
+	_place_slot("wooden_crate_01", Vector3(-2.4, 0.0, -5.6), Vector3(0.46, 0.34, 0.38), true, 15.0)
 	_place_slot("brass_candleholders", Vector3(1.8, 0.0, -4.6), Vector3(0.28, 0.30, 0.14), false)
-	_place_slot("hanging_industrial_lamp", Vector3(0.0, 2.35, 0.0), Vector3(0.42, 0.48, 0.42), false)
+	var t_lamp := _place_slot("hanging_industrial_lamp", Vector3(0.0, 2.35, 0.0), Vector3(0.42, 0.48, 0.42), false)
+	t_anim.register_swaying_lamp(t_lamp, 1.2)
+	var t_lamp2 := _place_slot("hanging_industrial_lamp", Vector3(0.0, 2.35, -4.5), Vector3(0.42, 0.48, 0.42), false)
+	t_anim.register_swaying_lamp(t_lamp2, 1.4)
 
 	# Breaker interactable
 	var brk := _add_inter("breaker", "breaker_main", Vector3(3.25, 1.45, 0.8), Vector3(0.45, 0.60, 0.30))

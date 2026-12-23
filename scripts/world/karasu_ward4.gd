@@ -497,20 +497,54 @@ func _build_asset_slots() -> void:
 	props.name = "AssetSlots"
 	_world_root.add_child(props)
 
-	# Intake Corridor
+	var anim := WorldAnimator.new()
+	anim.name = "WorldAnimator"
+	_world_root.add_child(anim)
+
+	# Architectural ceiling concrete beams & institutional dado rails across Ward 4!
+	var beam_mat := PBRMaterialLoader.get_pbr_material("dirty_concrete", Vector2(2.0, 1.0), Color(0.18, 0.20, 0.22))
+	for bz in [-1.0, 0.8, -3.2, -5.0]:
+		var b := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(7.4, 0.16, 0.18)
+		b.mesh = bm
+		b.position = Vector3(1.8, 3.00, bz)
+		b.material_override = beam_mat
+		props.add_child(b)
+
+	# Real Live Planar Reflection Mirror in Observation Room 4!
+	var ward_mirror := LiveMirror.new()
+	ward_mirror.name = "Ward4MirrorGlass"
+	ward_mirror.mirror_size = Vector2(0.58, 0.80)
+	ward_mirror.position = Vector3(3.75, 1.52, 2.08)
+	ward_mirror.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+	props.add_child(ward_mirror)
+
+	# Intake Corridor (Densely dressed sanatorium reception)
 	_spawn_slot(props, "ClassicConsole_01", Vector3(1.05, 0.0, 1.15), -90.0, Vector3(1.10, 0.80, 0.40), true)
 	_spawn_slot(props, "medical_box", Vector3(1.05, 0.80, 1.25), -90.0, Vector3(0.32, 0.22, 0.18), false)
+	_spawn_slot(props, "clipboard", Vector3(1.02, 0.80, 0.85), -70.0, Vector3(0.24, 0.03, 0.32), false)
+	_spawn_slot(props, "wheelchair_01", Vector3(-0.85, 0.0, 0.55), 35.0, Vector3(0.68, 0.94, 1.02), true)
+	_spawn_slot(props, "korean_fire_extinguisher_01", Vector3(1.08, 0.0, -1.65), 0.0, Vector3(0.20, 0.56, 0.20), false)
+	_spawn_slot(props, "fire_alarm", Vector3(-1.12, 1.62, 1.25), 90.0, Vector3(0.16, 0.22, 0.10), false)
+	_spawn_slot(props, "industrial_wall_lamp", Vector3(-1.12, 2.10, -0.35), 90.0, Vector3(0.18, 0.24, 0.20), false)
 	_spawn_slot(props, "metal_toolbox", Vector3(-1.05, 0.0, 1.65), 25.0, Vector3(0.45, 0.24, 0.22), true)
-	_spawn_slot(props, "modern_ceiling_lamp_01", Vector3(0.0, 2.86, 0.0), 0.0, Vector3(0.38, 0.22, 0.38), false)
+	var h_lamp1 := _spawn_slot(props, "hanging_industrial_lamp", Vector3(0.0, 2.74, 0.0), 0.0, Vector3(0.38, 0.38, 0.38), false)
+	anim.register_swaying_lamp(h_lamp1, 1.3)
 
 	# Observation Room 4
 	_spawn_slot(props, "GothicBed_01", Vector3(4.65, 0.0, -0.75), -90.0, Vector3(1.75, 1.25, 2.15), true)
+	_spawn_slot(props, "throw_pillows_01", Vector3(5.25, 0.68, -0.75), -90.0, Vector3(0.45, 0.30, 0.25), false)
 	_spawn_slot(props, "ClassicNightstand_01", Vector3(5.35, 0.0, 1.25), -90.0, Vector3(0.55, 0.62, 0.45), true)
 	_spawn_slot(props, "alarm_clock_01", Vector3(5.35, 0.62, 1.25), -90.0, Vector3(0.14, 0.16, 0.09), false)
+	_spawn_slot(props, "vintage_oil_lamp", Vector3(5.35, 0.62, 1.02), -90.0, Vector3(0.15, 0.26, 0.15), false)
 	_spawn_slot(props, "Television_01", Vector3(2.35, 0.80, 1.65), 160.0, Vector3(0.68, 0.55, 0.48), true)
 	_spawn_slot(props, "ClassicConsole_01", Vector3(2.35, 0.0, 1.65), 180.0, Vector3(1.10, 0.80, 0.40), true)
 	_spawn_slot(props, "ornate_mirror_01", Vector3(3.75, 1.10, 2.14), 180.0, Vector3(0.65, 0.90, 0.06), false)
-	_spawn_slot(props, "WoodenChair_01", Vector3(2.85, 0.0, -0.25), 40.0, Vector3(0.50, 0.88, 0.52), true)
+	var rock_w := _spawn_slot(props, "Rockingchair_01", Vector3(2.85, 0.0, -0.25), 40.0, Vector3(0.72, 1.02, 0.82), true)
+	anim.register_rocking_chair(rock_w)
+	_spawn_slot(props, "potted_plant_01", Vector3(5.45, 0.0, -1.78), -35.0, Vector3(0.45, 0.78, 0.45), false)
+	_spawn_slot(props, "hanging_picture_frame_02", Vector3(5.88, 1.72, -0.55), -90.0, Vector3(0.68, 0.52, 0.04), false)
 	_spawn_slot(props, "modern_ceiling_lamp_01", Vector3(3.75, 2.86, 0.0), 0.0, Vector3(0.38, 0.22, 0.38), false)
 
 	# CRT CCTV static overlay on Observation Room TV.
@@ -527,29 +561,41 @@ func _build_asset_slots() -> void:
 	tv_quad.material_override = _tv_screen_mat
 	props.add_child(tv_quad)
 
-	# Chief Physician's Office
+	# Chief Physician's Office (Packed detective/clinical office)
 	_spawn_slot(props, "WoodenTable_01", Vector3(-0.35, 0.0, -4.85), 0.0, Vector3(1.45, 0.76, 0.80), true)
-	_spawn_slot(props, "WoodenChair_01", Vector3(-0.35, 0.0, -4.02), 180.0, Vector3(0.50, 0.88, 0.52), true)
+	_spawn_slot(props, "dining_chair_02", Vector3(-0.35, 0.0, -4.02), 180.0, Vector3(0.50, 0.90, 0.52), true)
 	_spawn_slot(props, "GothicCommode_01", Vector3(1.75, 0.0, -4.35), -90.0, Vector3(1.05, 0.88, 0.52), true)
+	_spawn_slot(props, "vintage_microscope", Vector3(1.72, 0.88, -4.55), -90.0, Vector3(0.22, 0.38, 0.24), false)
 	_spawn_slot(props, "wooden_bookshelf_worn", Vector3(-1.90, 0.0, -4.20), 90.0, Vector3(1.05, 1.95, 0.38), true)
+	_spawn_slot(props, "book_encyclopedia_set_01", Vector3(-1.84, 0.68, -4.05), 90.0, Vector3(0.48, 0.28, 0.22), false)
 	_spawn_slot(props, "book_encyclopedia_set_01", Vector3(-1.84, 1.05, -4.20), 90.0, Vector3(0.48, 0.28, 0.22), false)
+	_spawn_slot(props, "book_encyclopedia_set_01", Vector3(-1.84, 1.44, -4.35), 90.0, Vector3(0.48, 0.28, 0.22), false)
 	_spawn_slot(props, "desk_lamp_arm_01", Vector3(-0.88, 0.76, -5.05), 30.0, Vector3(0.24, 0.52, 0.34), false)
 	_spawn_slot(props, "vintage_radio_transceiver", Vector3(0.15, 0.76, -4.95), -15.0, Vector3(0.42, 0.24, 0.28), false)
 	_spawn_slot(props, "binder_notebook", Vector3(-0.35, 0.76, -4.68), 10.0, Vector3(0.24, 0.05, 0.30), false)
-	_spawn_slot(props, "hanging_picture_frame_03", Vector3(2.12, 1.72, -4.35), -90.0, Vector3(0.48, 0.62, 0.04), false)
+	_spawn_slot(props, "office_notepads", Vector3(-0.62, 0.76, -4.65), -12.0, Vector3(0.24, 0.06, 0.20), false)
+	_spawn_slot(props, "fancy_picture_frame_01", Vector3(2.12, 1.72, -4.35), -90.0, Vector3(0.58, 0.72, 0.04), false)
+	_spawn_slot(props, "potted_plant_02", Vector3(-1.62, 0.0, -2.75), 40.0, Vector3(0.42, 0.65, 0.42), false)
 	_spawn_slot(props, "modern_ceiling_lamp_01", Vector3(0.0, 2.86, -4.25), 0.0, Vector3(0.38, 0.22, 0.38), false)
 
-	# Archive Storage
-	_spawn_slot(props, "Shelf_01", Vector3(2.75, 0.0, -5.65), 0.0, Vector3(0.95, 1.70, 0.38), true)
-	_spawn_slot(props, "GothicCabinet_01", Vector3(5.65, 0.0, -4.25), -90.0, Vector3(1.15, 1.95, 0.55), true)
+	# Archive Storage (Packed shelving, crates, microfilm table)
+	_spawn_slot(props, "steel_frame_shelves_01", Vector3(2.75, 0.0, -5.65), 0.0, Vector3(0.95, 1.70, 0.38), true)
+	_spawn_slot(props, "steel_frame_shelves_02", Vector3(5.65, 0.0, -5.25), -90.0, Vector3(0.95, 1.70, 0.38), true)
+	_spawn_slot(props, "GothicCabinet_01", Vector3(5.65, 0.0, -3.55), -90.0, Vector3(1.15, 1.95, 0.55), true)
 	_spawn_slot(props, "cardboard_box_01", Vector3(3.85, 0.0, -5.55), 14.0, Vector3(0.48, 0.38, 0.42), true)
-	_spawn_slot(props, "cardboard_box_01", Vector3(4.55, 0.0, -5.45), -20.0, Vector3(0.48, 0.38, 0.42), true)
+	_spawn_slot(props, "old_military_crate", Vector3(4.65, 0.0, -5.45), -20.0, Vector3(0.62, 0.40, 0.42), true)
 	_spawn_slot(props, "WoodenTable_01", Vector3(4.25, 0.0, -3.75), 0.0, Vector3(1.45, 0.76, 0.80), true)
+	_spawn_slot(props, "WoodenChair_01", Vector3(3.25, 0.0, -3.75), 80.0, Vector3(0.50, 0.88, 0.52), true)
+	_spawn_slot(props, "filmstrip_projector_8mm", Vector3(3.95, 0.76, -3.75), 18.0, Vector3(0.34, 0.36, 0.22), false)
+	_spawn_slot(props, "portable_cassette_player", Vector3(4.55, 0.76, -3.72), -15.0, Vector3(0.24, 0.14, 0.18), false)
 	_spawn_slot(props, "modern_ceiling_lamp_01", Vector3(4.25, 2.86, -4.25), 0.0, Vector3(0.38, 0.22, 0.38), false)
 
 	# Hydrotherapy Room
 	_spawn_slot(props, "Shelf_01", Vector3(-2.75, 0.0, 0.65), 180.0, Vector3(0.95, 1.70, 0.38), true)
 	_spawn_slot(props, "medical_box", Vector3(-2.75, 1.08, 0.60), 180.0, Vector3(0.32, 0.22, 0.18), false)
+	_spawn_slot(props, "modular_pipes", Vector3(-3.65, 2.65, -0.65), 90.0, Vector3(0.22, 0.22, 2.4), false)
+	_spawn_slot(props, "industrial_wall_lamp", Vector3(-3.68, 2.05, -0.65), 90.0, Vector3(0.18, 0.24, 0.20), false)
+	_spawn_slot(props, "wooden_crate_01", Vector3(-1.95, 0.0, -1.75), 16.0, Vector3(0.42, 0.32, 0.36), true)
 	_spawn_slot(props, "brass_candleholders", Vector3(-3.35, 0.72, -0.65), 35.0, Vector3(0.28, 0.30, 0.14), false)
 	_spawn_slot(props, "modern_ceiling_lamp_01", Vector3(-2.75, 2.86, -0.65), 0.0, Vector3(0.38, 0.22, 0.38), false)
 

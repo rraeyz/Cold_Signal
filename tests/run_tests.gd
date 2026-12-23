@@ -52,6 +52,7 @@ func _run_all() -> void:
 	await _test_m20_saves_mutators_settings_gamepad_and_achievements()
 	await _test_m21_bake_prep_dev_console_and_audits()
 	await _test_m22_five_map_physics_qa_and_regression()
+	await _test_m24_immersion_mirror_landing_and_animations()
 
 
 func _test_case_data_validation() -> void:
@@ -1522,6 +1523,54 @@ func _count_active_shadows(node: Node) -> int:
 	for ch in node.get_children():
 		c += _count_active_shadows(ch)
 	return c
+
+
+func _test_m24_immersion_mirror_landing_and_animations() -> void:
+	print("\n[25] M24 Exterior 4th-Floor Landing, Live Planar Mirror, WorldAnimator & FPS Crouch/Bob")
+	var gs := root.get_node("GameSession")
+	gs.start_case_by_id("case_01_4b")
+	var apt_ps := load("res://scenes/world/apartment_4b.tscn") as PackedScene
+	var apt := apt_ps.instantiate() as Apartment4B
+	root.add_child(apt)
+	await process_frame
+
+	var sp := apt.get_spawn_position()
+	_assert(sp.z > 3.0, "Apartment 4B spawns player outside on 4th-floor entry landing (z=%.2f)" % sp.z)
+	_assert(apt.interactables.has("door_entry_4b"), "Apartment 4B has walkable hinged front door_entry_4b")
+	_assert(apt.live_mirror != null and apt.live_mirror is LiveMirror, "Apartment 4B bathroom mounts real LiveMirror planar reflection node")
+	_assert(apt.animator != null and apt.animator._rocking_nodes.size() >= 1 and apt.animator._swaying_nodes.size() >= 1 and apt.animator._draft_nodes.size() >= 3 and apt.animator._clock_nodes.size() >= 1, "WorldAnimator registers rocking chair, chandelier, drapes/police tape & haunted clock")
+	_assert(apt.asset_slots.size() >= 75, "Apartment 4B + Entry Landing densely dressed (%d real CC0 AssetSlots)" % apt.asset_slots.size())
+
+	# Test dynamic crouch capsule & tactile tool switch dip on FPSController
+	var p := FPSController.new()
+	root.add_child(p)
+	p.global_position = sp
+	await physics_frame
+	var stand_h := p._capsule_shape.height
+	p.toggle_crouch = true
+	p.is_crouching = true
+	for _i in range(18):
+		await physics_frame
+	_assert(p._capsule_shape.height < stand_h - 0.35, "FPSController smoothly shrinks physical crouch capsule (%.2f -> %.2f)" % [stand_h, p._capsule_shape.height])
+	p.select_tool(FPSController.TOOL_CAMERA)
+	_assert(p._tool_switch_dip > 0.5, "FPSController triggers tactile tool-switch dip animation")
+
+	# Test HUD 4th Floor Landing detection outside Door 4B
+	var hud := InvestigationHUD.new()
+	root.add_child(hud)
+	hud.bind_player(p)
+	hud.update_room_and_temp("hallway", 15.2)
+	var i18n := root.get_node("I18n")
+	var expected_landing := str(i18n.t("room.entry_landing"))
+	_assert(hud._room_watch_lbl.text.contains(expected_landing), "HUD detects 4th-floor landing outside Door 4B (%s)" % hud._room_watch_lbl.text)
+
+	root.remove_child(hud)
+	hud.free()
+	root.remove_child(p)
+	p.free()
+	root.remove_child(apt)
+	apt.free()
+
 
 
 

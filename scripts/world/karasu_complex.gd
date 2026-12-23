@@ -401,9 +401,13 @@ func _build_probes_and_decals() -> void:
 
 
 func _build_complex_asset_slots() -> void:
-	# Architectural ceiling steel beams & dado rail in Command Security Hub (breaks empty-box look!)
+	var anim := WorldAnimator.new()
+	anim.name = "WorldAnimator"
+	_world_root.add_child(anim)
+
+	# Architectural ceiling steel beams & dado rails across ALL 4 wings (breaks empty-box look!)
 	var steel_mat := PBRMaterialLoader.get_pbr_material("blue_metal_plate", Vector2(2.0, 1.0), Color(0.14, 0.17, 0.21))
-	for bx in [-13.0, -10.0, -7.2]:
+	for bx in [-13.0, -10.0, -7.2, -3.5, 1.5, 6.5, 11.5]:
 		var beam := MeshInstance3D.new()
 		var bm := BoxMesh.new()
 		bm.size = Vector3(0.22, 0.20, 7.8)
@@ -411,6 +415,14 @@ func _build_complex_asset_slots() -> void:
 		beam.position = Vector3(bx, CEILING_H - 0.10, 9.0)
 		beam.material_override = steel_mat
 		_world_root.add_child(beam)
+	for bz in [2.5, -3.5, -9.5]:
+		var wbeam := MeshInstance3D.new()
+		var wbm := BoxMesh.new()
+		wbm.size = Vector3(28.0, 0.18, 0.20)
+		wbeam.mesh = wbm
+		wbeam.position = Vector3(0.0, CEILING_H - 0.10, bz)
+		wbeam.material_override = steel_mat
+		_world_root.add_child(wbeam)
 	var dado := MeshInstance3D.new()
 	var dm := BoxMesh.new()
 	dm.size = Vector3(7.8, 0.08, 0.06)
@@ -419,9 +431,17 @@ func _build_complex_asset_slots() -> void:
 	dado.material_override = steel_mat
 	_world_root.add_child(dado)
 
+	# Real Live Planar Reflection Mirror in Wing B Bathroom!
+	var cx_mirror := LiveMirror.new()
+	cx_mirror.name = "ComplexMirrorGlass"
+	cx_mirror.mirror_size = Vector2(0.58, 0.80)
+	cx_mirror.position = Vector3(-8.0, 1.50, -12.74)
+	cx_mirror.rotation_degrees = Vector3(0.0, 0.0, 0.0)
+	_world_root.add_child(cx_mirror)
+
 	# 100% Verified Poly Haven CC0 AssetSlots across all 16 rooms (zero box/cylinder furniture!).
 	var props := [
-		# Wing A: PACKED Bureau Command Security Hub (Operations Center)
+		# Wing A: PACKED Bureau Command Security Hub & Lobby
 		{"id": "metal_office_desk", "pos": Vector3(-11.5, 0.0, 11.2), "rot": 0.0},
 		{"id": "modern_arm_chair_01", "pos": Vector3(-11.5, 0.0, 10.1), "rot": PI},
 		{"id": "classic_laptop", "pos": Vector3(-11.5, 0.78, 11.15), "rot": 0.05},
@@ -448,52 +468,89 @@ func _build_complex_asset_slots() -> void:
 		{"id": "power_box_01", "pos": Vector3(-14.82, 1.55, 7.6), "rot": PI * 0.5},
 		{"id": "hanging_industrial_lamp", "pos": Vector3(-11.2, 2.55, 10.2), "rot": 0.0},
 		{"id": "Shelf_01", "pos": Vector3(-5.8, 0.0, 11.6), "rot": 0.0},
+		{"id": "steel_frame_shelves_01", "pos": Vector3(-4.2, 0.0, 12.2), "rot": 0.0},
 		{"id": "metal_toolbox", "pos": Vector3(-3.5, 0.0, 11.4), "rot": 0.3},
 		{"id": "medical_box", "pos": Vector3(-2.4, 0.0, 11.2), "rot": 0.0},
+		{"id": "potted_plant_01", "pos": Vector3(-1.2, 0.0, 12.1), "rot": 0.5},
 		{"id": "utility_box_01", "pos": Vector3(-0.2, 0.0, 11.5), "rot": PI},
+		{"id": "vintage_suitcase", "pos": Vector3(2.8, 0.0, 11.8), "rot": 0.4},
+		{"id": "old_military_crate", "pos": Vector3(4.5, 0.0, 11.9), "rot": -0.2},
 		{"id": "industrial_storage_cart", "pos": Vector3(6.5, 0.0, 11.4), "rot": 0.2},
 		{"id": "cardboard_box_01", "pos": Vector3(8.5, 0.0, 11.4), "rot": -0.3},
+		{"id": "wooden_crate_01", "pos": Vector3(8.5, 0.38, 11.4), "rot": 0.2},
 		{"id": "korean_public_payphone_01", "pos": Vector3(11.8, 0.0, 12.2), "rot": PI},
+		{"id": "hanging_industrial_lamp", "pos": Vector3(3.5, 2.55, 9.5), "rot": 0.0},
 		{"id": "security_camera_01", "pos": Vector3(1.5, 2.65, 5.3), "rot": -0.6},
-		# Wing B: Apartment 4B
+		# Wing B: Apartment 4B (Densely Dressed!)
 		{"id": "ClassicConsole_01", "pos": Vector3(-13.8, 0.0, 1.2), "rot": PI * 0.5},
+		{"id": "vintage_oil_lamp", "pos": Vector3(-13.8, 0.80, 1.0), "rot": 0.2},
+		{"id": "vintage_suitcase", "pos": Vector3(-13.6, 0.0, 3.8), "rot": -0.3},
+		{"id": "potted_plant_02", "pos": Vector3(-10.5, 0.0, 4.1), "rot": 0.6},
 		{"id": "Sofa_01", "pos": Vector3(-5.0, 0.0, 3.8), "rot": PI},
+		{"id": "throw_pillows_01", "pos": Vector3(-5.3, 0.44, 3.7), "rot": 2.8},
 		{"id": "ArmChair_01", "pos": Vector3(-2.5, 0.0, 2.4), "rot": -PI * 0.5},
+		{"id": "Rockingchair_01", "pos": Vector3(-7.4, 0.0, 2.2), "rot": 0.9},
 		{"id": "CoffeeTable_01", "pos": Vector3(-5.0, 0.0, 2.2), "rot": 0.0},
+		{"id": "antique_ceramic_vase_01", "pos": Vector3(-5.2, 0.45, 2.2), "rot": 0.3},
+		{"id": "wine_bottles_01", "pos": Vector3(-4.7, 0.45, 2.15), "rot": -0.4},
 		{"id": "Television_01", "pos": Vector3(-5.0, 0.0, 0.6), "rot": 0.0},
 		{"id": "vintage_grandfather_clock_01", "pos": Vector3(-1.6, 0.0, 4.3), "rot": -PI * 0.5},
+		{"id": "Chandelier_01", "pos": Vector3(-5.0, 2.18, 2.2), "rot": 0.0},
 		{"id": "WoodenTable_01", "pos": Vector3(-12.5, 0.0, -3.5), "rot": 0.0},
 		{"id": "dining_chair_02", "pos": Vector3(-12.5, 0.0, -2.5), "rot": PI},
+		{"id": "desk_lamp_arm_01", "pos": Vector3(-13.0, 0.78, -3.6), "rot": 0.5},
 		{"id": "wooden_bookshelf_worn", "pos": Vector3(-14.4, 0.0, -5.0), "rot": PI * 0.5},
+		{"id": "book_encyclopedia_set_01", "pos": Vector3(-14.32, 0.74, -5.0), "rot": PI * 0.5},
+		{"id": "book_encyclopedia_set_01", "pos": Vector3(-14.32, 1.12, -5.0), "rot": PI * 0.5},
 		{"id": "book_encyclopedia_set_01", "pos": Vector3(-12.1, 0.78, -3.5), "rot": 0.2},
 		{"id": "binder_notebook", "pos": Vector3(-12.9, 0.78, -3.4), "rot": -0.2},
 		{"id": "GothicBed_01", "pos": Vector3(-5.5, 0.0, -4.5), "rot": 0.0},
+		{"id": "throw_pillows_01", "pos": Vector3(-5.5, 0.68, -5.2), "rot": 0.2},
 		{"id": "ClassicNightstand_01", "pos": Vector3(-3.3, 0.0, -5.2), "rot": 0.0},
 		{"id": "alarm_clock_01", "pos": Vector3(-3.3, 0.62, -5.2), "rot": 0.2},
+		{"id": "vintage_oil_lamp", "pos": Vector3(-3.1, 0.62, -5.3), "rot": -0.2},
 		{"id": "brass_candleholders", "pos": Vector3(-5.5, 0.0, -3.2), "rot": 0.5},
 		{"id": "ornate_mirror_01", "pos": Vector3(-8.0, 1.45, -12.82), "rot": 0.0},
+		{"id": "industrial_wall_lamp", "pos": Vector3(-8.0, 2.05, -12.80), "rot": 0.0},
 		{"id": "GothicCommode_01", "pos": Vector3(-12.5, 0.0, -11.2), "rot": 0.0},
+		{"id": "brass_vase_01", "pos": Vector3(-12.5, 0.88, -11.2), "rot": 0.0},
 		{"id": "hanging_picture_frame_01", "pos": Vector3(-5.0, 1.65, 4.86), "rot": PI},
-		# Wing C: 1978 Sanatorium Ward & Archive
+		{"id": "fancy_picture_frame_01", "pos": Vector3(-6.2, 1.65, 4.86), "rot": PI},
+		# Wing C: 1978 Sanatorium Ward & Archive (Densely Dressed!)
 		{"id": "old_bed_frame", "pos": Vector3(4.0, 0.0, -10.5), "rot": 0.0},
+		{"id": "ClassicNightstand_01", "pos": Vector3(5.4, 0.0, -10.8), "rot": 0.0},
+		{"id": "vintage_oil_lamp", "pos": Vector3(5.4, 0.62, -10.8), "rot": 0.4},
 		{"id": "wheelchair_01", "pos": Vector3(1.2, 0.0, 3.2), "rot": 0.6},
+		{"id": "steel_frame_shelves_02", "pos": Vector3(7.8, 0.0, 2.2), "rot": -PI * 0.5},
 		{"id": "GothicCabinet_01", "pos": Vector3(0.4, 0.0, -2.5), "rot": PI * 0.5},
 		{"id": "Shelf_01", "pos": Vector3(0.4, 0.0, -4.0), "rot": PI * 0.5},
+		{"id": "medical_box", "pos": Vector3(0.4, 1.08, -4.0), "rot": PI * 0.5},
 		{"id": "vintage_microscope", "pos": Vector3(2.2, 0.78, -2.5), "rot": 0.0},
 		{"id": "WoodenTable_01", "pos": Vector3(2.2, 0.0, -2.5), "rot": 0.0},
+		{"id": "dining_chair_02", "pos": Vector3(2.2, 0.0, -1.6), "rot": PI},
+		{"id": "office_notepads", "pos": Vector3(2.6, 0.78, -2.4), "rot": -0.3},
 		{"id": "medical_tape", "pos": Vector3(6.8, 0.0, -2.5), "rot": 0.4},
+		{"id": "cardboard_box_01", "pos": Vector3(1.2, 0.0, -11.5), "rot": 0.2},
+		{"id": "old_military_crate", "pos": Vector3(7.2, 0.0, -11.4), "rot": -0.3},
 		{"id": "korean_fire_extinguisher_01", "pos": Vector3(8.3, 0.0, 4.2), "rot": 0.0},
 		{"id": "metal_stool_01", "pos": Vector3(7.6, 0.0, -4.8), "rot": 0.0},
 		{"id": "industrial_caged_sconce", "pos": Vector3(4.0, 2.3, -12.82), "rot": 0.0},
-		# Wing D: Basement Generator & Relay
+		{"id": "hanging_industrial_lamp", "pos": Vector3(4.0, 2.55, -2.5), "rot": 0.0},
+		# Wing D: Basement Generator & Relay (Densely Dressed!)
 		{"id": "Barrel_01", "pos": Vector3(13.6, 0.0, -1.5), "rot": 0.0},
 		{"id": "Barrel_01", "pos": Vector3(13.6, 0.0, -2.6), "rot": 0.4},
 		{"id": "metal_jerrycan", "pos": Vector3(10.6, 0.0, -3.2), "rot": 0.7},
 		{"id": "portable_generator", "pos": Vector3(12.2, 0.0, -2.4), "rot": 0.0},
+		{"id": "metal_tool_chest", "pos": Vector3(10.4, 0.0, -1.2), "rot": PI * 0.5},
+		{"id": "steel_frame_shelves_01", "pos": Vector3(14.1, 0.0, -5.6), "rot": -PI * 0.5},
 		{"id": "vintage_radio_transceiver", "pos": Vector3(12.2, 0.78, -7.2), "rot": 0.0},
+		{"id": "classic_laptop", "pos": Vector3(12.75, 0.78, -7.15), "rot": -0.25},
 		{"id": "WoodenTable_01", "pos": Vector3(12.2, 0.0, -7.2), "rot": 0.0},
+		{"id": "metal_stool_01", "pos": Vector3(12.2, 0.0, -6.2), "rot": 0.0},
 		{"id": "filmstrip_projector_8mm", "pos": Vector3(11.3, 0.78, -7.2), "rot": 0.2},
 		{"id": "modular_electric_cables", "pos": Vector3(12.5, 0.0, -11.2), "rot": 0.3},
+		{"id": "modular_pipes", "pos": Vector3(14.7, 2.3, -4.5), "rot": -PI * 0.5},
+		{"id": "hanging_industrial_lamp", "pos": Vector3(12.2, 2.55, -7.0), "rot": 0.0},
 	]
 	for i in range(props.size()):
 		var p: Dictionary = props[i]
@@ -511,6 +568,12 @@ func _build_complex_asset_slots() -> void:
 			slot.scale = Vector3(0.44, 0.44, 0.44)
 		_world_root.add_child(slot)
 		asset_slots.append(slot)
+		if aid == "Rockingchair_01":
+			anim.register_rocking_chair(slot)
+		elif aid == "Chandelier_01" or aid == "hanging_industrial_lamp":
+			anim.register_swaying_lamp(slot, 1.3)
+		elif aid == "vintage_grandfather_clock_01":
+			anim.register_haunted_clock(slot)
 
 
 func _build_12_forensic_clues_and_hub_terminal() -> void:

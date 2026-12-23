@@ -288,6 +288,33 @@ func _build_industrial_asset_slots() -> void:
 	_place_slot("vintage_oil_lamp", Vector3(3.1, 0.0, -5.5), Vector3(0.18, 0.34, 0.18), false)
 	_place_slot("brass_candleholders", Vector3(3.8, 0.0, -5.0), Vector3(0.28, 0.30, 0.14), false)
 	_place_slot("street_lamp_01", Vector3(3.9, 0.0, -9.2), Vector3(0.65, 3.80, 0.65), false)
+	# Extra M24 industrial density & steel ceiling trusses across Relay Station 09
+	var r_anim := WorldAnimator.new()
+	r_anim.name = "WorldAnimator"
+	_world_root.add_child(r_anim)
+	var steel_mat := PBRMaterialLoader.get_pbr_material("blue_metal_plate", Vector2(2.0, 1.0), Color(0.14, 0.17, 0.21))
+	for bz in [-5.0, -1.8, 1.2]:
+		var b := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(10.0, 0.18, 0.20)
+		b.mesh = bm
+		b.position = Vector3(0.8, 3.05, bz)
+		b.material_override = steel_mat
+		_world_root.add_child(b)
+	_place_slot("steel_frame_shelves_01", Vector3(5.2, 0.0, 1.8), Vector3(0.95, 1.75, 0.42), true, -90.0)
+	_place_slot("steel_frame_shelves_02", Vector3(-3.8, 0.0, -1.8), Vector3(0.95, 1.75, 0.42), true, 90.0)
+	_place_slot("classic_laptop", Vector3(3.8, 0.78, 1.25), Vector3(0.36, 0.24, 0.28), false, -18.0)
+	_place_slot("desk_lamp_arm_01", Vector3(3.2, 0.78, 1.75), Vector3(0.24, 0.52, 0.34), false, 35.0)
+	_place_slot("metal_tool_chest", Vector3(1.1, 0.0, -1.2), Vector3(0.65, 0.48, 0.36), true, 0.0)
+	_place_slot("old_military_crate", Vector3(-1.1, 0.0, -1.6), Vector3(0.62, 0.40, 0.42), true, 16.0)
+	_place_slot("wooden_crate_01", Vector3(-1.1, 0.40, -1.6), Vector3(0.45, 0.34, 0.38), false, -12.0)
+	_place_slot("industrial_wall_lamp", Vector3(-1.52, 2.25, 0.4), Vector3(0.18, 0.24, 0.20), false, 90.0)
+	_place_slot("industrial_wall_lamp", Vector3(5.85, 2.25, 1.6), Vector3(0.18, 0.24, 0.20), false, -90.0)
+	_place_slot("vintage_video_camera", Vector3(4.6, 0.78, -3.5), Vector3(0.24, 0.26, 0.34), false, -30.0)
+	var rl_lamp := _place_slot("hanging_industrial_lamp", Vector3(0.0, 2.75, -4.4), Vector3(0.40, 0.42, 0.40), false)
+	r_anim.register_swaying_lamp(rl_lamp, 1.5)
+	var tc_r := _place_slot("metal_trash_can", Vector3(4.8, 0.0, 1.2), Vector3(0.30, 0.40, 0.30), false)
+	tc_r.scale = Vector3(0.42, 0.42, 0.42)
 
 
 func _build_ten_clues_and_anomalies() -> void:
