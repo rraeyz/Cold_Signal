@@ -17,7 +17,7 @@ var _active: bool = false
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	stretch = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	modulate = Color(1.0, 1.0, 1.0, 1.0)
@@ -32,6 +32,8 @@ func _ready() -> void:
 	vp.size = Vector2i(1280, 720)
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	vp.own_world_3d = true
+	vp.world_3d = World3D.new()
+	vp.msaa_3d = Viewport.MSAA_2X
 	add_child(vp)
 
 	var root := Node3D.new()
@@ -47,18 +49,18 @@ func _ready() -> void:
 		if loaded is Texture2D:
 			var ps := PanoramaSkyMaterial.new()
 			ps.panorama = loaded as Texture2D
-			ps.energy_multiplier = 0.35
+			ps.energy_multiplier = 0.55
 			sky.sky_material = ps
 	else:
 		var proc := ProceduralSkyMaterial.new()
-		proc.sky_top_color = Color(0.01, 0.018, 0.038)
-		proc.sky_horizon_color = Color(0.03, 0.055, 0.10)
+		proc.sky_top_color = Color(0.02, 0.035, 0.068)
+		proc.sky_horizon_color = Color(0.05, 0.085, 0.14)
 		sky.sky_material = proc
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.05, 0.08, 0.14)
-	env.ambient_light_energy = 0.22
+	env.ambient_light_color = Color(0.10, 0.14, 0.22)
+	env.ambient_light_energy = 0.45
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.glow_enabled = true
 	env.glow_intensity = 0.45
@@ -103,19 +105,16 @@ func _ready() -> void:
 	win.material_override = rmat
 	root.add_child(win)
 
-	# Richly dressed Detective Desk composed on the RIGHT side of frame (X ~ 0.55)
+	# Richly dressed Detective Desk composed on the RIGHT side of frame (X ~ 0.65)
 	_prop(root, "WoodenTable_01", Vector3(0.65, 0.0, -0.62), 0.0)
 	_prop(root, "dining_chair_02", Vector3(0.42, 0.0, 0.15), 158.0)
 	_prop(root, "desk_lamp_arm_01", Vector3(0.05, 0.76, -0.82), 38.0)
-	_prop(root, "vintage_radio_transceiver", Vector3(0.92, 0.76, -0.74), -18.0)
-	_prop(root, "alarm_clock_01", Vector3(0.32, 0.76, -0.78), 16.0)
-	_prop(root, "binder_notebook", Vector3(0.45, 0.76, -0.45), -10.0)
-	_prop(root, "magnifying_glass_01", Vector3(0.68, 0.76, -0.38), 32.0)
-	_prop(root, "Camera_01", Vector3(1.16, 0.76, -0.46), -35.0)
-	_prop(root, "brass_candleholders", Vector3(1.26, 0.76, -0.84), -12.0)
-	_prop(root, "wine_bottles_01", Vector3(0.08, 0.76, -0.42), 14.0)
-	_prop(root, "standing_picture_frame_02", Vector3(0.55, 0.76, -0.84), -8.0)
-	_prop(root, "metal_trash_can", Vector3(1.58, 0.0, -0.58), 0.0)
+	_prop(root, "vintage_radio_transceiver", Vector3(0.84, 0.76, -0.78), -16.0)
+	_prop(root, "alarm_clock_01", Vector3(0.32, 0.76, -0.76), 20.0)
+	_prop(root, "binder_notebook", Vector3(0.48, 0.76, -0.44), -12.0)
+	_prop(root, "Camera_01", Vector3(1.06, 0.76, -0.44), -32.0)
+	_prop(root, "brass_candleholders", Vector3(1.18, 0.76, -0.82), -12.0)
+	_prop(root, "wine_bottles_01", Vector3(2.15, 0.36, -1.18), 10.0)
 
 	# Background packed bookshelf, ornate frame, plant, vintage suitcase & wall sconce
 	_prop(root, "wooden_bookshelf_worn", Vector3(2.22, 0.0, -1.24), 0.0)
@@ -128,32 +127,40 @@ func _ready() -> void:
 	_prop(root, "fancy_picture_frame_01", Vector3(-0.62, 1.65, -1.45), 0.0)
 	_prop(root, "industrial_wall_lamp", Vector3(2.96, 1.85, -0.45), -90.0)
 
-	# Dramatic Cinematic Horror Lighting: tight warm desk lamp pool + candle glow + cool blue window moonlight!
+	# Dramatic Cinematic Horror Lighting: warm desk lamp pool + candle glow + cool blue window moonlight!
 	var desk_spot := SpotLight3D.new()
 	desk_spot.position = Vector3(0.12, 1.48, -0.62)
 	desk_spot.light_color = Color("#ffaa55")
-	desk_spot.light_energy = 4.6
-	desk_spot.spot_range = 4.2
-	desk_spot.spot_angle = 48.0
-	desk_spot.spot_attenuation = 1.6
+	desk_spot.light_energy = 5.5
+	desk_spot.spot_range = 5.5
+	desk_spot.spot_angle = 52.0
+	desk_spot.spot_attenuation = 1.4
 	desk_spot.shadow_enabled = true
 	root.add_child(desk_spot)
 	desk_spot.look_at(Vector3(0.62, 0.72, -0.58), Vector3.UP)
 
+	var fill_omni := OmniLight3D.new()
+	fill_omni.position = Vector3(0.85, 1.85, 0.35)
+	fill_omni.light_color = Color("#7da8e6")
+	fill_omni.light_energy = 0.95
+	fill_omni.omni_range = 6.5
+	fill_omni.shadow_enabled = false
+	root.add_child(fill_omni)
+
 	_candle_light = OmniLight3D.new()
 	_candle_light.position = Vector3(1.26, 1.08, -0.82)
 	_candle_light.light_color = Color("#ff8833")
-	_candle_light.light_energy = 1.15
-	_candle_light.omni_range = 2.4
+	_candle_light.light_energy = 1.65
+	_candle_light.omni_range = 3.2
 	_candle_light.shadow_enabled = false
 	root.add_child(_candle_light)
 
 	var moon_spot := SpotLight3D.new()
 	moon_spot.position = Vector3(0.95, 2.25, -2.55)
 	moon_spot.light_color = Color("#5a9bff")
-	moon_spot.light_energy = 3.2
-	moon_spot.spot_range = 7.0
-	moon_spot.spot_angle = 52.0
+	moon_spot.light_energy = 3.8
+	moon_spot.spot_range = 7.5
+	moon_spot.spot_angle = 54.0
 	moon_spot.shadow_enabled = true
 	root.add_child(moon_spot)
 	moon_spot.look_at(Vector3(0.75, 0.55, 0.15), Vector3.UP)
@@ -165,12 +172,13 @@ func _ready() -> void:
 	_lightning_light.rotation_degrees = Vector3(-20.0, 160.0, 0.0)
 	root.add_child(_lightning_light)
 
-	# Add camera to tree FIRST, then call look_at (0 errors!)
+	# Add camera to tree FIRST, make_current(), then call look_at (0 errors!)
 	_cam = Camera3D.new()
-	_cam.fov = 46.0
+	_cam.fov = 48.0
 	_cam.position = Vector3(-0.32, 1.32, 1.38)
 	root.add_child(_cam)
-	_cam.look_at(Vector3(0.45, 0.96, -0.68), Vector3.UP)
+	_cam.make_current()
+	_cam.look_at(Vector3(0.55, 0.94, -0.68), Vector3.UP)
 
 
 func _box(parent: Node3D, pos: Vector3, sz: Vector3, mat: Material) -> void:

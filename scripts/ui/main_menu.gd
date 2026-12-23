@@ -73,9 +73,10 @@ func open_first_run_wizard() -> void:
 
 
 func _build_ui() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# Deep night fallback behind 3D diorama
 	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.015, 0.020, 0.030, 1.0)
 	add_child(bg)
 
@@ -86,7 +87,7 @@ func _build_ui() -> void:
 	# Smooth left-to-right atmospheric gradient scrim so left typography is razor sharp
 	# while the right 65% showcases the 3D desk, glowing lamp, rain window & radio!
 	var scrim := TextureRect.new()
-	scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scrim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	scrim.stretch_mode = TextureRect.STRETCH_SCALE
@@ -109,7 +110,7 @@ func _build_ui() -> void:
 
 	# Main Title Overlay Layer (Left Rail + Active Case Badge + Optional Right Dossier Drawer)
 	_menu_card = Control.new()
-	_menu_card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_menu_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_menu_card)
 
 	var left_rail := VBoxContainer.new()
@@ -439,7 +440,7 @@ func refresh_text() -> void:
 	_settings_btn.text = "   " + i18n.t("menu.settings")
 	_controls_btn.text = "   " + i18n.t("menu.controls")
 	_lang_btn.text = "   " + i18n.t("menu.language")
-	_credits_btn.text = "   " + i18n.t("credits.title").split("—")[0].strip_edges()
+	_credits_btn.text = "   " + i18n.t("menu.credits")
 	_quit_btn.text = "   " + i18n.t("menu.quit")
 	_controls_title.text = i18n.t("controls.title")
 	_controls_body.text = i18n.t("controls.body")

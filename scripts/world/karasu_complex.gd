@@ -497,11 +497,18 @@ func _build_complex_asset_slots() -> void:
 	]
 	for i in range(props.size()):
 		var p: Dictionary = props[i]
+		var aid := str(p["id"])
 		var slot := AssetSlot.new()
-		slot.name = "CX_Slot_%02d_%s" % [i, str(p["id"])]
-		slot.asset_id = str(p["id"])
+		slot.name = "CX_Slot_%02d_%s" % [i, aid]
+		slot.asset_id = aid
 		slot.position = p["pos"] as Vector3
 		slot.rotation.y = float(p["rot"])
+		if aid == "magnifying_glass_01":
+			slot.scale = Vector3(0.26, 0.26, 0.26)
+			slot.rotation_degrees.x = 90.0
+			slot.position.y += 0.02
+		elif aid == "metal_trash_can":
+			slot.scale = Vector3(0.44, 0.44, 0.44)
 		_world_root.add_child(slot)
 		asset_slots.append(slot)
 
