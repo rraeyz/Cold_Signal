@@ -113,6 +113,13 @@ func _ready() -> void:
 	cmd_hub.closed.connect(_sync_input_lock)
 	set_meta("command_hub_monitor", cmd_hub)
 
+	var dev_con := DevConsoleOverlay.new()
+	dev_con.name = "DevConsoleOverlay"
+	_ui_layer.add_child(dev_con)
+	dev_con.bind_context(player, apartment)
+	dev_con.closed.connect(_sync_input_lock)
+	set_meta("dev_console", dev_con)
+
 	var cc := ClosedCaptionsOverlay.new()
 	cc.name = "ClosedCaptionsOverlay"
 	add_child(cc)
@@ -324,6 +331,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				else:
 					chm.open_monitor()
 				_sync_input_lock()
+		elif kc == KEY_F9:
+			if has_meta("dev_console"):
+				var dc: DevConsoleOverlay = get_meta("dev_console") as DevConsoleOverlay
+				dc.toggle_console()
+				_sync_input_lock()
 		elif kc == KEY_Q or kc == KEY_F1 or kc == KEY_F2 or kc == KEY_F3 or kc == KEY_F4:
 			var cn := get_node_or_null("/root/CoopNet")
 			if cn != null and player != null:
@@ -380,8 +392,9 @@ func _sync_input_lock() -> void:
 	var bp_open := has_meta("breaker_panel") and (get_meta("breaker_panel") as BreakerPanelOverlay).is_open
 	var kp_open := has_meta("keypad_overlay") and (get_meta("keypad_overlay") as KeypadOverlay).is_open
 	var hub_open := has_meta("command_hub_monitor") and (get_meta("command_hub_monitor") as CommandHubMonitor).is_open
-	var any_ui := inspect_open or tuner_open or board_open or pause_open or closure_open or map_open or nb_open or bp_open or kp_open or hub_open
+	var dev_open := has_meta("dev_console") and (get_meta("dev_console") as DevConsoleOverlay).is_open
+	var any_ui := inspect_open or tuner_open or board_open or pause_open or closure_open or map_open or nb_open or bp_open or kp_open or hub_open or dev_open
 	if player != null:
-		player.set_ui_locked(any_ui, inspect_open or tuner_open or board_open or map_open or nb_open or hub_open)
+		player.set_ui_locked(any_ui, inspect_open or tuner_open or board_open or map_open or nb_open or hub_open or dev_open)
 	if hud != null:
 		hud.visible = not (board_open or pause_open or closure_open)

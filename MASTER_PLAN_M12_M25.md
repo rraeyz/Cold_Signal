@@ -79,10 +79,10 @@
 - [x] **20.5** Build 12 Persistent Achievements, Speedrun Timer & Best Records, and In-Game Credits Screen.
 
 ## M21 — RTX Bake Preparer, Dev Console, VO Script Exporter, Audits & Release Automation
-- [ ] **21.1** Build `tools/prepare_bake_scenes.gd` (1-click RTX Bake Scene Preparer) + `F9` Dev Telemetry & Fast-Test Console (`scripts/ui/dev_console.gd`).
-- [ ] **21.2** Build `tools/export_vo_script.py` (`docs/VO_SCRIPT_TR_EN.md` + `.csv` + runtime `assets/audio/vo/{en,tr}/` auto-loader).
-- [ ] **21.3** Build `tools/lint_gdscript.py`, `tools/analyze_cases.py` (graph-theory zero-soft-lock verification across all cases + Complex), and `tools/project_audit.py` (`docs/AUDIT_REPORT.md`).
-- [ ] **21.4** Write `MODDING_AND_CASES.md`, `docs/STORE_PAGE_TR_EN.md`, and `.github/workflows/release.yml`.
+- [x] **21.1** Build `tools/prepare_bake_scenes.gd` (1-click RTX Bake Scene Preparer) + `F9` Dev Telemetry & Fast-Test Console (`scripts/ui/dev_console.gd`).
+- [x] **21.2** Build `tools/export_vo_script.py` (`docs/VO_SCRIPT_TR_EN.md` + `.csv` + runtime `assets/audio/vo/{en,tr}/` auto-loader).
+- [x] **21.3** Build `tools/lint_gdscript.py`, `tools/analyze_cases.py` (graph-theory zero-soft-lock verification across all cases + Complex), and `tools/project_audit.py` (`docs/AUDIT_REPORT.md`).
+- [x] **21.4** Write `MODDING_AND_CASES.md`, `docs/STORE_PAGE_TR_EN.md`, and `.github/workflows/release.yml`.
 
 ## M22 — Automated Physics QA, Benchmarks, 350+ Regression Suite & Final Green CI
 - [ ] **22.1** Build `tools/benchmark_scenes.gd` measuring load time, node count, shadow count (<=4), occluder count, and Jolt Physics frame time across ALL 5 maps.

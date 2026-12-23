@@ -1,0 +1,61 @@
+{
+  "generated_by": "tools/prepare_bake_scenes.gd",
+  "godot_version": "4.6.2-stable (official)",
+  "scenes": [
+    {
+      "decals": 1,
+      "dynamic_props": 41,
+      "has_lightmap_gi": false,
+      "has_voxel_gi": false,
+      "reflection_probes": 2,
+      "rtx_ready": true,
+      "scene": "res://scenes/world/bureau_training.tscn",
+      "shadow_lights": 0,
+      "static_meshes": 10
+    },
+    {
+      "decals": 7,
+      "dynamic_props": 110,
+      "has_lightmap_gi": true,
+      "has_voxel_gi": true,
+      "reflection_probes": 5,
+      "rtx_ready": true,
+      "scene": "res://scenes/world/apartment_4b.tscn",
+      "shadow_lights": 2,
+      "static_meshes": 137
+    },
+    {
+      "decals": 5,
+      "dynamic_props": 91,
+      "has_lightmap_gi": true,
+      "has_voxel_gi": true,
+      "reflection_probes": 5,
+      "rtx_ready": true,
+      "scene": "res://scenes/world/karasu_ward4.tscn",
+      "shadow_lights": 2,
+      "static_meshes": 114
+    },
+    {
+      "decals": 4,
+      "dynamic_props": 263,
+      "has_lightmap_gi": true,
+      "has_voxel_gi": true,
+      "reflection_probes": 5,
+      "rtx_ready": true,
+      "scene": "res://scenes/world/karasu_relay.tscn",
+      "shadow_lights": 0,
+      "static_meshes": 32
+    },
+    {
+      "decals": 8,
+      "dynamic_props": 208,
+      "has_lightmap_gi": true,
+      "has_voxel_gi": true,
+      "reflection_probes": 8,
+      "rtx_ready": true,
+      "scene": "res://scenes/world/karasu_complex.tscn",
+      "shadow_lights": 1,
+      "static_meshes": 89
+    }
+  ]
+}

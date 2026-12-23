@@ -50,6 +50,7 @@ func _run_all() -> void:
 	await _test_m18_coop_4player_listen_server()
 	await _test_m19_karasu_complex_and_cold_case_ops()
 	await _test_m20_saves_mutators_settings_gamepad_and_achievements()
+	await _test_m21_bake_prep_dev_console_and_audits()
 
 
 func _test_case_data_validation() -> void:
@@ -1383,6 +1384,27 @@ func _test_m20_saves_mutators_settings_gamepad_and_achievements() -> void:
 	cr.close_credits()
 	root.remove_child(cr)
 	cr.free()
+
+
+func _test_m21_bake_prep_dev_console_and_audits() -> void:
+	print("\n[23] M21 F9 DevConsoleOverlay, RTX Bake Checklist, VO Script Export & Project Audits")
+	var dc := DevConsoleOverlay.new()
+	root.add_child(dc)
+	await process_frame
+	dc.open_console()
+	var msg := dc.execute_command("toggle_power")
+	_assert(dc.is_open and msg.contains("Power toggled"), "F9 DevConsoleOverlay opens and executes live QA commands")
+	dc.execute_command("reset_tension")
+	dc.close_console()
+	root.remove_child(dc)
+	dc.free()
+
+	_assert(FileAccess.file_exists("res://docs/RTX_BAKE_CHECKLIST.json"), "tools/prepare_bake_scenes.gd generated docs/RTX_BAKE_CHECKLIST.json")
+	var bdata: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/RTX_BAKE_CHECKLIST.json"))
+	_assert(typeof(bdata) == TYPE_DICTIONARY and ((bdata as Dictionary).get("scenes", []) as Array).size() == 5, "RTX Bake Checklist verified all 5 3D world scenes")
+	_assert(FileAccess.file_exists("res://docs/VO_SCRIPT_TR_EN.md") and FileAccess.file_exists("res://docs/vo_script_tr_en.csv"), "VO Script Exporter generated bilingual TR/EN Markdown & CSV scripts")
+	_assert(FileAccess.file_exists("res://docs/AUDIT_REPORT.md") and FileAccess.file_exists("res://MODDING_AND_CASES.md") and FileAccess.file_exists("res://docs/STORE_PAGE_TR_EN.md"), "Audit Report, Modding Guide & Bilingual Store Page generated")
+
 
 
 

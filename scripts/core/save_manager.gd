@@ -62,9 +62,9 @@ func _read_json_dict_with_bak(path: String) -> Variant:
 	for candidate in [path, path + ".bak"]:
 		if FileAccess.file_exists(candidate):
 			var raw := FileAccess.get_file_as_string(candidate)
-			var parsed: Variant = JSON.parse_string(raw)
-			if typeof(parsed) == TYPE_DICTIONARY:
-				return parsed
+			var j := JSON.new()
+			if j.parse(raw) == OK and typeof(j.data) == TYPE_DICTIONARY:
+				return j.data
 	return null
 
 
