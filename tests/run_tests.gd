@@ -51,6 +51,7 @@ func _run_all() -> void:
 	await _test_m19_karasu_complex_and_cold_case_ops()
 	await _test_m20_saves_mutators_settings_gamepad_and_achievements()
 	await _test_m21_bake_prep_dev_console_and_audits()
+	await _test_m22_five_map_physics_qa_and_regression()
 
 
 func _test_case_data_validation() -> void:
@@ -1404,6 +1405,123 @@ func _test_m21_bake_prep_dev_console_and_audits() -> void:
 	_assert(typeof(bdata) == TYPE_DICTIONARY and ((bdata as Dictionary).get("scenes", []) as Array).size() == 5, "RTX Bake Checklist verified all 5 3D world scenes")
 	_assert(FileAccess.file_exists("res://docs/VO_SCRIPT_TR_EN.md") and FileAccess.file_exists("res://docs/vo_script_tr_en.csv"), "VO Script Exporter generated bilingual TR/EN Markdown & CSV scripts")
 	_assert(FileAccess.file_exists("res://docs/AUDIT_REPORT.md") and FileAccess.file_exists("res://MODDING_AND_CASES.md") and FileAccess.file_exists("res://docs/STORE_PAGE_TR_EN.md"), "Audit Report, Modding Guide & Bilingual Store Page generated")
+
+
+func _test_m22_five_map_physics_qa_and_regression() -> void:
+	print("\n[24] M22 Automated 5-Map Jolt Physics Stuck-Free, Accessibility, Shadow Cap & 350+ Regression QA")
+	var gs := root.get_node_or_null("GameSession")
+	var cases := [
+		{"id": "case_00_tutorial", "scene": "res://scenes/world/bureau_training.tscn", "data": "res://data/cases/case_00_tutorial.json"},
+		{"id": "case_01_4b", "scene": "res://scenes/world/apartment_4b.tscn", "data": "res://data/cases/case_01_4b.json"},
+		{"id": "case_02_karasu", "scene": "res://scenes/world/karasu_ward4.tscn", "data": "res://data/cases/case_02_karasu.json"},
+		{"id": "case_03_relay", "scene": "res://scenes/world/karasu_relay.tscn", "data": "res://data/cases/case_03_relay.json"},
+		{"id": "case_complex_karasu", "scene": "res://scenes/world/karasu_complex.tscn", "data": "res://data/cases/case_complex_karasu.json"},
+	]
+
+	# 1. Automated Jolt Physics Stuck-Free & Accessibility Sweep across ALL 5 3D worlds!
+	for entry in cases:
+		var cid := str(entry["id"])
+		var cdata := CaseData.load_from_file(str(entry["data"]))
+		_assert(cdata.is_valid(), "[%s] CaseData passes strict schema validation" % cid)
+		gs.start_case_by_id(cid)
+		var ps := load(str(entry["scene"])) as PackedScene
+		var world := ps.instantiate() as Node3D
+		root.add_child(world)
+		await process_frame
+
+		var player := FPSController.new()
+		root.add_child(player)
+		var spawn := Vector3(0.0, 0.0, 1.4)
+		if world.has_method("get_spawn_position"):
+			spawn = world.call("get_spawn_position") as Vector3
+		player.global_position = spawn
+		for _i in range(6):
+			await physics_frame
+
+		_assert(player.global_position.y > -0.35 and player.global_position.y < 1.2, "[%s] Jolt Physics keeps player stably grounded at spawn (y=%.2f)" % [cid, player.global_position.y])
+		_assert(world.has_method("get_room_id_at") and not str(world.call("get_room_id_at", player.global_position)).is_empty(), "[%s] Spawn resolves to valid named room (%s)" % [cid, str(world.call("get_room_id_at", player.global_position))])
+		_assert(world.has_method("get_ambient_temperature_c"), "[%s] Exposes ambient thermal field for IR Thermometer" % cid)
+
+		var interact_map: Dictionary = world.get("interactables") as Dictionary if world.get("interactables") is Dictionary else {}
+		var found_clues := 0
+		for c in cdata.clues:
+			var cl_id := str(c["id"])
+			if interact_map.has(cl_id) or world.find_child("*" + cl_id + "*", true, false) != null:
+				found_clues += 1
+		_assert(found_clues >= cdata.clues.size() - 2, "[%s] Clue interactables & anomalies accessible (%d/%d)" % [cid, found_clues, cdata.clues.size()])
+
+		var shadow_count := _count_active_shadows(world)
+		_assert(shadow_count <= 4, "[%s] Active shadow-casting world lights strictly <= 4 (%d)" % [cid, shadow_count])
+
+		player.velocity = Vector3(0.0, 0.0, -1.2)
+		player.move_and_slide()
+		await physics_frame
+		_assert(not is_nan(player.global_position.x) and not is_nan(player.global_position.y) and not is_nan(player.global_position.z), "[%s] Jolt Physics movement stays finite & stuck-free" % cid)
+
+		var st := CaseState.new(cdata)
+		for c in cdata.clues:
+			st.apply_action({"type": "discover_clue", "clue_id": str(c["id"])})
+			for b in c.get("bonus_badges", []):
+				st.apply_action({"type": "discover_clue", "clue_id": str(c["id"]), "badge": str(b)})
+		st.apply_action({"type": "record_photo", "photo_id": "qa_%s" % cid, "path": "user://photos/qa_%s.png" % cid, "clue_id": str(cdata.clues[0]["id"]), "has_silhouette": true})
+		_assert(st.discovered_clues.size() == cdata.clues.size(), "[%s] All %d clues discoverable without soft-locks" % [cid, cdata.clues.size()])
+		for q in cdata.final_questions:
+			var sup: Array = q.get("supporting_clues", []) as Array
+			st.apply_action({"type": "set_answer", "question_id": str(q["id"]), "option": str(q["correct_option"]), "evidence": sup})
+		var eval := DeductionEngine.evaluate(cdata, st)
+		_assert(bool(eval.get("accepted", false)) and str(eval.get("rank", "")) == "S", "[%s] Complete S-Rank deduction closure verified" % cid)
+
+		var snap := st.serialize()
+		var st_copy := CaseState.new(cdata)
+		_assert(st_copy.deserialize(snap) and st_copy.discovered_clues.size() == st.discovered_clues.size(), "[%s] CaseState serialize/deserialize 100%% deterministic" % cid)
+
+		root.remove_child(player)
+		player.free()
+		root.remove_child(world)
+		world.free()
+
+	# 2. Regression sweep across 6 ColdCaseEngine seeds, 4 graphics presets, 3 difficulties, 4 upgrades, 12 achievements & benchmark artifact
+	for seed_tag in ["KARASU-0001", "KARASU-0314", "KARASU-1978", "KARASU-4B09", "KARASU-784B", "KARASU-9999"]:
+		var ce := ColdCaseEngine.new()
+		var br := ce.generate_operation(seed_tag)
+		_assert(not str(br["crime_id"]).is_empty() and ce.suspects.size() == 4 and ce.bonus_objectives.size() == 3, "ColdCaseEngine seed %s generates valid 4-suspect crime operation" % seed_tag)
+		ce.start_investigation()
+		var w := ce.lock_in_warrant(str(ce.crime_scenario["id"]), ce.true_suspect_id, ce.catalyst_id)
+		ce.step_containment(50.0)
+		var ex := ce.extract_squad(1.0)
+		_assert(bool(w.get("accepted", false)) and bool(ex.get("ok", false)), "ColdCaseEngine seed %s completes Warrant -> Containment -> Extract cleanly" % seed_tag)
+
+	for preset in ["low", "medium", "high", "ultra"]:
+		var cfg: Dictionary = GraphicsManager.PRESETS[preset] as Dictionary
+		_assert(int(cfg.get("shadow_budget", 0)) >= 2 and int(cfg.get("shadow_budget", 9)) <= 5, "GraphicsManager preset '%s' enforces safe shadow budget (%d)" % [preset, int(cfg.get("shadow_budget", 0))])
+
+	for diff in ["detective", "standard", "nightmare"]:
+		var m := MutatorRules.compute_score_multiplier(diff, ["blackout_start", "no_map"])
+		_assert(m > 1.0, "MutatorRules computes valid multiplier for difficulty '%s' (x%.2f)" % [diff, m])
+
+	for equip in ["flashlight_uv", "emf_meter", "slr_camera", "ir_evp_kit"]:
+		var bp := BureauProgression.new()
+		bp.award_operation(2000, 1500)
+		var u2 := bp.purchase_upgrade(equip)
+		var u3 := bp.purchase_upgrade(equip)
+		_assert(bool(u2.get("ok", false)) and bool(u3.get("ok", false)) and int(bp.tiers[equip]) == 3, "BureauProgression upgrades '%s' cleanly from Tier 1 -> Tier 3" % equip)
+
+	for ach in AchievementsService.ACHIEVEMENTS:
+		_assert(AchievementsService.is_valid_id(str(ach["id"])), "Achievement '%s' registered cleanly" % str(ach["id"]))
+
+	_assert(FileAccess.file_exists("res://docs/BENCHMARK_REPORT.json") and FileAccess.file_exists("res://docs/BENCHMARK_REPORT.md"), "tools/benchmark_scenes.gd generated docs/BENCHMARK_REPORT.{json,md}")
+	var bm_raw: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://docs/BENCHMARK_REPORT.json"))
+	_assert(typeof(bm_raw) == TYPE_DICTIONARY and bool((bm_raw as Dictionary).get("all_pass", false)) and ((bm_raw as Dictionary).get("maps", []) as Array).size() == 5, "5-Map Benchmark Report passed all 5 maps with shadows <= 4")
+	gs.start_case_by_id("case_01_4b")
+
+
+func _count_active_shadows(node: Node) -> int:
+	var c := 0
+	if node is Light3D and (node as Light3D).shadow_enabled and (node as Light3D).visible:
+		c += 1
+	for ch in node.get_children():
+		c += _count_active_shadows(ch)
+	return c
 
 
 

@@ -6,7 +6,7 @@ Generated automatically by `tools/project_audit.py`.
 
 | Metric | Count |
 |---|---|
-| GDScript Modules (`scripts/`) | **64** (15,589 lines) |
+| GDScript Modules (`scripts/`) | **64** (15,591 lines) |
 | 3D / UI Scenes (`scenes/`) | **7** |
 | Atmospheric Shaders (`shaders/`) | **6** |
 | Playable Cases & Operations | **5** |

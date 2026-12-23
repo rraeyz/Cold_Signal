@@ -1,0 +1,70 @@
+{
+  "all_pass": true,
+  "maps": [
+    {
+      "active_shadows": 0,
+      "asset_slots": 8,
+      "case_id": "case_00_tutorial",
+      "decals": 1,
+      "load_ms": 908.1,
+      "nodes": 115,
+      "occluders": 6,
+      "phys_step_ms": 10.36,
+      "probes": 2,
+      "scene": "res://scenes/world/bureau_training.tscn",
+      "shadow_budget_ok": true
+    },
+    {
+      "active_shadows": 2,
+      "asset_slots": 46,
+      "case_id": "case_01_4b",
+      "decals": 7,
+      "load_ms": 2142.4,
+      "nodes": 594,
+      "occluders": 19,
+      "phys_step_ms": 9.33,
+      "probes": 5,
+      "scene": "res://scenes/world/apartment_4b.tscn",
+      "shadow_budget_ok": true
+    },
+    {
+      "active_shadows": 2,
+      "asset_slots": 32,
+      "case_id": "case_02_karasu",
+      "decals": 5,
+      "load_ms": 112.9,
+      "nodes": 494,
+      "occluders": 20,
+      "phys_step_ms": 10.02,
+      "probes": 5,
+      "scene": "res://scenes/world/karasu_ward4.tscn",
+      "shadow_budget_ok": true
+    },
+    {
+      "active_shadows": 0,
+      "asset_slots": 32,
+      "case_id": "case_03_relay",
+      "decals": 4,
+      "load_ms": 3909.1,
+      "nodes": 491,
+      "occluders": 13,
+      "phys_step_ms": 9.33,
+      "probes": 5,
+      "scene": "res://scenes/world/karasu_relay.tscn",
+      "shadow_budget_ok": true
+    },
+    {
+      "active_shadows": 1,
+      "asset_slots": 48,
+      "case_id": "case_complex_karasu",
+      "decals": 8,
+      "load_ms": 95.5,
+      "nodes": 782,
+      "occluders": 41,
+      "phys_step_ms": 11.39,
+      "probes": 8,
+      "scene": "res://scenes/world/karasu_complex.tscn",
+      "shadow_budget_ok": true
+    }
+  ]
+}

@@ -66,6 +66,17 @@ def main() -> int:
         cdata = load_json(rel_case)
         check_keys(cdata, rel_case)
 
+    # 2b. Verify TR/EN placeholder `{var}` parity, zero empty strings, and UI button overflow guard
+    ph_re = re.compile(r"\{[a-zA-Z0-9_]+\}")
+    for k in sorted(set(en.keys()) & set(tr.keys())):
+        ev, tv = str(en[k]), str(tr[k])
+        if not ev.strip() or not tv.strip():
+            errors.append(f"Empty translation value for key '{k}'")
+        if set(ph_re.findall(ev)) != set(ph_re.findall(tv)):
+            errors.append(f"Placeholder mismatch on key '{k}': EN={ph_re.findall(ev)} vs TR={ph_re.findall(tv)}")
+        if (k.startswith("menu.") or k.endswith("_btn")) and (len(ev) > 90 or len(tv) > 90):
+            errors.append(f"UI button text overflow risk (>90 chars) on '{k}'")
+
     # 3. Verify zero Python audio synthesis imports in tools/
     forbidden_audio = re.compile(r"\b(import\s+(numpy|wave|scipy|pydub)|from\s+(numpy|wave|scipy|pydub)\s+import)\b")
     for py_file in (ROOT / "tools").glob("*.py"):

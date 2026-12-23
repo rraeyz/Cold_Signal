@@ -178,6 +178,8 @@ func _build_16_rooms_architecture() -> void:
 
 	var ceil_mat := PBRMaterialLoader.get_pbr_material("dirty_concrete", Vector2(10.0, 10.0), Color(0.22, 0.23, 0.25))
 	_add_slab(arch, "ComplexCeiling", Vector3(0.0, CEILING_H + 0.1, 0.0), Vector3(30.4, 0.2, 26.4), ceil_mat, "concrete", false)
+	# Continuous seamless Jolt Physics subfloor guarantees zero seam gaps anywhere in the 30m x 26m complex.
+	_add_slab(arch, "ComplexFoundationSlab", Vector3(0.0, -0.16, 0.0), Vector3(30.4, 0.30, 26.4), ceil_mat, "concrete", false)
 
 	# Build each of the 16 rooms' distinct PBR floor + baseboard trim.
 	for r in ROOM_RECTS:

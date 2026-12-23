@@ -13,11 +13,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify Python tooling syntax & manifests
+      - name: Verify Python tooling syntax, manifests, linter & zero-soft-lock graph
         run: |
-          python3 -m py_compile tools/fetch_assets.py tools/fetch_audio.py tools/verify_project.py
+          python3 -m py_compile tools/fetch_assets.py tools/fetch_audio.py tools/verify_project.py tools/lint_gdscript.py tools/analyze_cases.py tools/export_vo_script.py tools/project_audit.py
           python3 tools/fetch_assets.py --credits-only
           python3 tools/verify_project.py
+          python3 tools/lint_gdscript.py
+          python3 tools/analyze_cases.py
 
       - name: Install Godot 4.6.2-stable (headless)
         run: |
@@ -32,12 +34,9 @@ jobs:
         run: |
           godot --headless --path . --import --quit || true
 
-      - name: Run headless test suite
+      - name: Run 5-Map Performance Benchmark & 350+ Headless Test Suite
         run: |
-          if [ -f tests/run_tests.gd ]; then
-            set -o pipefail
-            godot --headless --path . --script res://tests/run_tests.gd 2>&1 | tee /tmp/godot_tests.log
-            ! grep -E "SCRIPT ERROR|Parse Error" /tmp/godot_tests.log
-          else
-            godot --headless --path . --quit
-          fi
+          set -o pipefail
+          godot --headless --path . --script res://tools/benchmark_scenes.gd
+          godot --headless --path . --script res://tests/run_tests.gd 2>&1 | tee /tmp/godot_tests.log
+          ! grep -E "SCRIPT ERROR|Parse Error|\[FAIL\]" /tmp/godot_tests.log

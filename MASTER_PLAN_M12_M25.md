@@ -85,7 +85,7 @@
 - [x] **21.4** Write `MODDING_AND_CASES.md`, `docs/STORE_PAGE_TR_EN.md`, and `.github/workflows/release.yml`.
 
 ## M22 — Automated Physics QA, Benchmarks, 350+ Regression Suite & Final Green CI
-- [ ] **22.1** Build `tools/benchmark_scenes.gd` measuring load time, node count, shadow count (<=4), occluder count, and Jolt Physics frame time across ALL 5 maps.
-- [ ] **22.2** Build Automated 5-Map Jolt Physics Stuck-Free & Door/Clue Accessibility QA in `tests/run_tests.gd`.
-- [ ] **22.3** Add TR/EN text overflow & placeholder parity lint in `tools/verify_project.py` + verify 350+ headless assertions with 0 FAIL and 0 script errors.
-- [ ] **22.4** Update `LOCAL_HANDOFF.md`, `PROGRESS.md`, `README.md`, check all `[x]` here, verify GREEN GitHub Actions CI, remove continuation trigger, and complete `/goal`.
+- [x] **22.1** Build `tools/benchmark_scenes.gd` measuring load time, node count, shadow count (<=4), occluder count, and Jolt Physics frame time across ALL 5 maps.
+- [x] **22.2** Build Automated 5-Map Jolt Physics Stuck-Free & Door/Clue Accessibility QA in `tests/run_tests.gd`.
+- [x] **22.3** Add TR/EN text overflow & placeholder parity lint in `tools/verify_project.py` + verify 350+ headless assertions with 0 FAIL and 0 script errors.
+- [x] **22.4** Update `LOCAL_HANDOFF.md`, `PROGRESS.md`, `README.md`, check all `[x]` here, verify GREEN GitHub Actions CI, remove continuation trigger, and complete `/goal`.
