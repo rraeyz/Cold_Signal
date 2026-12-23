@@ -8,13 +8,12 @@ Bu dosya, bulut ortamında (GPU'suz / dış ses kısıtlı sandbox) **henüz yap
 
 Bulutta GPU bulunmadığı ve büyük binary dosyalar `.gitignore` içinde tutulduğu için aşağıdaki 5 adımın yerel bilgisayarında (veya kısmen Colab GPU defteriyle) yapılması gerekir (ayrıntılı komutlar `LOCAL_HANDOFF.md` içindedir):
 
-- [ ] **1. CC0 3D Modellerin, PBR Dokuların, HDRI ve Decal'lerin Yerel PC'ye İndirilmesi:**
+- [x] **1. CC0 3D Modellerin, PBR Dokuların, HDRI ve Decal'lerin Yerel PC'ye İndirilmesi (Tamamlandı — 117/117):**
   - `assets/models/`, `assets/textures/`, `assets/hdri/` Git deposunu şişirmemek için `.gitignore`'dadır.
-  - Yerelde `python3 tools/fetch_assets.py` çalıştırılarak **89 Poly Haven modeli + 14 PBR doku + 5 HDRI + 9 AmbientCG decal** tek komutta indirilecek ve `godot --headless --path . --import --quit` ile içe aktarılacak.
-- [ ] **2. Gerçek CC0 Ses Dosyalarının İndirilmesi (`assets/audio/` şu an `0 / 34`):**
-  - Kurallar gereği Python/NumPy ile yapay ses sentezlenmedi ve bulut sandbox'ında Freesound/dış ses host'ları kısıtlı olduğu için `assets/audio/` boştur (oyun sessiz güvenli fallback ile hatasız çalışır).
-  - Yerelde `python3 tools/fetch_audio.py` çalıştırılacak; eksik kalan korku/ortam efektleri (yağmur, şimşek, kapı gıcırtısı, ayak sesleri, sigorta şalteri, radyo paraziti, banyo fısıltısı) **Sonniss GDC ücretsiz ses arşivi** veya **Freesound CC0** ile `data/audio_manifest.json` yollarına yerleştirilecek.
-  - İsteğe bağlı Türkçe/İngilizce radyo seslendirmesi için `assets/audio/vo/{tr,en}/radio_1047.ogg` kayıtları (`docs/VO_SCRIPT_TR_EN.md` metinlerinden okunarak) eklenebilir.
+  - Yerelde `python3 tools/fetch_assets.py --all` ile **89 Poly Haven modeli + 14 PBR doku + 5 HDRI + 9 AmbientCG decal** indirildi, `godot --headless --path . --import --quit` ve `prepare_bake_scenes.gd` (5/5 sahne `READY`) ile içe aktarılıp doğrulandı.
+- [x] **2. Gerçek CC0 Ses Dosyalarının İndirilmesi (Tamamlandı — 32/32 zorunlu ses, 0 yapay sentez):**
+  - Kurallar gereği Python/NumPy ile yapay ses sentezlenmedi; yalnızca gerçek **CC0 1.0 Public Domain** kayıtları (**Kenney Interface & Impact Sounds** + **OpenGameArt CC0**: `rubberduck`, `kindland`, `qubodup`, `Dripping Water`, `Heartbeat`, `Camera`) `assets/audio/` altına yerleştirilip Godot'ya import edildi (`32/32` zorunlu ses mevcut).
+  - İsteğe bağlı olarak Faz 2 cila sırasında Sonniss GDC efektleriyle veya Türkçe/İngilizce radyo seslendirmesiyle (`assets/audio/vo/{tr,en}/radio_1047.ogg`, `docs/VO_SCRIPT_TR_EN.md`) zenginleştirilebilir.
 - [ ] **3. RTX 4050 `Forward+` Işık Pişirme (`LightmapGI` + `VoxelGI`) & Karanlık/Sis Göz Ayarı:**
   - Bulutta yazılım render ile ışık pişirme yapılmadı; tüm 5 haritada hazır `LightmapGI_Skeleton` ve `VoxelGI_Skeleton` düğümleri bekliyor.
   - Godot 4.6.2 editöründe 5 sahne açılıp RTX 4050 OIDN denoiser ile **`LightmapGI`** ve **`VoxelGI`** pişirilecek; **`Volumetric Fog`** (`density = 0.018`, `anisotropy = 0.7`), soğuk pencere ay ışığı (`#7fb3ff`) vs sıcak tungsten (`#ffbe76`) ve fener karanlık dengesi canlı ekranda gözle ayarlanacak.

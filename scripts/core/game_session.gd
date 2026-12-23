@@ -267,9 +267,29 @@ func play_ui_sound(audio_id: String) -> void:
 	var stream := load_audio_stream_safe(audio_id)
 	if stream == null:
 		return
+	if DisplayServer.get_name() == "headless":
+		return
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
 	p.bus = "UI"
 	add_child(p)
 	p.finished.connect(p.queue_free)
 	p.play()
+
+
+func stop_all_ui_sounds() -> void:
+	for child in get_children():
+		if child is AudioStreamPlayer:
+			var ap := child as AudioStreamPlayer
+			ap.stop()
+			ap.stream = null
+			ap.queue_free()
+
+
+func _exit_tree() -> void:
+	for child in get_children():
+		if child is AudioStreamPlayer:
+			var ap := child as AudioStreamPlayer
+			ap.stop()
+			ap.stream = null
+

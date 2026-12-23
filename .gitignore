@@ -1,6 +1,7 @@
 # Godot 4 generated / cache files
 .godot/
 *.translation
+docs/*.import
 export/
 exports/
 *.pck

@@ -142,5 +142,6 @@ All 3D models, PBR materials, HDRIs, and leak decals listed below are **CC0 1.0 
 
 ## Audio Sources (CC0 1.0 / Royalty-Free)
 - **Kenney Interface Sounds & Impact Sounds** — https://kenney.nl/assets/category:Audio (CC0 1.0)
+- **OpenGameArt CC0 Sound Effects (`rubberduck`, `kindland`, `qubodup`, community CC0 packs)** — https://opengameart.org (CC0 1.0)
 - **Freesound CC0 Ambience & Foley** — https://freesound.org (CC0 1.0, see `data/audio_manifest.json`)
 - **Sonniss GDC Game Audio Bundles (Optional Phase 2 Polish)** — https://sonniss.com/gameaudiogdc

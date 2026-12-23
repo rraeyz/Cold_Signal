@@ -6,7 +6,7 @@ Generated automatically by `tools/project_audit.py`.
 
 | Metric | Count |
 |---|---|
-| GDScript Modules (`scripts/`) | **64** (15,954 lines) |
+| GDScript Modules (`scripts/`) | **70** (17,487 lines) |
 | 3D / UI Scenes (`scenes/`) | **7** |
 | Atmospheric Shaders (`shaders/`) | **6** |
 | Playable Cases & Operations | **5** |
@@ -14,7 +14,7 @@ Generated automatically by `tools/project_audit.py`.
 | Verified CC0 PBR Textures | **14** |
 | Verified CC0 Night HDRIs | **5** |
 | Verified CC0 AmbientCG Decals | **9** |
-| EN / TR i18n Keys | **554 / 554** (100% Parity: True) |
+| EN / TR i18n Keys | **621 / 621** (100% Parity: True) |
 
 ## Automated Gate Status
 

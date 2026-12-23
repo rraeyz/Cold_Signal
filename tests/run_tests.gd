@@ -14,6 +14,10 @@ func _initialize() -> void:
 func _run_all_deferred() -> void:
 	print("=== Cold Signal Headless Test Suite ===")
 	await _run_all()
+	if root.has_node("GameSession"):
+		root.get_node("GameSession").stop_all_ui_sounds()
+	await process_frame
+	await process_frame
 	print("\n=== Summary: %d passed, %d failed ===" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
