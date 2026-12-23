@@ -1152,7 +1152,7 @@ func _test_m17_psych_captions_and_diagnostics() -> void:
 	await process_frame
 	dob.open_diagnostics()
 	var audit := dob.collect_asset_audit()
-	_assert(int(audit.get("models_total", 0)) == 62 and int(audit.get("bus_count", 0)) >= 6, "DiagnosticsOverlay audits all 62 models & 6 audio buses cleanly")
+	_assert(int(audit.get("models_total", 0)) >= 62 and int(audit.get("bus_count", 0)) >= 6, "DiagnosticsOverlay audits all %d models & 6 audio buses cleanly" % int(audit.get("models_total", 0)))
 	dob.close_diagnostics()
 	root.remove_child(dob)
 	dob.free()

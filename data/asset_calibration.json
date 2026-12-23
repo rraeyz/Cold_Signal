@@ -1,7 +1,7 @@
 {
-  "fallback_estimated": 1,
+  "fallback_estimated": 0,
   "generator": "tools/calibrate_assets.gd",
-  "gltf_measured": 61,
+  "gltf_measured": 89,
   "models": {
     "ArmChair_01": {
       "aabb_min": [
@@ -57,6 +57,25 @@
         0.0709
       ],
       "ground_offset_y": -0.0003,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "Chandelier_01": {
+      "aabb_min": [
+        -0.373,
+        -0.7983,
+        -0.4022
+      ],
+      "aabb_size": [
+        0.7465,
+        0.7983,
+        0.8155
+      ],
+      "center_xz": [
+        0.0003,
+        0.0056
+      ],
+      "ground_offset_y": 0.7983,
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
@@ -174,6 +193,25 @@
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
+    "Rockingchair_01": {
+      "aabb_min": [
+        -0.3541,
+        0.1016,
+        -0.3545
+      ],
+      "aabb_size": [
+        0.7081,
+        0.9949,
+        0.8335
+      ],
+      "center_xz": [
+        0.0,
+        0.0623
+      ],
+      "ground_offset_y": -0.1016,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
     "Shelf_01": {
       "aabb_min": [
         -0.5017,
@@ -288,6 +326,25 @@
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
+    "antique_ceramic_vase_01": {
+      "aabb_min": [
+        -0.1275,
+        -0.0001,
+        -0.1275
+      ],
+      "aabb_size": [
+        0.255,
+        0.4396,
+        0.255
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": 0.0001,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
     "binder_notebook": {
       "aabb_min": [
         -0.1568,
@@ -342,6 +399,25 @@
         0.0001
       ],
       "ground_offset_y": 0.0005,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "brass_vase_01": {
+      "aabb_min": [
+        -0.1137,
+        0.0015,
+        -0.1137
+      ],
+      "aabb_size": [
+        0.2273,
+        0.6925,
+        0.2273
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": -0.0015,
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
@@ -402,6 +478,25 @@
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
+    "classic_laptop": {
+      "aabb_min": [
+        -0.3258,
+        -0.0008,
+        -0.2419
+      ],
+      "aabb_size": [
+        0.6519,
+        0.5428,
+        0.4859
+      ],
+      "center_xz": [
+        0.0001,
+        0.0011
+      ],
+      "ground_offset_y": 0.0008,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
     "clipboard": {
       "aabb_min": [
         -0.1143,
@@ -421,25 +516,6 @@
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
-    "decorative_book_set_01": {
-      "aabb_min": [
-        -0.174999997019768,
-        0.0,
-        -0.100000001490116
-      ],
-      "aabb_size": [
-        0.35,
-        0.24,
-        0.2
-      ],
-      "center_xz": [
-        0.0,
-        0.0
-      ],
-      "ground_offset_y": 0.0,
-      "recommended_scale": 1.0,
-      "source": "manifest_estimate"
-    },
     "desk_lamp_arm_01": {
       "aabb_min": [
         -0.1185,
@@ -456,6 +532,44 @@
         0.0103
       ],
       "ground_offset_y": 0.088,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "dining_chair_02": {
+      "aabb_min": [
+        -0.2168,
+        0.0013,
+        -0.331
+      ],
+      "aabb_size": [
+        0.4336,
+        0.9734,
+        0.5764
+      ],
+      "center_xz": [
+        0.0,
+        -0.0428
+      ],
+      "ground_offset_y": -0.0013,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "fancy_picture_frame_01": {
+      "aabb_min": [
+        -0.3015,
+        -0.2321,
+        0.0019
+      ],
+      "aabb_size": [
+        0.603,
+        0.4641,
+        0.02
+      ],
+      "center_xz": [
+        0.0,
+        0.0119
+      ],
+      "ground_offset_y": 0.2321,
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
@@ -611,6 +725,25 @@
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
+    "industrial_wall_lamp": {
+      "aabb_min": [
+        -0.1367,
+        -0.215,
+        0.0
+      ],
+      "aabb_size": [
+        0.2735,
+        0.4299,
+        0.1404
+      ],
+      "center_xz": [
+        0.0,
+        0.0702
+      ],
+      "ground_offset_y": 0.215,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
     "korean_fire_extinguisher_01": {
       "aabb_min": [
         -0.14,
@@ -647,6 +780,25 @@
       ],
       "ground_offset_y": 0.0019,
       "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "magnifying_glass_01": {
+      "aabb_min": [
+        -0.0661,
+        0.0,
+        -0.0134
+      ],
+      "aabb_size": [
+        0.1321,
+        0.2716,
+        0.0267
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 2.9458,
       "source": "gltf_measured"
     },
     "mantel_clock_01": {
@@ -763,6 +915,25 @@
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
+    "metal_tool_chest": {
+      "aabb_min": [
+        -0.3694,
+        0.0008,
+        -0.1974
+      ],
+      "aabb_size": [
+        0.6854,
+        0.6518,
+        0.4072
+      ],
+      "center_xz": [
+        -0.0267,
+        0.0062
+      ],
+      "ground_offset_y": -0.0008,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
     "metal_toolbox": {
       "aabb_min": [
         -0.2,
@@ -779,6 +950,44 @@
         -0.0324
       ],
       "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "metal_trash_can": {
+      "aabb_min": [
+        -1.0198,
+        0.0001,
+        -0.2781
+      ],
+      "aabb_size": [
+        1.8469,
+        0.9062,
+        0.5563
+      ],
+      "center_xz": [
+        -0.0964,
+        0.0
+      ],
+      "ground_offset_y": -0.0001,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "modern_arm_chair_01": {
+      "aabb_min": [
+        -0.4068,
+        0.0004,
+        -0.5755
+      ],
+      "aabb_size": [
+        0.8203,
+        1.0229,
+        0.9866
+      ],
+      "center_xz": [
+        0.0034,
+        -0.0822
+      ],
+      "ground_offset_y": -0.0004,
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
@@ -877,6 +1086,25 @@
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
+    "old_military_crate": {
+      "aabb_min": [
+        -0.913,
+        0.0,
+        -0.6705
+      ],
+      "aabb_size": [
+        1.8154,
+        0.3009,
+        0.9791
+      ],
+      "center_xz": [
+        -0.0053,
+        -0.1809
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
     "ornate_mirror_01": {
       "aabb_min": [
         -0.2432,
@@ -896,6 +1124,25 @@
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
+    "portable_cassette_player": {
+      "aabb_min": [
+        -0.064,
+        -0.0562,
+        -0.0166
+      ],
+      "aabb_size": [
+        0.1723,
+        0.1303,
+        0.0397
+      ],
+      "center_xz": [
+        0.0221,
+        0.0032
+      ],
+      "ground_offset_y": 0.0562,
+      "recommended_scale": 3.0,
+      "source": "gltf_measured"
+    },
     "portable_generator": {
       "aabb_min": [
         -0.4145,
@@ -910,6 +1157,44 @@
       "center_xz": [
         -0.0053,
         0.0
+      ],
+      "ground_offset_y": -0.0001,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "potted_plant_01": {
+      "aabb_min": [
+        -0.3384,
+        -0.0137,
+        -0.3637
+      ],
+      "aabb_size": [
+        0.5874,
+        1.3502,
+        0.6336
+      ],
+      "center_xz": [
+        -0.0447,
+        -0.0469
+      ],
+      "ground_offset_y": 0.0137,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "potted_plant_02": {
+      "aabb_min": [
+        -0.3967,
+        0.0001,
+        -0.4203
+      ],
+      "aabb_size": [
+        0.7012,
+        0.8412,
+        0.6574
+      ],
+      "center_xz": [
+        -0.0461,
+        -0.0916
       ],
       "ground_offset_y": -0.0001,
       "recommended_scale": 1.0,
@@ -972,6 +1257,25 @@
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
+    "side_table_01": {
+      "aabb_min": [
+        -0.275,
+        -0.0024,
+        -0.225
+      ],
+      "aabb_size": [
+        0.55,
+        0.5507,
+        0.45
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": 0.0024,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
     "standing_picture_frame_01": {
       "aabb_min": [
         -0.0616,
@@ -988,6 +1292,63 @@
         0.0
       ],
       "ground_offset_y": 0.0005,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "standing_picture_frame_02": {
+      "aabb_min": [
+        -0.0591,
+        0.0,
+        -0.1082
+      ],
+      "aabb_size": [
+        0.1023,
+        0.2664,
+        0.2169
+      ],
+      "center_xz": [
+        -0.008,
+        0.0003
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 3.0,
+      "source": "gltf_measured"
+    },
+    "steel_frame_shelves_01": {
+      "aabb_min": [
+        -5.4869,
+        -0.0107,
+        -2.5106
+      ],
+      "aabb_size": [
+        10.9741,
+        21.405,
+        5.0212
+      ],
+      "center_xz": [
+        0.0002,
+        0.0
+      ],
+      "ground_offset_y": 0.0107,
+      "recommended_scale": 0.25,
+      "source": "gltf_measured"
+    },
+    "steel_frame_shelves_02": {
+      "aabb_min": [
+        -0.2967,
+        -0.0011,
+        -0.2512
+      ],
+      "aabb_size": [
+        0.5933,
+        2.1416,
+        0.5024
+      ],
+      "center_xz": [
+        0.0,
+        0.0
+      ],
+      "ground_offset_y": 0.0011,
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
@@ -1010,6 +1371,25 @@
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
+    "throw_pillows_01": {
+      "aabb_min": [
+        -0.5046,
+        -0.0021,
+        -0.2419
+      ],
+      "aabb_size": [
+        1.0216,
+        0.4502,
+        0.6275
+      ],
+      "center_xz": [
+        0.0062,
+        0.0719
+      ],
+      "ground_offset_y": 0.0021,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
     "utility_box_01": {
       "aabb_min": [
         -0.26,
@@ -1024,6 +1404,44 @@
       "center_xz": [
         0.0,
         0.006
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "vintage_cabinet_01": {
+      "aabb_min": [
+        -1.0109,
+        -0.0006,
+        -0.2778
+      ],
+      "aabb_size": [
+        2.0218,
+        2.2351,
+        0.6698
+      ],
+      "center_xz": [
+        0.0,
+        0.0571
+      ],
+      "ground_offset_y": 0.0006,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "vintage_electric_kettle": {
+      "aabb_min": [
+        -0.1649,
+        0.0,
+        -0.1243
+      ],
+      "aabb_size": [
+        0.3209,
+        0.3047,
+        0.2486
+      ],
+      "center_xz": [
+        -0.0045,
+        0.0
       ],
       "ground_offset_y": 0.0,
       "recommended_scale": 1.0,
@@ -1124,6 +1542,63 @@
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
+    "vintage_suitcase": {
+      "aabb_min": [
+        -0.8034,
+        -0.0001,
+        -0.1288
+      ],
+      "aabb_size": [
+        1.6082,
+        0.5679,
+        0.2392
+      ],
+      "center_xz": [
+        0.0007,
+        -0.0092
+      ],
+      "ground_offset_y": 0.0001,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "vintage_telephone_wall_clock": {
+      "aabb_min": [
+        -0.176,
+        -0.0736,
+        0.0
+      ],
+      "aabb_size": [
+        0.3428,
+        0.5012,
+        0.1926
+      ],
+      "center_xz": [
+        -0.0046,
+        0.0963
+      ],
+      "ground_offset_y": 0.0736,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
+    "vintage_video_camera": {
+      "aabb_min": [
+        -0.0372,
+        -0.0018,
+        -0.0494
+      ],
+      "aabb_size": [
+        0.0712,
+        0.145,
+        0.1326
+      ],
+      "center_xz": [
+        -0.0016,
+        0.0169
+      ],
+      "ground_offset_y": 0.0018,
+      "recommended_scale": 3.0,
+      "source": "gltf_measured"
+    },
     "wall_clock": {
       "aabb_min": [
         -0.1602,
@@ -1162,6 +1637,25 @@
       "recommended_scale": 1.0,
       "source": "gltf_measured"
     },
+    "wine_bottles_01": {
+      "aabb_min": [
+        -0.036,
+        0.0,
+        -0.0403
+      ],
+      "aabb_size": [
+        0.6763,
+        0.3314,
+        0.0806
+      ],
+      "center_xz": [
+        0.3021,
+        0.0
+      ],
+      "ground_offset_y": 0.0,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
+    },
     "wooden_bookshelf_worn": {
       "aabb_min": [
         -0.687,
@@ -1180,8 +1674,27 @@
       "ground_offset_y": 0.0,
       "recommended_scale": 1.0,
       "source": "gltf_measured"
+    },
+    "wooden_crate_01": {
+      "aabb_min": [
+        -0.4126,
+        -0.0079,
+        -0.1961
+      ],
+      "aabb_size": [
+        0.8253,
+        0.3496,
+        0.409
+      ],
+      "center_xz": [
+        0.0,
+        0.0083
+      ],
+      "ground_offset_y": 0.0079,
+      "recommended_scale": 1.0,
+      "source": "gltf_measured"
     }
   },
   "schema_version": 1,
-  "total_models": 62
+  "total_models": 89
 }

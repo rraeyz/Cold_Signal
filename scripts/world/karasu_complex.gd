@@ -401,13 +401,52 @@ func _build_probes_and_decals() -> void:
 
 
 func _build_complex_asset_slots() -> void:
+	# Architectural ceiling steel beams & dado rail in Command Security Hub (breaks empty-box look!)
+	var steel_mat := PBRMaterialLoader.get_pbr_material("blue_metal_plate", Vector2(2.0, 1.0), Color(0.14, 0.17, 0.21))
+	for bx in [-13.0, -10.0, -7.2]:
+		var beam := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.22, 0.20, 7.8)
+		beam.mesh = bm
+		beam.position = Vector3(bx, CEILING_H - 0.10, 9.0)
+		beam.material_override = steel_mat
+		_world_root.add_child(beam)
+	var dado := MeshInstance3D.new()
+	var dm := BoxMesh.new()
+	dm.size = Vector3(7.8, 0.08, 0.06)
+	dado.mesh = dm
+	dado.position = Vector3(-11.0, 1.05, 12.86)
+	dado.material_override = steel_mat
+	_world_root.add_child(dado)
+
 	# 100% Verified Poly Haven CC0 AssetSlots across all 16 rooms (zero box/cylinder furniture!).
 	var props := [
-		# Wing A: Command Security Hub
+		# Wing A: PACKED Bureau Command Security Hub (Operations Center)
 		{"id": "metal_office_desk", "pos": Vector3(-11.5, 0.0, 11.2), "rot": 0.0},
-		{"id": "WoodenChair_01", "pos": Vector3(-11.5, 0.0, 10.1), "rot": PI},
-		{"id": "desk_lamp_arm_01", "pos": Vector3(-12.2, 0.78, 11.2), "rot": 0.4},
-		{"id": "vintage_radio_transceiver", "pos": Vector3(-10.8, 0.78, 11.2), "rot": 0.0},
+		{"id": "modern_arm_chair_01", "pos": Vector3(-11.5, 0.0, 10.1), "rot": PI},
+		{"id": "classic_laptop", "pos": Vector3(-11.5, 0.78, 11.15), "rot": 0.05},
+		{"id": "desk_lamp_arm_01", "pos": Vector3(-12.25, 0.78, 11.30), "rot": 0.45},
+		{"id": "vintage_radio_transceiver", "pos": Vector3(-10.85, 0.78, 11.25), "rot": -0.18},
+		{"id": "office_notepads", "pos": Vector3(-11.95, 0.78, 10.98), "rot": 0.2},
+		{"id": "clipboard", "pos": Vector3(-11.10, 0.78, 10.95), "rot": -0.25},
+		{"id": "magnifying_glass_01", "pos": Vector3(-11.30, 0.78, 10.92), "rot": 0.4},
+		{"id": "metal_office_desk", "pos": Vector3(-13.8, 0.0, 9.4), "rot": PI * 0.5},
+		{"id": "metal_stool_01", "pos": Vector3(-12.85, 0.0, 9.4), "rot": 0.0},
+		{"id": "vintage_video_camera", "pos": Vector3(-13.8, 0.78, 9.1), "rot": 1.2},
+		{"id": "portable_cassette_player", "pos": Vector3(-13.8, 0.78, 9.75), "rot": 1.6},
+		{"id": "steel_frame_shelves_01", "pos": Vector3(-14.3, 0.0, 12.1), "rot": 0.0},
+		{"id": "steel_frame_shelves_02", "pos": Vector3(-8.4, 0.0, 12.2), "rot": 0.0},
+		{"id": "metal_tool_chest", "pos": Vector3(-9.7, 0.0, 12.1), "rot": 0.0},
+		{"id": "old_military_crate", "pos": Vector3(-13.4, 0.0, 11.9), "rot": 0.25},
+		{"id": "wooden_crate_01", "pos": Vector3(-13.4, 0.42, 11.9), "rot": -0.15},
+		{"id": "metal_trash_can", "pos": Vector3(-10.2, 0.0, 11.2), "rot": 0.0},
+		{"id": "modular_electric_cables", "pos": Vector3(-11.2, 0.0, 11.8), "rot": 0.5},
+		{"id": "modular_pipes", "pos": Vector3(-14.8, 2.2, 10.5), "rot": PI * 0.5},
+		{"id": "industrial_wall_lamp", "pos": Vector3(-11.5, 2.15, 12.84), "rot": PI},
+		{"id": "fire_alarm", "pos": Vector3(-7.35, 1.65, 11.4), "rot": -PI * 0.5},
+		{"id": "korean_fire_extinguisher_01", "pos": Vector3(-7.55, 0.0, 11.6), "rot": 0.0},
+		{"id": "power_box_01", "pos": Vector3(-14.82, 1.55, 7.6), "rot": PI * 0.5},
+		{"id": "hanging_industrial_lamp", "pos": Vector3(-11.2, 2.55, 10.2), "rot": 0.0},
 		{"id": "Shelf_01", "pos": Vector3(-5.8, 0.0, 11.6), "rot": 0.0},
 		{"id": "metal_toolbox", "pos": Vector3(-3.5, 0.0, 11.4), "rot": 0.3},
 		{"id": "medical_box", "pos": Vector3(-2.4, 0.0, 11.2), "rot": 0.0},
@@ -424,7 +463,7 @@ func _build_complex_asset_slots() -> void:
 		{"id": "Television_01", "pos": Vector3(-5.0, 0.0, 0.6), "rot": 0.0},
 		{"id": "vintage_grandfather_clock_01", "pos": Vector3(-1.6, 0.0, 4.3), "rot": -PI * 0.5},
 		{"id": "WoodenTable_01", "pos": Vector3(-12.5, 0.0, -3.5), "rot": 0.0},
-		{"id": "WoodenChair_01", "pos": Vector3(-12.5, 0.0, -2.5), "rot": PI},
+		{"id": "dining_chair_02", "pos": Vector3(-12.5, 0.0, -2.5), "rot": PI},
 		{"id": "wooden_bookshelf_worn", "pos": Vector3(-14.4, 0.0, -5.0), "rot": PI * 0.5},
 		{"id": "book_encyclopedia_set_01", "pos": Vector3(-12.1, 0.78, -3.5), "rot": 0.2},
 		{"id": "binder_notebook", "pos": Vector3(-12.9, 0.78, -3.4), "rot": -0.2},
@@ -538,21 +577,23 @@ func _build_12_forensic_clues_and_hub_terminal() -> void:
 func _build_lights_and_reverb() -> void:
 	# Strictly <= 3 shadow-casting lights so total + flashlight <= 4!
 	var light_specs := [
-		{"wing": "command", "pos": Vector3(-10.0, 2.7, 9.0), "col": Color("#ffcf8a"), "energy": 1.45, "shadow": true},
-		{"wing": "command", "pos": Vector3(6.0, 2.7, 9.0), "col": Color("#9ec8ff"), "energy": 1.0, "shadow": false},
-		{"wing": "apt_4b", "pos": Vector3(-5.0, 2.6, 2.5), "col": Color("#ffbe76"), "energy": 1.3, "shadow": true},
-		{"wing": "apt_4b", "pos": Vector3(-8.0, 2.6, -4.0), "col": Color("#ffbe76"), "energy": 1.0, "shadow": false},
-		{"wing": "ward_1978", "pos": Vector3(4.0, 2.7, -2.5), "col": Color("#88bfff"), "energy": 1.25, "shadow": true},
-		{"wing": "ward_1978", "pos": Vector3(4.0, 2.7, -9.5), "col": Color("#7fb3ff"), "energy": 0.9, "shadow": false},
-		{"wing": "generator", "pos": Vector3(12.0, 2.7, -2.5), "col": Color("#ffa45c"), "energy": 1.2, "shadow": false},
-		{"wing": "generator", "pos": Vector3(12.0, 2.7, -8.0), "col": Color("#ff8f52"), "energy": 1.0, "shadow": false},
+		{"wing": "command", "pos": Vector3(-11.5, 1.45, 11.1), "col": Color("#ff9c42"), "energy": 1.65, "shadow": true},
+		{"wing": "command", "pos": Vector3(-11.0, 2.7, 7.2), "col": Color("#5c94ff"), "energy": 0.65, "shadow": false},
+		{"wing": "command", "pos": Vector3(6.0, 2.7, 9.0), "col": Color("#7bb0ff"), "energy": 0.85, "shadow": false},
+		{"wing": "apt_4b", "pos": Vector3(-5.0, 2.6, 2.5), "col": Color("#ffaa58"), "energy": 0.95, "shadow": true},
+		{"wing": "apt_4b", "pos": Vector3(-8.0, 2.6, -4.0), "col": Color("#ffaa58"), "energy": 0.80, "shadow": false},
+		{"wing": "ward_1978", "pos": Vector3(4.0, 2.7, -2.5), "col": Color("#6eaeff"), "energy": 1.05, "shadow": true},
+		{"wing": "ward_1978", "pos": Vector3(4.0, 2.7, -9.5), "col": Color("#5d9dff"), "energy": 0.75, "shadow": false},
+		{"wing": "generator", "pos": Vector3(12.0, 2.7, -2.5), "col": Color("#ff9244"), "energy": 0.95, "shadow": false},
+		{"wing": "generator", "pos": Vector3(12.0, 2.7, -8.0), "col": Color("#ff7b3c"), "energy": 0.85, "shadow": false},
 	]
 	for ls in light_specs:
 		var ol := OmniLight3D.new()
 		ol.position = ls["pos"] as Vector3
 		ol.light_color = ls["col"] as Color
 		ol.light_energy = float(ls["energy"])
-		ol.omni_range = 10.5
+		ol.omni_range = 7.5
+		ol.omni_attenuation = 1.9
 		ol.shadow_enabled = bool(ls["shadow"])
 		_world_root.add_child(ol)
 		(_wing_lights[str(ls["wing"])] as Array).append(ol)

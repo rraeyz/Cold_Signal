@@ -1,6 +1,6 @@
 # Credits & Third-Party Asset Licenses
 
-_Auto-generated from `data/asset_manifest.json` and `data/audio_manifest.json` (2026-12-22)._
+_Auto-generated from `data/asset_manifest.json` and `data/audio_manifest.json` (2026-12-23)._
 
 All 3D models, PBR materials, HDRIs, and leak decals listed below are **CC0 1.0 Universal (Public Domain)** and fetched on demand via `python3 tools/fetch_assets.py` (excluded from Git).
 
@@ -36,7 +36,6 @@ All 3D models, PBR materials, HDRIs, and leak decals listed below are **CC0 1.0 
 | `hanging_picture_frame_03` | decor_light | https://polyhaven.com/a/hanging_picture_frame_03 | CC0 1.0 |
 | `standing_picture_frame_01` | decor_light | https://polyhaven.com/a/standing_picture_frame_01 | CC0 1.0 |
 | `book_encyclopedia_set_01` | decor_light | https://polyhaven.com/a/book_encyclopedia_set_01 | CC0 1.0 |
-| `decorative_book_set_01` | decor_light | https://polyhaven.com/a/decorative_book_set_01 | CC0 1.0 |
 | `cardboard_box_01` | decor_light | https://polyhaven.com/a/cardboard_box_01 | CC0 1.0 |
 | `metal_toolbox` | decor_light | https://polyhaven.com/a/metal_toolbox | CC0 1.0 |
 | `medical_box` | decor_light | https://polyhaven.com/a/medical_box | CC0 1.0 |
@@ -72,6 +71,34 @@ All 3D models, PBR materials, HDRIs, and leak decals listed below are **CC0 1.0 
 | `Barrel_01` | industrial_prop | https://polyhaven.com/a/Barrel_01 | CC0 1.0 |
 | `metal_jerrycan` | industrial_prop | https://polyhaven.com/a/metal_jerrycan | CC0 1.0 |
 | `vintage_oil_lamp` | clue_prop | https://polyhaven.com/a/vintage_oil_lamp | CC0 1.0 |
+| `Chandelier_01` | clutter_overhaul | https://polyhaven.com/a/Chandelier_01 | CC0 1.0 |
+| `Rockingchair_01` | clutter_overhaul | https://polyhaven.com/a/Rockingchair_01 | CC0 1.0 |
+| `dining_chair_02` | clutter_overhaul | https://polyhaven.com/a/dining_chair_02 | CC0 1.0 |
+| `modern_arm_chair_01` | clutter_overhaul | https://polyhaven.com/a/modern_arm_chair_01 | CC0 1.0 |
+| `classic_laptop` | clutter_overhaul | https://polyhaven.com/a/classic_laptop | CC0 1.0 |
+| `steel_frame_shelves_01` | clutter_overhaul | https://polyhaven.com/a/steel_frame_shelves_01 | CC0 1.0 |
+| `steel_frame_shelves_02` | clutter_overhaul | https://polyhaven.com/a/steel_frame_shelves_02 | CC0 1.0 |
+| `vintage_suitcase` | clutter_overhaul | https://polyhaven.com/a/vintage_suitcase | CC0 1.0 |
+| `potted_plant_01` | clutter_overhaul | https://polyhaven.com/a/potted_plant_01 | CC0 1.0 |
+| `potted_plant_02` | clutter_overhaul | https://polyhaven.com/a/potted_plant_02 | CC0 1.0 |
+| `antique_ceramic_vase_01` | clutter_overhaul | https://polyhaven.com/a/antique_ceramic_vase_01 | CC0 1.0 |
+| `brass_vase_01` | clutter_overhaul | https://polyhaven.com/a/brass_vase_01 | CC0 1.0 |
+| `throw_pillows_01` | clutter_overhaul | https://polyhaven.com/a/throw_pillows_01 | CC0 1.0 |
+| `wine_bottles_01` | clutter_overhaul | https://polyhaven.com/a/wine_bottles_01 | CC0 1.0 |
+| `vintage_electric_kettle` | clutter_overhaul | https://polyhaven.com/a/vintage_electric_kettle | CC0 1.0 |
+| `side_table_01` | clutter_overhaul | https://polyhaven.com/a/side_table_01 | CC0 1.0 |
+| `vintage_cabinet_01` | clutter_overhaul | https://polyhaven.com/a/vintage_cabinet_01 | CC0 1.0 |
+| `vintage_telephone_wall_clock` | clutter_overhaul | https://polyhaven.com/a/vintage_telephone_wall_clock | CC0 1.0 |
+| `vintage_video_camera` | clutter_overhaul | https://polyhaven.com/a/vintage_video_camera | CC0 1.0 |
+| `magnifying_glass_01` | clutter_overhaul | https://polyhaven.com/a/magnifying_glass_01 | CC0 1.0 |
+| `standing_picture_frame_02` | clutter_overhaul | https://polyhaven.com/a/standing_picture_frame_02 | CC0 1.0 |
+| `fancy_picture_frame_01` | clutter_overhaul | https://polyhaven.com/a/fancy_picture_frame_01 | CC0 1.0 |
+| `industrial_wall_lamp` | clutter_overhaul | https://polyhaven.com/a/industrial_wall_lamp | CC0 1.0 |
+| `metal_trash_can` | clutter_overhaul | https://polyhaven.com/a/metal_trash_can | CC0 1.0 |
+| `old_military_crate` | clutter_overhaul | https://polyhaven.com/a/old_military_crate | CC0 1.0 |
+| `metal_tool_chest` | clutter_overhaul | https://polyhaven.com/a/metal_tool_chest | CC0 1.0 |
+| `portable_cassette_player` | clutter_overhaul | https://polyhaven.com/a/portable_cassette_player | CC0 1.0 |
+| `wooden_crate_01` | clutter_overhaul | https://polyhaven.com/a/wooden_crate_01 | CC0 1.0 |
 
 ## Poly Haven — PBR Materials (CC0 1.0)
 | Texture ID | Usage | Source | License |
