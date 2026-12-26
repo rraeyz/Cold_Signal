@@ -87,7 +87,7 @@ func _run() -> void:
 	var md: Array[String] = [
 		"# Cold Signal — 5-Map Performance & Jolt Physics Benchmark Report",
 		"",
-		"Generated automatically by `tools/benchmark_scenes.gd` (Godot 4.6.2 Headless + Jolt Physics).",
+		"Generated automatically by `tools/benchmark_scenes.gd` (Godot 4.8 Headless + Jolt Physics).",
 		"",
 		"| Case / Map | Load (ms) | Jolt Step (ms) | Nodes | Active Shadows | BoxOccluder3D | AssetSlots | Probes | Decals | Status |",
 		"|---|---|---|---|---|---|---|---|---|---|",

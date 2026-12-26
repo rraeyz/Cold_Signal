@@ -16,16 +16,16 @@ jobs:
       - name: Checkout Cold Signal
         uses: actions/checkout@v4
 
-      - name: Install Godot 4.6.2-stable & Export Templates
+      - name: Install Godot 4.8-stable & Export Templates
         run: |
-          mkdir -p "$HOME/.local/bin" "$HOME/.local/share/godot/export_templates/4.6.2.stable"
-          curl -sSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/4.6.2-stable/Godot_v4.6.2-stable_linux.x86_64.zip"
+          mkdir -p "$HOME/.local/bin" "$HOME/.local/share/godot/export_templates/4.8.stable"
+          curl -fsSL --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip"
           unzip -qo /tmp/godot.zip -d "$HOME/.local/bin"
-          mv "$HOME/.local/bin/Godot_v4.6.2-stable_linux.x86_64" "$HOME/.local/bin/godot"
+          mv "$HOME/.local/bin/Godot_v4.8-stable_linux.x86_64" "$HOME/.local/bin/godot"
           chmod +x "$HOME/.local/bin/godot"
-          curl -sSL -o /tmp/templates.tpz "https://github.com/godotengine/godot/releases/download/4.6.2-stable/Godot_v4.6.2-stable_export_templates.tpz"
+          curl -fsSL --retry 3 -o /tmp/templates.tpz "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz"
           unzip -qo /tmp/templates.tpz -d /tmp/tpl_unpack
-          mv /tmp/tpl_unpack/templates/* "$HOME/.local/share/godot/export_templates/4.6.2.stable/"
+          mv /tmp/tpl_unpack/templates/* "$HOME/.local/share/godot/export_templates/4.8.stable/"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Run Full Verification & Headless Tests

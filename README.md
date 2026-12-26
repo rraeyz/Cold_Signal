@@ -1,6 +1,6 @@
-# Cold Signal — Paranormal Forensic Detective (Godot 4.6.2)
+# Cold Signal — Paranormal Forensic Detective (Godot 4.8)
 
-**Cold Signal** is a first-person **3D Forensic Paranormal Detective + 2D Corkboard Deduction** thriller built in **Godot 4.6.2 (Standard, GDScript, Forward+, Jolt Physics)** for **1–4 players** (zero-cost Host Listen-Server Co-op over LAN / Radmin VPN / ZeroTier / IP), fully localized in **English & Turkish (554/554 keys)**.
+**Cold Signal** is a first-person **3D Forensic Paranormal Detective + 2D Corkboard Deduction** thriller built in **Godot 4.8 (Standard, GDScript, Forward+, Jolt Physics)** for **1–4 players** (zero-cost Host Listen-Server Co-op over LAN / Radmin VPN / ZeroTier / IP), fully localized in **English & Turkish (554/554 keys)**.
 
 ## Playable Content (5 Complete 3D Worlds)
 1. **Case 00 — Bureau Field Training** (*3-min interactive onboarding & calibration room*)
@@ -17,12 +17,14 @@
 - **Full Settings, Accessibility & QA:** First-Run Gamma Wizard, 4-Tab Settings (Live Gamma, 5 Audio Buses, Keybind Remapping, Gamepad, Closed Captions, Colorblind EMF, 3 Difficulties, 5 Mutators), Atomic `.tmp`/`.bak` SaveManager + 3 Manual Slots, 12 Achievements, Speedrun Timer, `F9` Dev Console, and a headless regression suite.
 
 ## Quick Start
+Use Godot 4.8-stable (Standard) and matching 4.8-stable export templates for Windows and Linux. Check `godot --version` before importing.
 ```bash
 python3 tools/fetch_assets.py        # Fetch visual assets (gitignored)
 python3 tools/fetch_audio.py         # Import local CC0 audio packs (gitignored)
 python3 tools/verify_project.py      # Verify manifests, 554/554 EN/TR parity & red lines
 python3 tools/lint_gdscript.py       # Static GDScript quality & red-line linter
 python3 tools/analyze_cases.py       # Graph-theory zero-soft-lock verification across all 5 cases
+godot --headless --path . --import --quit
 godot --headless --path . --script res://tools/benchmark_scenes.gd
 godot --headless --path . --script res://tests/run_tests.gd
 ```

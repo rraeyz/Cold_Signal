@@ -13,12 +13,12 @@ python3 tools/verify_project.py
 
 GODOT_BIN="${GODOT_BIN:-godot}"
 if command -v "$GODOT_BIN" >/dev/null 2>&1; then
-  echo "[4/5] Importing Godot 4.6.2 resources headless..."
-  "$GODOT_BIN" --headless --path . --import --quit || true
+  echo "[4/5] Importing Godot 4.8 resources headless..."
+  "$GODOT_BIN" --headless --path . --import --quit
   echo "[5/5] Running full headless verification suite..."
   "$GODOT_BIN" --headless --path . --script res://tests/run_tests.gd
   echo ""
-  echo "[DONE] Ready! Open this folder in Godot 4.6.2 Editor to bake VoxelGI/LightmapGI and playtest."
+  echo "[DONE] Ready! Open this folder in Godot 4.8 Editor to bake VoxelGI/LightmapGI and playtest."
 else
-  echo "[NOTE] 'godot' not found in PATH. Install Godot 4.6.2-stable or set GODOT_BIN=/path/to/godot."
+  echo "[NOTE] 'godot' not found in PATH. Install Godot 4.8-stable or set GODOT_BIN=/path/to/godot."
 fi

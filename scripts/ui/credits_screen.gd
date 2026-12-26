@@ -2,7 +2,7 @@ class_name CreditsScreen
 extends PanelContainer
 
 ## Dynamic In-Game Credits Screen parsing `res://CREDITS.md` (CC0 Poly Haven,
-## AmbientCG, Kenney, Sonniss, Liberation Fonts, Godot 4.6.2 + Jolt Physics).
+## AmbientCG, Kenney, Sonniss, Liberation Fonts, Godot 4.8 + Jolt Physics).
 
 signal closed()
 
@@ -58,7 +58,7 @@ func open_credits() -> void:
 	var i18n := get_node_or_null("/root/I18n")
 	_title_lbl.text = str(i18n.call("t", "credits.title")) if i18n != null else "COLD SIGNAL — CREDITS & CC0 LICENSES"
 	_close_btn.text = str(i18n.call("t", "ui.close")) if i18n != null else "Close"
-	var text := "Cold Signal — Case 4B & Karasu Complex\nEngine: Godot 4.6.2 (Forward+ / Jolt Physics)\n\n"
+	var text := "Cold Signal — Case 4B & Karasu Complex\nEngine: Godot 4.8 (Forward+ / Jolt Physics)\n\n"
 	if FileAccess.file_exists("res://CREDITS.md"):
 		text += FileAccess.get_file_as_string("res://CREDITS.md")
 	_body.text = text

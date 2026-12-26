@@ -45,7 +45,7 @@ func _run() -> void:
 
 	var out := {
 		"generated_by": "tools/prepare_bake_scenes.gd",
-		"godot_version": Engine.get_version_info().get("string", "4.6.2"),
+		"godot_version": Engine.get_version_info().get("string", "4.8"),
 		"scenes": report,
 	}
 	var global_docs := ProjectSettings.globalize_path("res://.qa")

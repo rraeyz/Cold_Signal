@@ -199,7 +199,7 @@ func _build_ui() -> void:
 
 	# Bottom-right subtle build/frequency footer
 	var footer := Label.new()
-	footer.text = "COLD SIGNAL • GODOT 4.6.2 FORWARD+ / JOLT • 1-4P CO-OP"
+	footer.text = "COLD SIGNAL • GODOT 4.8 FORWARD+ / JOLT • 1-4P CO-OP"
 	footer.anchor_left = 0.55
 	footer.anchor_right = 0.965
 	footer.anchor_top = 0.92

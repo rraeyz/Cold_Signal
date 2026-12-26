@@ -27,7 +27,7 @@ static func write_diagnostic_report(extra_context: Dictionary = {}) -> Dictionar
 	var lines: Array[String] = [
 		"=== COLD SIGNAL DIAGNOSTIC REPORT ===",
 		"Timestamp (UTC): %s" % Time.get_datetime_string_from_system(true),
-		"Engine: Godot %s" % Engine.get_version_info().get("string", "4.6.2"),
+		"Engine: Godot %s" % Engine.get_version_info().get("string", "4.8"),
 		"OS: %s" % OS.get_name(),
 		"Display Driver: %s" % DisplayServer.get_name(),
 		"AssetSlot Cache: %s" % JSON.stringify(AssetSlot.get_cache_stats()),

@@ -18,14 +18,14 @@ if errorlevel 1 exit /b 1
 
 where godot >nul 2>nul
 if %errorlevel%==0 (
-    echo [4/5] Importing Godot 4.6.2 resources headless...
+    echo [4/5] Importing Godot 4.8 resources headless...
     godot --headless --path . --import --quit
     echo [5/5] Running full headless verification suite...
     godot --headless --path . --script res://tests/run_tests.gd
     if errorlevel 1 exit /b 1
     echo.
-    echo [DONE] Ready! Open project.godot in Godot 4.6.2 Editor to bake VoxelGI/LightmapGI and playtest.
+    echo [DONE] Ready! Open project.godot in Godot 4.8 Editor to bake VoxelGI/LightmapGI and playtest.
 ) else (
-    echo [NOTE] 'godot' not found in PATH. Open project.godot manually in Godot 4.6.2-stable Editor.
+    echo [NOTE] 'godot' not found in PATH. Open project.godot manually in Godot 4.8-stable Editor.
 )
 endlocal

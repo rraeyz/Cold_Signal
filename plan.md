@@ -1,6 +1,6 @@
 # Cold Signal | Daire 4B’den Röle 09’a
 
-**Uygulama ve oyun tasarımı · 26 Aralık 2026 · ilk saha incelemesi f048725 · genişletme tabanı 7a88331 · Godot 4.6.2 / Forward+ / Jolt**
+**Uygulama ve oyun tasarımı · 26 Aralık 2026 · ilk saha incelemesi f048725 · genişletme tabanı 7a88331 · Godot 4.8 / Forward+ / Jolt**
 
 > Oyuncu kendi yaptığı bir deneyi hatırlasın. “Şalteri ben indirdim. Radyonun fişini de çıkardım. O hâlde az önce kaydettiğim dokuz saniye nereden geldi?”
 
@@ -12,13 +12,14 @@ Bu dosya geliştirme sırasını belirler. Önceki yol haritalarına gerekirse G
 
 ### 26 Aralık 2026 · 4B uygulama kaydı
 
+- [x] A0 / G2 · Godot 4.8 Stable geçişi. CI, Colab, kurulum, arayüz ve Windows/Linux şablonları güncellendi. Headless 397/397, beş harita geçti. Linux paketi headless açıldı. Windows paketi üretildi. Gerçek GPU ve tam varlık testi açık.
 - [x] A2 · Bayılmada durum ve oyuncu denetleyicisinin konum ve yön sıfırlamasını kaldır. TR/EN metinlerini değiştir. Salon açıklığındaki telefonu koridor duvarına taşı ve giriş valizini kaldır.
 - [x] B2 · Beş kanatta işaretli aralama, tam açma, hızlanma ve frenleme, çift taraflı kol ve engel sorgusu uygula. Boş rotada ±20° → ±88° geçişini otomatik dene.
 - [x] B3 · GothicCommode_01 modelinin üç gerçek parçasını ayrı raylara bağla. Gövde çarpışmasını böl. Fişi orta rayın iç tabanına bağla. %65 açılma ve %55 kapanma eşiklerini uygula. Fişin hareketini ve ilk karede kilitli kaldığını test et.
 - [x] C2 · Kalibrasyon ve çalışma zamanı için aynı hiyerarşik AABB hesabını kullan. Çarpışma merkezini düzelt. Şamdan ve valiz setlerinden birer varyant ayır. Şamdanı, soğuk bölgeyi, EMF ve UV işaretlerini aynı referansa bağla.
 - [ ] Sonraki oturumda A0 ve A1 ile başla. B1–B3 için engelli hareket, kayıt sırasında gerçek açıklık, görüş hattı, ağ ve görsel kabul hâlâ açık. Testteki engel davranışı şu an bekleyip otomatik devam eder. Durum sözlüğü hareketin hedefini tutuyor. D2 için yalnız 4B dünya gölge bütçesi üçe indirildi.
 
-Doğrulama ortamı Godot 4.8 headless, 10 gerçek Poly Haven model ve 10 PBR seti. Kalan modellerde boyut kılavuzları kullanıldı. 4.6.2 Forward+ görüntü ve cihaz performansı onayı yok. Kaynak dosyalar önceki gibi tools/fetch_assets.py ile gelir.
+Doğrulama ortamı Godot 4.8 headless, 10 gerçek Poly Haven model ve 10 PBR seti. Kalan modellerde boyut kılavuzları kullanıldı. 4.8 Forward+ görüntü ve cihaz performansı onayı yok. Kaynak dosyalar önceki gibi tools/fetch_assets.py ile gelir.
 
 ## 1. Ürün kararı ve çalışma biçimi
 
@@ -68,7 +69,7 @@ Depo kökünde çalış. Bu komutlar Linux içindir. Editördeki kullanıcı kay
 
 ```bash
 git status --short --branch
-GODOT="$(command -v godot || printf '%s' "$HOME/.local/bin/Godot_v4.6.2-stable_linux.x86_64")"
+GODOT="$(command -v godot || printf '%s' "$HOME/.local/bin/Godot_v4.8-stable_linux.x86_64")"
 "$GODOT" --version
 export XDG_DATA_HOME="$(mktemp -d)"
 python3 tools/verify_project.py
@@ -349,8 +350,8 @@ Yeni tools/audit_room_layout.gd ile hem JSON raporu hem editörde açılıp kapa
 | [Old Wood Floor](https://polyhaven.com/a/old_wood_floor) | Yatak/çalışma zemininde ölçek kontrolü | Yerel old_wood_floor ile başla. Salonda herringbone_parquet, banyoda dirty_tiles seçeneğini dene. |
 | [FOSSarts ahşap çekmece açma ve kapama](https://freesound.org/people/FOSSarts/sounds/740297/) | Ray ve kapanış için ses adayı | Kaydı indirip dinlemeden kullanıldı sayma. Açılma ve kapanmayı ayrı kes, kulp sesinden ayır. |
 | [BigSoundBank ahşap çekmece](https://bigsoundbank.com/wooden-drawer-opening-s1499.html) | İkinci ses adayı | Birincinin mekân yankısı çoksa karşılaştır. |
-| [Godot 4.6 AnimatableBody3D](https://docs.godotengine.org/en/4.6/classes/class_animatablebody3d.html) | Kapı ve sürgü | Fizik senkronu ve hareket yöntemi için motor referansı |
-| [Godot 4.6 LightmapGI](https://docs.godotengine.org/en/4.6/tutorials/3d/global_illumination/using_lightmap_gi.html) | Statik aydınlatma | UV2, bake ve dinamik nesne örneklemesi |
+| [Godot 4.8 AnimatableBody3D](https://docs.godotengine.org/en/4.8/classes/class_animatablebody3d.html) | Kapı ve sürgü | Fizik senkronu ve hareket yöntemi için motor referansı |
+| [Godot 4.8 LightmapGI](https://docs.godotengine.org/en/4.8/tutorials/3d/global_illumination/using_lightmap_gi.html) | Statik aydınlatma | UV2, bake ve dinamik nesne örneklemesi |
 
 Kaynak kontrolü için [Poly Haven lisansı](https://polyhaven.com/license) ve tekil ses sayfalarını aç. CC0 öncelikli. İndirilen her dosya için kaynak URL, üretici, lisans, indirme tarihi, SHA-256, kaynak sürümü, dönüştürme komutu, oyun yolu, kullanım amacı ve boyut ekle. CREDITS.md ve manifest'i birlikte güncelle. Önizleme görselini oyun dokusu olarak alma. Mekanik animasyonda hazır karakter paketi gerekmez. Kapı ve sürgü rayını ölçülen geometriyle sür, yalnız kol, düğme, ibre ve bant için AnimationPlayer kullan.
 
