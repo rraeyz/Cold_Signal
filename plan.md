@@ -204,6 +204,8 @@ her fizik adımında
 
 ### [ ] B4 — Hedef seçme, yürüyüş ve nesne fiziği
 
+- [x] İlk temas 1|2, oyuncu hariç, ±1,95° dört yardımcı ışın. Kapı/çekmece/evrak/tuz için temas menzili, fiş önceliği, hedef değişiminde 80 ms ve E için fizik adımında doğrulama. Omuz üstü kapsül, 1,65/2,85/0,95 m/sn ve 85° sınırı. `tests/contact_probe.gd` duvar, eski komut, dar hedef, baş boşluğu ve menzilleri denetler.
+
 - FPSController.interact_ray şu an 2,65 m ve mask=2. Dünya katmanı 1 olan duvarları görmeme riski var. İlk geçişte kamera merkezinden 1 | 2 maskeli en yakın vuruşu al. Oyuncunun RID'ini dışla. Dünya önce gelirse arkasındaki hedefe ulaşma. İkinci geçişte küçük hedefler için en fazla 2° koni içinde 3–5 örnek kullan. Her aday için gerçek görüş hattını yeniden denetle. Salt merkez mesafesiyle seçme.
 - Dokunma mesafesi kapı 1,7 m, çekmece 1,35 m, evrak 1,55 m başlangıç değeri. Ayaktayken zemindeki tuz için ayrı inceleme mesafesi tanımla. UV ve fotoğraf menzili farklı. Hedef mesafesini pivot yerine temas noktasından al. Küçük etkileşim yüzeylerini görünür ön yüzün birkaç mm önüne koy. E basıldığı fizik adımında hedefi tekrar doğrula.
 - Kapı aralığından görülen nesne fotoğraflanabilir. Kolun uzanamayacağı taraftaki çekmece açılamaz. Aynı anda kol ve fiş hedeflenirse açık çekmecede görünen fiş öncelikli. Hedef geçişinde 80 ms tutarlılık kullan, engel girince anında sil. İstem, vurgulama, ses ve komut aynı target_id'den beslensin.
@@ -291,6 +293,9 @@ Bunlar birbirinden bağımsız kutu üretim koordinatları değildir. Ortak yüz
 **Mikro ayrıntı kuralı.** Her odada önce bir baskın silüet, iki ikincil anlatı kümesi ve bir boş yüzey. Eşyaların kim tarafından, ne zaman ve neden kullanıldığını bir satırda açıklayamıyorsan kaldır. Kir her yere eşit dağılmasın. Priz çevresinde parmak izi, pencere altında nem, kapı kolunda aşınma, taşınmış nesnenin altında temiz iz. Duvarın yarısını kaplayan aynı lekeyi tekrar etme.
 
 ### [ ] C5 — Yerleşim ve erişilebilirlik denetçisi
+
+- [x] 4B `godot --headless --script tools/audit_room_layout.gd -- --strict --grid` JSON ve metin haritası. Beş kapı sırayla, 2° kanat ve 2 cm çekmece taraması, yer kontrolü ve süpürülen 33 cm kapsül ile 10 cm BFS, iki bakış yüksekliği ve ilk temasta hedef. Salon dolabı yatak odası kapısını, yatak çalar saate gidişi kapatıyordu. Gerçek 109 model yerleşimiyle 4 hatadan 0’a, tüm kapılar açık 1867 hücre, orta çekmece açık 1847. Koltukla geçidi tıkayan kontrol yalnız sahanlığa ulaşır. CI yedek kutular, release gerçek varlıklar.
+- [ ] Geometri desteği, havadaki nesne, görünür mesh eşleşmesi, çarpışma derinliği ve editör katmanı açık. Denetim kapı kanadına erişimi ölçer, kol geometrisi ayrı test edilecek.
 
 Yeni tools/audit_room_layout.gd ile hem JSON raporu hem editörde açılıp kapanan çizim katmanı yap. Oyuncu sürümünde debug şekilleri yok.
 

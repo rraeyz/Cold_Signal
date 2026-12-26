@@ -902,7 +902,7 @@ func _test_m13_theme_wizard_briefing_juice_and_atmosphere() -> void:
 	var plr := FPSController.new()
 	root.add_child(plr)
 	await process_frame
-	_assert(plr.ceiling_guard_ray != null and plr.can_stand_up(), "FPSController mounts ceiling_guard_ray for safe uncrouching")
+	_assert(plr._stand_clearance.radius >= 0.30 and plr.can_stand_up(), "FPSController checks capsule clearance for safe uncrouching")
 	_assert(plr.floor_surface_ray != null and not plr.detect_floor_surface().is_empty(), "FPSController detects floor surface for surface-aware footsteps")
 	plr.toggle_flashlight()
 	plr.toggle_flashlight()

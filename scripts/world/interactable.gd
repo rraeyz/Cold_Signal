@@ -132,6 +132,14 @@ func get_prompt_text() -> String:
 			return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.interact_examine", {"title": title})})
 
 
+func contact_distance() -> float:
+	match kind:
+		"door": return 1.70
+		"drawer": return 1.35
+		"clue": return 2.15 if target_id == "clue_salt_line" else 1.55
+		_: return 1.65
+
+
 func interact(context: Dictionary = {}) -> Dictionary:
 	var gs := get_node_or_null("/root/GameSession")
 	var res: Dictionary = {"ok": false}

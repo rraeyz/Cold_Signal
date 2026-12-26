@@ -19,9 +19,9 @@ const TOOL_INSPECT := 1
 const TOOL_CAMERA := 2
 const TOOL_EMF := 3
 
-const WALK_SPEED := 2.65
-const SPRINT_SPEED := 4.25
-const CROUCH_SPEED := 1.45
+const WALK_SPEED := 1.65
+const SPRINT_SPEED := 2.85
+const CROUCH_SPEED := 0.95
 const STAND_EYE_H := 1.66
 const CROUCH_EYE_H := 1.02
 const GRAVITY := 18.0
@@ -34,6 +34,11 @@ var is_zooming: bool = false
 var ui_locked: bool = false
 var board_or_inspect_open: bool = false
 var current_emf_level: int = 1
+var _pending_contact: Interactable
+var _contact_time := 0.0
+var _requested_contact: Interactable
+var _requested_peek := false
+var _stand_clearance := CapsuleShape3D.new()
 var current_interactable: Interactable = null
 var stamina: float = 100.0
 var base_fov: float = 75.0
@@ -77,8 +82,6 @@ var camera: Camera3D = null
 var flashlight_pivot: Node3D = null
 var flashlight: SpotLight3D = null
 var camera_flash_light: OmniLight3D = null
-var interact_ray: RayCast3D = null
-var ceiling_guard_ray: RayCast3D = null
 var floor_surface_ray: RayCast3D = null
 var photo_viewport: SubViewport = null
 var photo_camera: Camera3D = null
@@ -150,22 +153,9 @@ func _build_rig() -> void:
 	camera_flash_light.visible = false
 	camera.add_child(camera_flash_light)
 
-	# Interaction RayCast (Layer 2 Interactables).
-	interact_ray = RayCast3D.new()
-	interact_ray.name = "InteractRay"
-	interact_ray.target_position = Vector3(0.0, 0.0, -2.65)
-	interact_ray.collision_mask = 2
-	interact_ray.collide_with_areas = false
-	interact_ray.collide_with_bodies = true
-	camera.add_child(interact_ray)
-
-	# Ceiling guard RayCast so uncrouching under tables/low props never clips or gets stuck.
-	ceiling_guard_ray = RayCast3D.new()
-	ceiling_guard_ray.name = "CeilingGuardRay"
-	ceiling_guard_ray.position = Vector3(0.0, 0.90, 0.0)
-	ceiling_guard_ray.target_position = Vector3(0.0, 0.90, 0.0)
-	ceiling_guard_ray.collision_mask = 1
-	add_child(ceiling_guard_ray)
+	# Test the swept upper hemisphere without touching the floor or the lower body.
+	_stand_clearance.radius = _capsule_shape.radius
+	_stand_clearance.height = STAND_CAPSULE_H - CROUCH_CAPSULE_H + 2.0 * _capsule_shape.radius
 
 	# Surface-aware footstep RayCast (reads `surface_type` metadata from floor slabs).
 	floor_surface_ray = RayCast3D.new()
@@ -227,16 +217,20 @@ func set_ui_locked(locked: bool, is_board_or_inspect: bool = false) -> void:
 	ui_locked = locked
 	board_or_inspect_open = is_board_or_inspect
 	if locked:
+		_requested_contact = null
 		is_zooming = false
 	if not DisplayServer.get_name().to_lower().contains("headless"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if locked else Input.MOUSE_MODE_CAPTURED
 
 
 func can_stand_up() -> bool:
-	if ceiling_guard_ray == null:
-		return true
-	ceiling_guard_ray.force_raycast_update()
-	return not ceiling_guard_ray.is_colliding()
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _stand_clearance
+	query.collision_mask = 1
+	query.exclude = [get_rid()]
+	var center := (CROUCH_CAPSULE_H + STAND_CAPSULE_H) * 0.5 - _stand_clearance.radius
+	query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP * center)
+	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -253,7 +247,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			sens *= 0.65
 		var y_sign := -1.0 if invert_y else 1.0
 		_yaw -= mm.relative.x * sens
-		_pitch = clampf(_pitch - mm.relative.y * sens * y_sign, deg_to_rad(-82.0), deg_to_rad(82.0))
+		_pitch = clampf(_pitch - mm.relative.y * sens * y_sign, deg_to_rad(-85.0), deg_to_rad(85.0))
 		rotation.y = _yaw
 		head.rotation.x = _pitch
 		_sway_offset.x = clampf(_sway_offset.x - mm.relative.x * 0.00055, -0.045, 0.045)
@@ -283,7 +277,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("tool_3"):
 			select_tool(TOOL_EMF)
 		elif event.is_action_pressed("interact"):
-			try_interact()
+			_requested_contact = current_interactable
+			_requested_peek = Input.is_action_pressed("sprint")
 		elif toggle_crouch and event.is_action_pressed("crouch"):
 			if is_crouching:
 				if can_stand_up():
@@ -402,7 +397,10 @@ func _physics_process(delta: float) -> void:
 
 	_update_flashlight_sway_and_surge(delta, moving)
 	_update_uv_surfaces(delta)
-	_update_interaction_hover()
+	_update_interaction_hover(delta)
+	if is_instance_valid(_requested_contact) and _requested_contact == current_interactable:
+		try_interact(_requested_peek)
+	_requested_contact = null
 	_update_emf_meter(delta)
 	_step_tension_director(delta, moving)
 
@@ -433,7 +431,7 @@ func _process_movement(delta: float) -> bool:
 		var look_spd := 2.1 * delta
 		var y_sign := -1.0 if invert_y else 1.0
 		_yaw -= r_x * look_spd
-		_pitch = clampf(_pitch - r_y * look_spd * y_sign, deg_to_rad(-82.0), deg_to_rad(82.0))
+		_pitch = clampf(_pitch - r_y * look_spd * y_sign, deg_to_rad(-85.0), deg_to_rad(85.0))
 		rotation.y = _yaw
 		head.rotation.x = _pitch
 
@@ -460,12 +458,12 @@ func _process_movement(delta: float) -> bool:
 	var dir := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
 	# Grounded detective movement inertia (smooth accel/decel).
-	if dir.length() > 0.05:
-		velocity.x = move_toward(velocity.x, dir.x * speed, speed * delta * 12.5)
-		velocity.z = move_toward(velocity.z, dir.z * speed, speed * delta * 12.5)
-	else:
-		velocity.x = move_toward(velocity.x, 0.0, speed * delta * 10.5)
-		velocity.z = move_toward(velocity.z, 0.0, speed * delta * 10.5)
+	var flat := Vector2(velocity.x, velocity.z)
+	var duration := 0.16 if not dir.is_zero_approx() else 0.12
+	var rate := maxf(speed, flat.length()) / duration
+	flat = flat.move_toward(Vector2(dir.x, dir.z) * speed, rate * delta)
+	velocity.x = flat.x
+	velocity.z = flat.y
 
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
@@ -613,26 +611,55 @@ func _update_uv_surfaces(delta: float) -> void:
 						gs.dispatch({"type": "discover_clue", "clue_id": surf.clue_id, "badge": "uv"})
 
 
-func _update_interaction_hover() -> void:
-	if ui_locked or interact_ray == null:
-		if current_interactable != null:
-			current_interactable = null
-			hover_prompt_changed.emit("", false)
-		return
+func _pick_contact() -> Interactable:
+	if ui_locked or not is_inside_tree():
+		return null
+	var origin := camera.global_position
+	var basis := camera.global_basis
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(origin, origin - basis.z * 2.15, 3, [get_rid()])
+	query.hit_from_inside = true
+	var candidate: Interactable
+	for offset: Vector2 in [Vector2.ZERO, Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		var ray := -basis.z + (basis.x * offset.x + basis.y * offset.y) * 0.034
+		query.to = origin + ray.normalized() * 2.15
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			continue
+		var target := hit.collider as Interactable
+		if target == null or (target.collision_layer & 2) == 0:
+			continue
+		if origin.distance_to(hit.position) > target.contact_distance():
+			continue
+		# Each cast already returns its first surface. Never follow a ray past a blocker.
+		if target.target_id == "clue_receipt" and (candidate == null or candidate.kind == "drawer"):
+			return target
+		if candidate == null:
+			candidate = target
+			if offset == Vector2.ZERO and target.kind != "drawer":
+				break
+	return candidate
 
-	interact_ray.force_raycast_update()
-	var hit_obj := interact_ray.get_collider() if interact_ray.is_colliding() else null
-	var next_inter: Interactable = hit_obj as Interactable if hit_obj is Interactable else null
-	if next_inter != current_interactable:
-		current_interactable = next_inter
-		if current_interactable != null:
-			hover_prompt_changed.emit(current_interactable.get_prompt_text(), true)
-		else:
-			hover_prompt_changed.emit("", false)
+
+func _update_interaction_hover(delta: float = 0.0) -> void:
+	var next := _pick_contact()
+	if next == current_interactable:
+		_pending_contact = null
+		return
+	if next != null and is_instance_valid(current_interactable):
+		if next != _pending_contact:
+			_pending_contact = next
+			_contact_time = 0.0
+		_contact_time += delta
+		if _contact_time < 0.08:
+			return
+	_pending_contact = null
+	current_interactable = next
+	hover_prompt_changed.emit(next.get_prompt_text() if next != null else "", next != null)
 
 
 func try_interact(force_peek: bool = false) -> Dictionary:
-	if current_interactable == null:
+	if not is_instance_valid(current_interactable) or _pick_contact() != current_interactable:
 		return {"ok": false}
 	var peek := force_peek or Input.is_action_pressed("sprint")
 	var res := current_interactable.interact({

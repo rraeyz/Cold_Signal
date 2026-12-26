@@ -808,9 +808,9 @@ func _build_furniture_and_props_asset_slots() -> void:
 	mg_liv.rotation_degrees.x = 90.0
 	_spawn_slot(props_root, "ClassicConsole_01", Vector3(4.95, 0.0, -1.78), 0.0, Vector3(1.10, 0.80, 0.40), true)
 	_spawn_slot(props_root, "Television_01", Vector3(4.95, 0.80, -1.75), -18.0, Vector3(0.68, 0.55, 0.48), true)
-	_spawn_slot(props_root, "vintage_cabinet_01", Vector3(2.95, 0.0, -1.82), 0.0, Vector3(0.95, 0.90, 0.45), true)
-	_spawn_slot(props_root, "vintage_electric_kettle", Vector3(2.85, 0.90, -1.80), 25.0, Vector3(0.22, 0.26, 0.20), false)
-	_spawn_slot(props_root, "brass_vase_01", Vector3(3.15, 0.90, -1.82), 0.0, Vector3(0.18, 0.30, 0.18), false)
+	_spawn_slot(props_root, "vintage_cabinet_01", Vector3(2.61, 0.0, -1.86), 0.0, Vector3(0.95, 0.90, 0.45), true)
+	_spawn_slot(props_root, "vintage_electric_kettle", Vector3(2.42, 0.90, -1.84), 25.0, Vector3(0.22, 0.26, 0.20), false)
+	_spawn_slot(props_root, "brass_vase_01", Vector3(2.87, 0.90, -1.86), 0.0, Vector3(0.18, 0.30, 0.18), false)
 	var gf_clock := _spawn_slot(props_root, "vintage_grandfather_clock_01", Vector3(1.62, 0.0, -1.85), 0.0, Vector3(0.55, 2.05, 0.38), true)
 	if animator != null:
 		animator.register_haunted_clock(gf_clock)
@@ -888,15 +888,15 @@ func _build_furniture_and_props_asset_slots() -> void:
 	_spawn_slot(props_root, "modular_pipes", Vector3(-1.86, 2.48, 3.75), 90.0, Vector3(0.24, 0.24, 2.6), false)
 
 	# --- BEDROOM (Densely dressed lived-in bedroom: beams, drapes, oil lamp, books, plant, chair, frames) ---
-	_spawn_slot(props_root, "GothicBed_01", Vector3(4.55, 0.0, -4.75), 0.0, Vector3(1.75, 1.25, 2.15), true)
-	_spawn_slot(props_root, "throw_pillows_01", Vector3(4.55, 0.68, -5.45), 12.0, Vector3(0.48, 0.32, 0.26), false)
+	_spawn_slot(props_root, "GothicBed_01", Vector3(4.55, 0.0, -5.03), 0.0, Vector3(1.75, 1.25, 2.15), true)
+	_spawn_slot(props_root, "throw_pillows_01", Vector3(4.55, 0.68, -5.73), 12.0, Vector3(0.48, 0.32, 0.26), false)
 	_spawn_slot(props_root, "ClassicNightstand_01", Vector3(3.25, 0.0, -5.55), 0.0, Vector3(0.55, 0.62, 0.45), true)
 	_spawn_slot(props_root, "alarm_clock_01", Vector3(3.22, 0.62, -5.52), 15.0, Vector3(0.14, 0.16, 0.09), false)
 	_spawn_slot(props_root, "vintage_oil_lamp", Vector3(3.05, 0.62, -5.62), -10.0, Vector3(0.15, 0.26, 0.15), false)
 	_spawn_slot(props_root, "side_table_01", Vector3(5.65, 0.0, -5.55), 0.0, Vector3(0.52, 0.60, 0.52), true)
 	_spawn_slot(props_root, "portable_cassette_player", Vector3(5.65, 0.60, -5.52), -25.0, Vector3(0.24, 0.14, 0.18), false)
-	_spawn_slot(props_root, "GothicCabinet_01", Vector3(2.42, 0.0, -3.65), 90.0, Vector3(1.15, 1.95, 0.55), true)
-	_spawn_slot(props_root, "brass_vase_01", Vector3(2.42, 1.95, -3.55), 0.0, Vector3(0.16, 0.28, 0.16), false)
+	_spawn_slot(props_root, "GothicCabinet_01", Vector3(2.42, 0.0, -3.90), 90.0, Vector3(1.15, 1.95, 0.55), true)
+	_spawn_slot(props_root, "brass_vase_01", Vector3(2.42, 1.95, -3.80), 0.0, Vector3(0.16, 0.28, 0.16), false)
 	_spawn_slot(props_root, "dining_chair_02", Vector3(5.32, 0.0, -3.35), -140.0, Vector3(0.50, 0.90, 0.52), true)
 	_spawn_slot(props_root, "potted_plant_01", Vector3(2.58, 0.0, -5.62), 30.0, Vector3(0.46, 0.78, 0.46), false)
 	_spawn_slot(props_root, "brass_candleholders", CANDLE_BASE, 22.0, Vector3(0.28, 0.30, 0.14), false)
@@ -992,7 +992,7 @@ func _spawn_slot(parent: Node3D, aid: String, pos: Vector3, yaw_deg: float, sz: 
 	slot.expected_size_m = sz
 	slot.generate_collision = collide
 	slot.fit_scale_to_expected = aid in ["GothicCommode_01", "ClassicConsole_01", "desk_lamp_arm_01", "brass_candleholders", "ArmChair_01", "wooden_crate_01"]
-	if aid == "WoodenTable_01":
+	if aid in ["WoodenTable_01", "vintage_cabinet_01", "CoffeeTable_01", "ClassicNightstand_01", "GothicCabinet_01", "GothicBed_01"]:
 		slot.fit_scale_to_expected = true
 		slot.fit_footprint = true
 	slot.position = pos
