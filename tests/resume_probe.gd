@@ -83,6 +83,7 @@ func _run() -> void:
 	game = scene.instantiate()
 	root.add_child(game)
 	check(game.player.global_position.is_equal_approx(game.apartment.get_spawn_position()), "New game spawn")
+	await verify_motion(game, gs, scene, path)
 	game.free()
 	await process_frame
 	print("Resume probe: %d failures" % errors)
@@ -91,3 +92,49 @@ func _run() -> void:
 
 func merged(data: Dictionary, overrides: Dictionary) -> Dictionary:
 	return data.merged(overrides, true)
+
+
+func verify_motion(game: Node, gs: Node, scene: PackedScene, path: String) -> void:
+	var door: Interactable = game.apartment.interactables.door_entry_4b
+	var drawer: Interactable = game.apartment.interactables.drawer_commode
+	door.interact({"peek_mode":true})
+	for frame in 65:
+		await physics_frame
+	drawer.interact()
+	for frame in 13:
+		await physics_frame
+	var peek := door.travel
+	var partial := drawer.travel
+	var receipt: Interactable = game.apartment.interactables.clue_receipt
+	var pos := receipt.global_position
+	check(absf(peek * door.open_angle_deg + 20) < 0.01, "Signed peek fixture")
+	check(partial > 0.0 and partial < 0.55, "Partial drawer fixture")
+	check(gs.save_current_case(), "Store partial mechanisms")
+	root.remove_child(game)
+	check(gs.continue_case_by_id("case_01_4b"), "Reload mechanisms")
+	var resumed := scene.instantiate()
+	root.add_child(resumed)
+	door = resumed.apartment.interactables.door_entry_4b
+	drawer = resumed.apartment.interactables.drawer_commode
+	receipt = resumed.apartment.interactables.clue_receipt
+	check(absf(door.travel - peek) < 0.001, "Peek persisted")
+	check(absf(drawer.travel - partial) < 0.001, "Drawer fraction persisted")
+	check(receipt.global_position.distance_to(pos) < 0.001 and receipt.collision_layer == 0, "Receipt before threshold")
+	door.interact()
+	for frame in 85:
+		await physics_frame
+	check(door.travel == 1.0 and drawer.travel == 1.0, "Resume guarded travel to target")
+	check(receipt.collision_layer == 2, "Receipt exposed after resume")
+	resumed.free()
+	var old: Dictionary = gs.case_state.serialize()
+	old.version = 1
+	old.erase("mechanisms")
+	old.doors = {"door_entry_4b":true}
+	old.drawers = {"drawer_commode":false}
+	old.board_notes = [{"id":"old", "text":"1978"}]
+	write_text(path, JSON.stringify(old))
+	check(gs.continue_case_by_id("case_01_4b"), "Load version 1")
+	var converted: Dictionary = gs.case_state.serialize()
+	check(converted.version == 2 and converted.mechanisms.door_entry_4b.progress == 1.0, "Upgrade door v1")
+	check(converted.version == 2 and converted.mechanisms.drawer_commode.progress == 0.0, "Upgrade drawer v1")
+	check(converted.board_notes == old.board_notes, "Keep existing notes")

@@ -109,7 +109,7 @@ func _read_case_file(cd: CaseData, path: String) -> Dictionary:
 	var data: Dictionary = parser.data
 	if not data.get("version") is float and not data.get("version") is int:
 		return {"error":"corrupt"}
-	if data.version != CaseState.SERIALIZATION_VERSION:
+	if data.version != 1 and data.version != CaseState.SERIALIZATION_VERSION:
 		return {"error":"version"}
 	if not data.has("case_id") or cd == null:
 		return {"error":"corrupt"}

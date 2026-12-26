@@ -6,7 +6,7 @@ extends RefCounted
 ## to support deterministic save/load and future co-op action replication.
 ## Zero Node3D dependencies; 100% headless-testable.
 
-const SERIALIZATION_VERSION := 1
+const SERIALIZATION_VERSION := 2
 
 var case_data: CaseData = null
 var tension_director: TensionDirector = null
@@ -14,8 +14,7 @@ var tension_director: TensionDirector = null
 var case_id: String = ""
 var discovered_clues: Dictionary = {}   # clue_id -> {discovered_at: float, badges: Array[String], photos: Array[String]}
 var photos: Array = []                  # [{id, path, clue_id, timestamp, has_silhouette, caption_key}]
-var doors: Dictionary = {}              # door_id -> bool (open)
-var drawers: Dictionary = {}            # drawer_id -> bool (open)
+var mechanisms: Dictionary = {} # stable id -> kind, progress, target, revision, quiet
 var power_on: bool = false
 var board_cards: Dictionary = {}        # card_id -> {x: float, y: float, pinned: bool}
 var board_links: Array = []             # [{from: String, to: String}]
@@ -188,7 +187,7 @@ func _act_set_door_open(action: Dictionary) -> Dictionary:
 	if did.is_empty():
 		return {"ok": false, "error": "missing_door_id"}
 	var is_open := bool(action.get("open", false))
-	doors[did] = is_open
+	request_motion(did, "door", 1.0 if is_open else 0.0)
 	return {"ok": true, "type": "set_door_open", "door_id": did, "open": is_open, "seq": action_seq}
 
 
@@ -197,7 +196,7 @@ func _act_set_drawer_open(action: Dictionary) -> Dictionary:
 	if did.is_empty():
 		return {"ok": false, "error": "missing_drawer_id"}
 	var is_open := bool(action.get("open", false))
-	drawers[did] = is_open
+	request_motion(did, "drawer", 1.0 if is_open else 0.0)
 	return {"ok": true, "type": "set_drawer_open", "drawer_id": did, "open": is_open, "seq": action_seq}
 
 
@@ -412,12 +411,25 @@ func get_total_badges_earned() -> int:
 	return total
 
 
+func request_motion(id: String, kind: String, target: float, quiet := false) -> void:
+	var previous: Dictionary = mechanisms.get(id, {})
+	mechanisms[id] = {"kind":kind, "progress":float(previous.get("progress", 0.0)),
+		"target":clampf(target, 0.0, 1.0), "revision":int(previous.get("revision", 0)) + 1, "quiet":quiet}
+
+
+func record_travel(id: String, progress: float) -> void:
+	if mechanisms.has(id):
+		mechanisms[id].progress = clampf(progress, 0.0, 1.0)
+
+
+# Legacy action consumers ask whether the requested end stop is fully open.
+# Collision, pickup gates and restore use actual progress instead.
 func is_door_open(door_id: String) -> bool:
-	return bool(doors.get(door_id, false))
+	return mechanisms.get(door_id, {}).get("target", 0.0) == 1.0
 
 
 func is_drawer_open(drawer_id: String) -> bool:
-	return bool(drawers.get(drawer_id, false))
+	return mechanisms.get(drawer_id, {}).get("target", 0.0) == 1.0
 
 
 func serialize() -> Dictionary:
@@ -435,18 +447,6 @@ func serialize() -> Dictionary:
 			"badges": b_copy,
 			"photos": p_copy,
 		}
-
-	var doors_copy: Dictionary = {}
-	var door_keys := doors.keys()
-	door_keys.sort()
-	for k in door_keys:
-		doors_copy[str(k)] = bool(doors[k])
-
-	var drawers_copy: Dictionary = {}
-	var drawer_keys := drawers.keys()
-	drawer_keys.sort()
-	for k in drawer_keys:
-		drawers_copy[str(k)] = bool(drawers[k])
 
 	var cards_copy: Dictionary = {}
 	var card_keys := board_cards.keys()
@@ -499,8 +499,7 @@ func serialize() -> Dictionary:
 		"case_id": case_id,
 		"discovered_clues": clues_copy,
 		"photos": photos.duplicate(true),
-		"doors": doors_copy,
-		"drawers": drawers_copy,
+		"mechanisms": mechanisms.duplicate(true),
 		"power_on": power_on,
 		"board_cards": cards_copy,
 		"board_links": links_copy,
@@ -528,8 +527,22 @@ func serialize() -> Dictionary:
 
 
 func deserialize(data: Dictionary) -> bool:
-	if int(data.get("version", 0)) != SERIALIZATION_VERSION:
+	if data.get("version") == 1:
+		data = SaveMigrations.v1_to_v2(data)
+	if data.get("version") != SERIALIZATION_VERSION or not data.get("mechanisms") is Dictionary:
 		return false
+	for id in data.mechanisms:
+		var record: Variant = data.mechanisms[id]
+		if not record is Dictionary or record.get("kind") not in ["door", "drawer"]:
+			return false
+		for field in ["progress", "target", "revision"]:
+			var value: Variant = record.get(field)
+			if not (value is float or value is int) or not is_finite(value) or value < 0:
+				return false
+			if field != "revision" and value > 1:
+				return false
+		if not record.get("quiet", false) is bool:
+			return false
 	if case_data != null and data.get("case_id") != case_data.case_id:
 		return false
 	if not data.get("player_pos") is Array or data.player_pos.size() != 3:
@@ -537,7 +550,7 @@ func deserialize(data: Dictionary) -> bool:
 	for n in data.player_pos + [data.get("player_yaw", 0)]:
 		if not (n is int or n is float) or not is_finite(n):
 			return false
-	for field in ["discovered_clues", "doors", "drawers", "board_cards", "report_answers", "report_result"]:
+	for field in ["discovered_clues", "board_cards", "report_answers", "report_result"]:
 		if not data.get(field, {}) is Dictionary:
 			return false
 	for field in ["discovered_clues", "board_cards", "report_answers"]:
@@ -555,8 +568,11 @@ func deserialize(data: Dictionary) -> bool:
 	case_id = str(data.get("case_id", case_id))
 	discovered_clues = (data.get("discovered_clues", {}) as Dictionary).duplicate(true)
 	photos = (data.get("photos", []) as Array).duplicate(true)
-	doors = (data.get("doors", {}) as Dictionary).duplicate(true)
-	drawers = (data.get("drawers", {}) as Dictionary).duplicate(true)
+	mechanisms = data.mechanisms.duplicate(true)
+	for record in mechanisms.values():
+		record.revision = int(record.revision)
+		record.progress = float(record.progress)
+		record.target = float(record.target)
 	power_on = bool(data.get("power_on", false))
 	board_cards = (data.get("board_cards", {}) as Dictionary).duplicate(true)
 	board_links = (data.get("board_links", []) as Array).duplicate(true)

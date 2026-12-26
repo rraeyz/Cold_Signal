@@ -27,6 +27,7 @@ var travel := 0.0
 var blocked := false
 var handles: Array[Node3D] = []
 var handle_axis := Vector3.BACK
+var _session_state: CaseState
 var _goal := 0.0
 var _speed := 0.0
 var _quiet := false
@@ -45,21 +46,37 @@ func _ready() -> void:
 			_closed_transform = _pivot_node.transform
 	if has_node("/root/GameSession"):
 		var gs := get_node("/root/GameSession")
-		if kind == "door":
-			gs.door_changed.connect(_on_door_changed)
-			if gs.case_state != null and gs.case_state.is_door_open(target_id):
-				set_open_visual(true, true)
-		elif kind == "drawer":
-			gs.drawer_changed.connect(_on_drawer_changed)
-			if gs.case_state != null and gs.case_state.is_drawer_open(target_id):
-				set_open_visual(true, true)
+		if kind in ["door", "drawer"]:
+			_session_state = gs.case_state
+			if kind == "door":
+				gs.door_changed.connect(_on_door_changed)
+			else:
+				gs.drawer_changed.connect(_on_drawer_changed)
+			restore_from_state()
 
 
 func bind_pivot(node: Node3D) -> void:
-	_pivot_node = node
-	if _pivot_node != null:
-		_closed_transform = _pivot_node.transform
-		set_open_visual(_is_open, true)
+	if node != _pivot_node:
+		_pivot_node = node
+		_closed_transform = node.transform
+	restore_from_state()
+
+
+func restore_from_state() -> void:
+	if _pivot_node == null or _session_state == null:
+		return
+	var record: Dictionary = _session_state.mechanisms.get(target_id, {})
+	_goal = float(record.get("target", 0.0))
+	_is_open = _goal == 1.0
+	_is_peeking = _goal > 0.0 and not _is_open
+	_quiet = record.get("quiet", false)
+	blocked = false
+	_speed = 0.0
+	_handle_time = 1.0
+	_pose_handles()
+	_apply_pose(float(record.get("progress", 0.0)))
+	# The next physics frame performs the normal swept collision check.
+	set_physics_process(travel != _goal)
 
 
 # Only opt in for leaves with a direct pivot -> body -> shape hierarchy.
@@ -128,8 +145,8 @@ func interact(context: Dictionary = {}) -> Dictionary:
 				interacted.emit(self, res)
 				return res
 			var peek: bool = bool(context.get("peek_mode", false))
-			if peek and not _is_open:
-				_is_peeking = not _is_peeking
+			if peek:
+				_is_peeking = not _is_peeking or _is_open
 				set_open_visual(_is_peeking, false, true)
 				res = {"ok": true, "door_id": target_id, "peek": _is_peeking, "quiet": true}
 			else:
@@ -194,6 +211,11 @@ func set_open_visual(open: bool, instant: bool = false, is_peek: bool = false) -
 	_goal = 1.0 if open else 0.0
 	if open and is_peek:
 		_goal = minf(1.0, absf(peek_angle_deg) / maxf(0.01, absf(open_angle_deg)))
+	if _session_state != null:
+		var saved: Dictionary = _session_state.mechanisms.get(target_id, {})
+		if saved.get("target") != _goal or saved.get("quiet") != _quiet:
+			_session_state.request_motion(target_id, kind, _goal, _quiet)
+		_session_state.record_travel(target_id, travel)
 	blocked = false
 	if instant or not is_inside_tree():
 		_speed = 0.0
@@ -221,6 +243,8 @@ func _pose_at(value: float) -> Transform3D:
 
 func _apply_pose(value: float) -> void:
 	travel = value
+	if _session_state != null:
+		_session_state.record_travel(target_id, travel)
 	_pivot_node.transform = _pose_at(value)
 	travel_changed.emit(value)
 
