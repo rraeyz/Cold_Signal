@@ -1,10 +1,14 @@
-# Cold Signal | Daire 4B • 03:14
+# Cold Signal | Daire 4B’den Röle 09’a
 
-**Uygulama planı · 23 Aralık 2026 · incelenen main: f048725 · Godot 4.6.2 / Forward+ / Jolt**
+**Uygulama ve oyun tasarımı · 26 Aralık 2026 · ilk saha incelemesi f048725 · genişletme tabanı 7a88331 · Godot 4.6.2 / Forward+ / Jolt**
 
 > Oyuncu kendi yaptığı bir deneyi hatırlasın. “Şalteri ben indirdim. Radyonun fişini de çıkardım. O hâlde az önce kaydettiğim dokuz saniye nereden geldi?”
 
 Bu dosya geliştirme sırasını belirler. Önceki yol haritalarına gerekirse Git geçmişinden ulaşılabilir. Buradaki kutular yapılacak işlerdir. Başlangıç ölçümleri düzeltilmiş sonuç sayılmaz. Süreler ve görsel eşikler ilk deneme değerleridir. Gerçek ölçüme göre değiştirirsen nedenini kaydet.
+
+**Okuma sırası** İlk uygulama A0–A1. A–G teknik temel ve 4B pilotu, H–M kampanya tasarımıdır. Senaryo yazarı H ile, görev tasarımcısı I–J ile, animatör K ile, kayıt ve ağ geliştiricisi L ile başlasın. M1 hangi işin ne zaman birleştirileceğini belirler. I5, E4’teki destek listelerini daraltır. H–M yeni tasarım kararlarını içerir. Bunları oynanabilir sürümde hazır sayma.
+
+[Hikâye ve karakterler](#hikaye) · [Görevler](#gorev) · [Bulmacalar](#bulmaca) · [Animasyonlar](#hareket) · [Finaller ve ortak oyun](#final) · [Teslim ve doğrulama](#teslim)
 
 ## 1. Ürün kararı ve çalışma biçimi
 
@@ -360,7 +364,7 @@ Mevcut vaka isimleri, 9 Kasım fişi, 12 Kasım ihtarı, 1978 Karasu yangını, 
 
 Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse paket orada. Aynayı önce görürse 104.7 radyoya götürür. Radyo önce bulunursa parazitteki banyo damlası aynaya götürür. Kullanıcı telsiz konuşmasını geçebilir. Hiçbir tek seferlik ses zorunlu bilgi için tek kaynak olamaz.
 
-**Örnek açılış repliği** “4B, ses kontrol. Mert Kaya'nın çağrısı dokuz saniye sürmüş. Şimdi dinle. … Son vuruşu duydun mu? Dosyada o ses yok.” Oyuncunun yürüyüşünü kesme. Son vuruşu gerçekten dünyadaki saatten çal. Altyazı kaynağı “Merkez” ve “Salon” olarak ayırsın. İlk hedef “Çağrının hangi odadan geldiğini bul.” İlk 20 saniyede talimat listesi gösterme.
+**Örnek açılış repliği** “4B, ses kontrol. Mert Kaya'nın çağrısı dokuz saniye sürmüş. Şimdi dinle. … Son vuruşu duydun mu? Dosyada o ses yok.” Oyuncunun yürüyüşünü kesme. Son vuruşu gerçekten dünyadaki saatten çal. Altyazı kaynağı “Merkez” ve “Salon” olarak ayırsın. İlk hedef “İçeriden gelen son vuruşu bul.” İlk 20 saniyede talimat listesi gösterme.
 
 ### [ ] E2 — Kanıtı görmek ile doğrulamayı ayır
 
@@ -403,7 +407,7 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 **Radyo ve enerji deneyi**
 
 - scripts/ui/radio_tuner_overlay.gd frekansını ve scripts/world/interactable.gd radyo dalını bağla. Masada kadran, tuning ibresi, hoparlör, priz ve çıkarılabilir fiş için marker ekle. Teker veya ok tuşu 0,1 MHz, basılı tutmada hızlanma. Fare sürüklemesi ve klavye aynı setter'a gider. Hedef 104,7 çevresinde ±0,10 MHz ve 0,8 sn kararlılık. Geniş tolerans yardımı ±0,3 MHz. Ondalık karşılaştırmayı tam sayı onda birimle yap.
-- İlk doğru kilitte kayıt dinlenebilir. Şebeke yoksa yedek pil göstergesiyle kaydı oynat. Cihazın “pilsiz deney” konumunda pil yuvasının boş olduğu görülsün. Gücü kapama deneyi için ses kaynağının koşulunu açıkça belirle. Şalter ve fiş bağımsız. Prizi çıkarmak şalter durumunu değiştirmez.
+- İlk doğru kilitte kayıt dinlenebilir. Şebeke ve pil yoksa merkez kopyasını saha cihazından oynat. Cihazın “pilsiz deney” konumunda pil yuvasının boş olduğu görülsün. Gücü kapama deneyi için ses kaynağının koşulunu açıkça belirle. Şalter ve fiş bağımsız. Prizi çıkarmak şalter durumunu değiştirmez.
 - Kayıt dinlendikten sonra Basit bir “Beslemeyi ayır” notu. Priz çıkarılınca ibre sıfıra iner, yerel uğultu söner. 2 sn odanın doğal sesi, 3–6 sn üç kısa vuruş, 9. saniyede aynı ses banyo yönünden. Oyuncu oradaysa yatak yönünden. Fiziksel cihazın hoparlörü susmuş kalsın. Sayaç yalnız aktif inceleme dışında ilerler. Kayıt sırasında çıkarsa devamda olayı ikinci kez başlatma.
 - Zaten fişi ayrılmış gelmişse yeniden bağla/ayır seçeneği ve defterdeki kayıtla karşılaştırma yolu açık. Başarı ödülü yeni yorum ve bir kapanış ayrıntısı. Zamanlama kaçtı diye vaka kilitlenmez.
 
@@ -623,3 +627,403 @@ Sıradaki tek küçük iş
 ```
 
 **Bitti ölçütü** oyuncu ana menüden girip gerçek bir dairede kaybolan kişinin izlerini takip edebiliyor, kapının açılacağı yöne güveniyor, fişi eliyle seçtiği çekmecede görüyor, yanlış varsayımını kanıtla değiştirebiliyor ve vardığı sonucu kendi kelimeleriyle açıklayabiliyor. Teknik testler bu deneyimi korur. İnsan denemesi ise deneyimin gerçekten oluşup oluşmadığını gösterir.
+
+<a id="hikaye"></a>
+
+## 10. H — Ana hikâye ve karakterler
+
+### [ ] H1 — Kayıp kişinin sesini tanımak
+
+**Oyuncuya söylenecek cümle** “Bir adam kayıp. Aynı dokuz saniye boyunca yardım istediğini sanıyoruz. Ona ulaşmak için sesinin hangi kısmının bugün geldiğini bul.”
+
+Büro adına çalışan saha incelemecisisin. İlk işin Mert Kaya'nın canlı bağlantı kurup kuramadığını anlamak. Sonunda kendi kurumunun düzenlediği özete itiraz edeceksin. Merkez görevlisi dürüst, fakat önüne konan döküm eksik. İfadeyi değiştirmesi için ona kanıt sunabilirsin.
+
+Dairede bir odanın çıkardığı sesle kayıt cihazının tekrarını ayırmayı öğren. Koğuşta aynı olayın resmî özetini fiziksel izlerle denetle. Kulede bir insanın daha önce kaydedilmemiş yeni bir soruya yanıt vermesini sağla. Oyuncunun ustalaştığı beceri, kaynağın güvenilirliğini sınamak.
+
+**Mevcut dayanaklar** Üç hikâye vakasının dokuz soru kimliği, 1978 yangını, 1984 ihalesi, Mert'in 03:13 görüşmesi, 03:14 yayını, 03:42 polis girişi, 104.7 MHz, Cemil'in Mert'in amcası olması ve iki ana final kimliği korunur. Erimiş saatin metnindeki 48 yıllık farkla günümüzü 2026 olarak sabitle.
+
+**Yeni yazar kararları** Mert'in asıl rotası, servis hattı, 02:58 deneyi, kurtarma, ritim testi ve Nermin'in hedefi aşağıdaki tasarımla eklenir. Önce data/story/canon.json oluştur. Olay, tarih, tanık iddiası, gerçek, oyuncuya açıklanma koşulu ve kaynağı ayrı alanlarda tut. Sonra iki dildeki belgeleri, ses dökümlerini ve soruları değiştir. Bu bölüm final dahil sürprizleri açıklar.
+
+| Zaman | Gerçek olay | Oyuncu bunu nerede öğrenir? |
+|---|---|---|
+| 10–13 Kasım 1978 | Orhan Alkan hidroterapi nişinde ani soğuma ve tekrarlanan ses kaydeder. Cemil dönüş hattını ayırmayı önerir. | Koğuşta farklı el yazılarıyla iki kayıt |
+| 14 Kasım 1978, 03:14 | Koğuşla kule arasında geri besleme oluşur. Nişteki ısı hasarını yangın izler. Kule dokuz saniyelik kesitler tekrarlamaya başlar. | Yanık izi ile sağlam kazanı karşılaştır. İlk döngüyü kule bandında gör. |
+| 04:10 ve 1979 | B4 mühürlenir. Ertesi yıl kamu vericisi kapatılır. Denetim hattı açık kalır. | Mühür emri, çift devre krokisi |
+| 19 Mayıs 1984 | Hakan Demir ihale dışında KS-78 sandığını çıkarır. | İmzalı ek ödeme ve karantina defteri |
+| 9 Kasım 2026 | Nermin, Cemil'in açık bıraktığı servis ucunu bulmak için şamdanı eski teknisyen Mert'e yönlendirir. Kemal menşei gizler. | Dairede fiş, kulede 404 emrinin dağıtım eki |
+| 11–13 Kasım | Mert, amcasının “Aynı soruyu iki kere sorma” yöntemini dener. | Defterde tamamlanmamış iki vuruş çizimi |
+| 14 Kasım 02:58 | Mert evde deneme kaydı bırakır, dışarıdan kapıyı kilitler. Binanın çatı servis odasına geçer. | Bant başında silik zaman, eksik anahtar, bakım fişi |
+| 03:13 | Mert çatıdaki servis telefonundan Büro'yu arar. Aktarma fişi kulede basılır. | Telefon fişinde giriş B-17, çıkış R-09. Kulede fiş bulunması Mert'in orada olduğunu kanıtlamaz. |
+| 03:14 | Şamdan 02:58 bandının son dokuz saniyesini dairede tekrarlar. Büro bunu çağrı olarak kaydeder. Asıl görüşme gürültü altında kalır. Arızalı servis kapısı açılmaz. | Aynı nefes ve bant sürtünmesi, farklı odadan son vuruş |
+| 03:42 | Polis daireyi açar. Çatıdaki su deposunu arar. Eski servis nişine komşu merdivenden girildiğini bilmez. | İlk arama krokisi, Selin'in düzeltmesi ve bakım kaydı |
+| Sabah | Ekip doğru uç kodu ve giriş bilgisiyle Mert'e ulaşabilir. | Canlı karşılık, ardından saha ekibinden kimlik teyidi |
+
+**Mantık denetimi** 02:58 kaydında “Şu an 03:14” denemez. radio.line_1…4 ve ana ses dosyasını K4'e göre birlikte değiştir. 1978 tarihli belgeye bugünkü yöneticiyi imzacı yapma. 404 emrini 2026'ya tarihle. Erken çözümde ekip çağrısı hemen açılır. Adres kesinleşmişse oyuncuyu sonraki bölümü bitirmeye zorlama. Eğitim, pano veya erişilebilirlik kullanımı yüzünden bir canın kaybedildiği gizli sayaç olmasın.
+
+### [ ] H2 — Sorgu ve karakter güdüleri
+
+| Kişi | Gerekçe ve sakladığı bilgi | İlk beyan → oyuncunun itirazı → yeni bilgi |
+|---|---|---|
+| Mert Kaya | Kendi sesinin canlı çağrıyı bastırmasını önlemek ister. Test bandını kendisi bıraktı. | “Fiş elimde.” → cihaz sustuğunda sesi izle → bandın başlangıç zamanı |
+| Selin Aksoy | Ertelediği kapı tamiratından sorumlu tutulmaktan çekinir. | “Çatıyı aradılar.” → bakım pusulası → “O anahtar depoya ait. Küçük kapıya öbür merdivenden çıkılıyor.” |
+| Kemal Demir | Kayıt dışı iadeleri gizler. Eşyayı kimin çıkardığını sözlerinden ayır. | “Üzerinde tek harf olsa fiyatı değişirdi.” → fiş kenarı ve kaide → “Kodu ben yazdım. Üçüncü iadede vitrinden kaldırmalıydım.” |
+| Orhan Alkan | Deneyin sorumluluğunu üstlenmek istemez. Karbon kopyayı saklamıştır. | “Isı kaynağı kazandı.” → ikinci sayfa ve not → “Termometre önce düştü. Sonra camı elimde kaldı.” |
+| Hakan Demir | Kaçak sandığı gerçek mobilya ihalesiyle açıklar. | “Lot on iki. Masalar, sandalyeler.” → imzalı ek ödeme → teslim suretinin numarası |
+| Cemil Kaya | Acil yardım için bıraktığı hattın sonucuyla yüzleşir. | “Ana hattı kestim.” → tesisat krokisi → “Servis ucunu açık bıraktım. İçeride biri kalırsa diye.” |
+| Nermin Arslan | Kayıp insanlara ait sesleri arşivleme gerekçesiyle denetim hattını ve kendi yetkisini korur. | “1979'dan beri halka yayın yapılmıyor.” → 404 ve kart kaydı → “Dinledik. O sesleri silmeye yetkim yoktu.” |
+| Merkez görevlisi | Ekibi geri getirmek ister, yalnız 03:14 kaydını görür. | “İlk arama bu.” → 03:13 fişi → ayrı klasördeki görüşmeyi açar |
+
+Kemal'in eski itirafında enkazdan bizzat çıkardığını söyleyen cümleyi kaldır. Hakan'la aynı soyadı akrabalık kanıtı olmasın. Tek kaide fotoğrafı gösterilirse Kemal “Bugün var. Ben sattığımda var mıydı?” diye sorar. Satış anını fiş belirler. Selin'in kira tehdidi kapı arızasının arka planını açıklar, kaçırma suçunu kanıtlamaz.
+
+data/interrogations.json içinde her claim_id için kaynak tarihi, açılış koşulu, kanıt kümeleri, kısmi cevap, düzeltme ve tek kullanımlık gözlem tanımla. Erişilemeyen tanıkta “İlgili bölümü dinle” kullan. Arşiv kaydı anlık bir soruya cevap veremez. Sorgu yapmadan tamamlanabilen belge yolunu koru. TR/EN, doküman, altyazı ve kapanış aynı geçmişi anlatsın.
+
+### [ ] H3 — Yankının kuralları
+
+1. Taşıyıcı kuledeki bakır rezonatör, yerel tetikleyici aynı üretim serisindeki pirinç eşya. Radyo çıkışlardan biridir. 104.7 MHz kurgu içindeki yayın frekansıdır.
+2. Yankı önceki dokuz saniyenin iç sırasını değiştiremez. Konum, oda etkisi ve şiddet değişebilir. Yeni bir soruya uyum sağlayamaz. Gerilim yönetmeni bu kuralı bozamaz.
+3. 03:14 olay saatidir. Oyuncunun şimdiki saatini ayrı tut. 03:15'e ilerleyen saat finaldeki röle kontrol saatidir. Dairedeki fiziksel delil değiştirilmez.
+4. EMF, gölge ve ani ısı farkı bir araştırma izidir. Kimlik ve suç kanıtı için ek kaynak gerekir. Defter eski yorumu çizip yanına yeni dayanağı yazar. Mert'in akıbetini açıklamak yankının doğasını bütünüyle açıklamayı gerektirmez.
+
+<a id="gorev"></a>
+
+## 11. I — Görevler ve ilerleme
+
+### [ ] I1 — Akış ve görev verisi
+
+Hikâye sırası Daire → Koğuş → Röle → Son değerlendirme. Vaka arşivinden tek bölüm seçilebilir. Önceki vakaların 20 saniyelik atlanabilir özeti delil vermez. Eğitim 3–5 dk, ayrı Kompleks operasyonu 15–25 dk. Ana hikâyede Daire 20–30, Koğuş 25–35, Röle 25–35, kapanış 4–7 dk. Toplam 74–107 dk bir tasarım hedefidir. Süre doldurmak için bekleme ekleme.
+
+Yeni data/story/<case_id>.json dosyalarını scripts/core/objective_rules.gd okuyacak. CaseState kalıcı gerçekleri saklar. Görevler bunlardan türetilir. Çözülme koşulunu görünürlükten önce değerlendir. Oyuncu bir izi önceden bulursa tekrar toplatmadan tamamla. hidden, available, active, resolved, superseded durumlarını kullan. Günlükte bir ana soru ve en fazla iki yan iz. Görev kelimesi, UI görünürlüğü ve oda koordinatı oyun durumu yerine geçmez.
+
+```json
+{
+  "id": "A03",
+  "title_key": "goal.4b.source",
+  "show_if": {"any": ["seen.radio", "seen.mirror", "seen.log"]},
+  "resolve_if": {
+    "all": ["verified.clue_radio_tape"],
+    "any": ["measured.unpowered_echo", "matched.archive_echo"]
+  },
+  "optional": true,
+  "on_first_resolve": ["journal.signal_repeats"],
+  "hint_keys": ["hint.4b.compare", "hint.4b.plug", "hint.4b.isolate"]
+}
+```
+
+all koşullarının tamamı ve varsa any grubundan en az biri gerekir. Boş any, eksik üretici, döngü, tekrarlı ID ve çevirisiz görev derlemede hata. Olayı kaydet → etkilenen görevleri yeniden hesapla → ilk tamamlanma yan etkisini kaydet → UI'ı bir kez güncelle. Geri yüklemede ödül ve ses tetikleme. Oyuncu fişi erken çıkarmışsa sonuç ham gözlem olarak beklesin.
+
+### [ ] I2 — Daire 4B
+
+A01, A07 ve A08 bölüm geçişini belirler. A02–A06 araştırma yolları. Tümünü tamamlamış olma şartı koyma. I5'teki geçerli delil kümelerini kullan.
+
+| ID ve amaç | Oyuncu eylemi | Sonuç ve alternatif |
+|---|---|---|
+| A01 · Son vuruşu bul | Mühre bak veya kapıyı açıp içeri gir | Merkez susar, salon saati cevap verir. İşitme yardımında yön simgesi. |
+| A02 · Çağrı saatini doğrula | İki kadranı veya bir kadranla ihbarı karşılaştır | “Kaydedildiği an mı, duyulduğu an mı?” notu |
+| A03 · Sesin yerini sına | J1 güç deneyi veya defter bandı ile merkez kaydını hizalama | Yeni ses kaynağı veya aynı bant çentiği |
+| A04 · Numarayı araştır | Aynada frekansı, kupürde envanteri, şamdanda damgayı bul | Pakete en baştan erişilebilir. Şamdanı defter çizimi de tanımlayabilir. |
+| A05 · Satış beyanını sına | İmza ve damgayı ifadeyle yan yana getir | Kemal'e itiraz veya iki güvenilir yazılı destek |
+| A06 · Aranmayan yer var mı? | İhtarın arkasındaki bakım notunu çatı krokisine bağla | Erken ek arama. Atlanırsa kule krokisi aynı adresi verir. |
+| A07 · İlk yorumu düzelt | Üç gerekçeyi kaydet | Yanlış soru açık kalır, diğer kartlar korunur |
+| A08 · Teslim şeklini seç | Mühürle veya izole kayıt al | Karar ve B4 sevk fişi kaydedilir. Kupür yoksa bağlantıyı ekspertiz bildirir. |
+
+Eşyayı görmeden raporu çözen oyuncuya “Odayı mühürle / Odadan kayıt al” sun. Elinde hiç bulmadığı bir nesne belirmesin. Ekip bulursa kaynağı “Saha ekibi” göster. Kişisel keşif ödülü verme.
+
+### [ ] I3 — Koğuş 4
+
+Temel iş fiziksel izlerle resmî raporu sınamaktır. Girişte temizlenmiş koridor, içeride dumanın kesildiği fayans hattı, çıkışa doğru gün ışığı. K01 girişi ve K07 raporu dışında sıra serbest.
+
+| ID | Dünya işi | Sonuç ve geri dönüş |
+|---|---|---|
+| K01 · Mühür | intake_corridor emrini erimiş saatle karşılaştır | 56 dakikalık boşluk. Sebep henüz bilinmiyor. |
+| K02 · Yangın odağı | archive_storage raporunun ikinci sayfası ve observation_ward kroki camını eşle | Sağlam kazan ve niş hasarı. Alternatif hekim notu + kayıt. |
+| K03 · Bariyer | Külü iki yönden incele, hydrotherapy taban izini bul | Yönü doğrula. Eğilemeyen oyuncuya büyütülmüş kroki. |
+| K04 · Karbon nüsha | physician_office çekmecesindeki ölçüm sütununu aç | Isı düşüşü. Başka rota saat + bant. |
+| K05 · Kayıp sandık | Giriş, karantina ve 1984 çıkış belgelerinin numaralarını karşılaştır | İmza veya teslim sureti ile Hakan'ın rolü |
+| K06 · İsimsiz görevli | İsteğe bağlı vardiya formundaki uyarıyı tarihle | Görevlinin ihmal suçlamasına düzeltme ve final eki |
+| K07 · İki ayrı olay | Yangın ile sevkiyatı farklı tarihlerde gerekçelendir | Kule izni ve dönüş kablosunun numarası |
+
+Kapanışta dosya kapanır, altta kalan karbon kopyada ters “DÖNÜŞ / 09” görünür. Oyuncu erken çıkarsa operatör ikinci yüzü tarar. Kuleye giden bilgi yalnız animasyona bağlı kalmaz.
+
+### [ ] I4 — Röle 09
+
+| ID | Oyuncu eylemi | Sonuç ve yanlış deneme |
+|---|---|---|
+| R01 · Hangi hat kapandı? | generator_bay emrindeki kamu ve servis etiketlerini iki devreye yerleştir | Simgeler ve kabartma yazı 1979 beyanının kapsamını gösterir. |
+| R02 · Arama ve aktarma | antenna_stairwell fişinde B-17 ile R-09'u ayır | Çıkış seçilirse giriş sütununu öner. Krokinin kopyası kontrol odasında. |
+| R03 · Üç kayıt | relay_control bandı, projektör ve daire kaydındaki ortak kesimi bul | Döngü yalıtılır. Tek vaka girişinde merkez kopyası kullanılır. |
+| R04 · Kaynak | transmitter_deck bobini ile manifestodaki iki parça satırını karşılaştır | Tek seri iki ayrı nesneyi kapsar. Radyoyu sökmek kaynağı yok etmez. |
+| R05 · Talimat | 404, kasa kaydı ve personel kartının tarihlerini denetle | Emri verenle orada bulunanın ayrımını yap. İtiraz açılır. |
+| R06 · Yeni yanıt | J7'de iki ayrı soru sor | Canlı bağlantı işaretlenir. Kurtarma gerçekleşmişse operatör arşiv karşılaştırması sunar. |
+| R07 · Yardım gönder | B-17 ile krokiyi eşle, komşu merdiveni seç | Yanlış girişte “Bu hat su deposuna gidiyor.” Doğru seçimde ekip yönlenir. |
+| R08 · Rapor | Üç savı doğrula, kurtarma durumuna bak ve dosyayı kapat | Bekle, ekibi gönder veya teyitsiz kapat. Son seçimden önce kontrol noktası. |
+
+Doğru kapıya önceden gidildiyse R07 zaten çözülmüştür. Yardım için önce rapor isteme. Doğrudan Röle'ye girişte kurtarma o vakaya yazılır. Üç hikâye raporu olmadan kampanya epilogu açılmaz.
+
+### [ ] I5 — Dokuz savın kanıt koşulları
+
+E4'teki iki çözümü koru. Yalnız supporting_clues içinde iki kart seçilmesi bazı sonuçlara yetmiyor. 1978 yangın raporu ile envanter, 1984'te sandığı alanın adını ispatlayamaz. Aşağıdaki v2 kuralları yeni raporlarda geçerlidir. Kabul edilmiş eski raporları geri alma.
+
+Kısa adlara sırayla clue_, clue_k2_, clue_k3_ ekle. Artı iki ayrı kaynak, eğik çizgi alternatif anlamında. Ek gözlem aynı delile ikinci oy vermez.
+
+| Sav | Geçerli kaynak kümesi | Yetersiz örnek |
+|---|---|---|
+| echo_0314 | radio_tape + (stopped_clocks / mirror_uv) veya stopped_clocks + mirror_uv ve zaman karşılaştırması | Saat ve fotoğrafı |
+| cursed_candle | cursed_candle + (notebook / burnt_clipping) veya burnt_clipping + notebook ve taban çizimi | Tek EMF taramasının iki görüntüsü |
+| antiquarian_kemal | receipt + (police_file / notebook) veya police_file + notebook ve teyitli satış notu | İhtar ve kira borcu |
+| resonance_breach | ward_broadcast + (doctor_notes / melted_clock) veya doctor_notes + melted_clock ve ısı izi | Saat ve tahliye emri |
+| hydro_alcove | ritual_altar + (quarantine_line / obs_mirror) veya quarantine_line + obs_mirror ve kroki | Aynanın iki görüntüsü |
+| broker_hakan | salvage_manifest + (inventory_ledger / fire_report). İmzalı teslim sureti ilk kartın ikinci doğrulama yolu. | İki imzasız eski belge |
+| carrier_loop_1978 | relay_tape + (projector_reel / mirror_cctv) | İki benzer gölge |
+| copper_resonator_ks78 | copper_coil + (generator_log / safe_manifest) | Kasa kaydı ve genel bakım talebi |
+| director_nermin | dispatch_order + (safe_manifest / burned_badge) veya safe_manifest + burned_badge ve tarih doğrulaması | Yalnız soyadı |
+
+Tek bir değerlendirici final, kısmi doğrulama, ipucu ve ağ kararını üretsin. tools/analyze_cases.py ile her bölümdeki on kartın 1.024 alt kümesini ek gözlem açık ve kapalıyken tara. Geçerli en küçük kümeyi ve eksik koşulu kaydet. Veri testi bir odaya gerçekten yürünebildiğini göstermez. C5 rotalarını ayrıca çalıştır.
+
+<a id="bulmaca"></a>
+
+## 12. J — Yedi bulmacanın uygulama kartları
+
+İpucu sırası fikir → mekân → örnek eylem. Oyun gerçek bir değişkeni değiştirdikten sonra anlaşılır sonuç versin. Çözülmüş adımı tekrar yaptırma. Renk, ses, kısa süreli bir yazı veya ince fare hassasiyeti tek zorunlu kaynak olmasın.
+
+### [ ] J1 — Priz ayrılınca kalan ses
+
+- scripts/ui/breaker_panel_overlay.gd içindeki main, hall_bath, living, study_bed bayraklarını CaseState'e taşı. Ana şalter ve dal seçimi ayrı. Radyo beslemesi = (main ve study_bed ve fiş takılı) veya pil var. Saha cihazının pili bağımsız.
+- study_bed kapanınca masa lambası söner. hall_bath açıksa koridor aydınlık kalır. Gerçek fişi çek, varsa pili çıkar, analog ibreyi izle. Sesi kısmak izolasyon sayılmaz. Yanlış dalı kapatınca yalnız ilgili oda değişir.
+- Yerel güç yokken uzak tekrar duyulur. İlk kayıt henüz yoksa ham gözlemi tut. Sonradan merkez örneğiyle eşleştir. İlk deneme güçsüz başladıysa yeniden takıp çıkarmak gerekmez. Defter bandı ile merkez kopyasını çentik üzerinden eşleştirmek ikinci çözüm.
+- “Lamba ve cihaz birlikte mi sönüyor?” → “Çalışma odasını besleyen dalı izle” → “Fişi ve yedek gücü ayır, saha cihazını açık tut.” Dört boolean'ın 16 birleşimini test et. İzole olma ayrı, fişi fiziksel olarak çekme gözlemi ayrı.
+
+### [ ] J2 — İmza mı stok kodu mu?
+
+Fişin önünde satış satırı, kenarında KS-78 ve kaşe, arkasında karbon izi. Eğik ışığı kaydırınca kabartma gölgesi yön değiştirir. İmza ile kodu ayrı işaretle. Kaideyi çevirip yan yana getir veya defter çizimini kullan. Yalnız 78 seçilirse “Harfler de aynı mı?” de. doc.hs.ks78.note cevabını “Kod satış fişinde de var. Satıcı ne demişti?” olarak değiştir. Okuyucu içinde ölçekten bağımsız UV koordinatlarını kullan. Dil değişimi işaretlemeyi silmez. Klavyeyle ön, arka ve kenar arasında gezilebilir.
+
+### [ ] J3 — Camdaki ses
+
+Parmak izi UV altında önce 104, sonra çerçeve altındaki .7 parçasına yöneltir. Görüşü yana kaydırınca aynı kareye girerler. Net fotoğrafla ikinci yol açık. Doku ve shader'da iki defa aynalama yapma. Çerçevenin kapattığı bölümü sayma. Kamera yardımı alt bölgeyi seçince uygun açıya geçebilir. Normal modda yazı görünmez. Gölge geri dönmese de rakam tekrar okunur. Bir sayıyı görmüş olmak radyo bulgusuna otomatik onay vermez.
+
+### [ ] J4 — Karbon kopya
+
+Belge okuyucusunda altta plan, üstte dönebilen çizelge. Üç referans deliği, sol üst çift delik ve sağ alttaki yırtık yön verir. Başlangıç 180° ters ve bir satır kaymış. 90° adım ve satır kaydırma. İki referans 6 mantıksal piksel yakınken oturt. Dokunmatik veya klavye eşdeğeri döndür, satır değiştir, uygula. Oda adını kullanıcı işaretlesin.
+
+Niş sütununda 03:12'de 18°C, 03:13'te 4°C, 03:14'te sensör hasarlı. Kazan sabit. Belgede 14°C fark korunur. Yanlış hizalamada çizgiler ayrık. “Hangi sütun değişiyor?” → “Hekim odasında bir nüsha daha var” → “Çift deliği sol üste getir.” Açıyı, satırı ve doğrulanmayı ayrı sakla. Aynı belgenin iki yüzünü bağımsız kanıt sayma.
+
+### [ ] J5 — Kül ve sevkiyat
+
+İki yönden kül yığılmasını incele, tekerin ittiği ucun koridora baktığını krokiyle eşleştir. Çıkarım nişten ağır bir cismin taşınmasıdır. Faili bu izden seçtirme. Lot 12 mühürlü, el yazısı B4 ek satırı mührün dışında. Oyuncu satırı, imzayı ve sandık etiketini yan yana getirir. Ofis mobilyası seçildiğinde farklı ağırlık kaydı çıkar. Ana kopya okunamazsa doktor klasöründeki numaralı teslim sureti aynı kartı doğrular. Sonuç dolap arkasındaki röle işaretini araştırmaya yöneltir.
+
+### [ ] J6 — İki hat, üç kayıt
+
+1. Terminalde merkez, koğuş ve kule şeritleri. Örnek çentikler sırasıyla 2,0 / 3,5 / 1,0 sn. Merkez sabit, koğuş −1,5 sn, kule +1,0 sn kaymalı. İkinci referans her birinde 4 sn sonra. Her iki eşleşme toleransı ±0,1 sn. Gerçek ses geldiğinde işaretleri cue verisinden oku.
+2. Adım 0,1 sn, uzun basış 0,5 sn. Düğme ve sürükleme aynı yöntemi kullanır. Çentik, nefes ve vurma ayrı simgeler. Doğru hizalamada “Tekrarlanan kısmı sustur” açılır. Ayrı kaydedilmiş ses katmanlarını kıs. Altta 03:13 hattından “...yan merdiven...” duyulur.
+3. B-17 girişini krokiye koy. R-09 için “Bu aktarım ucu. Aramanın başladığı sütuna bak.” Düzeni sıfırlamak delili silmez. Arşivden tek başına girilirse önceki örnekler terminalde bulunur.
+4. Kule kasasında “Giriş / aktarma, yalnız numaralar” etiketi. B-17 ve R-09 sonucu 1709. keypad_overlay.gd varsayılan 0314 kullanılmaz. Önceden bilen açabilir. Kaynağı görmeden çıkarım onaylanmaz. Kompleksin tohum kodu korunur.
+
+### [ ] J7 — Bir kayıt yeni soruya cevap veremez
+
+1. Dört zaman yuvasında tam iki vuruş seç. Altı desen var. Cemil'in şeridinde “Dolu yerlere dokunma, boşlukları doldur.” Örnek 1010 sorusuna canlı cevap 0101. Aynı soru ikinci kez kanıt sayılmaz.
+2. Deney için sabit yankıdaki tek iki-vuruşlu motifi çıkar. Bu motif ile tersini seçeneklerden çıkar. Böylece dört uygun seçenek kalır. Birden fazla motif eşleşiyorsa başka güvenilir pencere kullan. En az iki farklı soru üretilemeyen düzen kabul edilmez. Canlı hat seçilene göre değişir, kayıt hattı sabit kalır.
+3. İki farklı denemeden sonra hangi hattın cevap verdiğini oyuncu işaretler. Yanılırsa “İkinci soruyu değiştirdik. Yanıt da değişti mi?” Tekrar dinle, büyük yuva, klavye, tek basış ve simge görünümü eşdeğer. Zamanında vuruş gerekmez. Adı doğrulanmadan “Mert” altyazısı kullanma.
+4. Gönderim kimliği, soru ve yanıt tamamlanınca kaydet. Bağlantı kaybında tekrar komut aynı sonucu getirir. Canlı kişi işareti kimlik kanıtı sayılmaz. Kapıda ekip doğrular. Alternatif yol B-17 ve adresi doğrudan eşleştirip ekip göndermektir. İki rota da teyitli finale ulaşabilir.
+
+**Kabul** altı olası sabit motif ve her birinin dört uygun sorusundan seçilen 12 sıralı çift için test yaz. 72 denemede sabit kayıt hiçbir çiftte iki yanıtı birden geçemez. Oyun kaydı yarıda kalırsa oyuncu yalnız son tamamlanmamış soruya döner.
+
+<a id="hareket"></a>
+
+## 13. K — Animasyon ve sahneleme
+
+### [ ] K1 — Hareketin sahibi ve kesintiler
+
+- B2/B3 fizik denetleyicisi tek başına mekanizma ve collider ilerlemesini yazar. AnimationPlayer yalnız kulp, ibre, düğme, bez ve dekoru sürer. ToolPresenter kameraya bağlı aletin yerel ofsetini değiştirir. WorldEventPlayer yalnız izinli çevre olaylarını ister. Ses sistemi temasları dinler. İki sistem aynı transformu yazmasın.
+- scenes/props/<ad>.tscn altında kök, fizik gövdesi, görsel, bağlantı noktaları, ses ve AnimationPlayer. Blender'da metre, uygulanmış ölçek, isimli pivot, hareketli parçaya ayrı mesh. Kablo ve örtüde kısa kemik zinciri. GLB dönüşünden sonra ön yüzü ve ekseni doğrula. Gerekli kısıtları anahtar kareye dönüştür. Kaynağın üstüne sarmalayıcı sahne kur.
+- Klipleri ilk denemede 30 fps çiz, süreleri saniyeyle sakla. RESET izi referans pozudur, yüklenen durumu ezmez. Olay anahtarı nesne ID + hareket sayacı + marker. İleri eşik old_p < eşik ≤ new_p, geri yön simetrik. İki kare arasında atlanan temas da bir kez işlenir. Görev sonucu klibin bitiş sinyaline bağımlı olmasın.
+- Temastan önce iptal eski duruma, sonrasında onaylı duruma döner. Fizik engelinde kanat kalır, kol serbest, sürtünme durur. Ağ snapshot ve kayıtta sadece poz örnekle. Sahne kapanışında bekleyen tween, sinyal ve sesleri temizle. Eksik klip girdiyi kilitlemez, kritik eksik yayını durdurur.
+
+### [ ] K2 — 24 hareketin zaman çizelgesi
+
+Saniyeler ilk denemedir. Yüzdeler fiziksel ilerlemeyi gösterir. Mekanik engel ve gerçek hız klip süresinden önceliklidir.
+
+| Hareket | Poz ve süre | Temas ve iptal |
+|---|---|---|
+| door_handle_down | 0,05 boşluk, 0,14 −22°, 0,22 bırak | 0,12 mandal. Kilitli kolda −7° ve tok ses. |
+| door_peek / open | 28°/sn ve 100°/sn sınırı, mevcut açıdan | İlk 2° ahşap sesi. Aralıktan tam açarken ikinci mandal sesi yok. |
+| door_close | Son 8° fren, son 1° dil oturur | Oyuncu aradaysa kapanış sesi yok |
+| drawer_pull | %0–8 kulp, %8–88 ray, son bölüm fren | Hızla sürtünme, fiş birkaç mm oynar. Kapanışta geriye doğru takip. |
+| receipt_unfold | 0,12 kenar kalkar, 0,36 düzelir, 0,50 yatar | İki kâğıt sesi. Dünya ve inceleme kopyası üst üste binmez. |
+| breaker_flip | 0,08 direnç, 0,11 eşik, 0,18 sabit | Tek devre olayı, ışık 0,04–0,12 sn sonra |
+| plug_out | 0,12 kavrama, 0,26 yaklaşık 35 mm çıkış, 0,65 sarkma | Pim ayrılınca elektrik kesilir. Kablo kameraya yapışmaz. |
+| plug_in | 0,18 hizala, 0,31 it, 0,40 bırak | Son 4 mm temas, kablo 0,3 sn sönümlenir |
+| tuning_knob | Açıyı frekansa bağla, ibre 60–100 ms geriden | Panel kapanınca dünya ibresi aynı değerde |
+| cassette_start / stop | 0,09 tuş, 0,16 ivme, 0,32 kararlı, 0,20 fren | Oynatma saati makarayı yönetir. Duraklatmada dönmez. |
+| clock_strike | 0,09 tokmak, 0,23 geri, 0,65 dinlenme | Kadran sabit, sarkaç bir kez |
+| cloth_reveal | 0,20 kenar, 0,55 katla, 0,80 çöküş | Alttaki etiket ancak görünürken seçilir |
+| bundle_slide | 0,65–0,90 sn içinde 30 cm ray | Yatak ayağında dur, güvenli konumu sakla |
+| seal_rotate | Serbest dönüş, yardımda 0,35 sn kısa yay | Alt yüz gerçekten görülünce doğrula |
+| camera_shutter | 0,04 ayna, 0,08 perde, 0,15 açılma | Kart görüntü hazır olunca gelir. Azaltılmış efektte çakma yok. |
+| emf_needle | 0,12 yükselme, 0,35 düşme | Ölçüm gerçek sensörden, yumuşatma yalnız ibrede |
+| breath_mark | 0,8 buğu, 1,4 iz, 3,0 çözülme | Maske camda kalır, UV izi kalıcı |
+| evidence_overlay | 0,12 aç, 0,10 kapat | İlk karede doğru odak. Düşük harekette anlık. |
+| carbon_align | 0,14 hizala, 0,06 esneme | Geçersiz konum cevaba sıçramaz |
+| reel_scrub | Tersinir zaman, bırakınca 0,10 fren | Geri sararken replik yeniden tetiklenmez |
+| relay_key | 0,03 çök, 0,06 basılı, 0,08 dönüş | Bir vuruş, bir kayıt. OS tuş tekrarını yut. |
+| archive_seal | 0,2 kapak, 0,4 kilit, 0,65 mühür, 0,95 dur | Atlamada seçim iki kez uygulanmaz |
+| service_unlock | 0,18 mandal, 0,45 sürgü, 0,9 dar ışık | Ekip kamerası veya ses. Oyuncunun konumu değişmez. |
+| clock_release | 0,25 röle, 0,7 sonra düzenli vuruş | İfşada kontrol saatine +6° yelkovan, +0,5° akrep |
+
+### [ ] K3 — Birinci şahıs hareketi
+
+Kamera altına ToolMount, her alete Offset, Visual ve AimSocket. Başlangıçta yalnız kamera kenarı ile EMF ekranı. Görünür tutuş doğal değilse vizör kullan. Var olan SpotLight3D tek kaynak. Alet aynaya, kanıt kamerasına veya duvarın içine sızmasın. İndirme 0,13 sn, görünmezken değişim, kaldırma 0,18 sn. Hızlı 1→2→3 girişinde son talebi tut. Deklanşör beklerken kaynağı silme.
+
+Salınım zemindeki mesafeye bağlı. Başlangıçta kamerada 0,8 cm düşey, 0,3° roll ve alette 1,2 cm tepki. Çömelme 0,20–0,28 sn. Kapsül izin vermeden kamera yükselmez. Duvardan 0,45 m yakında alet 4–8 cm geri çekilir, nişan rayı sabit. Hassas modda istemsiz dönüş, salınım ve FOV sıçraması kapalı.
+
+Kabloyu Curve3D ile iki uç ve masa kenarı kılavuzuna bağla. Orta noktayı boşluğa göre sarkıt, tabanı sınırla, sakinleşince hesabı durdur. Her kare mesh üretme. Kumaşa dört veya beş kemikli kısa klip, kâğıda iki yüz ve kat ekseni. Görünmeyen dekor tekrar görünürken zamana uygun pozdan sürer. Kritik animasyonları 0,25× hızla önden ve yandan, temasın bir kare öncesi ve sonrasında denetle.
+
+### [ ] K4 — Dört sahne ve dokuz saniyelik kayıt
+
+| Sahne | Görsel ve ses sırası | Kaçırılırsa |
+|---|---|---|
+| Kapı | İlk 3 sn yağmur, 3–12 sn kayıt, 12,4 sn salon saatinden fazladan bir vuruş | Başından itibaren yürünebilir. Vuruşun yönü saha notunda. |
+| Priz | İlk 2 sn uğultu söner, 3–6 sn duvarda vuruşlar, 9. saniye uzak tekrar | Belge açıldığında kalan süreyi sakla |
+| Koğuş | 1,2 sn kapak, 4. saniyeye kadar ters yazı, merkez “Bunun arkası da var.” | İkinci yüz arşivden okunur |
+| Kule | İki kanal 1,5 sn susar. Biri tekrarlar, öbürü boşlukları doldurur. | Seçim öncesi altyazıda kanal numarası. Atlanırsa sonuç defterde. |
+
+**02:58 bandının prodüksiyon metni** 0–0,70 nefes ve sürtünme. 0,70–2,40 Mert “Deneme. Fiş elimde.” 2,40–4,70 “Şimdi bir kez vuracağım.” 4,70–5,70 tek tok vuruş. 5,70–7,80 “Benden önce nasıl…” 7,80–9,00 aynı vuruşun tekrarı ve kesilme. Çentikler 2 ve 6. saniyede. Ayrı dönüş kanalında aynı darbe 4,2. saniyede gelir. Oyuncu kulede ayrı kanalı dinleyince yarım cümleyi anlar. Salondaki ek vuruş ana kayıt dosyasına karışmaz. TR/EN provalarında süre aşılırsa cümleyi kısalt. Erişilebilirlik şeridinde bütün olaylar ayrı işaretlenir.
+
+<a id="final"></a>
+
+## 14. L — Finaller, ortak oyun ve tekrar değeri
+
+### [ ] L1 — Üç kararı birbirinden ayır
+
+**Eşya** A08 için custody = sealed veya sampled. Mühür numarası K05'te sevk satırını kolaylaştırır. Kayıt R03'te ilk çentiği otomatik işaretler. Eksik yardım elle tamamlanır. Yerel mühür uzak kuleyi kapatmaz.
+
+**Kurtarma** rescue = confirmed, team_sent veya unresolved. Ekip B-17 ve doğru kapıyla gönderilir. Canlı yanıt tek başına kimlik teyidi sayılmaz. Operatör döndüğünde confirmed olur. Geçiş yalnız ileri. Ekip yoldaysa beklemeyi öner, erken kapanışta “Ekip yolda” göster. Belirsizlik ölüm ilanı değildir. Son kontrol noktasından devam edilebilir.
+
+**Yayın** scripts/ui/meta_board.gd::evaluate_campaign_ending şu an dolu rank ve çoğunluk üzerinden seçim yapıyor. Eşitlikte eksik oylar otomatik ifşaya dönüşebilir. Yeni oyunda aynı kampanyada üç kabul edilmiş rapor ve açık son karar iste. Önceki kararlar merkezin önerisini etkiler. go_public → true_ending_public ve seal_file → true_ending_sealed kimliklerini koru. Kararı eksik eski profilde son değerlendirmeyi aç. Önceden kesinleşmiş sonu değiştirme.
+
+| Son sahne | Kadraj ve ses | Bedel |
+|---|---|---|
+| İfşa, teyitli | Kule saati 03:15. “Kapıyı açtılar. Mert az önce saati sordu.” | Tanık isimleri kapatılmış rapor yayımlanır. Nermin hakkında soruşturma açılır. Büro erişimi incelemeye alınır. |
+| Mühür, teyitli | Mert “Bu defa ilk ben vurdum.” Mahzen alıcısında bir kıpırtı. | Mert güvende, olayın kamusal kaydı eksik |
+| İfşa, teyit yok | Yayın çizelgesinde arama satırı açık | Kamu olayı öğrenir. Canlılık sonucu bekler. |
+| Mühür, teyit yok | Dolabın içinden dokuz saniye daha ses | Dosya içeride kalır. Araştırmaya dönme açık. |
+
+Önce kurtarma, sonra raporun akıbeti, son olarak K06 düzeltmesi. Üçten fazla metin kartı yok. Oyun dışına veri gönderme. DossierExporter'a gerçek kararı geçir. SaveManager profilinde campaign_id altında solved_cases, custody, rescue, dispatch_request_id, final_choice, epilogue_seen ve canon_revision sakla. Rütbe ayrı. Farklı yuvalardaki çözümler tek finali açmaz.
+
+### [ ] L2 — Birlikte araştırma
+
+| An | Ekip | Yalnız oyuncu veya ayrılan ekip arkadaşı |
+|---|---|---|
+| A03 | Teknisyen gücü keser, analist aynı anda kaydeder | Kayıt cihazını masada bırak, dönüşte dinle |
+| K02 | Fotoğrafçı izi işaretler, lider plana aktarır | Saklanan fotoğraf plana taşınır |
+| R06 | Biri soruyu yollar, öteki dönüşü dinler | İkinci kanal otomatik kaydedilir |
+| Son karar | Herkes itiraz bırakır, host açık onay verir | Ayrılan oyuncunun oyu beklenmez, kişisel kayıt ezilmez |
+
+Roller hız ve okunabilirlik kazandırsın. Zorunlu delili tek role kilitleme. Aynı olayda bir oyuncu duvar darbesini, diğeri borudaki cevabı duyabilir. Aynı olay kimliği ve saat kullan. “Tekrar dinlet / işaretle / karşılaştır” sesli sohbetin yerini tutar. Host ayrılan oyuncunun kilidini serbest bırakır. Bir istemcinin geciken animasyonu görevi durdurmaz.
+
+### [ ] L3 — Eğitim ve bağımsız operasyonlar
+
+Eğitimdeki dört saniye zorunlu karanlık kuralı E5 ile çelişiyor. q1_tut_protocol, yanıtlar ve TR/EN metnini birlikte değiştir. UV ile işaretle, kayıt ve hedefi karşılaştır, örnek dalgada ışığı indir veya kayda devam et. İki kartla deneme raporu gönder. Başarısızlıkta yalnız ilgili istasyon yenilenir.
+
+Kompleks, farklı mekânları tek binada birleştiren bağımsız Büro rekonstrüksiyonu. Rastgele suçlu kampanyayı değiştirmez. Kompleksin Orhan Kaya rolünü hikâyedeki Orhan Alkan ile aynı kayıt anahtarında birleştirme. scripts/core/cold_case_engine.gd için her tohumda bir doğrulama ve bir eleme yolu üret.
+
+| Senaryo | İki iş | Yanlış iz |
+|---|---|---|
+| insurance_sabotage | Hasar fotoğrafı ile poliçeyi ve kalıntıyı eşle | Bakım sıvısını zaman kaydıyla ayır |
+| coverup_1978 | Mühür ve vardiyayı denetle, eksik sayfayı bul | Karbon numarası yeni kopyayı ele verir |
+| antique_smuggling | Tartım satırıyla KS-78'i eşle | İzinli mobilyanın ağırlığı farklı |
+| illegal_broadcast | Çağrı saati ve sayaç ilişkisini kur | Yayın başka kanattan aktarılmış |
+| archive_arson | Kart geçişi ve ilk yanık zamanını kıyasla | Alarmdan sonra giren kişi kurtarıcı olabilir |
+| forged_alibi | Parmak izi yüzeyiyle ifade saatini kıyasla | Ortak alette iz tek başına yeterli olmaz |
+
+generate_operation sonrası erişim, olay zamanı, fiziksel iz ve masumların açıklamasını üret. Eleme sonunda tek kişi kalmıyorsa tohumdan deterministik yeni örnek dene. 20 deneme sonrası doğrulanmış sabit örneğe geç. Tohum ve üretici sürümünü sakla. 45 saniyelik muhafazada düzenek kur, kaydet ve çıkış seç. Süre dolunca yalnız muhafaza yenilenir. Rahat modda sayaç kaldırılır. 1.000 tohum için ulaşılabilir oda, tek çözüm ve aynı sürümde tekrar üretim testleri yaz.
+
+İkinci hikâye turunda Cemil'in yorum kanalı, kaçırılmış ifadeler ve ilk teoriyle son kararın kıyası açılır. Değişebilenler dekor yuvası ve olay sırası. Tarihler, ana fail ve fiziksel çözüm sabit.
+
+<a id="teslim"></a>
+
+## 15. M — Uygulama sırası ve kabul
+
+### [ ] M1 — Tek oturumda tek sahne
+
+| Sıra | Önkoşul | Teslim | Doğrulama |
+|---|---|---|---|
+| 1 | A0–A2 | H1–H3 ve 4B metin düzeltmesi | Tarih kontrolü ve dokuz saniye provası |
+| 2 | B1–B4, C1–C2 | Tek odada J1, K1, fiş, ibre, mandal | 16 güç durumu, temas ve kayıt |
+| 3 | E2–E4 | I1–I2, I5'in 4B kısmı, J2–J3 ve pilot klipler | İki çözüm, birinde sorgu yok |
+| 4 | D, E5–E6, F1–F2 | K3–K4, A08 ve L1 yerel kararı | 4B insan testi ve G kontrolleri |
+| 5 | Pilot kabulü | I3, J4–J5 ve Koğuş kanıt kuralları | Arşivden ve hidroterapiden başlayan iki çözüm |
+| 6 | Koğuş kabulü | I4–I5, J6–J7 ve L1 | Erken arama ve dört final varyantı |
+| 7 | F3 | L2–L3, eğitim ve geçişler | Tek kişi, iki istemci, dört kişi, temiz paket |
+
+İlk iş A0–A1. H–M'yi tek commit içinde kodlama. 4B işlerini bitirene kadar diğer haritaların davranışını koru. Her yeni kural değişikliğinde aynı teslimde veri, kod, çeviri, görsel geri bildirim ve test bulunmalı. Her adımda bir sonraki geliştiriciye kalan tek küçük işi yaz.
+
+#### Örnek teslim 1 — Fiş ve kayıt cihazı
+
+Bu örnek J1'in nasıl bölüneceğini gösterir. İlk denemede dairenin geri kalanını yeniden kurma. Sadece çalışma odasını, ana sigortaya giden bir giriş yolunu ve ilk bant kopyasını çalışır duruma getir.
+
+1. Bir test sahnesine gerçek radyo, priz, masa ve çalışma lambasını yerleştir. Prizin konumunu masa kenarından erişilebilir seç. İki Marker3D ile fişin takılı ve serbest ucunu tanımla. Mevcut aletle ölçülen erişim mesafesini kaydet. Ayakta ve eğilerek fişi seç. Ekranda hangi nesnenin seçildiği kablonun aydınlanan ucundan anlaşılmalı.
+2. Kaynak sağlanmadığında oynat düğmesini dene. Mekanik düğme basılır, ibre sıfır kalır. Saha cihazındaki kopya ayrı bir seçenek olarak görünür. Cihazı sessizce dinlemek isteyen oyuncuya “Telsiz bozuk” yazma. Parazit, yerel motor uğultusu ve kopyayı ayrı ses kaynaklarında tut. Yerel motor sesi ile taşınabilir cihazın sesini aynı bus üzerinden topluca susturma.
+3. Aşağıdaki durum örneğini yerel testte kur. Bunlar yeni alan önerileridir. Var olan kayıtta bu alanların olmamasını bozulma kabul etme. Kayıt göçü sırasında varsayılan devreler için mevcut power_on bilgisini ve devre sözlüğünü bir kez oku. Sonraki güncellemelerde sahip tek olsun.
+
+```json
+{
+  "case_id": "case_01_4b",
+  "circuits": {"main": true, "hall_bath": true, "study_bed": true, "living": false},
+  "radio": {"plugged": true, "battery_present": false, "frequency_tenths_mhz": 1047},
+  "experiment": {"phase": "armed", "remaining_ms": 9000, "generation": 3},
+  "observations": {"heard.reference": true}
+}
+```
+
+4. Kablo ayrılmadan hemen önce oyunu kaydet. ESC ile işlemi iptal et. Radyo hâlâ güç almalı. Tekrar çek ve eşik geçildikten sonra belgeyi aç. Motor susmuşken deneyin saniyesi belge açık kaldığı sürece ilerlememeli. Ekranı kapatıp dokuzuncu saniyeye geldiğinde doğrudan hoparlörde ses başlamamalı. Başka odadaki bir konumdan kayıt duyulmalı. Ardından prize takınca yalnız yerel uğultu geri dönmeli.
+5. Çözümleyiciye gönderilecek olayda kaynak kimliği, kayıt kimliği, o anki güç durumu, deney kimliği ve oyun saati bulunsun. Aynı kaynak yeniden çalındığında delil sayısı sabit kalmalı. Kullanıcı tükettiği bir ses kaydını istediği kadar dinleyebilir. Oyun kendisini tekrar eden konuşma için yeni puan vermesin.
+6. İlk altı saniyede güç yeniden verilirse test “koşul değişti” durumunda sonlansın. Önceki doğrulanmış kanıt geri alınmasın. Bir sonraki deneme yeni generation ile başlasın. Önceki zamanlayıcının geç kalmış çağrısını göz ardı et. Deney güçsüz başladıysa ilk kararlı ölçümde sayacı başlat. Gereksiz fiş çekme döngüsü oluşturma.
+7. Teslimde aynı kameradan üç görüntü ver. Birincide fiş takılı, ibre hareketli ve masa lambası açık. İkincide fiş serbest, ibre sıfır ve lamba açık. Üçüncüde çalışma devresi kesik, hall_bath aydınlık, uzak kayıt başlamış. İkinci durum özellikle değerlidir. Oyuncu radyo fişini çektiğinde bütün daireyi yanlışlıkla karartmadığını görür.
+
+**Örnek hata raporu** “İkinci görselde fiş masada fakat ibre hâlâ çalışıyor. Pil yuvası boş. Görsel hareket plug_out temasını geçti. Durum kaydında plugged=true kaldı.” Bu bildirim yeniden üretim için yeterlidir. “Radyo bozuk” diye bırakma.
+
+#### Örnek teslim 2 — Soruşturma rotalarını uçtan uca oyna
+
+**Rota A, fiziksel izlerden ilerleyen oyuncu.** Merkez çağrısını dinle. Salon ve komodin saatlerinin görüntüsünü al. Odadaki radyoda frekansı doğrula ve fişi çek. Cihazın hareketli ibresi durunca banyodan gelen sesi dinle. Yatak altındaki bezden tek şamdan çıkar. Kaidedeki işareti banyo kupürüyle karşılaştır. Satış fişini ve polis ifadesini eşle. Şüpheli ekranına girmeden raporu gönder. Mühürle seçeneğini kullan. Başka hiçbir karta tıklamadan koğuş sevkini alabilmelisin.
+
+Bu rotanın günlük testi soru başına tam iki kaynak göstermelidir. Zaman ve kayıt, şamdan ve kupür, imzalı satış ve ifade. İhtarı okumayan oyuncunun dosyasında ek bakım raporu varmış gibi görünmemeli. Önceki sürümdeki “Her şeyi bul” yönlendirmesi çıkarsa DispatchHintService kontrolünü soru kapsamına indir.
+
+**Rota B, belgelerden ilerleyen oyuncu.** İlk olarak banyoya gir. Ayna üzerinde rakamı bul ve fotoğrafını çek. Günlükteki çizimi incele. Kadranlara bakmadan radyo kaydını doğrula. Güç deneyi yerine merkez kopyasıyla bant çentiğini karşılaştır. Fişin arkasını incele. Defter çizimiyle kupürde aynı kaide görünüyorsa şamdanı ortaya çıkarmadan ikinci soruyu yanıtla. Satış için fiş ve defter kaynağını seç. Arşive kayıt yolunu seçtiğinde yalnız oda kaydı yapılmalı. Bu çözümde erişilemeyen bir nesnenin animasyonu ekran ortasında başlamamalı.
+
+Koğuşta ilk rota arşivden, ikinci rota hidroterapi tarafından başlasın. Kulede birincisi önce 404 emrini, ikincisi önce ankesör fişini bulsun. İki durumda da R05 açılışı oyuncunun daha önce topladığı veriyi tanımalı. Ritim testini birinde kullan, diğerinde adresle yardım gönder. Sonuç metinlerinde “Kendi çağrına karşılık aldın” yalnız gerçekten iki soru tamamlanmışsa yazılsın. Ekibin bulgusunu oyuncu deneyi olarak etiketleme.
+
+#### Örnek teslim 3 — Birinci şahıs animasyonlarını birlikte sınama
+
+Bir hareketi tek başına düzgün oynatmak yeterli değildir. Oyuncu koşarken çekmeceye yaklaşır, dururken fişi görür, kapıyı sessiz aralar, sonra arkasını dönüp kamerayı çıkarır. Aşağıdaki diziyi her ana cihaz değişiminden sonra uygula.
+
+| Giriş dizisi | Beklenen öncelik | Sorun görülürse ilk bakılacak yer |
+|---|---|---|
+| Koş → sessiz kapı → geri yürü | Hareket serbest, tek kapı komutu, kol sabit menteşeye bağlı | Shift ile E'nin iki ayrı işleyicisi |
+| Sürgü aç → anında kapat → tekrar aç | Mevcut konumdan dönüş, tek aktif ray sesi | Geçersiz hareket sayacı ve eski tween |
+| Fiş çek → pano → belge → ESC | Dünya temasında tek güncelleme, geri dönüş doğru ekrana | OverlayRouter ve giriş odağı |
+| Şamdanı çevir → fotoğraf → cihaz değiştir | Poz sabit, fotoğraf doğru kareyi bekler | Fotoğraf kuyruğu ve cihazın erken silinmesi |
+| Ses kaydı → güç kes → sahne değiştir | Yerel kaynak kapanır, eski süre başka vakaya taşınmaz | Olay sahibi ve bağlantı temizliği |
+| Canlı ritim → ağdan ayrıl → tekrar katıl | Tamamlanmış yanıtlar tek, seçilen kanal saklı | Host üzerinde request_id ve snapshot sırası |
+
+Karanlık sahnede hareketi okunur yapmak için önce gölge ve yansıma silüetini dene. Çekmece ön yüzü karanlıkta tamamen kayboluyorsa kenar pahına yumuşak bir yansıma ve iç tabana kâğıt kontrastı ver. Fener ışığını artırmadan önce kamera açısını ve ahşabın materyalini kontrol et. Kapı aralığını deneyen kişinin hissedeceği en güçlü işaret, açılan aralıktan zemine düşen ince ışık çizgisiyle boğuk sesin beraber değişmesidir. İki işareti de aynı ilerlemeden türet. Kapının kapalı karesinde sıfırdan başlayan açıklık, aralıkta okunur fakat dar bir çizgiye dönüşür. Karşı oda karanlıksa yapay ışık üretme. Bu durumda ses ve görüş geometrisi yeterli.
+
+**Yayın öncesi gözlem yöntemi** İlk katılımcıya kapının yönünü söyleme. Aralık verdikten sonra “Tam açarsan sence nereye gidecek?” diye sor. İşaret ettiği tarafla gerçek hareketi karşılaştır. İkinci katılımcıdan fişi çekmesini ve ışık davranışını anlatmasını iste. Üçüncü katılımcının sesi kapalı olsun. Sonradan hangi yüzeyle etkileşime geçtiğini ve hangi sesin başka odadan geldiğini açıklayabiliyor mu bak. Sorun çıkarsa giriş kaydı, hedef kimliği, mekanik ilerleme, ses olayı ve ekran görüntüsünü aynı zaman referansıyla kaydet. Böylece tasarım yanılgısı, hatalı input ve fizik uyuşmazlığı birbirinden ayrılır.
+
+### [ ] M2 — Anlatı ve hareket regresyonları
+
+| ID | Deneme | Beklenti |
+|---|---|---|
+| STORY01 | Dosyadan önce radyo | Nermin, itiraf ve doğru hat açıklanmaz |
+| STORY02 | 02:58, 03:13, 03:14, 03:42 sırası | Kayıt ve yayın ayrılır. İki yerde aynı anda insan gerekmez. |
+| STORY03 | İhtarsız, sorgusuz ve kayıt yoluyla çöz | Kulede alternatif adres bulunur |
+| STORY04 | Erken yardım, sonra R07 | Bir sevk, bir teyit |
+| STORY05 | Eksik karar, iki rapor, farklı yuva | Otomatik ifşa yok |
+| PUZ01 | Tek kartı iki araçla tara | Tek kaynak iki delil sayılmaz |
+| PUZ02 | J4'te ölçeği değiştir, J6 sessiz | Eşdeğer bilgi ve çözüm |
+| PUZ03 | Aynı ritim, ardından farklı iki uygun soru | Yalnız farklı sorular sayılır |
+| MOT01 | Temas öncesi ve sonrası ESC | Durum doğru, yinelenen olay yok |
+| MOT02 | Kapıda engel, sürgüde ağdan ayrılma | Kilit boşalır, mesh ve collider uzlaşır |
+| MOT03 | Güç klibinde sahne değiştir | Eski callback yeni vakaya yazmaz |
+| END01 | İki teslim × iki yayın × üç kurtarma | 12 durumda dosya ve diyalog uyumlu |
+| END02 | Kompleks sonrası yeni kampanya | Hikâye kayıtları temiz |
+
+**İnsan testi** “Mert'in evde olduğunu ne zaman düşündün? Hangi bulgu fikrini değiştirdi?”, “Yangın ile sandığın çıkarılması aynı olay mı?”, “Kulede ikinci sorunun ne faydası oldu?”, “Son kararında neyi kaybettin?” İlk üçüne beş oyuncudan dördü sahadan örnekle yanıt veremiyorsa önce görsel ve işitsel ipucunu gözden geçir. Son soruda aynı kararı vermeleri gerekmez.
