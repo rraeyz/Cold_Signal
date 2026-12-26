@@ -12,6 +12,9 @@ Bu dosya geliştirme sırasını belirler. Önceki yol haritalarına gerekirse G
 
 ### 26 Aralık 2026 · 4B uygulama kaydı
 
+- [x] A0/A1 · tests/scene_probe.gd ile beş vaka × TR/EN, gerçek TAB ve ESC, beş sekme, kart alanı ve çakışma kontrolü CI içinde. 1280×720 4B kökü 0×0 → 1280×720, görünür alan 909×561, önceki panel yüksekliği 35. 224 hata → 0. Godot 4.8 headless 397/397 ve beş harita geçti. -- --capture ile X11 Mesa llvmpipe Compatibility üzerinde 3B kapalı TR pano öncesi/sonrası görüldü. Model yok.
+- [x] A1 · Tek kart ızgarası, kalıcı dünya konumları, kart kimliğine göre güncelleme, tekerlek ve orta tuş, şüpheli adı çözümleme, benzersiz not kimlikleri. Eski kayıtlarda düzeni değiştirmek için Otomatik Diz.
+- [ ] A1 · Sonraki doğrulama üç ölçekte fare ve kayıt, 30 kart, pencere değişimi. A0 kamera dizisi ve cihaz ölçümü açık.
 - [x] A0 / G2 · Godot 4.8 Stable geçişi. CI, Colab, kurulum, arayüz ve Windows/Linux şablonları güncellendi. Headless 397/397, beş harita geçti. Linux paketi headless açıldı. Windows paketi üretildi. Gerçek GPU ve tam varlık testi açık.
 - [x] A2 · Bayılmada durum ve oyuncu denetleyicisinin konum ve yön sıfırlamasını kaldır. TR/EN metinlerini değiştir. Salon açıklığındaki telefonu koridor duvarına taşı ve giriş valizini kaldır.
 - [x] B2 · Beş kanatta işaretli aralama, tam açma, hızlanma ve frenleme, çift taraflı kol ve engel sorgusu uygula. Boş rotada ±20° → ±88° geçişini otomatik dene.

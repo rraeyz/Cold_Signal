@@ -16,6 +16,11 @@ var _interrog_btn: Button = null
 var _close_btn: Button = null
 
 # Corkboard tab widgets
+var _view: Control
+var _selected_id := ""
+var _drag_origin := Vector2.ZERO
+var _panning := false
+var _pan_origin := Vector2.ZERO
 var _cork_canvas: Control = null
 var _link_btn: Button = null
 var _clear_links_btn: Button = null
@@ -69,7 +74,7 @@ var timeline_verified: bool = false
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
 	_build_ui()
 
@@ -109,6 +114,7 @@ func open_board() -> void:
 func close_board() -> void:
 	if not visible:
 		return
+	_cancel_drag()
 	visible = false
 	if _lightbox_root != null:
 		_lightbox_root.visible = false
@@ -120,17 +126,17 @@ func close_board() -> void:
 
 func _build_ui() -> void:
 	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.03, 0.04, 0.06, 0.94)
 	add_child(bg)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var margin := MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 24)
 	margin.add_theme_constant_override("margin_right", 24)
 	margin.add_theme_constant_override("margin_top", 18)
 	margin.add_theme_constant_override("margin_bottom", 18)
 	add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var root_vbox := VBoxContainer.new()
 	root_vbox.add_theme_constant_override("separation", 10)
@@ -187,7 +193,7 @@ func _build_corkboard_tab() -> void:
 	tab.add_child(left_col)
 
 	# Toolbar: Red String Mode | Clear | Auto-Arrange | Sticky Note creator.
-	var toolbar := HBoxContainer.new()
+	var toolbar := HFlowContainer.new()
 	toolbar.add_theme_constant_override("separation", 8)
 	left_col.add_child(toolbar)
 
@@ -213,6 +219,7 @@ func _build_corkboard_tab() -> void:
 		if gs != null:
 			gs.dispatch({"type": "auto_arrange_board"})
 			_rebuild_corkboard_cards()
+			_fit_board()
 	)
 	toolbar.add_child(_arrange_btn)
 
@@ -237,21 +244,27 @@ func _build_corkboard_tab() -> void:
 	cork_panel.add_theme_stylebox_override("panel", cork_style)
 	left_col.add_child(cork_panel)
 
+	_view = Control.new()
+	_view.name = "BoardViewport"
+	_view.clip_contents = true
+	cork_panel.add_child(_view)
+	_view.resized.connect(_fit_board.call_deferred)
 	_cork_canvas = Control.new()
-	_cork_canvas.name = "CorkCanvas"
-	_cork_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cork_canvas.name = "BoardWorld"
+	_cork_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cork_canvas.draw.connect(_on_cork_draw)
-	cork_panel.add_child(_cork_canvas)
+	_view.add_child(_cork_canvas)
 
 	_empty_lbl = Label.new()
-	_empty_lbl.set_anchors_preset(Control.PRESET_CENTER)
 	_empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_empty_lbl.modulate = Color(0.88, 0.80, 0.68, 0.85)
-	_cork_canvas.add_child(_empty_lbl)
+	_view.add_child(_empty_lbl)
+	_empty_lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_empty_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 	# Right dossier detail inspector pane.
 	var right_panel := PanelContainer.new()
-	right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_panel.custom_minimum_size.x = 300
 	right_panel.size_flags_stretch_ratio = 1.0
 	var r_style := StyleBoxFlat.new()
 	r_style.bg_color = Color(0.08, 0.09, 0.12, 0.95)
@@ -417,14 +430,14 @@ func _build_field_log_tab() -> void:
 func _build_photo_lightbox() -> void:
 	_lightbox_root = ColorRect.new()
 	_lightbox_root.name = "PhotoLightbox"
-	_lightbox_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_lightbox_root.color = Color(0.01, 0.015, 0.025, 0.95)
 	_lightbox_root.visible = false
 	add_child(_lightbox_root)
+	_lightbox_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_lightbox_root.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(760, 520)
@@ -674,63 +687,78 @@ func rebuild_all() -> void:
 
 
 func _rebuild_corkboard_cards() -> void:
-	for k in _card_nodes.keys():
-		var n: Control = _card_nodes[k] as Control
-		if is_instance_valid(n):
-			n.queue_free()
-	_card_nodes.clear()
-
-	var gs := get_node_or_null("/root/GameSession")
-	var i18n := get_node_or_null("/root/I18n")
-	if gs == null or gs.case_data == null or gs.case_state == null or i18n == null:
-		return
-
+	var gs := get_node("/root/GameSession")
+	var i18n := get_node("/root/I18n")
 	var state: CaseState = gs.case_state
-	var cd: CaseData = gs.case_data
-
-	var total_cards := 0
-	for cid in state.discovered_clues.keys():
-		var cdef := cd.get_clue(str(cid))
-		if cdef.is_empty():
-			continue
-		var card := _create_clue_card(str(cid), cdef, state.get_clue_badges(str(cid)), i18n)
-		var pos_dict: Dictionary = state.board_cards.get(str(cid), {"x": 40.0 + float(total_cards) * 28.0, "y": 40.0})
-		card.position = Vector2(clampf(float(pos_dict.get("x", 40.0)), 8.0, 740.0), clampf(float(pos_dict.get("y", 40.0)), 8.0, 440.0))
-		_cork_canvas.add_child(card)
-		_card_nodes[str(cid)] = card
-		total_cards += 1
-
-	for p in state.photos:
-		var photo_rec: Dictionary = p as Dictionary
-		var pid := str(photo_rec.get("id", ""))
-		var card_id := "photo:%s" % pid
-		var pcard := _create_photo_card(card_id, photo_rec, i18n)
-		var pos_dict: Dictionary = state.board_cards.get(card_id, {"x": 580.0, "y": 30.0 + float(total_cards) * 24.0})
-		pcard.position = Vector2(clampf(float(pos_dict.get("x", 580.0)), 8.0, 740.0), clampf(float(pos_dict.get("y", 30.0)), 8.0, 440.0))
-		_cork_canvas.add_child(pcard)
-		_card_nodes[card_id] = pcard
-		total_cards += 1
-
+	if state == null:
+		return
+	var entries := {}
+	for id in state.discovered_clues:
+		entries[id] = gs.case_data.get_clue(id)
+	for photo in state.photos:
+		entries["photo:%s" % photo.id] = photo
 	for note in state.board_notes:
-		var nrec: Dictionary = note as Dictionary
-		var nid := str(nrec.get("id", ""))
-		var card_id := "note:%s" % nid
-		var ncard := _create_note_card(card_id, nrec)
-		var pos_dict: Dictionary = state.board_cards.get(card_id, {"x": 40.0, "y": 330.0})
-		ncard.position = Vector2(clampf(float(pos_dict.get("x", 40.0)), 8.0, 740.0), clampf(float(pos_dict.get("y", 330.0)), 8.0, 440.0))
-		_cork_canvas.add_child(ncard)
-		_card_nodes[card_id] = ncard
-		total_cards += 1
-
-	_empty_lbl.visible = total_cards == 0
+		entries["note:%s" % note.id] = note
+	for id in _card_nodes.keys():
+		if not entries.has(id):
+			_remove_card(id)
+			if id == _link_first_card:
+				_link_first_card = ""
+			if id == _selected_id:
+				_select_none()
+	for id: String in entries:
+		var data: Dictionary = entries[id]
+		var badges := state.get_clue_badges(id)
+		var stamp := hash([i18n.get_locale(), data, badges])
+		var card: Control = _card_nodes.get(id)
+		if card != null and card.get_meta("stamp") != stamp:
+			_remove_card(id)
+			card = null
+		if card == null:
+			if id.begins_with("photo:"):
+				card = _create_photo_card(id, data, i18n)
+			elif id.begins_with("note:"):
+				card = _create_note_card(id, data)
+			else:
+				card = _create_clue_card(id, data, badges, i18n)
+			card.set_meta("stamp", stamp)
+			_cork_canvas.add_child(card)
+			_card_nodes[id] = card
+		var pos: Dictionary = state.board_cards.get(id, {})
+		if id != _dragging_card_id:
+			card.position = Vector2(pos.get("x", 20), pos.get("y", 20))
+	_empty_lbl.visible = entries.is_empty()
+	if entries.has(_selected_id):
+		_show_card_detail(_selected_id, entries[_selected_id])
+	_measure_world()
+	if _selected_id.is_empty():
+		_detail_title.text = i18n.t("board.controls_title")
+		_detail_body.text = i18n.t("board.controls")
 	_cork_canvas.queue_redraw()
+
+
+func _remove_card(id: String) -> void:
+	var card: Control = _card_nodes[id]
+	_card_nodes.erase(id)
+	_cork_canvas.remove_child(card)
+	card.queue_free()
+	if id == _dragging_card_id:
+		_dragging_card_id = ""
+
+
+func _select_none() -> void:
+	_selected_id = ""
+	_selected_detail_clue = ""
+	_detail_body.text = ""
+	_detail_title.text = ""
+	_open_doc_btn.hide()
 
 
 func _create_clue_card(cid: String, cdef: Dictionary, badges: Array, i18n: Node) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.name = "Card_%s" % cid
-	card.custom_minimum_size = Vector2(205, 118)
-	card.size = Vector2(205, 118)
+	card.custom_minimum_size = Vector2(205, 154)
+	card.size = Vector2(205, 154)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.92, 0.89, 0.80, 1.0)
 	style.border_color = Color(0.32, 0.24, 0.16, 1.0)
@@ -753,16 +781,22 @@ func _create_clue_card(cid: String, cdef: Dictionary, badges: Array, i18n: Node)
 
 	var t := Label.new()
 	t.text = i18n.t(str(cdef.get("title_key", cid)))
-	t.add_theme_font_size_override("font_size", 13)
+	t.add_theme_font_size_override("font_size", 15)
 	t.modulate = Color(0.10, 0.08, 0.06)
+	t.size.x = 185
+	t.max_lines_visible = 2
+	t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(t)
 
 	var s := Label.new()
 	s.text = i18n.t(str(cdef.get("summary_key", "")))
-	s.add_theme_font_size_override("font_size", 11)
+	s.add_theme_font_size_override("font_size", 13)
 	s.modulate = Color(0.24, 0.22, 0.20)
+	s.size.x = 185
+	s.max_lines_visible = 4
+	s.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(s)
@@ -777,6 +811,10 @@ func _create_clue_card(cid: String, cdef: Dictionary, badges: Array, i18n: Node)
 		bl.text = " ".join(badge_parts)
 		bl.add_theme_font_size_override("font_size", 11)
 		bl.modulate = Color(0.55, 0.12, 0.58)
+		bl.size.x = 185
+		bl.max_lines_visible = 2
+		bl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(bl)
 
@@ -825,6 +863,10 @@ func _create_photo_card(card_id: String, photo_rec: Dictionary, i18n: Node) -> P
 	cap.text = i18n.t(cap_key) if (not cap_key.is_empty() and i18n.has_key(cap_key)) else str(photo_rec.get("id", ""))
 	cap.add_theme_font_size_override("font_size", 11)
 	cap.modulate = Color(0.12, 0.12, 0.12)
+	cap.size.x = 164
+	cap.max_lines_visible = 2
+	cap.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(cap)
 
@@ -863,6 +905,9 @@ func _create_note_card(card_id: String, note_rec: Dictionary) -> PanelContainer:
 	lbl.text = str(note_rec.get("text", ""))
 	lbl.add_theme_font_size_override("font_size", 12)
 	lbl.modulate = Color(0.12, 0.10, 0.04)
+	lbl.size.x = 155
+	lbl.max_lines_visible = 7
+	lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	m.add_child(lbl)
@@ -929,7 +974,9 @@ func _on_card_gui_input(event: InputEvent, card_id: String, card: Control, photo
 					_handle_link_click(card_id)
 				else:
 					_dragging_card_id = card_id
-					_drag_offset = mb.position
+					_drag_offset = _cork_canvas.get_local_mouse_position() - card.position
+					_drag_origin = card.position
+					card.move_to_front()
 			else:
 				if _dragging_card_id == card_id:
 					_dragging_card_id = ""
@@ -937,9 +984,9 @@ func _on_card_gui_input(event: InputEvent, card_id: String, card: Control, photo
 					if gs != null:
 						gs.dispatch({"type": "pin_card", "card_id": card_id, "x": card.position.x, "y": card.position.y})
 						gs.play_ui_sound("ui_pin_card")
+						_measure_world()
 	elif event is InputEventMouseMotion and _dragging_card_id == card_id:
-		var mm := event as InputEventMouseMotion
-		var next_pos := card.position + (mm.position - _drag_offset)
+		var next_pos := _cork_canvas.get_local_mouse_position() - _drag_offset
 		var max_x := maxf(20.0, _cork_canvas.size.x - card.size.x - 8.0)
 		var max_y := maxf(20.0, _cork_canvas.size.y - card.size.y - 8.0)
 		card.position = Vector2(clampf(next_pos.x, 6.0, max_x), clampf(next_pos.y, 6.0, max_y))
@@ -977,14 +1024,16 @@ func _on_cork_draw() -> void:
 		if _card_nodes.has(a) and _card_nodes.has(b):
 			var ca: Control = _card_nodes[a] as Control
 			var cb: Control = _card_nodes[b] as Control
-			var pa := ca.position + Vector2(ca.size.x * 0.5, 10.0)
-			var pb := cb.position + Vector2(cb.size.x * 0.5, 10.0)
+			var pa := ca.position + ca.size * 0.5
+			var pb := cb.position + cb.size * 0.5
 			_cork_canvas.draw_line(pa, pb, Color(0.82, 0.12, 0.14, 0.92), 2.5, true)
 			_cork_canvas.draw_circle(pa, 5.0, Color(0.95, 0.22, 0.20))
 			_cork_canvas.draw_circle(pb, 5.0, Color(0.95, 0.22, 0.20))
 
 
 func _show_card_detail(card_id: String, photo_rec: Dictionary = {}) -> void:
+	_select_none()
+	_selected_id = card_id
 	var gs := get_node_or_null("/root/GameSession")
 	var i18n := get_node_or_null("/root/I18n")
 	if gs == null or gs.case_data == null or i18n == null:
@@ -1047,18 +1096,18 @@ func _rebuild_suspects() -> void:
 		m.add_child(v)
 
 		var name_lbl := Label.new()
-		name_lbl.text = "%s — %s" % [str(s["name"]), i18n.t(str(s["role_key"]))]
+		name_lbl.text = "%s — %s" % [CaseData.display_name(s, i18n), i18n.t(str(s.get("role_key", "")))]
 		name_lbl.add_theme_font_size_override("font_size", 18)
 		name_lbl.modulate = Color(0.95, 0.86, 0.65)
 		v.add_child(name_lbl)
 
 		var stmt := Label.new()
-		stmt.text = i18n.t(str(s["statement_key"]))
+		stmt.text = i18n.t(str(s.get("statement_key", "")))
 		stmt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(stmt)
 
 		var alibi := Label.new()
-		alibi.text = i18n.t(str(s["alibi_key"]))
+		alibi.text = i18n.t(str(s.get("alibi_key", "")))
 		alibi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		alibi.modulate = Color(0.68, 0.80, 0.92)
 		v.add_child(alibi)
@@ -1275,11 +1324,89 @@ var active_string_color: String = "red" # "red" (Contradiction) | "blue" (Forens
 var search_filter_query: String = ""
 
 
-func set_board_zoom(z: float) -> float:
+func _measure_world() -> void:
+	var bounds := Vector2(1200, 760)
+	for card: Control in _card_nodes.values():
+		bounds = bounds.max(card.get_rect().end + Vector2(64, 64))
+	_cork_canvas.size = bounds
+	_limit_pan()
+
+
+func _limit_pan() -> void:
+	var edge := (_view.size - _cork_canvas.size * board_zoom).min(Vector2.ZERO)
+	_cork_canvas.position = _cork_canvas.position.clamp(edge, Vector2.ZERO)
+
+
+func _fit_board() -> void:
+	if _view.size.x <= 0 or _view.size.y <= 0:
+		return
+	var content := Vector2(1, 1)
+	for card: Control in _card_nodes.values():
+		content = content.max(card.get_rect().end + Vector2(16, 16))
+	var ratio := _view.size / content
+	set_board_zoom(minf(1.0, minf(ratio.x, ratio.y)))
+	_cork_canvas.position = Vector2.ZERO
+
+
+func set_board_zoom(z: float, pivot := Vector2.ZERO) -> float:
+	var anchor := (pivot - _cork_canvas.position) / board_zoom
 	board_zoom = clampf(z, 0.6, 1.6)
-	if _cork_canvas != null:
-		_cork_canvas.scale = Vector2(board_zoom, board_zoom)
+	_cork_canvas.scale = Vector2.ONE * board_zoom
+	_cork_canvas.position = pivot - anchor * board_zoom
+	_limit_pan()
 	return board_zoom
+
+
+func _cancel_drag() -> void:
+	_panning = false
+	if _card_nodes.has(_dragging_card_id):
+		_card_nodes[_dragging_card_id].position = _drag_origin
+		_cork_canvas.queue_redraw()
+	_dragging_card_id = ""
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_cancel_drag()
+
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event.is_action_pressed("pause_menu"):
+		if _lightbox_root.visible:
+			_lightbox_root.hide()
+		elif _note_input.has_focus():
+			_note_input.release_focus()
+		elif _panning or not _dragging_card_id.is_empty():
+			_cancel_drag()
+		elif _link_mode:
+			_on_toggle_link_mode()
+		else:
+			close_board()
+	elif event.is_action_pressed("evidence_board") and not _note_input.has_focus():
+		close_board()
+	elif not _view.is_visible_in_tree() or _lightbox_root.visible:
+		return
+	elif event is InputEventMouseMotion and _panning:
+		_cork_canvas.position = _view.get_local_mouse_position() - _pan_origin
+		_limit_pan()
+	elif event is InputEventMouseButton:
+		var pointer := _view.get_local_mouse_position()
+		if event.button_index == MOUSE_BUTTON_MIDDLE and not event.pressed:
+			_panning = false
+		elif not Rect2(Vector2.ZERO, _view.size).has_point(pointer) or not event.pressed:
+			return
+		elif event.button_index == MOUSE_BUTTON_MIDDLE:
+			_panning = true
+			_pan_origin = pointer - _cork_canvas.position
+		elif event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			set_board_zoom(board_zoom + (0.1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -0.1), pointer)
+		else:
+			return
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 func set_string_color(col_name: String) -> String:

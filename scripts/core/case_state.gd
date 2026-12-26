@@ -113,17 +113,8 @@ func _act_discover_clue(action: Dictionary) -> Dictionary:
 			"badges": [],
 			"photos": [],
 		}
-		var default_pos: Array = [80.0 + float(discovered_clues.size()) * 32.0, 80.0]
-		if case_data != null:
-			var clue_def := case_data.get_clue(cid)
-			if clue_def.has("board_default_pos"):
-				default_pos = clue_def["board_default_pos"] as Array
 		if not board_cards.has(cid):
-			board_cards[cid] = {
-				"x": float(default_pos[0]),
-				"y": float(default_pos[1]),
-				"pinned": true,
-			}
+			board_cards[cid] = _free_board_cell()
 		# Bump tension during BUILD_UP on new discovery.
 		if tension_phase == TensionDirector.PHASE_BUILD_UP:
 			var bump := float(tension_director.config.get("clue_discovery_bump", 6.5))
@@ -173,11 +164,7 @@ func _act_record_photo(action: Dictionary) -> Dictionary:
 	photos.append(photo_record)
 
 	var card_id := "photo:%s" % photo_id
-	board_cards[card_id] = {
-		"x": 920.0,
-		"y": 60.0 + float(photos.size() - 1) * 140.0,
-		"pinned": true,
-	}
+	board_cards[card_id] = _free_board_cell()
 
 	var clue_result: Dictionary = {}
 	if not cid.is_empty() and (case_data == null or case_data.has_clue(cid)):
@@ -255,12 +242,15 @@ func _act_add_note(action: Dictionary) -> Dictionary:
 	var note_text := str(action.get("text", "")).strip_edges()
 	if note_text.is_empty():
 		return {"ok": false, "error": "empty_note_text"}
-	var nid := str(action.get("note_id", "note_%03d" % (board_notes.size() + 1)))
-	board_notes.append({"id": nid, "text": note_text})
+	var nid := str(action.get("note_id", "note_%03d" % action_seq))
 	var card_id := "note:%s" % nid
-	var x := float(action.get("x", 40.0 + float((board_notes.size() - 1) % 4) * 190.0))
-	var y := float(action.get("y", 330.0))
-	board_cards[card_id] = {"x": x, "y": y, "pinned": true}
+	if nid.is_empty() or board_cards.has(card_id):
+		return {"ok": false, "error": "invalid_note_id"}
+	board_notes.append({"id": nid, "text": note_text})
+	var cell := _free_board_cell()
+	cell.x = float(action.get("x", cell.x))
+	cell.y = float(action.get("y", cell.y))
+	board_cards[card_id] = cell
 	return {"ok": true, "type": "add_note", "note_id": nid, "card_id": card_id, "text": note_text, "seq": action_seq}
 
 
@@ -282,35 +272,37 @@ func _act_delete_note(action: Dictionary) -> Dictionary:
 	return {"ok": removed, "type": "delete_note", "note_id": nid, "seq": action_seq}
 
 
+# One grid for evidence, photos and notes. Manual pins keep their world coordinates.
+const CARD_SLOT := Vector2(226, 180)
+
+func _board_cell(index: int) -> Dictionary:
+	return {"x": 20 + (index % 4) * CARD_SLOT.x, "y": 20 + floori(index / 4.0) * CARD_SLOT.y, "pinned": true}
+
+
+func _free_board_cell() -> Dictionary:
+	var index := 0
+	while true:
+		var cell := _board_cell(index)
+		var available := true
+		for other in board_cards.values():
+			if absf(cell.x - other.get("x", 0)) < CARD_SLOT.x and absf(cell.y - other.get("y", 0)) < CARD_SLOT.y:
+				available = false
+				break
+		if available:
+			return cell
+		index += 1
+	return {}
+
+
 func _act_auto_arrange_board() -> Dictionary:
-	var cids := discovered_clues.keys()
-	cids.sort()
-	var col := 0
-	var row := 0
-	for cid in cids:
-		board_cards[str(cid)] = {
-			"x": 16.0 + float(col) * 218.0,
-			"y": 16.0 + float(row) * 130.0,
-			"pinned": true,
-		}
-		col += 1
-		if col >= 3:
-			col = 0
-			row += 1
-	for i in range(photos.size()):
-		var pid := str((photos[i] as Dictionary).get("id", ""))
-		board_cards["photo:%s" % pid] = {
-			"x": 676.0,
-			"y": 16.0 + float(i) * 158.0,
-			"pinned": true,
-		}
-	for j in range(board_notes.size()):
-		var nid := str((board_notes[j] as Dictionary).get("id", ""))
-		board_cards["note:%s" % nid] = {
-			"x": 16.0 + float(j % 3) * 218.0,
-			"y": 16.0 + float(row + 1) * 130.0,
-			"pinned": true,
-		}
+	var ids := discovered_clues.keys()
+	ids.sort()
+	for photo in photos:
+		ids.append("photo:%s" % photo.id)
+	for note in board_notes:
+		ids.append("note:%s" % note.id)
+	for i in ids.size():
+		board_cards[ids[i]] = _board_cell(i)
 	return {"ok": true, "type": "auto_arrange_board", "seq": action_seq}
 
 

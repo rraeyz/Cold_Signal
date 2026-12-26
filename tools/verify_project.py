@@ -65,6 +65,9 @@ def main() -> int:
         rel_case = entry["data_path"].replace("res://", "")
         cdata = load_json(rel_case)
         check_keys(cdata, rel_case)
+        for suspect in cdata.get("suspects", []):
+            if not (suspect.get("name") or suspect.get("name_key")):
+                errors.append(f"{rel_case}: missing name or name_key for {suspect.get('id')}")
 
     # 2b. Verify TR/EN placeholder `{var}` parity, zero empty strings, and UI button overflow guard
     ph_re = re.compile(r"\{[a-zA-Z0-9_]+\}")

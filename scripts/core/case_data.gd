@@ -165,3 +165,13 @@ func get_total_bonus_badges() -> int:
 		var badges: Array = c.get("bonus_badges", []) as Array
 		total += badges.size()
 	return total
+
+
+static func display_name(suspect: Dictionary, i18n: Node) -> String:
+	var key := str(suspect.get("name_key", ""))
+	if i18n != null and not key.is_empty() and i18n.has_key(key):
+		return str(i18n.t(key))
+	var literal := str(suspect.get("name", "")).strip_edges()
+	if not literal.is_empty():
+		return literal
+	return str(i18n.t("board.unknown_person")) if i18n != null else "?"

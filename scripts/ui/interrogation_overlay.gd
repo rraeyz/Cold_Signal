@@ -227,7 +227,7 @@ func _refresh_suspect_buttons() -> void:
 	for i in range(_suspect_list.size()):
 		var sdef: Dictionary = _suspect_list[i] as Dictionary
 		var sid := str(sdef.get("id", ""))
-		var sname := str(sdef.get("name", sid))
+		var sname := CaseData.display_name(sdef, i18n)
 		var badge := "  [✓]" if exposed_suspects.has(sid) else ""
 		var btn := Button.new()
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -265,7 +265,7 @@ func _refresh_view() -> void:
 		var sdef: Dictionary = _suspect_list[_active_suspect_idx] as Dictionary
 		var stmts: Array = sdef.get("statements", []) as Array
 		var role_txt := str(i18n.t(str(sdef.get("role_key", "")))) if i18n != null else ""
-		_speaker_lbl.text = "%s — %s" % [str(sdef.get("name", "")), role_txt]
+		_speaker_lbl.text = "%s — %s" % [CaseData.display_name(sdef, i18n), role_txt]
 		_stmt_counter_lbl.text = "%d / %d" % [_active_stmt_idx + 1, maxi(1, stmts.size())]
 		if _active_stmt_idx < stmts.size():
 			var st: Dictionary = stmts[_active_stmt_idx] as Dictionary

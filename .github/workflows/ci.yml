@@ -40,3 +40,10 @@ jobs:
           godot --headless --path . --script res://tools/benchmark_scenes.gd
           godot --headless --path . --script res://tests/run_tests.gd 2>&1 | tee /tmp/godot_tests.log
           ! grep -E "SCRIPT ERROR|Parse Error|\[FAIL\]" /tmp/godot_tests.log
+
+      - name: Exercise evidence board in all cases and both languages
+        run: |
+          set -o pipefail
+          XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/scene_probe.gd 2>&1 | tee /tmp/board.log
+          ! grep -E "SCRIPT ERROR|Parse Error|^ERROR:" /tmp/board.log
+          grep -F "Board probe: 10 samples, 0 failures" /tmp/board.log

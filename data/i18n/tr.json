@@ -1,4 +1,7 @@
 {
+  "board.controls_title": "Pano kılavuzu",
+  "board.controls": "Ayrıntılar için bir kart seç. Kartı sürükleyip bıraktığında konumu kaydedilir.\n\nFare tekeriyle yakınlaş. Orta tuşu basılı tutarak panoyu kaydır.\n\nİki kanıtı bağlamak için kırmızı ipi aç ve kartları sırayla seç. Aynı ikiliyi tekrar seçersen ipi kaldırırsın.",
+  "board.unknown_person": "Bilinmeyen kişi",
   "app.title": "COLD SIGNAL",
   "app.subtitle": "Paranormal Vaka Bürosu — Saha Birimi 04",
   "case.4b.title": "Daire 4B — Saat 03:14",
