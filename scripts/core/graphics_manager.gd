@@ -96,7 +96,7 @@ static func apply_to_tree(tree: SceneTree, settings: Dictionary) -> void:
 	var gamma_val: float = clampf(float(settings.get("gamma", 1.0)), 0.7, 1.6)
 
 	# FPS cap & VSync
-	var fps_cap: int = int(settings.get("fps_limit", 0))
+	var fps_cap: int = int(settings.get("fps_cap", settings.get("fps_limit", 0)))
 	Engine.max_fps = clampi(fps_cap, 0, 240)
 	if not is_headless:
 		var vsync_on: bool = bool(settings.get("vsync", true))
@@ -124,17 +124,22 @@ static func apply_to_tree(tree: SceneTree, settings: Dictionary) -> void:
 			mgr.call("set_budget", shadow_budget)
 
 	# WorldEnvironment settings (gamma/brightness + preset + atmosphere)
+	var forward := RenderingServer.get_current_rendering_method() == "forward_plus"
 	var envs := _find_world_environments(tree.root)
 	for we in envs:
 		if we.environment == null:
 			continue
 		var env := we.environment
-		env.ssao_enabled = bool(preset.get("ssao", true))
-		env.ssil_enabled = bool(preset.get("ssil", true))
-		env.ssr_enabled = bool(preset.get("ssr", false))
-		env.volumetric_fog_enabled = bool(preset.get("volumetric_fog", true))
+		env.ssao_enabled = forward and bool(preset.get("ssao", true))
+		env.ssil_enabled = forward and bool(preset.get("ssil", true))
+		env.ssr_enabled = forward and bool(preset.get("ssr", false))
+		env.volumetric_fog_enabled = forward and bool(preset.get("volumetric_fog", true))
 		env.volumetric_fog_density = float(atmo.get("fog_density", 0.018))
-		env.tonemap_exposure = clampf(1.0 * float(atmo.get("exposure_mult", 1.0)) * gamma_val, 0.5, 2.2)
+		if not env.has_meta("scene_ambient"):
+			env.set_meta("scene_ambient", env.ambient_light_energy)
+			env.set_meta("scene_exposure", env.tonemap_exposure)
+		env.ambient_light_energy = float(env.get_meta("scene_ambient")) * float(atmo.get("ambient_energy_mult", 1.0))
+		env.tonemap_exposure = clampf(float(env.get_meta("scene_exposure")) * float(atmo.get("exposure_mult", 1.0)) * gamma_val, 0.5, 2.2)
 		env.adjustment_enabled = true
 		env.adjustment_brightness = clampf(0.85 + (gamma_val - 1.0) * 0.45, 0.65, 1.45)
 		env.adjustment_contrast = float(atmo.get("contrast", 1.06))

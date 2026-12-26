@@ -51,7 +51,6 @@ func _setup_env() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.24
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.volumetric_fog_enabled = true
 	env.volumetric_fog_density = 0.012
 	we.environment = env
 	_world_root.add_child(we)

@@ -152,9 +152,6 @@ func _setup_env_and_gi() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.14
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.ssao_enabled = true
-	env.ssil_enabled = true
-	env.volumetric_fog_enabled = true
 	env.volumetric_fog_density = 0.018
 	env.volumetric_fog_anisotropy = 0.7
 	we.environment = env

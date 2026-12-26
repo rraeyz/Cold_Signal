@@ -34,6 +34,8 @@ func _ready() -> void:
 	var apt_scene := load(world_scene_path) as PackedScene
 	apartment = apt_scene.instantiate() as Node3D
 	add_child(apartment)
+	if has_node("/root/GameSession"):
+		get_node("/root/GameSession").apply_graphics_settings()
 
 	# 2. FPS Detective Player.
 	player = FPSController.new()

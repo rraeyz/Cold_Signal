@@ -3,30 +3,34 @@ extends Node
 
 ## Performance safeguard: strictly caps active `shadow_enabled=true` world lights
 ## to `max_active_shadow_lights` (default 4, dynamically lowered by GraphicsManager)
-## closest to the active player/camera. Runs on a low-overhead 0.25s interval so
-## even the 16-room Karasu Complex maintains rock-solid FPS without shadow stutter.
+## Room priority is optional. Hold challengers for half a second before swapping.
 
 @export var max_active_shadow_lights: int = 4
 @export var update_interval_sec: float = 0.25
 @export var max_shadow_distance_m: float = 16.0
 
 var _candidates: Array[Light3D] = []
+var priority_at: Callable
+var _scene_limit := 4
+var _pending: Array[int] = []
+var _held := 0.0
 var _timer: float = 0.0
 var _active_count: int = 0
 
 
 func _ready() -> void:
+	_scene_limit = max_active_shadow_lights
 	add_to_group("dynamic_shadow_manager")
 	call_deferred("refresh_candidates")
 
 
 func set_budget(limit: int) -> void:
-	max_active_shadow_lights = clampi(limit, 1, 6)
+	max_active_shadow_lights = clampi(limit, 1, _scene_limit)
 	update_shadows_now()
 
 
 func register_light(light: Light3D) -> void:
-	if light == null or not is_instance_valid(light):
+	if not is_instance_valid(light) or light.is_in_group("player_flashlight"):
 		return
 	if not _candidates.has(light):
 		_candidates.append(light)
@@ -56,11 +60,12 @@ func _process(delta: float) -> void:
 	_timer += delta
 	if _timer < update_interval_sec:
 		return
+	var elapsed := _timer
 	_timer = 0.0
-	update_shadows_now()
+	update_shadows_now(elapsed)
 
 
-func update_shadows_now() -> void:
+func update_shadows_now(elapsed := 0.0) -> void:
 	var ref_pos := _get_viewer_position()
 	var scored: Array[Dictionary] = []
 	var max_d2 := max_shadow_distance_m * max_shadow_distance_m
@@ -75,21 +80,36 @@ func update_shadows_now() -> void:
 			continue
 		var d2 := ref_pos.distance_squared_to(l.global_position)
 		if d2 <= max_d2:
-			scored.append({"light": l, "dist2": d2})
+			var tier := int(priority_at.call(ref_pos, l)) if priority_at.is_valid() else 0
+			var cost := tier * (max_shadow_distance_m + 1.0) + sqrt(d2)
+			scored.append({"light": l, "cost": cost - (0.35 if l.shadow_enabled else 0.0)})
 		else:
 			l.shadow_enabled = false
 
-	scored.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return float(a["dist2"]) < float(b["dist2"])
-	)
-
-	_active_count = 0
-	for idx in range(scored.size()):
-		var l: Light3D = scored[idx]["light"]
-		var allow := idx < max_active_shadow_lights
-		l.shadow_enabled = allow
-		if allow:
-			_active_count += 1
+	scored.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.cost < b.cost)
+	var desired: Array[int] = []
+	var current: Array[int] = []
+	for item in scored:
+		var light: Light3D = item.light
+		var id := light.get_instance_id()
+		if desired.size() < max_active_shadow_lights:
+			desired.append(id)
+		if light.shadow_enabled:
+			current.append(id)
+	desired.sort()
+	current.sort()
+	# Empty slots and budget cuts take effect immediately. Only swaps are delayed.
+	if desired != _pending:
+		_pending = desired
+		_held = 0.0
+	else:
+		_held += elapsed
+	var keep := current.size() == desired.size() and _held < 0.5
+	var selected := current if keep else desired
+	for item in scored:
+		var light: Light3D = item.light
+		light.shadow_enabled = selected.has(light.get_instance_id())
+	_active_count = selected.size()
 
 
 func get_active_shadow_count() -> int:

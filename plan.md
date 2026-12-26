@@ -320,6 +320,10 @@ Yeni tools/audit_room_layout.gd ile hem JSON raporu hem editörde açılıp kapa
 
 ### [ ] D2 — Fener, güç ve gölge sürekliliği
 
+- [x] Üç dünya gölgesi + bir fener, sahne üst limiti grafik profilinden bağımsız. 4B geçerli oda, fiziksel olarak %25 üzerinde açık kapı komşusu, uzaklık sırası. 35 cm avantaj ve 0,5 sn kararlılık eşiği. Altı kamera × 3 dünya gölgesi, fener açık. Profil sonrası duvar parlaklığı 0,622, kırpılma %0.
+- [x] Beş sahnenin kalite efektlerini ilk yüklemede GraphicsManager uygular. Forward+ seçenekleri uyumluluk modunda kapalı. fps_cap anahtarı, ortam çarpanı ve tekrar uygulama testi `tests/shadow_probe.gd`.
+- [ ] Odalar arası gölgesiz ışık sızıntısı ve tam geçiş rotasını güç açık ve kapalı incele.
+
 - [x] Beyaz ve UV LightProfile, tek enerji yazıcısı, merkez ve dört çapraz ışın medyanı, yakın köşe koruması. `tests/lighting_probe.gd` iki FOV × beş mesafe, ince dikme, köşe. 4B Compatibility 800×450 yakın duvar 15.840 piksel, RGB ≥250 oranı %0, çarpan 0,151, ortalama parlaklık 0,724. Testte çarpışmaları korumak için yalnız işlem döngülerini durdur.
 - [x] LightingController tek devre saati ile gecikmeleri ve titremeyi yönetir. Bekleyen tween yok. Sessiz yükleme, 2 saniyede 10 anahtarlama ve sabit lamba ayarı sınandı. Sabit ayarı yalnız lamba ve el fenerini kapsar.
 - [ ] Kâğıt okunurluğunu ve köşe ışık kaçağını gerçek Forward+ kareleriyle sınamak gerekiyor.

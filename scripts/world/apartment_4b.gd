@@ -66,7 +66,7 @@ func _ready() -> void:
 	_build_ten_clues_and_anomalies()
 	_build_lighting_shadow_budgeted()
 	_build_bathroom_reverb_zone_and_audio()
-	WorldOptHelper.ensure_shadow_manager(_world_root, 3)
+	WorldOptHelper.ensure_shadow_manager(_world_root, 3).priority_at = _shadow_priority
 
 	var atmo := AtmosphereFX.new()
 	atmo.cold_spot_pos = CANDLE_BASE + Vector3(0.00, 0.55, 0.00)
@@ -148,21 +148,17 @@ func _setup_environment_and_gi() -> void:
 	# AgX Tonemapping + SSAO + SSIL + SSR + Volumetric Fog.
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 1.05
-	env.ssao_enabled = true
 	env.ssao_radius = 0.85
 	env.ssao_intensity = 1.65
 	env.ssao_ao_channel_affect = 0.65
 	env.ssao_light_affect = 0.35
-	env.ssil_enabled = true
 	env.ssil_radius = 3.5
 	env.ssil_intensity = 0.85
-	env.ssr_enabled = true
 	env.ssr_max_steps = 48
 	env.glow_enabled = true
 	env.glow_intensity = 0.32
 	env.glow_bloom = 0.12
 
-	env.volumetric_fog_enabled = true
 	env.volumetric_fog_density = 0.018
 	env.volumetric_fog_anisotropy = 0.7
 	env.volumetric_fog_albedo = Color(0.55, 0.68, 0.85)
@@ -1162,6 +1158,7 @@ func _build_lighting_shadow_budgeted() -> void:
 	landing_light.light_energy = 1.15
 	landing_light.omni_range = 5.6
 	landing_light.omni_attenuation = 1.85
+	landing_light.set_meta("shadow_candidate", true)
 	landing_light.shadow_enabled = false
 	lights_root.add_child(landing_light)
 
@@ -1174,6 +1171,7 @@ func _add_moon_spot(parent: Node3D, l_name: String, pos: Vector3, look_target: V
 	spot.light_energy = 3.2
 	spot.spot_range = 10.5
 	spot.spot_angle = 44.0
+	spot.set_meta("shadow_candidate", true)
 	spot.shadow_enabled = shadows
 	spot.shadow_bias = 0.03
 	spot.light_volumetric_fog_energy = 2.0
@@ -1189,6 +1187,7 @@ func _add_tungsten_light(parent: Node3D, l_name: String, pos: Vector3, energy: f
 	light.light_energy = energy
 	light.omni_range = omni_range
 	light.omni_attenuation = 2.05
+	light.set_meta("shadow_candidate", true)
 	light.shadow_enabled = shadows
 	light.light_volumetric_fog_energy = 0.9
 	light.set_meta("base_energy", energy)
@@ -1426,11 +1425,36 @@ func get_spawn_position() -> Vector3:
 	return Vector3(0.0, 0.0, 3.85)
 
 
+const CONNECTIONS := {
+	"door_entry_4b": ["hallway", "landing"], "door_study": ["hallway", "study"],
+	"door_bathroom": ["hallway", "bathroom"], "door_living": ["hallway", "living_room"],
+	"door_bedroom": ["living_room", "bedroom"]
+}
+
+
+func _shadow_room(point: Vector3) -> String:
+	return "landing" if point.z > 2.25 else get_room_id_at(point)
+
+
+func _shadow_priority(viewer: Vector3, lamp: Light3D) -> int:
+	var room := _shadow_room(viewer)
+	var source := _shadow_room(lamp.global_position)
+	if room == source:
+		return 0
+	var gs := get_node_or_null("/root/GameSession")
+	if gs != null and gs.case_state != null:
+		for door in CONNECTIONS:
+			var pair: Array = CONNECTIONS[door]
+			if room in pair and source in pair:
+				return 1 if gs.case_state.mechanisms.get(door, {}).get("progress", 0.0) > 0.25 else 2
+	return 2
+
+
 func get_room_id_at(pos: Vector3) -> String:
-	if pos.x < -1.25:
-		return "bathroom"
 	if pos.z < -2.25:
 		return "bedroom" if pos.x >= 2.0 else "study"
+	if pos.x < -1.25:
+		return "bathroom"
 	return "living_room" if pos.x >= 1.25 else "hallway"
 
 

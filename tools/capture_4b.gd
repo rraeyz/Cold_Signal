@@ -50,6 +50,14 @@ func _run() -> void:
 		player.global_position = Vector3(shot.x, 0, shot.y)
 		player.rotation.y = shot.z
 		player.head.rotation.x = -0.15
+		for manager in get_nodes_in_group("dynamic_shadow_manager"):
+			manager.update_shadows_now()
+			manager.update_shadows_now(0.51)
+		var shadows := int(game.apartment.get_shadow_casting_world_light_count())
+		report.get_or_add("world_shadows", {})[id] = shadows
+		if shadows > 3 or not player.flashlight.shadow_enabled:
+			push_error("Unexpected world/flashlight shadow budget")
+			failed = true
 		player._sample_beam(1.0)
 		player._write_beam()
 		print(id, " gain=", player._beam_gain, " energy=", player.flashlight.light_energy)
