@@ -1,4 +1,6 @@
 {
+  "board.next_card": "Sonraki kartı göster",
+  "board.delete_note": "Notu sil",
   "board.controls_title": "Pano kılavuzu",
   "board.controls": "Ayrıntılar için bir kart seç. Kartı sürükleyip bıraktığında konumu kaydedilir.\n\nFare tekeriyle yakınlaş. Orta tuşu basılı tutarak panoyu kaydır.\n\nİki kanıtı bağlamak için kırmızı ipi aç ve kartları sırayla seç. Aynı ikiliyi tekrar seçersen ipi kaldırırsın.",
   "board.unknown_person": "Bilinmeyen kişi",

@@ -70,6 +70,8 @@ func _run() -> void:
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_png(out + locale + ".png")
 				break
+			if id == "case_01_4b" and locale == "en":
+				await stress_board(board, state)
 			for tab in range(5):
 				board._tab_container.current_tab = tab
 				await process_frame
@@ -89,3 +91,85 @@ func _run() -> void:
 	file.store_string(JSON.stringify(report, "\t"))
 	print("Board probe: ", samples.size(), " samples, ", failures, " failures")
 	quit(int(failures > 0))
+
+
+func mouse(at: Vector2, button: MouseButton, down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.position = at
+	event.global_position = at
+	event.button_index = button
+	event.pressed = down
+	root.push_input(event, true)
+
+
+func move(at: Vector2, mask: MouseButtonMask) -> void:
+	var event := InputEventMouseMotion.new()
+	event.position = at
+	event.global_position = at
+	event.button_mask = mask
+	root.push_input(event, true)
+
+
+func stress_board(board: EvidenceBoardUI, state: CaseState) -> void:
+	var world := board._cork_canvas
+	var card: Control = board._card_nodes["clue_police_file"]
+	for zoom in [0.6, 1.0, 1.6]:
+		board.set_board_zoom(zoom)
+		var origin := card.position
+		var point := card.get_global_rect().get_center()
+		var delta := Vector2(5, 7)
+		mouse(point, MOUSE_BUTTON_LEFT, true)
+		move(point + delta * zoom, MOUSE_BUTTON_MASK_LEFT)
+		mouse(point + delta * zoom, MOUSE_BUTTON_LEFT, false)
+		check(card.position.distance_to(origin + delta) < 2, "Drag at %s: %s" % [zoom, card.position])
+		var saved := CaseState.new(state.case_data)
+		check(saved.deserialize(JSON.parse_string(JSON.stringify(state.serialize()))), "Reload")
+		var pos: Dictionary = saved.board_cards.clue_police_file
+		check(card.position.distance_to(Vector2(pos.x, pos.y)) < 2, "Pin mismatch")
+	var pivot := board._view.get_global_rect().get_center()
+	var local := world.get_global_transform().affine_inverse() * pivot
+	mouse(pivot, MOUSE_BUTTON_WHEEL_DOWN, true)
+	mouse(pivot, MOUSE_BUTTON_WHEEL_DOWN, false)
+	check(is_equal_approx(board.board_zoom, 1.5), "Wheel")
+	check((world.get_global_transform() * local).distance_to(pivot) < 2, "Zoom anchor")
+	for i in 12:
+		state.apply_action({"type":"record_photo", "photo_id":"fixture_%d" % i})
+	for i in 8:
+		state.apply_action({"type":"add_note", "text":"Note %d" % i})
+	var removed: String = state.board_notes[3].id
+	state.apply_action({"type":"delete_note", "note_id":removed})
+	state.apply_action({"type":"add_note", "text":"Replacement"})
+	state.apply_action({"type":"auto_arrange_board"})
+	board._note_input.text = "draft"
+	board.rebuild_all()
+	await settle()
+	check(board._card_nodes.size() == 30, "Expected 30 unique cards")
+	check(board._note_input.text == "draft" and board._card_nodes.clue_police_file == card, "Lost draft or card")
+	var rects := []
+	for item in board._card_nodes.values():
+		for rect in rects:
+			check(not rect.intersects(item.get_rect()), "Crowded: " + item.name)
+		rects.append(item.get_rect())
+		check(Rect2(Vector2.ZERO, world.size).encloses(item.get_rect()), "Outside board")
+	mouse(pivot, MOUSE_BUTTON_MIDDLE, true)
+	move(pivot - Vector2(120, 260), MOUSE_BUTTON_MASK_MIDDLE)
+	mouse(pivot - Vector2(120, 260), MOUSE_BUTTON_MIDDLE, false)
+	check(world.position.y < -200, "Pan")
+	for resolution in [Vector2i(1920, 1080), Vector2i(1280, 800), Vector2i(1280, 720)]:
+		root.size = resolution
+		await settle()
+		check(board.size.is_equal_approx(root.get_visible_rect().size), "Resize %s" % resolution)
+	var visited := {}
+	for i in 30:
+		board._next_card.pressed.emit()
+		var id := board._selected_id
+		visited[id] = true
+		check(board._view.get_global_rect().encloses(board._card_nodes[id].get_global_rect()), "Unreachable " + id)
+	check(visited.size() == 30, "Incomplete card traversal")
+	var note_id := "note:%s" % state.board_notes[0].id
+	board._focus_card(note_id)
+	board._link_first_card = note_id
+	state.apply_action({"type":"toggle_link", "from":note_id, "to":"clue_receipt"})
+	board._delete_note.pressed.emit()
+	check(not board._card_nodes.has(note_id) and state.board_links.is_empty(), "Stale note link")
+	check(board._selected_id.is_empty() and board._link_first_card.is_empty(), "Stale selection")

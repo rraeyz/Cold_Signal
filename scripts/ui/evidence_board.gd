@@ -18,6 +18,8 @@ var _close_btn: Button = null
 # Corkboard tab widgets
 var _view: Control
 var _selected_id := ""
+var _next_card: Button
+var _delete_note: Button
 var _drag_origin := Vector2.ZERO
 var _panning := false
 var _pan_origin := Vector2.ZERO
@@ -304,6 +306,18 @@ func _build_corkboard_tab() -> void:
 			document_requested.emit(_selected_detail_clue)
 	)
 	rv.add_child(_open_doc_btn)
+
+	_delete_note = Button.new()
+	_delete_note.hide()
+	_delete_note.pressed.connect(func() -> void:
+		if _selected_id.begins_with("note:"):
+			get_node("/root/GameSession").dispatch({"type":"delete_note", "note_id":_selected_id.trim_prefix("note:")})
+			_rebuild_corkboard_cards()
+	)
+	rv.add_child(_delete_note)
+	_next_card = Button.new()
+	_next_card.pressed.connect(_focus_next_card)
+	rv.add_child(_next_card)
 
 
 func _build_suspects_tab() -> void:
@@ -667,6 +681,8 @@ func _refresh_static_labels() -> void:
 	_clear_links_btn.text = i18n.t("board.clear_links")
 	_arrange_btn.text = i18n.t("board.auto_arrange")
 	_note_input.placeholder_text = i18n.t("board.note_placeholder")
+	_delete_note.text = i18n.t("board.delete_note")
+	_next_card.text = i18n.t("board.next_card")
 	_add_note_btn.text = i18n.t("board.add_note")
 	_empty_lbl.text = i18n.t("board.no_clues")
 	_submit_btn.text = i18n.t("report.submit")
@@ -727,6 +743,7 @@ func _rebuild_corkboard_cards() -> void:
 		var pos: Dictionary = state.board_cards.get(id, {})
 		if id != _dragging_card_id:
 			card.position = Vector2(pos.get("x", 20), pos.get("y", 20))
+	_next_card.disabled = entries.is_empty()
 	_empty_lbl.visible = entries.is_empty()
 	if entries.has(_selected_id):
 		_show_card_detail(_selected_id, entries[_selected_id])
@@ -747,6 +764,9 @@ func _remove_card(id: String) -> void:
 
 
 func _select_none() -> void:
+	if _card_nodes.has(_selected_id):
+		_card_nodes[_selected_id].self_modulate = Color.WHITE
+	_delete_note.hide()
 	_selected_id = ""
 	_selected_detail_clue = ""
 	_detail_body.text = ""
@@ -955,10 +975,13 @@ func _on_add_sticky_note() -> void:
 	var txt := _note_input.text.strip_edges()
 	if txt.is_empty() and i18n != null:
 		txt = i18n.t("board.note_default")
-	gs.dispatch({"type": "add_note", "text": txt})
+	var result: Dictionary = gs.dispatch({"type": "add_note", "text": txt})
+	if not result.get("ok", false):
+		return
 	gs.play_ui_sound("ui_pin_card")
 	_note_input.text = ""
 	_rebuild_corkboard_cards()
+	_focus_card(result.card_id)
 
 
 func _on_card_gui_input(event: InputEvent, card_id: String, card: Control, photo_rec: Dictionary) -> void:
@@ -974,7 +997,7 @@ func _on_card_gui_input(event: InputEvent, card_id: String, card: Control, photo
 					_handle_link_click(card_id)
 				else:
 					_dragging_card_id = card_id
-					_drag_offset = _cork_canvas.get_local_mouse_position() - card.position
+					_drag_offset = card.get_transform() * mb.position - card.position
 					_drag_origin = card.position
 					card.move_to_front()
 			else:
@@ -986,7 +1009,7 @@ func _on_card_gui_input(event: InputEvent, card_id: String, card: Control, photo
 						gs.play_ui_sound("ui_pin_card")
 						_measure_world()
 	elif event is InputEventMouseMotion and _dragging_card_id == card_id:
-		var next_pos := _cork_canvas.get_local_mouse_position() - _drag_offset
+		var next_pos: Vector2 = card.get_transform() * event.position - _drag_offset
 		var max_x := maxf(20.0, _cork_canvas.size.x - card.size.x - 8.0)
 		var max_y := maxf(20.0, _cork_canvas.size.y - card.size.y - 8.0)
 		card.position = Vector2(clampf(next_pos.x, 6.0, max_x), clampf(next_pos.y, 6.0, max_y))
@@ -1034,6 +1057,9 @@ func _on_cork_draw() -> void:
 func _show_card_detail(card_id: String, photo_rec: Dictionary = {}) -> void:
 	_select_none()
 	_selected_id = card_id
+	_delete_note.visible = card_id.begins_with("note:")
+	if _card_nodes.has(card_id):
+		_card_nodes[card_id].self_modulate = Color(1.0, 0.86, 0.63)
 	var gs := get_node_or_null("/root/GameSession")
 	var i18n := get_node_or_null("/root/I18n")
 	if gs == null or gs.case_data == null or i18n == null:
@@ -1324,6 +1350,28 @@ var active_string_color: String = "red" # "red" (Contradiction) | "blue" (Forens
 var search_filter_query: String = ""
 
 
+func _focus_next_card() -> void:
+	var ids := _card_nodes.keys()
+	if ids.is_empty():
+		return
+	var id: String = ids[(ids.find(_selected_id) + 1) % ids.size()]
+	_focus_card(id)
+
+
+func _focus_card(id: String) -> void:
+	var card: Control = _card_nodes[id]
+	var photo := {}
+	if id.begins_with("photo:"):
+		for record in get_node("/root/GameSession").case_state.photos:
+			if "photo:%s" % record.id == id:
+				photo = record
+				break
+	_show_card_detail(id, photo)
+	card.move_to_front()
+	_cork_canvas.position = _view.size * 0.5 - card.get_rect().get_center() * board_zoom
+	_limit_pan()
+
+
 func _measure_world() -> void:
 	var bounds := Vector2(1200, 760)
 	for card: Control in _card_nodes.values():
@@ -1333,8 +1381,9 @@ func _measure_world() -> void:
 
 
 func _limit_pan() -> void:
-	var edge := (_view.size - _cork_canvas.size * board_zoom).min(Vector2.ZERO)
-	_cork_canvas.position = _cork_canvas.position.clamp(edge, Vector2.ZERO)
+	# Keep half a viewport of slack so edge cards can be centered and zoomed.
+	var center := _view.size * 0.5
+	_cork_canvas.position = _cork_canvas.position.clamp(center - _cork_canvas.size * board_zoom, center)
 
 
 func _fit_board() -> void:
@@ -1389,10 +1438,10 @@ func _input(event: InputEvent) -> void:
 	elif not _view.is_visible_in_tree() or _lightbox_root.visible:
 		return
 	elif event is InputEventMouseMotion and _panning:
-		_cork_canvas.position = _view.get_local_mouse_position() - _pan_origin
+		_cork_canvas.position = _view.get_global_transform_with_canvas().affine_inverse() * event.position - _pan_origin
 		_limit_pan()
 	elif event is InputEventMouseButton:
-		var pointer := _view.get_local_mouse_position()
+		var pointer: Vector2 = _view.get_global_transform_with_canvas().affine_inverse() * event.position
 		if event.button_index == MOUSE_BUTTON_MIDDLE and not event.pressed:
 			_panning = false
 		elif not Rect2(Vector2.ZERO, _view.size).has_point(pointer) or not event.pressed:

@@ -1,4 +1,6 @@
 {
+  "board.next_card": "Show next card",
+  "board.delete_note": "Delete note",
   "board.controls_title": "Board controls",
   "board.controls": "Select a card to inspect it. Drag and release to save its position.\n\nScroll to zoom. Hold the middle mouse button to pan.\n\nEnable red string and select two cards to connect them. Select the same pair again to remove the string.",
   "board.unknown_person": "Unknown person",
