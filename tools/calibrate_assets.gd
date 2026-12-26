@@ -65,7 +65,7 @@ func _run() -> void:
 			fallback_count += 1
 			continue
 
-		var bounds := _compute_transformed_aabb(scene_root as Node3D)
+		var bounds := AssetSlot.model_bounds(scene_root as Node3D)
 		scene_root.free()
 
 		var ground_off := -bounds.position.y
@@ -133,31 +133,6 @@ func _find_gltf_file(aid: String) -> String:
 		fname = da.get_next()
 	da.list_dir_end()
 	return glb_fallback
-
-
-func _compute_transformed_aabb(root: Node3D) -> AABB:
-	var has_bounds := false
-	var acc := AABB(Vector3.ZERO, Vector3(0.5, 0.5, 0.5))
-	var stack: Array[Dictionary] = [{"node": root, "xf": Transform3D.IDENTITY}]
-	while not stack.is_empty():
-		var item: Dictionary = stack.pop_back()
-		var node: Node = item["node"]
-		var xf: Transform3D = item["xf"]
-		if node is Node3D and node != root:
-			xf = xf * (node as Node3D).transform
-		if node is MeshInstance3D:
-			var mi := node as MeshInstance3D
-			var local_box := mi.get_aabb()
-			if local_box.size.length_squared() > 0.000001:
-				var world_box := xf * local_box
-				if not has_bounds:
-					acc = world_box
-					has_bounds = true
-				else:
-					acc = acc.merge(world_box)
-		for ch in node.get_children():
-			stack.append({"node": ch, "xf": xf})
-	return acc
 
 
 func _r(val: float) -> float:

@@ -21,10 +21,22 @@ var _is_open: bool = false
 var _is_peeking: bool = false
 var _closed_transform: Transform3D = Transform3D.IDENTITY
 var _pivot_node: Node3D = null
-var _tween: Tween = null
+signal travel_changed(fraction: float)
+
+var travel := 0.0
+var blocked := false
+var handles: Array[Node3D] = []
+var handle_axis := Vector3.BACK
+var _goal := 0.0
+var _speed := 0.0
+var _quiet := false
+var _handle_time := 1.0
+var _probe: PhysicsShapeQueryParameters3D
+var _probe_offset: Transform3D
 
 
 func _ready() -> void:
+	set_physics_process(false)
 	collision_layer = 2
 	collision_mask = 0
 	if not pivot_node_path.is_empty():
@@ -47,6 +59,20 @@ func bind_pivot(node: Node3D) -> void:
 	_pivot_node = node
 	if _pivot_node != null:
 		_closed_transform = _pivot_node.transform
+		set_open_visual(_is_open, true)
+
+
+# Only opt in for leaves with a direct pivot -> body -> shape hierarchy.
+func guard_motion(shape: CollisionShape3D, ignore: Array[RID] = []) -> void:
+	var box := BoxShape3D.new()
+	box.size = (shape.shape as BoxShape3D).size - Vector3(0.004, 0.012, 0.004)
+	_probe = PhysicsShapeQueryParameters3D.new()
+	_probe.shape = box
+	_probe.collision_mask = 1 | 4
+	var excluded := ignore.duplicate()
+	excluded.append(get_rid())
+	_probe.exclude = excluded
+	_probe_offset = transform * shape.transform
 
 
 func get_prompt_text() -> String:
@@ -164,23 +190,78 @@ func set_open_visual(open: bool, instant: bool = false, is_peek: bool = false) -
 	_is_open = open and not is_peek
 	if _pivot_node == null:
 		return
-	if _tween != null and _tween.is_valid():
-		_tween.kill()
-
-	var target_xform := _closed_transform
-	if kind == "door":
-		if open:
-			var ang := peek_angle_deg if is_peek else open_angle_deg
-			target_xform = _closed_transform.rotated_local(Vector3.UP, deg_to_rad(ang))
-	elif kind == "drawer":
-		if open:
-			target_xform = _closed_transform.translated_local(slide_offset)
-
+	_quiet = is_peek
+	_goal = 1.0 if open else 0.0
+	if open and is_peek:
+		_goal = minf(1.0, absf(peek_angle_deg) / maxf(0.01, absf(open_angle_deg)))
+	blocked = false
 	if instant or not is_inside_tree():
-		_pivot_node.transform = target_xform
+		_speed = 0.0
+		_handle_time = 1.0
+		_pose_handles()
+		_apply_pose(_goal)
+		set_physics_process(false)
 		return
+	if kind == "door" and travel == 0.0 and open:
+		_handle_time = 0.0
+	set_physics_process(true)
 
-	_tween = create_tween()
-	_tween.set_trans(Tween.TRANS_CUBIC)
-	_tween.set_ease(Tween.EASE_OUT)
-	_tween.tween_property(_pivot_node, "transform", target_xform, 0.72 if is_peek else 0.42)
+
+func _pose_handles() -> void:
+	var press := smoothstep(0.0, 0.13, _handle_time) * (1.0 - smoothstep(0.15, 0.39, _handle_time))
+	for handle in handles:
+		handle.basis = Basis(handle_axis, deg_to_rad(24.0) * press)
+
+
+func _pose_at(value: float) -> Transform3D:
+	if kind == "door":
+		return _closed_transform.rotated_local(Vector3.UP, deg_to_rad(open_angle_deg * value))
+	return _closed_transform.translated_local(slide_offset * value)
+
+
+func _apply_pose(value: float) -> void:
+	travel = value
+	_pivot_node.transform = _pose_at(value)
+	travel_changed.emit(value)
+
+
+func _physics_process(delta: float) -> void:
+	if _handle_time < 0.39:
+		_handle_time += delta
+		_pose_handles()
+		if _handle_time < 0.1:
+			return
+	if travel == _goal:
+		if _handle_time >= 0.39:
+			set_physics_process(false)
+		return
+	# Accelerate and brake in normalized travel units. Keep velocity on reversal.
+	var span := maxf(1.0, absf(open_angle_deg))
+	var limit := (30.0 if _quiet else 108.0) / span
+	var accel := 340.0 / span
+	if kind == "drawer":
+		limit = 2.35 if _goal > 0.0 else 2.85
+		accel = 16.0
+	var remaining := _goal - travel
+	var desired := signf(remaining) * minf(limit, sqrt(2.0 * accel * absf(remaining)))
+	_speed = move_toward(_speed, desired, accel * delta)
+	var step := _speed * delta
+	if step * remaining >= 0.0 and absf(step) >= absf(remaining):
+		step = remaining
+	var start := travel
+	var end := clampf(start + step, 0.0, 1.0)
+	# Sweep in <=1 degree or <=1 cm increments even at low physics rates.
+	var subdivisions := maxi(1, ceili(absf(end - start) * (span if kind == "door" else slide_offset.length() * 100.0)))
+	for i in range(1, subdivisions + 1):
+		var next := end if i == subdivisions else lerpf(start, end, float(i) / subdivisions)
+		if _probe != null:
+			_probe.transform = _pivot_node.get_parent_node_3d().global_transform * _pose_at(next) * _probe_offset
+			if not get_world_3d().direct_space_state.intersect_shape(_probe, 1).is_empty():
+				# Hold the last safe pose and resume when the obstruction clears.
+				blocked = true
+				_speed = 0.0
+				return
+		blocked = false
+		_apply_pose(next)
+	if travel == _goal:
+		_speed = 0.0

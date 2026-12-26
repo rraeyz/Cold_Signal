@@ -115,7 +115,7 @@ func step(state: CaseState, dt: float, context: Dictionary = {}) -> Dictionary:
 				events.append("surge_survived")
 			elif state.surge_lit_run_time >= run_fail or state.surge_timer <= 0.0:
 				# If timer runs out while still mostly dark & quiet, give fair survival;
-				# otherwise trigger non-lethal blackout reset to hallway entrance.
+				# otherwise interrupt the signal without relocating the player.
 				if not flashlight_on and not player_moving and state.surge_still_dark_time >= still_goal * 0.75:
 					surge_resolved_outcome = "survived"
 					_finish_surge(state, "survived")
@@ -167,9 +167,6 @@ func _finish_surge(state: CaseState, outcome: String) -> void:
 	else:
 		state.tension = float(config["blackout_tension"])
 		state.blackout_count += 1
-		# Non-lethal teleport to hallway entrance; zero clue loss.
-		state.player_pos = [0.0, 0.0, 1.4]
-		state.player_yaw = 0.0
 
 
 func _pick_event(pool: Array[String]) -> String:

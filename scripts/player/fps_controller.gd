@@ -802,9 +802,3 @@ func _step_tension_director(delta: float, moving: bool) -> void:
 func _on_surge_resolved(outcome: String) -> void:
 	if outcome == "blackout":
 		blackout_triggered.emit()
-		global_position = Vector3(0.0, 0.0, 1.4)
-		_yaw = 0.0
-		_pitch = 0.0
-		rotation.y = 0.0
-		if head != null:
-			head.rotation.x = 0.0

@@ -98,7 +98,7 @@
   "hud.badge_unlocked": "VERIFICATION BADGE +{badge}: {title}",
   "hud.surge_warning": "SIGNAL SURGE! TURN OFF FLASHLIGHT [F] AND STAY STILL!",
   "hud.surge_survived": "Surge passed. Signal stabilized.",
-  "hud.surge_blackout": "Blackout — Regained consciousness at the entryway. Evidence intact.",
+  "hud.surge_blackout": "Signal lost. Evidence intact.",
   "hud.tension_phase": "SIGNAL: {phase}",
   "inspect.title": "3D EVIDENCE INSPECTION",
   "inspect.hint": "Drag Mouse to Rotate  |  Scroll to Zoom  |  [E] or [ESC] Close",

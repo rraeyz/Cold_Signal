@@ -98,7 +98,7 @@
   "hud.badge_unlocked": "DOĞRULAMA ROZETİ +{badge}: {title}",
   "hud.surge_warning": "SİNYAL PATLAMASI (SURGE)! FENERİ KAPAT [F] VE HAREKETSİZ KAL!",
   "hud.surge_survived": "Surge geçti. Sinyal sakinleşti.",
-  "hud.surge_blackout": "Bayılma — Hol girişinde ayıldın. Kanıtların güvende.",
+  "hud.surge_blackout": "Sinyal kesildi. Kanıtların güvende.",
   "hud.tension_phase": "SİNYAL: {phase}",
   "inspect.title": "3D KANIT İNCELEME",
   "inspect.hint": "Döndürmek İçin Fareyi Sürükle  |  Tekerlek: Yakınlaştır  |  [E] veya [ESC] Kapat",

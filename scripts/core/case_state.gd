@@ -385,7 +385,7 @@ func _act_resolve_surge(action: Dictionary) -> Dictionary:
 		"outcome": outcome,
 		"tension": tension,
 		"phase": tension_phase,
-		"teleported_hallway": outcome == "blackout",
+		"teleported_hallway": false,
 		"seq": action_seq,
 	}
 

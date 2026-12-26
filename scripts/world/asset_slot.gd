@@ -10,12 +10,14 @@ extends Node3D
 @export var asset_id: String = ""
 @export var expected_size_m: Vector3 = Vector3(0.8, 0.8, 0.8)
 @export var generate_collision: bool = true
+@export var fit_footprint := false
 @export var cast_shadows: bool = true
 @export var fit_scale_to_expected: bool = false
 @export var visibility_end_m: float = 28.0
 @export var enable_distance_fade: bool = true
 @export var snap_bottom_to_zero: bool = true
 
+var _collision: StaticBody3D
 var loaded_real_asset: bool = false
 var _content_root: Node3D = null
 
@@ -30,6 +32,8 @@ static var _guide_material_shared: StandardMaterial3D = null
 static func clear_shared_cache() -> void:
 	_template_cache.clear()
 	_missing_cache.clear()
+	_calibration_loaded = false
+	_calibration_data.clear()
 	_guide_material_shared = null
 
 
@@ -61,6 +65,9 @@ func _ready() -> void:
 
 func load_asset() -> bool:
 	_ensure_calibration_loaded()
+	if is_instance_valid(_collision):
+		_collision.free()
+		_collision = null
 	if _content_root != null and is_instance_valid(_content_root):
 		_content_root.queue_free()
 		_content_root = null
@@ -73,12 +80,27 @@ func load_asset() -> bool:
 	if instance != null:
 		_content_root = instance
 		add_child(_content_root)
+		# Poly Haven ships multiple variants in one scene. Filter the instance only.
+		var pattern := {"brass_candleholders": "brass_candleholder_02", "vintage_suitcase": "vintage_suitcase_01_*"}.get(asset_id, "") as String
+		if not pattern.is_empty() and instance.find_child(pattern, true, false) != null:
+			for mesh in instance.find_children("*", "MeshInstance3D", true, false):
+				if not String(mesh.name).match(pattern):
+					mesh.free()
+			var center := model_bounds(instance).get_center()
+			instance.position -= Vector3(center.x, 0, center.z)
 		_apply_calibration(_content_root)
 		_configure_model_meshes(_content_root)
 		if fit_scale_to_expected:
 			_fit_to_expected_bounds(_content_root)
+		var bounds := model_bounds(_content_root)
+		if not bounds.has_surface():
+			push_error("Missing geometry: " + asset_id)
+			return false
+		if snap_bottom_to_zero:
+			_content_root.position.y -= bounds.position.y
+			bounds.position.y = 0.0
 		if generate_collision:
-			_add_collision_for_bounds(_compute_aabb(_content_root))
+			_add_collision_for_bounds(bounds)
 		loaded_real_asset = true
 		return true
 
@@ -172,10 +194,6 @@ func _apply_calibration(root: Node3D) -> void:
 	var rec_scale := float(cal.get("recommended_scale", 1.0))
 	if absf(rec_scale - 1.0) > 0.01:
 		root.scale *= Vector3.ONE * rec_scale
-	if snap_bottom_to_zero:
-		var ground_off := float(cal.get("ground_offset_y", 0.0)) * rec_scale
-		if absf(ground_off) > 0.002 and absf(ground_off) < 2.5:
-			root.position.y += ground_off
 
 
 func _configure_model_meshes(node: Node) -> void:
@@ -192,30 +210,33 @@ func _configure_model_meshes(node: Node) -> void:
 		_configure_model_meshes(child)
 
 
-func _compute_aabb(root: Node3D) -> AABB:
-	var has_bounds := false
-	var bounds := AABB(Vector3.ZERO, expected_size_m)
-	var stack: Array[Node] = [root]
-	while not stack.is_empty():
-		var cur: Node = stack.pop_back()
-		if cur is MeshInstance3D:
-			var mi := cur as MeshInstance3D
-			var local_box := mi.get_aabb()
-			if not has_bounds:
-				bounds = local_box
-				has_bounds = true
-			else:
-				bounds = bounds.merge(local_box)
-		for ch in cur.get_children():
-			stack.append(ch)
+## Express every mesh in the slot's coordinates, including the imported root.
+## Transform each box only once, after composing the entire ancestor chain.
+static func model_bounds(root: Node3D) -> AABB:
+	var bounds := AABB()
+	var nodes: Array[Node] = [root]
+	var poses: Array[Transform3D] = [Transform3D.IDENTITY]
+	while not nodes.is_empty():
+		var node: Node = nodes.pop_back()
+		var pose: Transform3D = poses.pop_back()
+		if node is Node3D:
+			pose = pose * (node as Node3D).transform
+		if node is MeshInstance3D and node.mesh != null:
+			var box: AABB = pose * node.get_aabb()
+			if box.has_surface():
+				bounds = bounds.merge(box) if bounds.has_surface() else box
+		for child in node.get_children():
+			nodes.append(child)
+			poses.append(pose)
 	return bounds
 
 
 func _fit_to_expected_bounds(root: Node3D) -> void:
-	var box := _compute_aabb(root)
-	if box.size.y > 0.01 and expected_size_m.y > 0.01:
-		var factor := expected_size_m.y / box.size.y
-		root.scale = Vector3.ONE * clampf(factor, 0.25, 4.0)
+	var box := model_bounds(root)
+	if fit_footprint and box.has_volume():
+		root.transform = root.transform.scaled(expected_size_m / box.size)
+	elif box.size.y > 0.01 and expected_size_m.y > 0.01:
+		root.scale *= clampf(expected_size_m.y / box.size.y, 0.25, 4.0)
 
 
 func _add_collision_for_bounds(box: AABB) -> void:
@@ -230,9 +251,10 @@ func _add_collision_for_bounds(box: AABB) -> void:
 	var col := BoxShape3D.new()
 	col.size = sz
 	shape.shape = col
-	shape.position = Vector3(0.0, sz.y * 0.5, 0.0)
+	shape.position = box.get_center()
 	body.add_child(shape)
-	_content_root.add_child(body)
+	_collision = body
+	add_child(body)
 
 
 func _build_ci_guide_box() -> void:
@@ -269,4 +291,4 @@ func _build_ci_guide_box() -> void:
 	root.add_child(lbl)
 
 	if generate_collision:
-		_add_collision_for_bounds(AABB(Vector3.ZERO, expected_size_m))
+		_add_collision_for_bounds(AABB(Vector3(-0.5 * expected_size_m.x, 0, -0.5 * expected_size_m.z), expected_size_m))

@@ -38,6 +38,9 @@ var animator: WorldAnimator = null
 var live_mirror: LiveMirror = null
 var storm: StormLightning = null
 
+const CANDLE_BASE := Vector3(4.55, 0.0, -3.45)
+var _commode: AssetSlot
+
 @onready var _world_root: Node3D = Node3D.new()
 
 
@@ -64,10 +67,10 @@ func _ready() -> void:
 	_build_ten_clues_and_anomalies()
 	_build_lighting_shadow_budgeted()
 	_build_bathroom_reverb_zone_and_audio()
-	WorldOptHelper.ensure_shadow_manager(_world_root, 4)
+	WorldOptHelper.ensure_shadow_manager(_world_root, 3)
 
 	var atmo := AtmosphereFX.new()
-	atmo.cold_spot_pos = Vector3(4.35, 0.55, -4.45)
+	atmo.cold_spot_pos = CANDLE_BASE + Vector3(0.00, 0.55, 0.00)
 	atmo.center_pos = Vector3(1.5, 1.4, -1.8)
 	_world_root.add_child(atmo)
 	AtmosphereFX.add_uv_footprint_trail(_world_root, [
@@ -81,14 +84,11 @@ func _ready() -> void:
 		var gs := get_node("/root/GameSession")
 		gs.ensure_active_case()
 		gs.power_changed.connect(_on_power_changed)
-		gs.drawer_changed.connect(_on_drawer_changed)
 		gs.tension_event.connect(_on_tension_event)
 		gs.surge_started.connect(_on_surge_started)
 		_on_power_changed(gs.case_state.power_on)
-		_on_drawer_changed("drawer_commode", gs.case_state.is_drawer_open("drawer_commode"))
 	else:
 		_on_power_changed(false)
-		_on_drawer_changed("drawer_commode", false)
 
 
 func _process(delta: float) -> void:
@@ -484,9 +484,9 @@ func _build_doors_and_casings() -> void:
 		pl_lbl.modulate = Color(0.10, 0.08, 0.04)
 		pl_lbl.position = Vector3(0.0, 0.66, 0.045)
 		entry_leaf.add_child(pl_lbl)
-	_create_hinged_door(doors_root, "door_living", Vector3(1.25, 0.0, 0.0), true, -88.0, mat_casing, mat_leaf)
-	_create_hinged_door(doors_root, "door_bathroom", Vector3(-1.25, 0.0, -1.0), true, 88.0, mat_casing, mat_leaf)
-	_create_hinged_door(doors_root, "door_study", Vector3(0.0, 0.0, -2.25), false, -88.0, mat_casing, mat_leaf)
+	_create_hinged_door(doors_root, "door_living", Vector3(1.25, 0.0, 0.0), true, 88.0, mat_casing, mat_leaf)
+	_create_hinged_door(doors_root, "door_bathroom", Vector3(-1.25, 0.0, -1.0), true, -88.0, mat_casing, mat_leaf)
+	_create_hinged_door(doors_root, "door_study", Vector3(0.0, 0.0, -2.25), false, 88.0, mat_casing, mat_leaf)
 	_create_hinged_door(doors_root, "door_bedroom", Vector3(3.75, 0.0, -2.25), false, 88.0, mat_casing, mat_leaf)
 
 
@@ -538,6 +538,8 @@ func _create_hinged_door(parent: Node3D, door_id: String, center: Vector3, align
 	bs.size = leaf_sz
 	cs.shape = bs
 	inter.add_child(cs)
+	inter.guard_motion(cs)
+	inter.handle_axis = Vector3.LEFT if aligned_z else Vector3.BACK
 
 	# Realistic metallic brass door handle & keyhole lock plate on BOTH faces of every door!
 	var brass_mat := StandardMaterial3D.new()
@@ -564,7 +566,20 @@ func _create_hinged_door(parent: Node3D, door_id: String, center: Vector3, align
 		inter.add_child(plate)
 		lever.mesh = lbm
 		lever.material_override = brass_mat
-		inter.add_child(lever)
+		var spindle := Node3D.new()
+		spindle.position = plate.position + Vector3.UP * 0.04
+		inter.add_child(spindle)
+		lever.position -= spindle.position
+		spindle.add_child(lever)
+		inter.handles.append(spindle)
+		# Inset frame mouldings cast real grazing shadows on both faces.
+		var normal := Vector3.RIGHT if aligned_z else Vector3.BACK
+		var across := Vector3.BACK if aligned_z else Vector3.RIGHT
+		for row in [-1, 1]:
+			var center_panel: Vector3 = normal * side_s * (leaf_t * 0.5 + 0.004) + Vector3.UP * row * 0.49
+			for edge in [-1, 1]:
+				_add_trim_box(inter, center_panel + across * edge * 0.29, across * 0.028 + normal * 0.012 + Vector3.UP * 0.76, mat_casing)
+				_add_trim_box(inter, center_panel + Vector3.UP * edge * 0.38, across * 0.608 + normal * 0.012 + Vector3.UP * 0.028, mat_casing)
 
 	interactables[door_id] = inter
 
@@ -774,16 +789,15 @@ func _build_furniture_and_props_asset_slots() -> void:
 	_build_architectural_depth_trim(props_root)
 
 	# --- HALLWAY (Lived-in entryway clutter, wall telephone clock, suitcase, stacked boxes) ---
-	_spawn_slot(props_root, "ClassicConsole_01", Vector3(0.88, 0.0, 0.95), -90.0, Vector3(1.10, 0.80, 0.40), true)
+	_spawn_slot(props_root, "ClassicConsole_01", Vector3(0.91, 0.0, 1.24), -90.0, Vector3(1.10, 0.80, 0.40), true)
 	_spawn_slot(props_root, "Shelf_01", Vector3(-0.92, 0.0, -1.85), 90.0, Vector3(0.95, 1.70, 0.38), true)
 	_spawn_slot(props_root, "cardboard_box_01", Vector3(-0.78, 0.0, 1.65), 14.0, Vector3(0.48, 0.38, 0.42), true)
 	_spawn_slot(props_root, "wooden_crate_01", Vector3(-0.78, 0.38, 1.65), -10.0, Vector3(0.42, 0.32, 0.38), false)
-	_spawn_slot(props_root, "vintage_suitcase", Vector3(0.75, 0.0, 1.82), -26.0, Vector3(0.55, 0.40, 0.22), true)
 	_spawn_slot(props_root, "metal_toolbox", Vector3(-0.82, 0.0, 0.25), 25.0, Vector3(0.45, 0.24, 0.22), true)
 	_spawn_slot(props_root, "vintage_flashlight", Vector3(0.85, 0.80, 1.15), 40.0, Vector3(0.08, 0.08, 0.24), false)
-	_spawn_slot(props_root, "vintage_oil_lamp", Vector3(0.88, 0.80, 0.65), 15.0, Vector3(0.16, 0.28, 0.16), false)
+	_spawn_slot(props_root, "vintage_oil_lamp", Vector3(0.88, 0.80, 1.58), 15.0, Vector3(0.16, 0.28, 0.16), false)
 	_spawn_slot(props_root, "clipboard", Vector3(0.84, 0.80, 0.92), -12.0, Vector3(0.24, 0.03, 0.32), false)
-	_spawn_slot(props_root, "vintage_telephone_wall_clock", Vector3(1.14, 1.56, 0.20), -90.0, Vector3(0.26, 0.42, 0.14), false)
+	_spawn_slot(props_root, "vintage_telephone_wall_clock", Vector3(1.14, 1.45, -1.12), -90.0, Vector3(0.26, 0.42, 0.14), false)
 	_spawn_slot(props_root, "hanging_picture_frame_01", Vector3(1.14, 1.58, 1.15), -90.0, Vector3(0.55, 0.72, 0.04), false)
 	_spawn_slot(props_root, "hanging_picture_frame_03", Vector3(-1.14, 1.62, -0.10), 90.0, Vector3(0.48, 0.62, 0.04), false)
 	_spawn_slot(props_root, "industrial_wall_lamp", Vector3(-1.14, 1.98, 1.25), 90.0, Vector3(0.18, 0.26, 0.22), false)
@@ -793,7 +807,7 @@ func _build_furniture_and_props_asset_slots() -> void:
 	# --- LIVING ROOM (Dense horror apartment: chandelier, pillows, rocking chair, packed bookshelf, vases, bottles) ---
 	_spawn_slot(props_root, "Sofa_01", Vector3(3.65, 0.0, 1.55), 180.0, Vector3(2.10, 0.85, 0.95), true)
 	_spawn_slot(props_root, "throw_pillows_01", Vector3(3.25, 0.44, 1.48), 165.0, Vector3(0.45, 0.35, 0.24), false)
-	_spawn_slot(props_root, "ArmChair_01", Vector3(2.15, 0.0, 0.85), 115.0, Vector3(0.90, 0.90, 0.90), true)
+	_spawn_slot(props_root, "ArmChair_01", Vector3(1.98, 0.0, 1.36), 115.0, Vector3(0.90, 0.90, 0.90), true)
 	var rock_slot := _spawn_slot(props_root, "Rockingchair_01", Vector3(5.35, 0.0, -0.55), -125.0, Vector3(0.75, 1.05, 0.85), true)
 	if animator != null:
 		animator.register_rocking_chair(rock_slot)
@@ -853,21 +867,20 @@ func _build_furniture_and_props_asset_slots() -> void:
 	# --- STUDY (Packed detective/radio-tech workspace — normal chair, packed bookshelves, forensic clutter) ---
 	_spawn_slot(props_root, "WoodenTable_01", Vector3(-0.25, 0.0, -4.55), 0.0, Vector3(1.45, 0.76, 0.80), true)
 	_spawn_slot(props_root, "dining_chair_02", Vector3(-0.25, 0.0, -3.72), 172.0, Vector3(0.50, 0.90, 0.52), true)
-	_spawn_slot(props_root, "GothicCommode_01", Vector3(1.52, 0.0, -4.10), -90.0, Vector3(1.05, 0.88, 0.52), true)
+	_commode = _spawn_slot(props_root, "GothicCommode_01", Vector3(1.52, 0.0, -4.10), -90.0, Vector3(1.05, 0.88, 0.52), false)
 	_spawn_slot(props_root, "wooden_bookshelf_worn", Vector3(-1.68, 0.0, -3.75), 90.0, Vector3(1.05, 1.95, 0.38), true)
 	_spawn_slot(props_root, "book_encyclopedia_set_01", Vector3(-1.62, 0.38, -3.55), 90.0, Vector3(0.48, 0.26, 0.22), false)
 	_spawn_slot(props_root, "book_encyclopedia_set_01", Vector3(-1.62, 0.74, -3.90), 90.0, Vector3(0.48, 0.26, 0.22), false)
 	_spawn_slot(props_root, "book_encyclopedia_set_01", Vector3(-1.62, 1.10, -3.65), 90.0, Vector3(0.48, 0.26, 0.22), false)
 	_spawn_slot(props_root, "book_encyclopedia_set_01", Vector3(-1.62, 1.48, -3.88), 90.0, Vector3(0.48, 0.26, 0.22), false)
 	_spawn_slot(props_root, "portable_cassette_player", Vector3(-1.62, 1.48, -3.45), 90.0, Vector3(0.24, 0.14, 0.18), false)
-	_spawn_slot(props_root, "desk_lamp_arm_01", Vector3(-0.78, 0.76, -4.75), 35.0, Vector3(0.24, 0.52, 0.34), false)
+	_spawn_slot(props_root, "desk_lamp_arm_01", Vector3(-0.74, 0.76, -4.68), 35.0, Vector3(0.24, 0.52, 0.34), false)
 	_spawn_slot(props_root, "vintage_radio_transceiver", Vector3(0.22, 0.76, -4.65), -14.0, Vector3(0.42, 0.24, 0.28), false)
 	_spawn_slot(props_root, "binder_notebook", Vector3(-0.28, 0.76, -4.38), 8.0, Vector3(0.24, 0.05, 0.30), false)
 	var mg_st := _spawn_slot(props_root, "magnifying_glass_01", Vector3(-0.02, 0.78, -4.32), 28.0, Vector3(0.18, 0.04, 0.10), false)
 	mg_st.scale = Vector3(0.26, 0.26, 0.26)
 	mg_st.rotation_degrees.x = 90.0
 	_spawn_slot(props_root, "office_notepads", Vector3(-0.56, 0.76, -4.35), -14.0, Vector3(0.24, 0.06, 0.20), false)
-	_spawn_slot(props_root, "wine_bottles_01", Vector3(-0.82, 0.76, -4.34), 18.0, Vector3(0.22, 0.28, 0.18), false)
 	_spawn_slot(props_root, "classic_laptop", Vector3(1.48, 0.88, -4.32), -90.0, Vector3(0.36, 0.24, 0.28), false)
 	_spawn_slot(props_root, "Camera_01", Vector3(1.48, 0.88, -3.85), -70.0, Vector3(0.16, 0.12, 0.14), false)
 	_spawn_slot(props_root, "metal_toolbox", Vector3(-1.45, 0.0, -5.25), 18.0, Vector3(0.45, 0.24, 0.22), true)
@@ -902,7 +915,7 @@ func _build_furniture_and_props_asset_slots() -> void:
 	_spawn_slot(props_root, "brass_vase_01", Vector3(2.42, 1.95, -3.55), 0.0, Vector3(0.16, 0.28, 0.16), false)
 	_spawn_slot(props_root, "dining_chair_02", Vector3(5.32, 0.0, -3.35), -140.0, Vector3(0.50, 0.90, 0.52), true)
 	_spawn_slot(props_root, "potted_plant_01", Vector3(2.58, 0.0, -5.62), 30.0, Vector3(0.46, 0.78, 0.46), false)
-	_spawn_slot(props_root, "brass_candleholders", Vector3(4.35, 0.02, -4.45), 22.0, Vector3(0.28, 0.30, 0.14), false)
+	_spawn_slot(props_root, "brass_candleholders", CANDLE_BASE, 22.0, Vector3(0.28, 0.30, 0.14), false)
 	_spawn_slot(props_root, "cardboard_box_01", Vector3(2.55, 0.0, -4.95), -18.0, Vector3(0.48, 0.38, 0.42), true)
 	_spawn_slot(props_root, "vintage_suitcase", Vector3(5.45, 0.0, -2.75), -35.0, Vector3(0.55, 0.40, 0.22), true)
 	_spawn_slot(props_root, "standing_picture_frame_01", Vector3(3.38, 0.62, -5.62), -12.0, Vector3(0.18, 0.24, 0.08), false)
@@ -920,7 +933,7 @@ func _build_furniture_and_props_asset_slots() -> void:
 	_spawn_slot(props_root, "Shelf_01", Vector3(-2.55, 0.0, 0.48), 180.0, Vector3(0.95, 1.70, 0.38), true)
 	_spawn_slot(props_root, "medical_box", Vector3(-2.55, 1.08, 0.45), 180.0, Vector3(0.32, 0.22, 0.18), false)
 	_spawn_slot(props_root, "brass_vase_01", Vector3(-2.28, 1.44, 0.45), 0.0, Vector3(0.16, 0.24, 0.16), false)
-	_spawn_slot(props_root, "wooden_crate_01", Vector3(-1.85, 0.0, -1.92), 12.0, Vector3(0.42, 0.32, 0.36), true)
+	_spawn_slot(props_root, "wooden_crate_01", Vector3(-2.65, 0.0, -1.92), 12.0, Vector3(0.42, 0.32, 0.36), true)
 	_spawn_slot(props_root, "modular_pipes", Vector3(-3.60, 2.52, -0.75), 90.0, Vector3(0.22, 0.22, 2.4), false)
 	var tc_bath := _spawn_slot(props_root, "metal_trash_can", Vector3(-3.25, 0.0, 0.38), 0.0, Vector3(0.28, 0.38, 0.28), false)
 	tc_bath.scale = Vector3(0.40, 0.40, 0.40)
@@ -994,6 +1007,10 @@ func _spawn_slot(parent: Node3D, aid: String, pos: Vector3, yaw_deg: float, sz: 
 	slot.asset_id = aid
 	slot.expected_size_m = sz
 	slot.generate_collision = collide
+	slot.fit_scale_to_expected = aid in ["GothicCommode_01", "ClassicConsole_01", "desk_lamp_arm_01", "brass_candleholders", "ArmChair_01", "wooden_crate_01"]
+	if aid == "WoodenTable_01":
+		slot.fit_scale_to_expected = true
+		slot.fit_footprint = true
 	slot.position = pos
 	slot.rotation_degrees = Vector3(0.0, yaw_deg, 0.0)
 	parent.add_child(slot)
@@ -1030,28 +1047,7 @@ func _build_ten_clues_and_anomalies() -> void:
 	# 4. clue_radio_tape (Study desk right — plays 104.7 MHz tape + transcript)
 	_add_clue_trigger(clues_root, "clue_radio_tape", Vector3(0.22, 0.88, -4.65), Vector3(0.48, 0.32, 0.36), false, "radio")
 
-	# 5. Interactive Commode Drawer (`drawer_commode`) + clue_receipt inside!
-	var drawer_pivot := Node3D.new()
-	drawer_pivot.name = "CommodeDrawerPivot"
-	drawer_pivot.position = Vector3(1.22, 0.62, -4.10)
-	clues_root.add_child(drawer_pivot)
-
-	var drawer_inter := Interactable.new()
-	drawer_inter.name = "Drawer_Commode"
-	drawer_inter.kind = "drawer"
-	drawer_inter.target_id = "drawer_commode"
-	drawer_inter.slide_offset = Vector3(-0.38, 0.0, 0.0)
-	drawer_pivot.add_child(drawer_inter)
-	drawer_inter.bind_pivot(drawer_pivot)
-	var d_cs := CollisionShape3D.new()
-	var d_bs := BoxShape3D.new()
-	d_bs.size = Vector3(0.18, 0.20, 0.65)
-	d_cs.shape = d_bs
-	drawer_inter.add_child(d_cs)
-	interactables["drawer_commode"] = drawer_inter
-
-	# Receipt clue moves with the drawer and is gated (layer 0 while closed, layer 2 when open).
-	_add_clue_trigger(drawer_pivot, "clue_receipt", Vector3(0.06, 0.04, 0.0), Vector3(0.26, 0.14, 0.30), true, "clue")
+	_build_commode()
 
 	# 6. clue_notebook (Study desk center — 3D inspect)
 	_add_clue_trigger(clues_root, "clue_notebook", Vector3(-0.28, 0.82, -4.38), Vector3(0.32, 0.16, 0.34), true, "clue")
@@ -1080,8 +1076,8 @@ func _build_ten_clues_and_anomalies() -> void:
 	# 9. clue_burnt_clipping (Bathroom sink — 3D inspect)
 	_add_clue_trigger(clues_root, "clue_burnt_clipping", Vector3(-3.32, 0.90, -0.75), Vector3(0.32, 0.16, 0.36), true, "clue")
 
-	# 10. clue_cursed_candle (Bedroom under GothicBed_01 — Inspect + EMF Level 5 + UV KS-78 + PhotoOnly silhouette!)
-	_add_clue_trigger(clues_root, "clue_cursed_candle", Vector3(4.35, 0.22, -4.45), Vector3(0.45, 0.42, 0.42), true, "clue")
+	# 10. clue_cursed_candle (Bedroom at foot of GothicBed_01 — Inspect + EMF Level 5 + UV KS-78 + PhotoOnly silhouette!)
+	_add_clue_trigger(clues_root, "clue_cursed_candle", CANDLE_BASE + Vector3(0.00, 0.22, 0.00), Vector3(0.45, 0.42, 0.42), true, "clue")
 
 	var emf_candle := EMFSource.new()
 	emf_candle.name = "EMF_CursedCandle"
@@ -1089,7 +1085,7 @@ func _build_ten_clues_and_anomalies() -> void:
 	emf_candle.max_level = 5
 	emf_candle.peak_radius_m = 1.5
 	emf_candle.detect_radius_m = 4.6
-	emf_candle.position = Vector3(4.35, 0.20, -4.45)
+	emf_candle.position = CANDLE_BASE + Vector3(0.00, 0.20, 0.00)
 	clues_root.add_child(emf_candle)
 
 	# Secondary low-level EMF sources for realistic exploration feedback.
@@ -1117,7 +1113,7 @@ func _build_ten_clues_and_anomalies() -> void:
 	uv_candle.pattern_kind = "ks78_stamp"
 	uv_candle.surface_size = Vector2(0.32, 0.16)
 	uv_candle.glow_color = Color(0.70, 0.48, 1.0, 1.0)
-	uv_candle.position = Vector3(4.35, 0.03, -4.22)
+	uv_candle.position = CANDLE_BASE + Vector3(0.00, 0.03, 0.23)
 	uv_candle.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 	clues_root.add_child(uv_candle)
 
@@ -1125,7 +1121,7 @@ func _build_ten_clues_and_anomalies() -> void:
 	sil_candle.name = "PhotoOnly_CandleSilhouette"
 	sil_candle.clue_id = "clue_cursed_candle"
 	sil_candle.silhouette_size = Vector2(0.70, 1.50)
-	sil_candle.position = Vector3(4.15, 0.82, -4.35)
+	sil_candle.position = CANDLE_BASE + Vector3(-0.20, 0.82, 0.10)
 	clues_root.add_child(sil_candle)
 
 
@@ -1340,10 +1336,98 @@ func play_radio_tape_audio() -> void:
 			p.play()
 
 
-func _on_drawer_changed(drawer_id: String, is_open: bool) -> void:
-	if drawer_id == "drawer_commode" and interactables.has("clue_receipt"):
-		var receipt_inter := interactables["clue_receipt"] as Interactable
-		receipt_inter.collision_layer = 2 if is_open else 0
+func _build_commode() -> void:
+	var shell := StaticBody3D.new()
+	shell.name = "CabinetShell"
+	_commode.add_child(shell)
+	var bounds := AABB(Vector3(-0.525, 0, -0.26), _commode.expected_size_m)
+	if _commode.loaded_real_asset:
+		bounds = AssetSlot.model_bounds(_commode._content_root)
+	var mid := bounds.get_center()
+	var size := bounds.size
+	for side in [-1, 1]:
+		_box_shape(shell, mid + Vector3(side * (size.x * 0.5 - 0.02), 0, 0), Vector3(0.04, size.y, size.z))
+	_box_shape(shell, Vector3(mid.x, mid.y, bounds.position.z + 0.01), Vector3(size.x, size.y, 0.02))
+	_box_shape(shell, Vector3(mid.x, 0.07, mid.z), Vector3(size.x, 0.14, size.z))
+	_box_shape(shell, Vector3(mid.x, bounds.end.y - 0.02, mid.z), Vector3(size.x, 0.04, size.z))
+	var ids := ["drawer_top", "drawer_commode", "drawer_bottom"]
+	for i in range(3):
+		var rail := Node3D.new()
+		rail.name = "Rail_%s" % ids[i]
+		_commode.add_child(rail)
+		var parts := _commode.find_children("GothicCommode_01_door0%d" % (i + 1), "MeshInstance3D", true, false)
+		var box := AABB(Vector3(-0.44, 0.62 - 0.23 * i, -0.23), Vector3(0.88, 0.19, 0.48))
+		if parts.size() == 1:
+			var part := parts[0] as MeshInstance3D
+			part.reparent(rail, true)
+			box = part.transform * part.get_aabb()
+		else:
+			if _commode.loaded_real_asset:
+				push_error("Unexpected commode part count: %d for %s" % [parts.size(), ids[i]])
+				return
+			var wood := PBRMaterialLoader.get_pbr_material("old_wood_floor")
+			_add_trim_box(rail, Vector3(0, box.get_center().y, box.end.z - 0.012), Vector3(0.88, 0.19, 0.024), wood)
+			_add_trim_box(rail, Vector3(0, box.position.y + 0.025, 0), Vector3(0.88, 0.014, 0.44), wood)
+		var drawer := Interactable.new()
+		drawer.kind = "drawer"
+		drawer.target_id = ids[i]
+		drawer.name = ids[i]
+		drawer.slide_offset = Vector3.BACK * box.size.z * 0.68
+		rail.add_child(drawer)
+		drawer.collision_layer = 3
+		var front := box.get_center()
+		front.z = box.end.z - 0.028
+		var face := _box_shape(drawer, front, Vector3(box.size.x, box.size.y, 0.056))
+		_box_shape(drawer, box.get_center() - Vector3.UP * (box.size.y * 0.5 - 0.014), Vector3(box.size.x, 0.028, box.size.z))
+		drawer.guard_motion(face, [shell.get_rid()])
+		drawer.bind_pivot(rail)
+		interactables[drawer.target_id] = drawer
+		if i == 1:
+			_mount_receipt(rail, drawer, box)
+
+
+func _box_shape(body: StaticBody3D, center: Vector3, size: Vector3) -> CollisionShape3D:
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	cs.shape = box
+	cs.position = center
+	body.add_child(cs)
+	return cs
+
+
+func _mount_receipt(rail: Node3D, drawer: Interactable, box: AABB) -> void:
+	# The scanned inner floor sits 42–46 mm above the lower lip at native scale.
+	var socket := Marker3D.new()
+	socket.name = "ReceiptSocket"
+	socket.position = Vector3(0.025, box.position.y + box.size.y * 0.18, box.end.z - box.size.z * 0.34)
+	socket.rotation.y = -0.08
+	rail.add_child(socket)
+	var paper := StandardMaterial3D.new()
+	paper.albedo_color = Color("#d8c59d")
+	paper.roughness = 0.94
+	_add_trim_box(socket, Vector3.ZERO, Vector3(0.156, 0.001, 0.108), paper)
+	var ink := Label3D.new()
+	ink.text = "DEMİR ANTİKA     #884\n────────────────\n09 XI      M. KAYA    4B\n1 × PIRINÇ ŞAMDAN\n\nKS-78       ÖDENDİ"
+	ink.font_size = 32
+	ink.pixel_size = 0.00034
+	ink.outline_size = 0
+	ink.modulate = Color("#34291d")
+	ink.shaded = true
+	ink.rotation.x = -PI / 2.0
+	ink.position.y = 0.001
+	socket.add_child(ink)
+	var target := _add_clue_trigger(socket, "clue_receipt", Vector3.UP * 0.008, Vector3(0.16, 0.018, 0.11), true, "clue")
+	target.collision_layer = 0
+	drawer.travel_changed.connect(_gate_receipt.bind(target))
+	_gate_receipt(drawer.travel, target)
+
+
+func _gate_receipt(progress: float, target: Interactable) -> void:
+	if progress >= 0.65:
+		target.collision_layer = 2
+	elif progress < 0.55:
+		target.collision_layer = 0
 
 
 func get_spawn_position() -> Vector3:
@@ -1362,7 +1446,7 @@ func get_ambient_temperature_c(pos: Vector3) -> float:
 	## Paranormal cold-spot physics: drops sharply near the cursed KS-78 candleholder
 	## and bathroom mirror anomaly, giving an extra atmospheric horror cue.
 	var base_temp := 16.8
-	var candle_pos := Vector3(4.35, 0.22, -4.45)
+	var candle_pos := CANDLE_BASE + Vector3(0.00, 0.22, 0.00)
 	var mirror_pos := Vector3(-3.55, 1.48, -0.75)
 	var d_candle := pos.distance_to(candle_pos)
 	var d_mirror := pos.distance_to(mirror_pos)

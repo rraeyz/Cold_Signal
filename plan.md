@@ -10,6 +10,16 @@ Bu dosya geliştirme sırasını belirler. Önceki yol haritalarına gerekirse G
 
 [Hikâye ve karakterler](#hikaye) · [Görevler](#gorev) · [Bulmacalar](#bulmaca) · [Animasyonlar](#hareket) · [Finaller ve ortak oyun](#final) · [Teslim ve doğrulama](#teslim)
 
+### 26 Aralık 2026 · 4B uygulama kaydı
+
+- [x] A2 · Bayılmada durum ve oyuncu denetleyicisinin konum ve yön sıfırlamasını kaldır. TR/EN metinlerini değiştir. Salon açıklığındaki telefonu koridor duvarına taşı ve giriş valizini kaldır.
+- [x] B2 · Beş kanatta işaretli aralama, tam açma, hızlanma ve frenleme, çift taraflı kol ve engel sorgusu uygula. Boş rotada ±20° → ±88° geçişini otomatik dene.
+- [x] B3 · GothicCommode_01 modelinin üç gerçek parçasını ayrı raylara bağla. Gövde çarpışmasını böl. Fişi orta rayın iç tabanına bağla. %65 açılma ve %55 kapanma eşiklerini uygula. Fişin hareketini ve ilk karede kilitli kaldığını test et.
+- [x] C2 · Kalibrasyon ve çalışma zamanı için aynı hiyerarşik AABB hesabını kullan. Çarpışma merkezini düzelt. Şamdan ve valiz setlerinden birer varyant ayır. Şamdanı, soğuk bölgeyi, EMF ve UV işaretlerini aynı referansa bağla.
+- [ ] Sonraki oturumda A0 ve A1 ile başla. B1–B3 için engelli hareket, kayıt sırasında gerçek açıklık, görüş hattı, ağ ve görsel kabul hâlâ açık. Testteki engel davranışı şu an bekleyip otomatik devam eder. Durum sözlüğü hareketin hedefini tutuyor. D2 için yalnız 4B dünya gölge bütçesi üçe indirildi.
+
+Doğrulama ortamı Godot 4.8 headless, 10 gerçek Poly Haven model ve 10 PBR seti. Kalan modellerde boyut kılavuzları kullanıldı. 4.6.2 Forward+ görüntü ve cihaz performansı onayı yok. Kaynak dosyalar önceki gibi tools/fetch_assets.py ile gelir.
+
 ## 1. Ürün kararı ve çalışma biçimi
 
 **Önce tek bir çok iyi vaka.** 20–30 dakikalık tek oyunculu Daire 4B'yi, menüden kapanış raporuna ve geri dönüşe kadar bitir. Eğitim, Koğuş, Röle ve Kompleks erişilebilir kalsın. Ortak kod değişince beşini de aç. Yeni vaka, seviye puanı, rastgele görev, kovalamaca, mağaza, yeni ağ özelliği ve fragman beklesin. Yeni oyun doğrudan 4B'yi önersin. Eğitim tercihe bağlı olsun.

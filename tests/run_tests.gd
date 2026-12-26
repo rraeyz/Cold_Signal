@@ -195,7 +195,7 @@ func _test_tension_director_four_phase_cycle() -> void:
 	st.apply_action({"type": "step_tension", "dt": 40.0})
 	_assert(st.tension_phase == TensionDirector.PHASE_BUILD_UP, "Returns to BUILD_UP after RELAX breather")
 
-	# Test blackout path: trigger Surge, keep flashlight ON & moving -> non-lethal hallway reset, 0 clues lost.
+	# Test blackout path: trigger Surge, keep flashlight ON & moving -> preserve position, heading and evidence.
 	st.apply_action({"type": "discover_clue", "clue_id": "clue_police_file"})
 	st.apply_action({"type": "set_player_pose", "pos": [4.5, 0.0, -3.2], "yaw": 1.2})
 	st.apply_action({"type": "trigger_surge", "reason": "test_blackout"})
@@ -212,7 +212,7 @@ func _test_tension_director_four_phase_cycle() -> void:
 			break
 	_assert(blacked_out and is_equal_approx(st.tension, 35.0), "Running with flashlight on during Surge triggers blackout (tension=35)")
 	_assert(st.is_clue_discovered("clue_police_file"), "Blackout causes zero clue loss")
-	_assert(is_equal_approx(float(st.player_pos[0]), 0.0) and is_equal_approx(float(st.player_pos[2]), 1.4), "Blackout resets player to hallway entrance")
+	_assert(st.player_pos == [4.5, 0.0, -3.2] and is_equal_approx(st.player_yaw, 1.2), "Blackout preserves the investigation pose")
 
 
 func _test_deduction_engine_rejection_and_ranks() -> void:
@@ -370,6 +370,27 @@ func _test_apartment_4b_world_and_occlusion() -> void:
 	var occ_open := drip.check_occlusion_against(hallway_listener)
 	_assert(not occ_open and drip.bus == &"Room_Bath", "Audio raycast clears (bus=Room_Bath) immediately when bathroom door opens")
 
+	bath_door.set_open_visual(false, true)
+	var leaves: Array[Interactable] = []
+	for obj in apt.interactables.values():
+		if obj.kind == "door":
+			leaves.append(obj)
+			obj.set_open_visual(true, false, true)
+	for frame in range(72):
+		await physics_frame
+	for leaf in leaves:
+		var yaw := rad_to_deg(leaf.get_parent_node_3d().rotation.y)
+		_assert(is_equal_approx(yaw, signf(leaf.open_angle_deg) * 20.0), leaf.target_id + " signed peek")
+		leaf.set_open_visual(true)
+	var monotone := true
+	for frame in range(84):
+		await physics_frame
+		for leaf in leaves:
+			var angle := rad_to_deg(leaf.get_parent_node_3d().rotation.y) * signf(leaf.open_angle_deg)
+			monotone = monotone and angle >= 19.99 and angle <= 88.01
+	_assert(monotone, "All leaves stay on their peek side")
+	for leaf in leaves:
+		_assert(leaf.travel == 1.0 and not leaf.blocked, leaf.target_id + " clears furniture")
 	root.remove_child(apt)
 	apt.free()
 
@@ -495,11 +516,17 @@ func _test_m5_full_case_playthrough_e2e() -> void:
 	_assert(receipt_inter.collision_layer == 0, "E2E: clue_receipt collision gated (layer 0) while commode drawer closed")
 	for did in ["door_living", "door_bathroom", "door_study", "door_bedroom"]:
 		(game.apartment.interactables[did] as Interactable).interact()
-	(game.apartment.interactables["drawer_commode"] as Interactable).interact()
+	var drawer := game.apartment.interactables["drawer_commode"] as Interactable
+	var receipt_start := receipt_inter.global_position
+	drawer.interact()
+	_assert(receipt_inter.collision_layer == 0, "E2E: Opening request alone cannot expose the receipt")
+	for frame in range(55):
+		await physics_frame
+	_assert(drawer.travel == 1.0 and receipt_inter.global_position.x < receipt_start.x - 0.2, "4B receipt moves out on the local rail")
 	_assert(gs.case_state.is_drawer_open("drawer_commode"), "E2E: Study commode drawer opened")
 	_assert(receipt_inter.collision_layer == 2, "E2E: clue_receipt unlocked (layer 2) once commode drawer opens")
-	_assert(game.apartment.get_room_id_at(Vector3(4.35, 0.2, -4.45)) == "bedroom", "E2E: Room zone identifies bedroom accurately")
-	_assert(game.apartment.get_ambient_temperature_c(Vector3(4.35, 0.2, -4.45)) < 2.0, "E2E: Paranormal cold spot drops below 2C near KS-78 candleholder")
+	_assert(game.apartment.get_room_id_at(Apartment4B.CANDLE_BASE + Vector3.UP * 0.2) == "bedroom", "E2E: Room zone identifies bedroom accurately")
+	_assert(game.apartment.get_ambient_temperature_c(Apartment4B.CANDLE_BASE + Vector3.UP * 0.2) < 2.0, "E2E: Paranormal cold spot drops below 2C near KS-78 candleholder")
 	_assert(game.apartment.get_ambient_temperature_c(Vector3(0.0, 0.0, 1.4)) > 14.0, "E2E: Entry hallway temperature stays normal (>14C)")
 
 	# 3. Collect all 10 clues + all 6 bonus badges via real world Interactables + Camera PNG captures!
