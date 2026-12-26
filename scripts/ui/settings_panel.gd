@@ -36,6 +36,7 @@ var _large_sub_chk: CheckBox = null
 var _invert_y_chk: CheckBox = null
 var _toggle_crouch_chk: CheckBox = null
 var _head_bob_chk: CheckBox = null
+var _steady_chk: CheckBox
 var _reduced_grain_chk: CheckBox = null
 var _colorblind_chk: CheckBox = null
 var _tracker_chk: CheckBox = null
@@ -244,6 +245,7 @@ func _build_controls_tab() -> void:
 	_invert_y_chk = _make_chk(acc_grid, "Invert Mouse Y")
 	_toggle_crouch_chk = _make_chk(acc_grid, "Toggle Crouch")
 	_head_bob_chk = _make_chk(acc_grid, "Head Bobbing")
+	_steady_chk = _make_chk(acc_grid, "Steady lamps and flashlight")
 	_reduced_grain_chk = _make_chk(acc_grid, "Reduced Film Grain")
 	_colorblind_chk = _make_chk(acc_grid, "Colorblind EMF Palette (Okabe-Ito)")
 	_tracker_chk = _make_chk(acc_grid, "Live Objective Tracker")
@@ -391,6 +393,7 @@ func load_from_session() -> void:
 	_invert_y_chk.button_pressed = bool(s.get("invert_y", false))
 	_toggle_crouch_chk.button_pressed = bool(s.get("toggle_crouch", false))
 	_head_bob_chk.button_pressed = bool(s.get("head_bob", true))
+	_steady_chk.button_pressed = bool(s.get("steady_lights", false))
 	_reduced_grain_chk.button_pressed = bool(s.get("reduced_grain", false))
 	_colorblind_chk.button_pressed = bool(s.get("colorblind_emf", false))
 	_tracker_chk.button_pressed = bool(s.get("objective_tracker", true))
@@ -420,6 +423,7 @@ func refresh_text() -> void:
 	_title_lbl.text = i18n.t("settings.title")
 	_master_lbl.text = i18n.t("settings.master_vol")
 	_amb_lbl.text = i18n.t("settings.ambience_vol")
+	_steady_chk.text = i18n.t("settings.steady_lights")
 	_sens_lbl.text = i18n.t("settings.sensitivity")
 	_fov_lbl.text = "%s (%.0f)" % [i18n.t("settings.fov"), _fov_slider.value]
 	_gamma_lbl.text = "Gamma / Brightness (%.2f)" % _gamma_slider.value
@@ -453,6 +457,7 @@ func _on_apply() -> void:
 			"invert_y": _invert_y_chk.button_pressed,
 			"toggle_crouch": _toggle_crouch_chk.button_pressed,
 			"head_bob": _head_bob_chk.button_pressed,
+			"steady_lights": _steady_chk.button_pressed,
 			"reduced_grain": _reduced_grain_chk.button_pressed,
 			"colorblind_emf": _colorblind_chk.button_pressed,
 			"objective_tracker": _tracker_chk.button_pressed,

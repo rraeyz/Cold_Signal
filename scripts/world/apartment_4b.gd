@@ -25,8 +25,7 @@ var _powered_lights: Array[Light3D] = []
 var _breaker_led_mat: StandardMaterial3D = null
 var _tv_screen_mat: ShaderMaterial = null
 var _tv_static_timer: float = 0.0
-var _flicker_timer: float = 0.0
-var _flicker_intensity: float = 0.0
+var _circuit := preload("res://scripts/world/lighting_controller.gd").new()
 
 var interactables: Dictionary = {}        # target_id -> Interactable
 var asset_slots: Array[AssetSlot] = []
@@ -86,9 +85,9 @@ func _ready() -> void:
 		gs.power_changed.connect(_on_power_changed)
 		gs.tension_event.connect(_on_tension_event)
 		gs.surge_started.connect(_on_surge_started)
-		_on_power_changed(gs.case_state.power_on)
+		_init_power(gs.case_state.power_on)
 	else:
-		_on_power_changed(false)
+		_init_power(false)
 
 
 func _process(delta: float) -> void:
@@ -98,20 +97,9 @@ func _process(delta: float) -> void:
 			var pwr := clampf(_tv_static_timer / 0.6, 0.0, 1.0) if _tv_static_timer > 0.0 else 0.0
 			_tv_screen_mat.set_shader_parameter("static_power", pwr)
 
-	if _flicker_timer > 0.0:
-		_flicker_timer = maxf(0.0, _flicker_timer - delta)
-		var gs := get_node_or_null("/root/GameSession")
-		var powered: bool = gs != null and gs.case_state != null and bool(gs.case_state.power_on)
-		for l in _powered_lights:
-			if not powered:
-				l.visible = false
-			elif _flicker_timer <= 0.0:
-				l.visible = true
-				l.light_energy = float(l.get_meta("base_energy", 1.2))
-			else:
-				var f := randf_range(0.08, 1.15) if randf() > 0.25 else 0.0
-				l.visible = f > 0.01
-				l.light_energy = float(l.get_meta("base_energy", 1.2)) * f
+	var session := get_node_or_null("/root/GameSession")
+	_circuit.advance(delta, session != null and session.settings.get("steady_lights", false))
+
 
 
 # ==============================================================================
@@ -1271,19 +1259,24 @@ func _add_occluded_emitter(parent: Node3D, audio_id: String, bus_name: StringNam
 # 12. REACTIVE WORLD EVENTS (BREAKER, TENSION DIRECTOR, SURGE)
 # ==============================================================================
 
+func _init_power(power_on: bool) -> void:
+	_circuit.bind_lamps(_powered_lights, power_on)
+	_update_breaker_led(power_on)
+
+
 func _on_power_changed(power_on: bool) -> void:
-	if animator != null:
-		animator.animate_power_sequence(_powered_lights, power_on)
-	else:
-		for l in _powered_lights:
-			l.visible = power_on
-			l.light_energy = float(l.get_meta("base_energy", 1.2))
+	if not _circuit.switch_power(power_on):
+		return
+	_update_breaker_led(power_on)
+	if occluded_players.has("sfx_breaker_switch"):
+		(occluded_players["sfx_breaker_switch"] as OccludedAudioPlayer3D).play_safe()
+
+
+func _update_breaker_led(power_on: bool) -> void:
 	if _breaker_led_mat != null:
 		var col := Color(0.18, 0.92, 0.35) if power_on else Color(0.95, 0.15, 0.12)
 		_breaker_led_mat.albedo_color = col
 		_breaker_led_mat.emission = col
-	if occluded_players.has("sfx_breaker_switch"):
-		(occluded_players["sfx_breaker_switch"] as OccludedAudioPlayer3D).play_safe()
 
 
 func _on_tension_event(event_name: String) -> void:
@@ -1295,7 +1288,7 @@ func _on_tension_event(event_name: String) -> void:
 			if occluded_players.has("sfx_radio_1047"):
 				(occluded_players["sfx_radio_1047"] as OccludedAudioPlayer3D).play_safe()
 		"lamp_flicker":
-			_flicker_timer = 2.2
+			_circuit.disturb(2.2)
 		"tv_static_4s":
 			_tv_static_timer = 4.0
 			if occluded_players.has("sfx_tv_static"):
@@ -1311,7 +1304,6 @@ func _on_tension_event(event_name: String) -> void:
 
 
 func _on_surge_started() -> void:
-	_flicker_timer = 0.0
 	_on_power_changed(false)
 	_tv_static_timer = 4.0
 	if occluded_players.has("sfx_tv_static"):

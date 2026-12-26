@@ -320,6 +320,10 @@ Yeni tools/audit_room_layout.gd ile hem JSON raporu hem editörde açılıp kapa
 
 ### [ ] D2 — Fener, güç ve gölge sürekliliği
 
+- [x] Beyaz ve UV LightProfile, tek enerji yazıcısı, merkez ve dört çapraz ışın medyanı, yakın köşe koruması. `tests/lighting_probe.gd` iki FOV × beş mesafe, ince dikme, köşe. 4B Compatibility 800×450 yakın duvar 15.840 piksel, RGB ≥250 oranı %0, çarpan 0,151, ortalama parlaklık 0,724. Testte çarpışmaları korumak için yalnız işlem döngülerini durdur.
+- [x] LightingController tek devre saati ile gecikmeleri ve titremeyi yönetir. Bekleyen tween yok. Sessiz yükleme, 2 saniyede 10 anahtarlama ve sabit lamba ayarı sınandı. Sabit ayarı yalnız lamba ve el fenerini kapsar.
+- [ ] Kâğıt okunurluğunu ve köşe ışık kaçağını gerçek Forward+ kareleriyle sınamak gerekiyor.
+
 - Fenerde sabit 2,85 ve UV'de 2,3 enerjisi hem _apply_flashlight_visuals hem kare güncellemesinde yazılıyor. İki yolu birleştir. Tek LightProfile kaynağından base_energy, açı, düşüş, renk ve yakın yüzey çarpanını oku. Şu an kaynak kameranın solunda −0,18 m ve önünde −0,12 m. Köşe testinde kamera ile ışık arasını tarayıp engel varsa kaynağı kameraya yaklaştır. Gölge bias'ını ışık kaçağını saklamak için artırma.
 - Yakınlık için merkez + dört dar açılı ışınla fiziksel duvar mesafesini ölç. İnce tek kulpun bütün ışığı kısmaması için medyanı kullan. İlk eğri gain = lerp(0.14, 1.0, smoothstep(0.25, 1.50, distance_m)). Normal modda 0,15–0,25 sn içinde yumuşat. Birden çok yakın örnekte daha hızlı kıs, geri dönüşü daha yavaş yap. Enerjinin son değeri profil × mesafe × açılma × olay olsun. Hassas modda dalgalanma yok. UV keşfi görünürlük hesabını bu görsel katsayıya bağımlı kılma.
 - Fenerin sert beyaz diskini yumuşatmak için SpotLight3D açı ve spot_attenuation değerlerini dene. Merkez kontrollü, dış halka düşük kontrastlı. İkinci gölgesiz spotu duvar arkasına ışık taşıyorsa kaldır. Beyaz kâğıt üzerindeki siyah yazı 0,3 / 0,6 / 1 / 2 / 4 m mesafelerde okunmalı. FOV 60 ve 90 ile tekrar et.

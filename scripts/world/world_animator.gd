@@ -3,8 +3,7 @@ extends Node
 
 ## Lightweight horror environment animation controller.
 ## Drives haunted rocking chairs, swaying chandeliers/hanging lamps, draft-billowing
-## curtains & crime-scene police tape, grandfather clock 03:14 shudders, and sequential
-## breaker power-up ignition flickers — zero physics overhead, tension-reactive!
+## curtains & crime-scene police tape, grandfather clock 03:14 shudders. Circuit transitions live in lighting_controller.gd.
 
 var _t: float = 0.0
 var _rocking_nodes: Array[Dictionary] = []
@@ -31,36 +30,6 @@ func register_draft_sway(node: Node3D, amp_deg: float = 2.2) -> void:
 func register_haunted_clock(node: Node3D) -> void:
 	if node != null:
 		_clock_nodes.append({"node": node, "base_rot": node.rotation})
-
-
-func animate_power_sequence(lights: Array[Light3D], power_on: bool) -> void:
-	## Staggered tungsten/fluorescent ignition when flipping breaker ON (instead of instant flat pop).
-	if not is_inside_tree() or DisplayServer.get_name().to_lower().contains("headless"):
-		for l in lights:
-			if l != null:
-				l.visible = power_on
-				if power_on:
-					l.light_energy = float(l.get_meta("base_energy", 0.8))
-		return
-
-	if not power_on:
-		for l in lights:
-			if l != null:
-				l.visible = false
-		return
-
-	for i in range(lights.size()):
-		var l := lights[i]
-		if l == null:
-			continue
-		var base_e: float = float(l.get_meta("base_energy", 0.8))
-		l.visible = true
-		l.light_energy = 0.0
-		var tw := create_tween()
-		tw.tween_interval(float(i) * 0.11)
-		tw.tween_property(l, "light_energy", base_e * 1.35, 0.05)
-		tw.tween_property(l, "light_energy", base_e * 0.25, 0.06)
-		tw.tween_property(l, "light_energy", base_e, 0.14)
 
 
 func _process(delta: float) -> void:

@@ -28,7 +28,8 @@ func _run() -> void:
 	root.add_child(game)
 	await physics_frame
 	await physics_frame
-	game.process_mode = Node.PROCESS_MODE_DISABLED
+	_freeze(game)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var player := game.player as FPSController
 	player.camera.fov = 75
 	player.head.position = Vector3.UP * 1.66
@@ -49,6 +50,13 @@ func _run() -> void:
 		player.global_position = Vector3(shot.x, 0, shot.y)
 		player.rotation.y = shot.z
 		player.head.rotation.x = -0.15
+		player._sample_beam(1.0)
+		player._write_beam()
+		print(id, " gain=", player._beam_gain, " energy=", player.flashlight.light_energy)
+		report.get_or_add("gain", {})[id] = player._beam_gain
+		if id == "wall" and player._beam_gain > 0.3:
+			push_error("Wall missing from beam probe")
+			failed = true
 		for hud_on in [false, true]:
 			game.hud.visible = hud_on
 			await process_frame
@@ -61,6 +69,9 @@ func _run() -> void:
 				report.captures.append(filename)
 				if id == "wall" and not hud_on:
 					report.wall = _sample_wall(frame)
+					if report.wall.white_fraction >= 0.01:
+						push_error("Wall highlight clipping exceeds 1%")
+						failed = true
 					print("Wall ROI: ", report.wall)
 				print("Captured ", filename)
 	var file := FileAccess.open(OUTPUT + "report.json", FileAccess.WRITE)
@@ -85,3 +96,11 @@ func _sample_wall(frame: Image) -> Dictionary:
 			total += c.get_luminance()
 			count += 1
 	return {"pixels": count, "white_fraction": float(clipped) / count, "mean_luma": total / count}
+
+
+func _freeze(node: Node) -> void:
+	# PROCESS_MODE_DISABLED removes collision bodies, invalidating beam metering.
+	node.set_process(false)
+	node.set_physics_process(false)
+	for child in node.get_children():
+		_freeze(child)

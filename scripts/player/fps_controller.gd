@@ -47,6 +47,12 @@ const CROUCH_CAPSULE_H := 1.08
 var _yaw: float = 0.0
 var _pitch: float = 0.0
 var _roll_deg: float = 0.0
+const LightProfile := preload("res://scripts/player/light_profile.gd")
+const WHITE_PROFILE := preload("res://scripts/player/white_beam.tres")
+const UV_PROFILE := preload("res://scripts/player/uv_beam.tres")
+var _profile: LightProfile = WHITE_PROFILE
+var _beam_gain := 1.0
+var _pulse_time := 0.0
 var _flashlight_warmup: float = 1.0
 var _sway_offset: Vector2 = Vector2.ZERO
 var _bob_phase: float = 0.0
@@ -327,17 +333,44 @@ func select_tool(tool_id: int) -> void:
 func _apply_flashlight_visuals() -> void:
 	if flashlight == null:
 		return
+	_profile = UV_PROFILE if uv_mode else WHITE_PROFILE
+	_profile.configure(flashlight)
+	_write_beam()
+
+
+func _write_beam() -> void:
+	var gs := get_node_or_null("/root/GameSession")
+	var surge: bool = gs != null and gs.case_state != null and gs.case_state.surge_active
+	var pulse := 1.0
+	if surge and not gs.settings.get("steady_lights", false):
+		pulse = 0.6 + 0.35 * sin(_pulse_time * 14.0) + 0.05 * sin(_pulse_time * 31.0)
 	flashlight.visible = flashlight_on
-	if uv_mode:
-		flashlight.light_color = Color("#8a3dff")
-		flashlight.light_energy = 2.3
-		flashlight.spot_angle = 29.0
-		flashlight.spot_range = 7.5
-	else:
-		flashlight.light_color = Color("#fff3de")
-		flashlight.light_energy = 2.85
-		flashlight.spot_angle = 37.0
-		flashlight.spot_range = 14.0
+	flashlight.light_energy = _profile.energy * _beam_gain * _flashlight_warmup * pulse
+
+
+func _sample_beam(delta: float) -> void:
+	if not flashlight_on:
+		return
+	var space := get_world_3d().direct_space_state
+	var origin := camera.global_position
+	var desired := flashlight_pivot.global_position
+	var query := PhysicsRayQueryParameters3D.create(origin, desired, 1)
+	var barrier := space.intersect_ray(query)
+	if not barrier.is_empty():
+		var safe_length := maxf(0.0, origin.distance_to(barrier.position) - 0.035)
+		flashlight_pivot.global_position = origin.move_toward(desired, safe_length)
+	# Sample from the eye so even surfaces closer than the light mount count.
+	var axes := camera.global_basis
+	var distances: Array[float] = []
+	for offset: Vector2 in [Vector2.ZERO, Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		var ray := -axes.z + (axes.x * offset.x + axes.y * offset.y) * 0.085
+		query.to = origin + ray * 1.5
+		var hit := space.intersect_ray(query)
+		distances.append(1.5 if hit.is_empty() else origin.distance_to(hit.position))
+	distances.sort()
+	var target := _profile.gain_at(distances[2])
+	var rate := 19.0 if target < _beam_gain else 11.0
+	_beam_gain = lerpf(_beam_gain, target, 1.0 - exp(-rate * delta))
 
 
 func _physics_process(delta: float) -> void:
@@ -551,15 +584,9 @@ func _update_flashlight_sway_and_surge(delta: float, moving: bool) -> void:
 	if flashlight_on and _flashlight_warmup < 1.0:
 		_flashlight_warmup = minf(1.0, _flashlight_warmup + delta / 0.06)
 
-	var base_e := (2.3 if uv_mode else 2.85) * _flashlight_warmup
-	var gs := get_node_or_null("/root/GameSession")
-	var in_surge: bool = gs != null and gs.case_state != null and bool(gs.case_state.surge_active)
-	if flashlight_on and in_surge:
-		flashlight.visible = randf() > 0.32
-		flashlight.light_energy = base_e * randf_range(0.15, 1.25)
-	else:
-		flashlight.visible = flashlight_on
-		flashlight.light_energy = base_e
+	_pulse_time = fmod(_pulse_time + delta, TAU)
+	_sample_beam(delta)
+	_write_beam()
 
 
 func _update_uv_surfaces(delta: float) -> void:

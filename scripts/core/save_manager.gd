@@ -197,6 +197,7 @@ func get_default_settings() -> Dictionary:
 		"invert_y": false,
 		"toggle_crouch": false,
 		"head_bob": true,
+		"steady_lights": false,
 		"reduced_grain": false,
 		"colorblind_emf": false,
 		"objective_tracker": true,
