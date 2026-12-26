@@ -209,17 +209,17 @@ func _build_five_rooms_architecture() -> void:
 	arch.name = "Architecture"
 	_world_root.add_child(arch)
 
-	var mat_hall_wall := PBRMaterialLoader.get_pbr_material("cracked_concrete_wall", Vector2(2.0, 1.4), Color(0.24, 0.24, 0.25))
+	var mat_hall_wall := PBRMaterialLoader.get_pbr_material("cracked_concrete_wall", Vector2(0.55, 0.55), Color(0.24, 0.24, 0.25), 0.85, true, Color("#c1cbbd"), 0.6, true)
 	var mat_hall_floor := PBRMaterialLoader.get_pbr_material("dirty_carpet", Vector2(2.5, 2.5), Color(0.22, 0.18, 0.16))
-	var mat_living_wall := PBRMaterialLoader.get_pbr_material("decrepit_wallpaper", Vector2(2.0, 1.4), Color(0.29, 0.27, 0.24))
-	var mat_living_floor := PBRMaterialLoader.get_pbr_material("herringbone_parquet", Vector2(3.0, 3.0), Color(0.25, 0.19, 0.14))
-	var mat_study_wall := PBRMaterialLoader.get_pbr_material("blue_plaster_weathered", Vector2(2.0, 1.4), Color(0.20, 0.25, 0.30))
-	var mat_study_floor := PBRMaterialLoader.get_pbr_material("old_wood_floor", Vector2(3.0, 3.0), Color(0.24, 0.18, 0.13))
+	var mat_living_wall := PBRMaterialLoader.get_pbr_material("decrepit_wallpaper", Vector2(0.72, 0.72), Color(0.29, 0.27, 0.24), 0.85, true, Color("#dfc99b"), 0.6, true)
+	var mat_living_floor := PBRMaterialLoader.get_pbr_material("herringbone_parquet", Vector2(0.52, 0.52), Color(0.25, 0.19, 0.14), 0.85, true, Color("#d5b795"), 0.6, true)
+	var mat_study_wall := PBRMaterialLoader.get_pbr_material("blue_plaster_weathered", Vector2(0.52, 0.52), Color(0.20, 0.25, 0.30), 0.85, true, Color("#b5d6cc"), 0.6, true)
+	var mat_study_floor := PBRMaterialLoader.get_pbr_material("old_wood_floor", Vector2(0.52, 0.52), Color(0.24, 0.18, 0.13), 0.85, true, Color("#d4b78f"), 0.6, true)
 	var mat_bed_floor := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(3.0, 3.0), Color(0.22, 0.17, 0.13))
-	var mat_bath_wall := PBRMaterialLoader.get_pbr_material("dirty_tiles", Vector2(2.2, 1.8), Color(0.32, 0.35, 0.36), 0.45)
+	var mat_bath_wall := PBRMaterialLoader.get_pbr_material("dirty_tiles", Vector2(0.68, 0.68), Color(0.32, 0.35, 0.36), 0.45, true, Color("#c7d7df"), 0.6, true)
 	var mat_bath_floor := PBRMaterialLoader.get_pbr_material("blue_floor_tiles_01", Vector2(2.2, 2.2), Color(0.24, 0.30, 0.34), 0.42)
 	var mat_ceiling := PBRMaterialLoader.get_pbr_material("dirty_concrete", Vector2(2.5, 2.5), Color(0.26, 0.26, 0.27))
-	var mat_trim := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(1.5, 1.5), Color(0.16, 0.12, 0.09), 0.72)
+	var mat_trim := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(0.85, 0.85), Color(0.16, 0.12, 0.09), 0.72, true, Color("#b7997a"), 0.6, true)
 
 	# Floors & Ceilings for all 5 rooms:
 	# Hallway: x[-1.25, 1.25], z[-2.25, 2.25] (2.5 x 4.5m)
@@ -251,7 +251,7 @@ func _build_five_rooms_architecture() -> void:
 	# --- 4TH-FLOOR APARTMENT BUILDING ENTRY LANDING (Player starts OUTSIDE Apartment 4B!) ---
 	# Landing footprint: x[-2.0, 2.0], z[2.25, 5.25] (4.0 x 3.0m weathered stairwell landing)
 	var mat_landing_floor := PBRMaterialLoader.get_pbr_material("dirty_concrete", Vector2(2.4, 2.0), Color(0.24, 0.25, 0.27), 0.88)
-	var mat_landing_wall := PBRMaterialLoader.get_pbr_material("cracked_concrete_wall", Vector2(2.6, 1.6), Color(0.32, 0.34, 0.36), 0.90)
+	var mat_landing_wall := PBRMaterialLoader.get_pbr_material("cracked_concrete_wall", Vector2(0.48, 0.48), Color(0.32, 0.34, 0.36), 0.90, true, Color("#e5ddc8"))
 	_add_slab(arch, "Floor_Landing", Vector3(0.0, -0.05, 3.75), Vector3(4.0, 0.1, 3.0), mat_landing_floor)
 	_add_slab(arch, "Ceiling_Landing", Vector3(0.0, CEILING_H + 0.05, 3.75), Vector3(4.0, 0.1, 3.0), mat_ceiling)
 	_add_wall_x(arch, "Wall_Landing_NW", -2.0, -1.25, 2.25, mat_landing_wall, mat_trim)
@@ -460,8 +460,8 @@ func _build_doors_and_casings() -> void:
 	doors_root.name = "Doors"
 	_world_root.add_child(doors_root)
 
-	var mat_casing := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(1.2, 1.2), Color(0.15, 0.11, 0.08), 0.72)
-	var mat_leaf := PBRMaterialLoader.get_pbr_material("old_wood_floor", Vector2(1.0, 2.0), Color(0.22, 0.16, 0.11), 0.68)
+	var mat_casing := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(0.85, 0.85), Color(0.15, 0.11, 0.08), 0.72, true, Color("#a38362"))
+	var mat_leaf := PBRMaterialLoader.get_pbr_material("old_wood_floor", Vector2(0.75, 0.55), Color(0.22, 0.16, 0.11), 0.68, true, Color("#ab8058"))
 
 	_create_hinged_door(doors_root, "door_entry_4b", Vector3(0.0, 0.0, 2.25), false, -88.0, mat_casing, mat_leaf)
 	if interactables.has("door_entry_4b"):

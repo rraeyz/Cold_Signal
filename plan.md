@@ -69,6 +69,8 @@ Geçici bir proje kopyasında, ayrı kullanıcı veri diziniyle yerel motor çal
 
 ### [ ] A0 — Tekrarlanabilir test alanı
 
+- [x] `bash tools/capture_4b.sh --resolution 800x450 --rendering-method gl_compatibility` geçici profilde 6 kamera × HUD açık/kapalı, sabit tohum ve JSON rapor üretir. 4.8 Mesa llvmpipe ile 12 kare alındı, HUD kapalı seri incelendi, 109/109 model yerleşimi gerçek. Forward+ ve hedef GPU açık.
+
 Depo kökünde çalış. Bu komutlar Linux içindir. Editördeki kullanıcı kayıtlarını test verisiyle değiştirme.
 
 ```bash
@@ -301,6 +303,9 @@ Yeni tools/audit_room_layout.gd ile hem JSON raporu hem editörde açılıp kapa
 ## 5. D — Görsel hedef, ışık ve ses
 
 ### [ ] D1 — Bir sahnenin ışığını ölçerek düzelt
+
+- [x] D1.2 ve D1.6 — PBR cache tüm parametreleri ayırır. Seçili sabit 4B sıvaları ve zeminleri dünya koordinatında, hareketli kapı yerel koordinatta. `tests/material_probe.gd` ve bağımsız PCK testi geçti. Leke hazırlığı giriş ve çıktı özeti denetler, mipmap açar (ilk 9/9, ikinci 0/9).
+- [ ] D1.3–5 — Sahanlık, çalışma, salon ve banyoya ilk renk/ölçek geçişi yapıldı. Yakın duvar örneğinde 15.840 pikselde beyaz kırpılması yok fakat fener sınırı belirgin. Yatak ve çalışma duvarları halen aynı renkte. Forward+ decal ve yansıma karşılaştırması gerekli.
 
 Önce sahanlık kapısı ile çalışma masası. Sehpa üstünde beyaz kâğıt, mat siyah gövde, pirinç kulp ve aşınmış ahşabı aynı kareye al. Dört yüzeyin farklı tepki verdiği bir ana kareyi onaylamadan tüm haritalara ayar yayma.
 

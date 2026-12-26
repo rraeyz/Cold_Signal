@@ -1,0 +1,87 @@
+extends SceneTree
+## Fixed camera comparisons in a real window. Pass -- --strict to reject missing models.
+
+const SHOTS := {
+	"landing": Vector3(0, 3.85, 0),
+	"living": Vector3(2.02, 0, -PI / 2),
+	"study": Vector3(0, -2.85, 0),
+	"bedroom": Vector3(3.78, -2.96, 0),
+	"bath": Vector3(-1.87, -1, PI / 2),
+	"wall": Vector3(0.84, 0.9, -PI / 2),
+}
+const OUTPUT := "user://qa/4b/"
+const SEED := 3141978
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	if DisplayServer.get_name() == "headless":
+		push_error("A rendering window is required")
+		quit(2)
+		return
+	seed(SEED)
+	var gs := root.get_node("GameSession")
+	gs.start_case_by_id("case_01_4b")
+	var game := load("res://scenes/game/case_4b_main.tscn").instantiate() as Node
+	root.add_child(game)
+	await physics_frame
+	await physics_frame
+	game.process_mode = Node.PROCESS_MODE_DISABLED
+	var player := game.player as FPSController
+	player.camera.fov = 75
+	player.head.position = Vector3.UP * 1.66
+	var missing := []
+	for slot: AssetSlot in game.apartment.asset_slots:
+		if not slot.loaded_real_asset:
+			missing.append(slot.asset_id)
+	var report := {"commit":OS.get_environment("GITHUB_SHA"), "engine":Engine.get_version_info().string,
+		"gpu":RenderingServer.get_video_adapter_name(), "renderer":RenderingServer.get_current_rendering_method(),
+		"resolution":str(root.size), "case":gs.active_case_id, "seed":SEED, "settings":gs.settings.get("graphics_preset"),
+		"slots":game.apartment.asset_slots.size(), "missing":missing, "captures":[]}
+	var path := ProjectSettings.globalize_path(OUTPUT)
+	DirAccess.make_dir_recursive_absolute(path)
+	print("Capture directory: ", path, " missing: ", missing)
+	var failed := not missing.is_empty() and "--strict" in OS.get_cmdline_user_args()
+	for id in SHOTS:
+		var shot: Vector3 = SHOTS[id]
+		player.global_position = Vector3(shot.x, 0, shot.y)
+		player.rotation.y = shot.z
+		player.head.rotation.x = -0.15
+		for hud_on in [false, true]:
+			game.hud.visible = hud_on
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var frame := root.get_texture().get_image()
+			var filename := str(id) + ("_hud" if hud_on else "") + ".png"
+			if frame.is_empty() or frame.save_png(OUTPUT + filename) != OK:
+				failed = true
+			else:
+				report.captures.append(filename)
+				if id == "wall" and not hud_on:
+					report.wall = _sample_wall(frame)
+					print("Wall ROI: ", report.wall)
+				print("Captured ", filename)
+	var file := FileAccess.open(OUTPUT + "report.json", FileAccess.WRITE)
+	report.failed = failed
+	file.store_string(JSON.stringify(report, "\t"))
+	file.close()
+	game.queue_free()
+	await process_frame
+	await process_frame
+	quit(int(failed))
+
+
+func _sample_wall(frame: Image) -> Dictionary:
+	# Fixed patch on plaster, clear of the dark wall-mounted panel and HUD.
+	var count := 0
+	var clipped := 0
+	var total := 0.0
+	for y in range(int(frame.get_height() * 0.63), int(frame.get_height() * 0.85)):
+		for x in range(int(frame.get_width() * 0.22), int(frame.get_width() * 0.42)):
+			var c := frame.get_pixel(x, y)
+			clipped += int(mini(c.r8, mini(c.g8, c.b8)) >= 250)
+			total += c.get_luminance()
+			count += 1
+	return {"pixels": count, "white_fraction": float(clipped) / count, "mean_luma": total / count}

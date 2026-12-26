@@ -14,9 +14,12 @@ static func get_pbr_material(
 	uv_scale: Vector2 = Vector2(2.0, 2.0),
 	fallback_albedo: Color = Color(0.22, 0.22, 0.24),
 	fallback_roughness: float = 0.85,
-	triplanar: bool = true
+	triplanar: bool = true,
+	texture_tint: Color = Color.WHITE,
+	normal_strength: float = 1.0,
+	world_space: bool = false
 ) -> StandardMaterial3D:
-	var cache_key := "%s_%s_%s" % [texture_id, str(uv_scale), str(triplanar)]
+	var cache_key := [texture_id, uv_scale, triplanar, fallback_albedo, fallback_roughness, texture_tint, normal_strength, world_space]
 	if _material_cache.has(cache_key):
 		return _material_cache[cache_key] as StandardMaterial3D
 
@@ -24,6 +27,7 @@ static func get_pbr_material(
 	mat.roughness = fallback_roughness
 	mat.albedo_color = fallback_albedo
 	mat.uv1_triplanar = triplanar
+	mat.uv1_world_triplanar = triplanar and world_space
 	mat.uv1_scale = Vector3(uv_scale.x, uv_scale.y, uv_scale.x)
 
 	var base_dir := "res://assets/textures/%s" % texture_id
@@ -41,12 +45,12 @@ static func get_pbr_material(
 	])
 
 	if diff_tex != null:
-		mat.albedo_color = Color.WHITE
+		mat.albedo_color = texture_tint
 		mat.albedo_texture = diff_tex
 	if nor_tex != null:
 		mat.normal_enabled = true
 		mat.normal_texture = nor_tex
-		mat.normal_scale = 1.0
+		mat.normal_scale = normal_strength
 	if arm_tex != null:
 		# Poly Haven ARM packing: R = AO, G = Roughness, B = Metallic.
 		mat.ao_enabled = true
@@ -81,19 +85,17 @@ static func apply_ambientcg_decal(decal: Decal, decal_id: String) -> bool:
 		return bool(cached.get("real", false))
 
 	var base := "res://assets/textures/decals/%s/%s_1K-PNG_" % [decal_id, decal_id]
-	var albedo_tex := _load_first_texture([base + "Color.png"])
+	var albedo_tex := _load_first_texture([base + "Decal.png"])
 	var normal_tex := _load_first_texture([base + "NormalGL.png"])
-	var is_real := albedo_tex != null and normal_tex != null
-	if is_real:
-		var packed := _load_first_texture([base + "Decal.png"])
-		if packed != null:
-			albedo_tex = packed
-		elif DisplayServer.get_name() != "headless":
+	if albedo_tex == null and OS.has_feature("editor"):
+		var raw := _load_first_texture([base + "Color.png"])
+		if raw != null:
 			var mask := _load_first_texture([base + "Opacity.png"])
-			var source := albedo_tex.get_image()
+			var source := raw.get_image()
 			if source != null:
 				var alpha := mask.get_image() if mask != null else null
 				albedo_tex = ImageTexture.create_from_image(pack_decal(source, alpha))
+	var is_real := albedo_tex != null and normal_tex != null
 
 	if albedo_tex == null:
 		# Subtle damp stain procedural alpha fallback only when binary assets aren't fetched.
