@@ -80,53 +80,20 @@ static func apply_ambientcg_decal(decal: Decal, decal_id: String) -> bool:
 			decal.texture_normal = cached["normal"]
 		return bool(cached.get("real", false))
 
-	var dir_abs := ProjectSettings.globalize_path("res://assets/textures/decals/%s" % decal_id)
-	var color_path := ""
-	var opacity_path := ""
-	var normal_path := ""
-
-	if DirAccess.dir_exists_absolute(dir_abs):
-		var da := DirAccess.open(dir_abs)
-		if da != null:
-			da.list_dir_begin()
-			var fname := da.get_next()
-			while not fname.is_empty():
-				if not da.current_is_dir() and (fname.ends_with(".png") or fname.ends_with(".jpg")):
-					var lower := fname.to_lower()
-					if lower.find("_color.") >= 0:
-						color_path = dir_abs.path_join(fname)
-					elif lower.find("_opacity.") >= 0:
-						opacity_path = dir_abs.path_join(fname)
-					elif lower.find("_normalgl.") >= 0:
-						normal_path = dir_abs.path_join(fname)
-				fname = da.get_next()
-			da.list_dir_end()
-
-	var albedo_tex: Texture2D = null
-	var normal_tex: Texture2D = null
-	var is_real := false
-
-	if not color_path.is_empty():
-		var color_img := Image.new()
-		if color_img.load(color_path) == OK:
-			color_img.convert(Image.FORMAT_RGBA8)
-			if not opacity_path.is_empty():
-				var op_img := Image.new()
-				if op_img.load(opacity_path) == OK:
-					if op_img.get_size() != color_img.get_size():
-						op_img.resize(color_img.get_width(), color_img.get_height())
-					for y in range(color_img.get_height()):
-						for x in range(color_img.get_width()):
-							var c := color_img.get_pixel(x, y)
-							c.a = op_img.get_pixel(x, y).r
-							color_img.set_pixel(x, y, c)
-			albedo_tex = ImageTexture.create_from_image(color_img)
-			is_real = true
-
-	if not normal_path.is_empty():
-		var nor_img := Image.new()
-		if nor_img.load(normal_path) == OK:
-			normal_tex = ImageTexture.create_from_image(nor_img)
+	var base := "res://assets/textures/decals/%s/%s_1K-PNG_" % [decal_id, decal_id]
+	var albedo_tex := _load_first_texture([base + "Color.png"])
+	var normal_tex := _load_first_texture([base + "NormalGL.png"])
+	var is_real := albedo_tex != null and normal_tex != null
+	if is_real:
+		var packed := _load_first_texture([base + "Decal.png"])
+		if packed != null:
+			albedo_tex = packed
+		elif DisplayServer.get_name() != "headless":
+			var mask := _load_first_texture([base + "Opacity.png"])
+			var source := albedo_tex.get_image()
+			if source != null:
+				var alpha := mask.get_image() if mask != null else null
+				albedo_tex = ImageTexture.create_from_image(pack_decal(source, alpha))
 
 	if albedo_tex == null:
 		# Subtle damp stain procedural alpha fallback only when binary assets aren't fetched.
@@ -158,3 +125,25 @@ static func _load_first_texture(res_paths: Array[String]) -> Texture2D:
 			if img.load(abs_path) == OK:
 				return ImageTexture.create_from_image(img)
 	return null
+
+
+static func pack_decal(source: Image, mask: Image) -> Image:
+	# Several ambientCG leaks are white-backed roughness stains, not RGBA cutouts.
+	# Map their white background to full transparency and keep the wall underneath.
+	source.convert(Image.FORMAT_RGBA8)
+	if mask != null:
+		if mask.get_size() != source.get_size():
+			mask.resize(source.get_width(), source.get_height())
+		mask.convert(Image.FORMAT_L8)
+	var rgba := source.get_data()
+	var opacity := mask.get_data() if mask != null else PackedByteArray()
+	for pixel in source.get_width() * source.get_height():
+		var offset := pixel * 4
+		if mask != null:
+			rgba[offset + 3] = opacity[pixel]
+		else:
+			rgba[offset + 3] = mini(165, (255 - rgba[offset]) * 4)
+			rgba[offset] = 60
+			rgba[offset + 1] = 47
+			rgba[offset + 2] = 32
+	return Image.create_from_data(source.get_width(), source.get_height(), false, Image.FORMAT_RGBA8, rgba)

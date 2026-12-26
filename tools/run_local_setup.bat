@@ -9,6 +9,9 @@ if errorlevel 1 (
     exit /b 1
 )
 
+python tools\verify_visual_assets.py
+if errorlevel 1 exit /b 1
+
 echo [2/5] Fetching Kenney CC0 audio packs & auditing remaining audio slots...
 python tools\fetch_audio.py
 
@@ -19,7 +22,10 @@ if errorlevel 1 exit /b 1
 where godot >nul 2>nul
 if %errorlevel%==0 (
     echo [4/5] Importing Godot 4.8 resources headless...
+    godot --headless --script tools/pack_decals.gd
+    if errorlevel 1 exit /b 1
     godot --headless --path . --import --quit
+    if errorlevel 1 exit /b 1
     echo [5/5] Running full headless verification suite...
     godot --headless --path . --script res://tests/run_tests.gd
     if errorlevel 1 exit /b 1

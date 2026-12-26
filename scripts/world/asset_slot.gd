@@ -139,7 +139,19 @@ static func _set_owner_recursive(node: Node, owner_root: Node) -> void:
 		_set_owner_recursive(ch, owner_root)
 
 
+static func model_path(aid: String) -> String:
+	return "res://assets/models/%s/%s_1k.gltf" % [aid, aid]
+
+
 func _try_load_model_node(aid: String) -> Node3D:
+	# PCK exports remap glTF to imported scenes and have no physical source folder.
+	var path := model_path(aid)
+	if ResourceLoader.exists(path):
+		var scene := ResourceLoader.load(path) as PackedScene
+		if scene != null:
+			return scene.instantiate() as Node3D
+	if not OS.has_feature("editor"):
+		return null
 	var base_res := "res://assets/models/%s" % aid
 	var base_abs := ProjectSettings.globalize_path(base_res)
 	if not DirAccess.dir_exists_absolute(base_abs):

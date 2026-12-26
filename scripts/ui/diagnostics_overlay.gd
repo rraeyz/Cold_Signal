@@ -101,23 +101,23 @@ func collect_asset_audit() -> Dictionary:
 
 	var m_ok := 0
 	for m in models_arr:
-		if DirAccess.dir_exists_absolute(ProjectSettings.globalize_path("res://assets/models/%s" % str(m["id"]))):
+		if ResourceLoader.exists(AssetSlot.model_path(m.id)):
 			m_ok += 1
 	var t_ok := 0
 	for t in tex_arr:
-		if DirAccess.dir_exists_absolute(ProjectSettings.globalize_path("res://assets/textures/%s" % str(t["id"]))):
+		if ResourceLoader.exists("res://assets/textures/%s/%s_diff_1k.jpg" % [t.id, t.id]):
 			t_ok += 1
 	var h_ok := 0
 	for h in hdri_arr:
-		if FileAccess.file_exists(ProjectSettings.globalize_path("res://assets/hdri/%s_1k.hdr" % str(h["id"]))):
+		if ResourceLoader.exists("res://assets/hdri/%s_1k.hdr" % h.id):
 			h_ok += 1
 	var d_ok := 0
 	for d in dec_arr:
-		if DirAccess.dir_exists_absolute(ProjectSettings.globalize_path("res://assets/textures/decals/%s" % str(d["id"]))):
+		if ResourceLoader.exists("res://assets/textures/decals/%s/%s_1K-PNG_Color.png" % [d.id, d.id]):
 			d_ok += 1
 	var a_ok := 0
 	for a in aud_arr:
-		if FileAccess.file_exists(ProjectSettings.globalize_path("res://%s" % str(a["path"]))):
+		if ResourceLoader.exists("res://%s" % a.path):
 			a_ok += 1
 
 	return {

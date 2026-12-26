@@ -25,6 +25,7 @@ python3 tools/fetch_audio.py         # Import local CC0 audio packs (gitignored)
 python3 tools/verify_project.py      # Verify manifests, 554/554 EN/TR parity & red lines
 python3 tools/lint_gdscript.py       # Static GDScript quality & red-line linter
 python3 tools/analyze_cases.py       # Graph-theory zero-soft-lock verification across all 5 cases
+godot --headless --script tools/pack_decals.gd
 godot --headless --path . --import --quit
 godot --headless --path . --script res://tools/benchmark_scenes.gd
 godot --headless --path . --script res://tests/run_tests.gd
@@ -33,3 +34,8 @@ godot --headless --path . --script res://tests/run_tests.gd
 See [plan.md](plan.md) for the current 4B development plan, lighting and release checks. See [MODDING_AND_CASES.md](MODDING_AND_CASES.md) for custom case authoring.
 
 The benchmark, `python3 tools/project_audit.py` and `godot --headless --path . --script res://tools/prepare_bake_scenes.gd` write local reports to `.qa/`. Run `python3 tools/export_vo_script.py` to regenerate the recording sheet from the bilingual content.
+
+
+### Offline export verification
+
+Run `bash tools/test_packed_visuals.sh` after the full visual setup and import. The script exports a Linux resource pack to a temporary directory, then checks every mesh, PBR set, HDRI, decal and case in that pack. It leaves the pack and logs there for inspection. For save recovery tests, use `bash tools/test_resume.sh` to create an isolated player profile.

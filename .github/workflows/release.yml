@@ -28,13 +28,32 @@ jobs:
           mv /tmp/tpl_unpack/templates/* "$HOME/.local/share/godot/export_templates/4.8.stable/"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
+      - name: Cache verified visual sources
+        uses: actions/cache@v4
+        with:
+          path: |
+            assets/models
+            assets/textures
+            assets/hdri
+          key: visuals-${{ hashFiles('tools/visual_assets.lock.json', 'data/asset_manifest.json') }}
+
+      - name: Prepare CC0 visual assets
+        run: |
+          python3 tools/fetch_assets.py --all
+          python3 tools/verify_visual_assets.py
+          godot --headless --script tools/pack_decals.gd
+
       - name: Run Full Verification & Headless Tests
         run: |
           python3 tools/verify_project.py
           python3 tools/lint_gdscript.py
           python3 tools/analyze_cases.py
           godot --headless --path . --import --quit
-          godot --headless --path . --script res://tests/run_tests.gd
+          set -o pipefail
+          godot --headless --path . --script res://tests/run_tests.gd 2>&1 | tee /tmp/release-tests.log
+          if grep -E "SCRIPT ERROR|Parse Error|^ERROR:" /tmp/release-tests.log; then exit 1; fi
+          bash tools/test_resume.sh
+          bash tools/test_packed_visuals.sh
 
       - name: Export Windows (.exe) & Linux x86_64 Packages
         run: |
