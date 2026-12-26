@@ -24,38 +24,28 @@ func get_slot_path(case_id: String, slot_idx: int) -> String:
 	return "user://save_%s_slot_%d.json" % [cid, clamped]
 
 
-func _write_atomic_text(path: String, content: String) -> bool:
-	var global_dst := ProjectSettings.globalize_path(path)
-	var global_tmp := global_dst + ".tmp"
-	var global_bak := global_dst + ".bak"
-
-	# Preserve previous valid file as .bak before replacing atomically.
-	if FileAccess.file_exists(path):
-		var prev := FileAccess.get_file_as_string(path)
-		if not prev.is_empty():
-			var bf := FileAccess.open(path + ".bak", FileAccess.WRITE)
-			if bf != null:
-				bf.store_string(prev)
-				bf.close()
-
-	var tf := FileAccess.open(path + ".tmp", FileAccess.WRITE)
-	if tf == null:
+func _replace_text(path: String, content: String) -> bool:
+	var tmp := path + ".tmp"
+	var file := FileAccess.open(tmp, FileAccess.WRITE)
+	if file == null:
 		return false
-	tf.store_string(content)
-	tf.flush()
-	tf.close()
+	file.store_string(content)
+	file.flush()
+	var written := file.get_error() == OK and file.get_length() == content.to_utf8_buffer().size()
+	file.close()
+	if not written:
+		return false
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(path)) == OK
 
-	var err := DirAccess.rename_absolute(global_tmp, global_dst)
-	if err != OK:
-		# Fallback copy if rename across devices fails
-		var f := FileAccess.open(path, FileAccess.WRITE)
-		if f == null:
-			return false
-		f.store_string(content)
-		f.close()
-		if FileAccess.file_exists(path + ".tmp"):
-			DirAccess.remove_absolute(global_tmp)
-	return true
+
+func _write_atomic_text(path: String, content: String, rotate := true) -> bool:
+	if rotate and FileAccess.file_exists(path):
+		var prev := FileAccess.get_file_as_string(path)
+		var parser := JSON.new()
+		if parser.parse(prev) == OK and parser.data is Dictionary:
+			if not _replace_text(path + ".bak", prev):
+				return false
+	return _replace_text(path, content)
 
 
 func _read_json_dict_with_bak(path: String) -> Variant:
@@ -106,21 +96,48 @@ func has_save(path: String = DEFAULT_SAVE_PATH) -> bool:
 func save_state(state: CaseState, path: String = DEFAULT_SAVE_PATH) -> bool:
 	if state == null:
 		return false
-	var payload := state.serialize()
-	return _write_atomic_text(path, JSON.stringify(payload, "  "))
+	var rotate := _read_case_file(state.case_data, path).has("state")
+	return _write_atomic_text(path, JSON.stringify(state.serialize(), "  "), rotate)
+
+
+func _read_case_file(cd: CaseData, path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {"error":"missing"}
+	var parser := JSON.new()
+	if parser.parse(FileAccess.get_file_as_string(path)) != OK or not parser.data is Dictionary:
+		return {"error":"corrupt"}
+	var data: Dictionary = parser.data
+	if not data.get("version") is float and not data.get("version") is int:
+		return {"error":"corrupt"}
+	if data.version != CaseState.SERIALIZATION_VERSION:
+		return {"error":"version"}
+	if not data.has("case_id") or cd == null:
+		return {"error":"corrupt"}
+	if data.case_id != cd.case_id:
+		return {"error":"wrong_case"}
+	var state := CaseState.new(cd)
+	if not state.deserialize(data):
+		return {"error":"corrupt"}
+	return {"state":state, "source":path}
+
+
+func read_case(cd: CaseData, path: String) -> Dictionary:
+	var result := _read_case_file(cd, path)
+	# Never roll a newer save or another case back to an unrelated snapshot.
+	if result.get("error") in ["missing", "corrupt"]:
+		var backup := _read_case_file(cd, path + ".bak")
+		if backup.get("error") != "missing":
+			return backup
+	return result
 
 
 func load_state(case_data: CaseData, path: String = DEFAULT_SAVE_PATH) -> CaseState:
-	var parsed: Variant = _read_json_dict_with_bak(path)
-	if typeof(parsed) != TYPE_DICTIONARY:
-		return null
-	var state := CaseState.new(case_data)
-	if not state.deserialize(parsed as Dictionary):
-		return null
-	return state
+	return read_case(case_data, path).get("state")
 
 
 func save_slot(state: CaseState, case_id: String, slot_idx: int) -> bool:
+	if state == null or state.case_id != case_id:
+		return false
 	return save_state(state, get_slot_path(case_id, slot_idx))
 
 

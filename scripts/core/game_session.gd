@@ -20,6 +20,10 @@ signal toast_requested(message: String, is_alert: bool)
 
 var case_data: CaseData = null
 var case_state: CaseState = null
+enum StartReason { NEW, CONTINUE, MANUAL_SLOT, NETWORK_SNAPSHOT }
+var start_reason := StartReason.NEW
+var load_error := ""
+var recovered_backup := false
 var active_case_id: String = "case_01_4b"
 var cases_catalog: Array = []
 var settings: Dictionary = {}
@@ -75,10 +79,12 @@ func start_case_by_id(cid: String) -> bool:
 	return start_new_case(str(entry.get("data_path", CaseData.DEFAULT_CASE_PATH)))
 
 
-func continue_case_by_id(cid: String) -> bool:
+func continue_case_by_id(cid: String, slot := 0) -> bool:
 	var entry := get_case_entry(cid)
-	active_case_id = str(entry.get("id", "case_01_4b"))
-	return continue_saved_case(str(entry.get("data_path", CaseData.DEFAULT_CASE_PATH)))
+	if entry.get("id") != cid:
+		load_error = "wrong_case"
+		return false
+	return continue_saved_case(entry.data_path, slot)
 
 
 func _load_audio_manifest() -> void:
@@ -99,27 +105,40 @@ func start_new_case(case_path: String = CaseData.DEFAULT_CASE_PATH) -> bool:
 	if not case_data.is_valid():
 		return false
 	active_case_id = case_data.case_id
+	start_reason = StartReason.NEW
+	load_error = ""
+	recovered_backup = false
 	case_state = CaseState.new(case_data)
 	state_changed.emit("new_case", {"ok": true})
 	return true
 
 
-func continue_saved_case(case_path: String = CaseData.DEFAULT_CASE_PATH) -> bool:
-	case_data = CaseData.load_from_file(case_path)
-	if not case_data.is_valid():
+func continue_saved_case(case_path: String = CaseData.DEFAULT_CASE_PATH, slot := 0) -> bool:
+	var cd := CaseData.load_from_file(case_path)
+	var sm := get_node("/root/SaveManager") as SaveManagerService
+	if not cd.is_valid() or slot < 0 or slot > sm.MAX_MANUAL_SLOTS:
+		load_error = "wrong_case"
 		return false
-	active_case_id = case_data.case_id
-	if has_node("/root/SaveManager"):
-		var sm := get_node("/root/SaveManager")
-		var save_path: String = str(sm.get_save_path_for_case(active_case_id))
-		var loaded: CaseState = sm.load_state(case_data, save_path)
-		if loaded != null:
-			case_state = loaded
-			state_changed.emit("load_case", {"ok": true})
-			return true
-	case_state = CaseState.new(case_data)
-	state_changed.emit("new_case", {"ok": true})
+	var path := sm.get_slot_path(cd.case_id, slot) if slot else sm.get_save_path_for_case(cd.case_id)
+	var result := sm.read_case(cd, path)
+	load_error = result.get("error", "")
+	if not load_error.is_empty():
+		return false
+	case_data = cd
+	active_case_id = cd.case_id
+	case_state = result.state
+	recovered_backup = result.source != path
+	start_reason = StartReason.MANUAL_SLOT if slot else StartReason.CONTINUE
+	state_changed.emit("load_case", {"ok":true, "backup":recovered_backup, "slot":slot})
 	return true
+
+
+func capture_pose() -> void:
+	var player := get_tree().get_first_node_in_group("player") as FPSController
+	if player != null and case_state != null:
+		var pos := player.global_position
+		case_state.player_pos = [pos.x, pos.y, pos.z]
+		case_state.player_yaw = player.rotation.y
 
 
 func ensure_active_case() -> void:
@@ -131,7 +150,8 @@ func save_current_case() -> bool:
 	if case_state == null or not has_node("/root/SaveManager"):
 		return false
 	var sm := get_node("/root/SaveManager")
-	var save_path: String = str(sm.get_save_path_for_case(active_case_id))
+	capture_pose()
+	var save_path: String = str(sm.get_save_path_for_case(case_state.case_id))
 	return bool(sm.save_state(case_state, save_path))
 
 

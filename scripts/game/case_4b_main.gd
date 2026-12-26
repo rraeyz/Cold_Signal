@@ -39,7 +39,8 @@ func _ready() -> void:
 	player = FPSController.new()
 	player.name = "FPSPlayer"
 	add_child(player)
-	if apartment != null and apartment.has_method("get_spawn_position"):
+	var session := get_node("/root/GameSession")
+	if session.start_reason == session.StartReason.NEW and apartment.has_method("get_spawn_position"):
 		player.global_position = apartment.call("get_spawn_position") as Vector3
 
 	# 3. Post-process TensionFX.
@@ -144,6 +145,8 @@ func _ready() -> void:
 
 	_wire_coop_net()
 	_sync_input_lock()
+	if session.recovered_backup:
+		session.toast_requested.emit(get_node("/root/I18n").t("save.backup"), false)
 
 
 func _wire_coop_net() -> void:

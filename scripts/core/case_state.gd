@@ -530,6 +530,28 @@ func serialize() -> Dictionary:
 func deserialize(data: Dictionary) -> bool:
 	if int(data.get("version", 0)) != SERIALIZATION_VERSION:
 		return false
+	if case_data != null and data.get("case_id") != case_data.case_id:
+		return false
+	if not data.get("player_pos") is Array or data.player_pos.size() != 3:
+		return false
+	for n in data.player_pos + [data.get("player_yaw", 0)]:
+		if not (n is int or n is float) or not is_finite(n):
+			return false
+	for field in ["discovered_clues", "doors", "drawers", "board_cards", "report_answers", "report_result"]:
+		if not data.get(field, {}) is Dictionary:
+			return false
+	for field in ["discovered_clues", "board_cards", "report_answers"]:
+		for entry in data.get(field, {}).values():
+			if not entry is Dictionary:
+				return false
+	for field in ["photos", "board_links", "board_notes"]:
+		if not data.get(field, []) is Array:
+			return false
+		for entry in data.get(field, []):
+			if not entry is Dictionary:
+				return false
+			if field != "board_links" and str(entry.get("id", "")).is_empty():
+				return false
 	case_id = str(data.get("case_id", case_id))
 	discovered_clues = (data.get("discovered_clues", {}) as Dictionary).duplicate(true)
 	photos = (data.get("photos", []) as Array).duplicate(true)

@@ -7,6 +7,8 @@ signal resumed()
 
 var _title_lbl: Label = null
 var _resume_btn: Button = null
+var _slots := SaveSlotPicker.new()
+var _slots_btn: Button
 var _save_btn: Button = null
 var _lang_btn: Button = null
 var _settings_btn: Button = null
@@ -23,7 +25,7 @@ var _controls_back_btn: Button = null
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
 	_build_ui()
 	if has_node("/root/I18n"):
@@ -32,7 +34,9 @@ func _ready() -> void:
 
 
 func toggle_pause() -> void:
-	if visible:
+	if _slots.is_open:
+		_slots.close_picker()
+	elif visible:
 		close_pause()
 	else:
 		open_pause()
@@ -54,12 +58,12 @@ func close_pause() -> void:
 
 func _build_ui() -> void:
 	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.02, 0.03, 0.05, 0.85)
 	add_child(bg)
 
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
 	# Main pause card.
@@ -96,6 +100,13 @@ func _build_ui() -> void:
 		if gs != null and gs.save_current_case():
 			_saved_lbl.visible = true
 			gs.play_ui_sound("ui_click")
+	)
+	center.add_child(_slots)
+	_slots.closed.connect(func() -> void: _show_subpanel("main"))
+	_slots.slot_loaded.connect(func(_idx: int) -> void: get_tree().reload_current_scene())
+	_slots_btn = _make_btn(v, func() -> void:
+		_show_subpanel("slots")
+		_slots.open_for_case(get_node("/root/GameSession").case_state.case_id)
 	)
 	_lang_btn = _make_btn(v, func() -> void:
 		if has_node("/root/I18n"):
@@ -173,6 +184,7 @@ func refresh_text() -> void:
 		return
 	_title_lbl.text = i18n.t("menu.paused")
 	_resume_btn.text = i18n.t("menu.resume")
+	_slots_btn.text = i18n.t("save.slots_title")
 	_save_btn.text = i18n.t("menu.save_now")
 	_lang_btn.text = i18n.t("menu.language")
 	_settings_btn.text = i18n.t("menu.settings")

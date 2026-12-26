@@ -47,3 +47,6 @@ jobs:
           XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/scene_probe.gd 2>&1 | tee /tmp/board.log
           ! grep -E "SCRIPT ERROR|Parse Error|^ERROR:" /tmp/board.log
           grep -F "Board probe: 10 samples, 0 failures" /tmp/board.log
+
+      - name: Verify recovery, manual slots and scene resume in a disposable profile
+        run: bash tools/test_resume.sh

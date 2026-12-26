@@ -113,6 +113,9 @@ python3 tools/analyze_cases.py
 ## 3. B — Dünyanın verdiği sözü tutması
 
 ### [ ] B1 — Durum, kayıt ve sahne açılış sırası
+- [x] B1a · GameSession, SaveManager, CaseState, ana sahne ve menüler. Yeni oyunda sahanlık, devam ve elle yüklemede kayıtlı konum ve yön. Kayıttan hemen önce canlı poz. Hatalı devam aktif oturumu değiştirmeden TR/EN yuva seçicisini açar. Gelecek sürüm ve başka vaka için eski yedeğe dönme. Bozuk ana dosyayı sağlam yedeğe taşımadan atomik değiştir.
+- [x] B1a · bash tools/test_resume.sh geçici profilde 15 hata → 0. Bozuk iki dosya, sağlam yedek, eksik kayıt, sürüm, yanlış vaka, konum, menü ve elle yuva. 397 test ve beş harita geçti.
+- [ ] B1b · Hareketin gerçek açıklığını ve hedefini kaydet. Sonraki adım kısmi kapı ve çekmece geri yükleme. Kurtarma noktaları, ağ ve cihaz görüntüsü açık.
 
 **Sorun.** FPSController._sync_from_session kayıtlı pozu okuyor. Case4BMain._ready oyuncuyu ekledikten sonra tekrar get_spawn_position atıyor. Interactable._ready açık kayıt gördüğünde pivot henüz bind_pivot ile bağlanmamış olabiliyor. Hareketli parçaların kayıtla ayrışması beklenebilir. GameSession.continue_saved_case yükleyemediğinde sessizce yeni vaka başlatıyor.
 

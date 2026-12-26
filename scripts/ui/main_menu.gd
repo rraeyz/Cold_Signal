@@ -20,6 +20,7 @@ var _case_01_btn: Button = null
 var _case_02_btn: Button = null
 var _case_03_btn: Button = null
 var _new_btn: Button = null
+var _slots := SaveSlotPicker.new()
 var _continue_btn: Button = null
 var _cases_toggle_btn: Button = null
 var _coop_btn: Button = null
@@ -46,7 +47,7 @@ var _loading_screen: LoadingScreen = null
 
 func _ready() -> void:
 	BureauTheme.apply_to(self)
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if not DisplayServer.get_name().to_lower().contains("headless"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if has_node("/root/GameSession"):
@@ -253,9 +254,16 @@ func _build_ui() -> void:
 
 	# Centered Modal Subpanels (First-Run Wizard, Settings, Co-op Lobby, Credits, Controls)
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
+	_slots.load_only = true
+	center.add_child(_slots)
+	_slots.closed.connect(func() -> void: _show_panel("menu"))
+	_slots.slot_loaded.connect(func(_idx: int) -> void:
+		_slots.close_picker()
+		_ensure_loading_screen().start_threaded_load("res://scenes/game/case_4b_main.tscn")
+	)
 
 	_first_run_wizard = FirstRunWizard.new()
 	_first_run_wizard.completed.connect(func(_s: Dictionary) -> void:
@@ -430,6 +438,8 @@ func refresh_text() -> void:
 		best_rank = str(ranks.get(_selected_case_id, ""))
 		var save_path: String = str(sm.get_save_path_for_case(_selected_case_id))
 		has_case_save = bool(sm.has_save(save_path))
+		for idx in range(1, 4):
+			has_case_save = has_case_save or sm.has_save(sm.get_slot_path(_selected_case_id, idx))
 
 	_rank_lbl.text = i18n.t("menu.case_rank_badge", {"rank": best_rank}) if not best_rank.is_empty() else i18n.t("menu.case_unsolved")
 	_new_btn.text = "▸  " + i18n.t("menu.new_case")
@@ -466,5 +476,9 @@ func _on_continue_case() -> void:
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null:
 		gs.play_ui_sound("ui_click")
-		gs.continue_case_by_id(_selected_case_id)
+		if not gs.continue_case_by_id(_selected_case_id):
+			_show_panel("slots")
+			_slots.open_for_case(_selected_case_id)
+			_slots._status_lbl.text = get_node("/root/I18n").t("save." + gs.load_error)
+			return
 	_ensure_loading_screen().start_threaded_load("res://scenes/game/case_4b_main.tscn")
