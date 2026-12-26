@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import hashlib
 import io
+import time
 import json
 import pathlib
 import sys
@@ -28,21 +30,42 @@ CREDITS_PATH = ROOT_DIR / "CREDITS.md"
 
 def http_get_bytes(url: str, timeout: int = 45) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as exc:
+            if attempt == 2 or exc.code not in (429, 500, 502, 503, 504):
+                raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == 2:
+                raise
+        time.sleep(2 ** attempt)
+    raise RuntimeError("Unreachable retry state")
 
 
 def http_get_json(url: str, timeout: int = 30) -> dict[str, Any]:
     return json.loads(http_get_bytes(url, timeout=timeout).decode("utf-8"))
 
 
-def download_file(url: str, dest: pathlib.Path, dry_run: bool = False) -> str:
-    if dest.exists() and dest.stat().st_size > 0:
+def matches_manifest(data: bytes, info: dict[str, Any]) -> bool:
+    """Check transfer integrity against Poly Haven's published size and digest."""
+    if not data or len(data) != info.get("size"):
+        return False
+    return hashlib.md5(data, usedforsecurity=False).hexdigest() == info.get("md5")
+
+
+def download_file(info: dict[str, Any], dest: pathlib.Path, dry_run: bool = False) -> str:
+    if not dest.resolve().is_relative_to((ROOT_DIR / "assets").resolve()):
+        raise ValueError(f"Invalid asset destination: {dest}")
+    if dest.is_file() and matches_manifest(dest.read_bytes(), info):
         return "cached"
     if dry_run:
         return "dry-run"
+    data = http_get_bytes(info["url"])
+    if not matches_manifest(data, info):
+        raise ValueError(f"Size or checksum mismatch: {dest.name}")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    data = http_get_bytes(url)
     tmp = dest.with_suffix(dest.suffix + ".tmp")
     tmp.write_bytes(data)
     tmp.replace(dest)
@@ -79,13 +102,18 @@ def fetch_polyhaven_model(entry: dict[str, Any], dry_run: bool) -> dict[str, Any
         return {"id": aid, "kind": "model", "ok": False, "error": "Missing main URL"}
 
     main_name = pathlib.Path(main_url.split("?")[0]).name
-    statuses = [download_file(main_url, out_dir / main_name, dry_run)]
+    statuses = []
 
     includes = pkg.get("include", {})
     for rel_path, inc_meta in includes.items():
         inc_url = inc_meta.get("url")
         if inc_url:
-            statuses.append(download_file(inc_url, out_dir / rel_path, dry_run))
+            target = (out_dir / rel_path).resolve()
+            if not target.is_relative_to(out_dir.resolve()):
+                raise ValueError(f"Invalid glTF dependency: {rel_path}")
+            statuses.append(download_file(inc_meta, target, dry_run))
+    # Publish the scene only after all referenced buffers and textures are present.
+    statuses.append(download_file(pkg, out_dir / main_name, dry_run))
 
     return {
         "id": aid,
@@ -125,7 +153,7 @@ def fetch_polyhaven_texture(entry: dict[str, Any], dry_run: bool) -> dict[str, A
         if not chosen_url:
             return {"id": aid, "kind": "texture", "ok": False, "error": f"No url for {key}"}
         dest = out_dir / f"{aid}_{suffix}_1k.{chosen_ext}"
-        statuses.append(download_file(chosen_url, dest, dry_run))
+        statuses.append(download_file(meta[key]["1k"][chosen_ext], dest, dry_run))
 
     return {
         "id": aid,
@@ -142,12 +170,12 @@ def fetch_polyhaven_hdri(entry: dict[str, Any], dry_run: bool) -> dict[str, Any]
     out_dir = ROOT_DIR / "assets" / "hdri"
     try:
         meta = http_get_json(f"https://api.polyhaven.com/files/{aid}")
-        hdr_url = meta["hdri"]["1k"]["hdr"]["url"]
+        hdr = meta["hdri"]["1k"]["hdr"]
     except Exception as exc:
         return {"id": aid, "kind": "hdri", "ok": False, "error": f"API error: {exc}"}
 
     dest = out_dir / f"{aid}_1k.hdr"
-    status = download_file(hdr_url, dest, dry_run)
+    status = download_file(hdr, dest, dry_run)
     return {
         "id": aid,
         "kind": "hdri",
@@ -162,7 +190,10 @@ def fetch_ambientcg_decal(entry: dict[str, Any], dry_run: bool) -> dict[str, Any
     aid = entry["id"]
     out_dir = ROOT_DIR / "assets" / "textures" / "decals" / aid
     marker = out_dir / ".fetched"
-    if marker.exists():
+    required = {f"{aid}_1K-PNG_{suffix}.png" for suffix in ("Color", "NormalGL")}
+    if aid == "Leaking006":
+        required.add(f"{aid}_1K-PNG_Opacity.png")
+    if marker.exists() and all((out_dir / f).is_file() for f in required):
         return {
             "id": aid,
             "kind": "decal",
@@ -187,7 +218,7 @@ def fetch_ambientcg_decal(entry: dict[str, Any], dry_run: bool) -> dict[str, Any
             .get("downloads", [])
         )
         chosen = None
-        for pref in ("1K-PNG", "1K-JPG"):
+        for pref in ("1K-PNG",):
             for dl in downloads:
                 if dl.get("attribute") == pref and dl.get("fullDownloadPath"):
                     chosen = dl["fullDownloadPath"]
@@ -212,14 +243,18 @@ def fetch_ambientcg_decal(entry: dict[str, Any], dry_run: bool) -> dict[str, Any
     try:
         raw_zip = http_get_bytes(chosen, timeout=60)
         out_dir.mkdir(parents=True, exist_ok=True)
-        extracted = 0
+        extracted = set()
         with zipfile.ZipFile(io.BytesIO(raw_zip)) as zf:
             for member in zf.namelist():
-                if member.endswith("/") or ".." in member:
+                if pathlib.Path(member).name not in required:
                     continue
                 target = out_dir / pathlib.Path(member).name
-                target.write_bytes(zf.read(member))
-                extracted += 1
+                tmp = target.with_suffix(".png.tmp")
+                tmp.write_bytes(zf.read(member))
+                tmp.replace(target)
+                extracted.add(target.name)
+        if required != extracted:
+            raise ValueError(f"Missing decal channels: {required - extracted}")
         marker.write_text(f"{aid}\n", encoding="utf-8")
     except Exception as exc:
         return {"id": aid, "kind": "decal", "ok": False, "error": f"Extract error: {exc}"}
@@ -228,7 +263,7 @@ def fetch_ambientcg_decal(entry: dict[str, Any], dry_run: bool) -> dict[str, Any
         "id": aid,
         "kind": "decal",
         "ok": True,
-        "files": extracted,
+        "files": len(extracted),
         "status": "downloaded",
         "source": f"https://ambientcg.com/view?id={aid}",
     }
@@ -317,7 +352,8 @@ def main() -> int:
     args = parser.parse_args()
 
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    write_credits(manifest)
+    if not args.dry_run:
+        write_credits(manifest)
     if args.credits_only:
         print(f"Updated {CREDITS_PATH}")
         return 0
@@ -349,9 +385,14 @@ def main() -> int:
 
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
-        futures = [pool.submit(fn, item, args.dry_run) for fn, item in jobs]
+        futures = {pool.submit(fn, item, args.dry_run): (fn, item) for fn, item in jobs}
         for fut in concurrent.futures.as_completed(futures):
-            res = fut.result()
+            try:
+                res = fut.result()
+            except (OSError, ValueError, KeyError) as exc:
+                fn, item = futures[fut]
+                res = {"id": item["id"], "kind": fn.__name__.split("_")[-1],
+                       "ok": False, "error": str(exc)}
             results.append(res)
             tag = "OK" if res["ok"] else "FAIL"
             detail = res.get("status", res.get("error", ""))

@@ -555,6 +555,8 @@ tools/benchmark_scenes.gd 20 physics_frame arasındaki duvar süresini ölçüyo
 Kalite ayarı zorunlu delil, kapı fizik şekli, saat kadranı, UV metni, etkileşim menzili veya fotoğraf gerçeğini değiştirmez.
 
 ### [ ] G2 — Temiz depodan gerçek oyun üretimi
+- [x] G2a · 89 glTF model, 14 PBR seti, 5 HDRI ve 9 decal için tools/fetch_assets.py --all ile 117/117 ilk indirme ve 117/117 önbellek. python3 tools/verify_visual_assets.py ile tools/visual_assets.lock.json içindeki 610 dosyanın boyutu ve SHA-256 değeri doğrulandı. Kaynak değişirse sahibi ve lisansı incelenmeden --write-lock çalıştırma. CC0 ikilileri Git dışında. tests/test_visual_fetch.py üç çevrimdışı senaryoyu kapsıyor.
+- [ ] G2b · PCK içinde görsellerin gerçekten yüklendiğini ve çevrimdışı oynanışı doğrula. Sesler ayrı.
 
 1. .gitignore altında assets/models, textures, hdri ve audio dışarıda. .github/workflows/release.yml şu an doğrulama ve export yapıyor, kaynak arşivini getiren adım yok. tools/fetch_audio.py yerel klasörden alıyor. CI makinesinde geliştiricinin Downloads dizini bulunmaz. Önce **tekrarlanabilir varlık paketi** hazırla.
 2. Lisansları doğrulanmış dağıtılabilir dosyaları sürümlü arşivle, veri manifest'inde dosya yolu, boyut, sürüm ve hash tut. Tekrarlanabilir kaynak indirme veya özel CI artifact kullan. Güvenli saklanan erişim bilgilerini loga yazma. İndirilemeyen, bozuk veya eksik zorunlu kaynakta yayın dursun. Önbellek anahtarını manifest içeriğinden türet. Büyük ikili dosyaları doğrudan normal Git geçmişine koyma.

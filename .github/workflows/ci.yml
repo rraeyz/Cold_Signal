@@ -17,6 +17,7 @@ jobs:
         run: |
           python3 -m py_compile tools/fetch_assets.py tools/fetch_audio.py tools/verify_project.py tools/lint_gdscript.py tools/analyze_cases.py tools/export_vo_script.py tools/project_audit.py
           python3 tools/fetch_assets.py --credits-only
+          python3 -m unittest discover -s tests -p "test_visual_fetch.py"
           python3 tools/verify_project.py
           python3 tools/lint_gdscript.py
           python3 tools/analyze_cases.py
