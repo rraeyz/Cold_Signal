@@ -10,5 +10,5 @@ footprint = Rect2(-1.25, -2.25, 2.5, 4.5)
 doors = Dictionary[String, String]({"door_entry_4b": "landing", "door_study": "study", "door_bathroom": "bathroom", "door_living": "living_room"})
 surface = "carpet"
 texture_id = "dirty_carpet"
-uv_scale = Vector2(2.5, 2.5)
+uv_scale = Vector2(0.72, 0.72)
 floor_color = Color(0.22, 0.18, 0.16, 1)

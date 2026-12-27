@@ -87,6 +87,7 @@
     },
     {
       "id": "clue_salt_line",
+      "verify": {"any_of": ["salt_uv", "salt_drag"]},
       "room": "hallway",
       "title_key": "clue.salt_line.title",
       "summary_key": "clue.salt_line.summary",

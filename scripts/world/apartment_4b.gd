@@ -91,7 +91,7 @@ func _ready() -> void:
 		Vector3(-0.85, 0.015, 0.05),
 		Vector3(-1.55, 0.015, -0.45),
 		Vector3(-2.35, 0.015, -0.75),
-	], "clue_salt_line")
+	])
 
 	if has_node("/root/GameSession"):
 		var gs := get_node("/root/GameSession")
@@ -933,16 +933,18 @@ func _build_ten_clues_and_anomalies() -> void:
 	interactables.clue_stopped_clocks.source_id = "living_dial"
 	interactables.clue_stopped_clocks_alarm.source_id = "bedside_dial"
 	# 3. clue_salt_line (Hallway entry threshold — UV surface + E)
-	_add_clue_trigger(clues_root, "clue_salt_line", Vector3(0.0, 0.08, 1.85), Vector3(1.15, 0.25, 0.45), false, "clue")
+	var salt := get_node("GeneratedApartment/Rooms/hallway/EvidenceSockets/Salt") as Node3D
+	preload("res://scripts/world/salt_trace.gd").scatter(salt)
+	_add_clue_trigger(salt, EvidenceRules.SALT, Vector3(0,.022,0), Vector3(1.06,.044,.54), false, "clue")
 	var uv_salt := UVRevealSurface.new()
 	uv_salt.name = "UV_SaltLine"
 	uv_salt.clue_id = "clue_salt_line"
-	uv_salt.pattern_kind = "salt_line"
-	uv_salt.surface_size = Vector2(1.05, 0.32)
+	uv_salt.pattern_kind = "halite"
+	uv_salt.surface_size = preload("res://scripts/world/salt_trace.gd").SIZE
 	uv_salt.glow_color = Color(0.58, 0.78, 1.0, 0.95)
-	uv_salt.position = Vector3(0.0, 0.015, 1.85)
+	uv_salt.position = Vector3(0,.011,0)
 	uv_salt.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
-	clues_root.add_child(uv_salt)
+	salt.add_child(uv_salt)
 
 	supply = ReceiverSupply.new()
 	supply.name = "ReceiverSupply"

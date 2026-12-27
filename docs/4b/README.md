@@ -58,3 +58,9 @@ Aynı konumdan kapalı ekran ve olay sırasında kavisli cam. Mesa Compatibility
 Üstte çerçeveyi kesen eski dikdörtgen yansıma, altında aynı konumdan yeni cam, Türkçe ve İngilizce UV yazısı. tests/mirror_probe.gd, Mesa Compatibility, 800 × 450. Yazı el hareketini taklit eden çizgilerle hazırlanıyor.
 
 ![Aynadaki UV izi](ayna.webp)
+
+## Girişteki kırık çizgi
+
+Tuz tanelerinin kapıya doğru sürüklendiği yer ayakta, eğilerek ve UV altında. tests/salt_probe.gd, Mesa Compatibility, 800 × 450.
+
+![Tuz çizgisi](tuz.webp)

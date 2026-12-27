@@ -430,6 +430,8 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 
 ### [ ] E2 — Kanıtı görmek ile doğrulamayı ayır
 
+- [x] 4B girişindeki 1310 tuz tanesi tek MultiMesh ile çizilir. UV maskesi aynı dağılımdan üretilir. Kristallerin kapıya sürüklendiği uca eğilerek veya odaklanarak bakıp E ile incele ya da UV tut. Koridordaki ayak izleri artık tuz kanıtı vermez. tests/salt_probe.gd kapı, yanlış uç, doğru uç ve UV rozetini denetler. Görsel docs/4b/tuz.webp.
+
 - [x] 4B ayna doğrulamasında E ve uv_active bayrağı yeterli değil. Işık konisi, menzil ve Jolt engel denetiminden geçen scan_uv veya CLEAR ve silüet içeren fotoğraf gerekiyor. Normal bakışta buğu ipucu var. tests/mirror_probe.gd kapı, yanlış yön, beyaz ışık, eksik ve net fotoğrafı sınar.
 - [ ] Fotoğrafı galeride bizzat büyütme adımı açık. Doğrulama şimdilik net çekimde gerçekleşir.
 

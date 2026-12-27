@@ -156,6 +156,8 @@ func get_prompt_text() -> String:
 			var title := target_id
 			if gs != null and gs.case_data != null:
 				var cdef: Dictionary = gs.case_data.get_clue(target_id)
+				if target_id == EvidenceRules.SALT and gs.case_data.rules_version == 2 and not gs.case_state.is_clue_discovered(target_id):
+					return i18n.t("hud.interact_prompt",{"action":i18n.t("observe.salt")})
 				if target_id == EvidenceRules.MIRROR and gs.case_data.rules_version == 2 and not gs.case_state.is_clue_discovered(target_id):
 					return i18n.t("observe.mirror")
 				if EvidenceRules.DOCUMENTS.has(target_id):
@@ -250,6 +252,12 @@ func interact(context: Dictionary = {}) -> Dictionary:
 				res["open_inspect_3d"] = inspect_3d
 				interacted.emit(self,res)
 				return res
+			if target_id == EvidenceRules.SALT and gs.case_data.rules_version == 2:
+				if context.get("salt_drag",false):
+					return gs.dispatch({"type":"trace_salt","clue_id":target_id})
+				if not gs.case_state.is_clue_discovered(target_id):
+					gs.toast_requested.emit(get_node("/root/I18n").t("observe.salt_hint"),false)
+				return {"ok":true,"type":"look_at_salt","clue_id":target_id}
 			if target_id == EvidenceRules.MIRROR and gs.case_data.rules_version == 2:
 				if not gs.case_state.is_clue_discovered(target_id):
 					gs.toast_requested.emit(get_node("/root/I18n").t("observe.mirror_hint"), false)

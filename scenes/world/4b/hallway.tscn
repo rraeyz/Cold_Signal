@@ -16,6 +16,9 @@ definition = ExtResource("2_room")
 
 [node name="EvidenceSockets" type="Node3D" parent="."]
 
+[node name="Salt" type="Node3D" parent="EvidenceSockets"]
+position = Vector3(0, 0, 1.85)
+
 [node name="Lighting" type="Node3D" parent="."]
 
 [node name="Audio" type="Node3D" parent="."]

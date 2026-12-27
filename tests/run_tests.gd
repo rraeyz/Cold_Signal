@@ -246,7 +246,7 @@ func _test_deduction_engine_rejection_and_ranks() -> void:
 	# Discover 3 more clues + 3 badges -> A-Rank.
 	for cid in ["clue_notebook", "clue_salt_line", "clue_mirror_uv"]:
 		_collect_for_report(st, cid)
-	st.apply_action({"type": "discover_clue", "clue_id": "clue_salt_line", "badge": "uv"})
+	st.apply_action({"type":"scan_uv","clue_id":"clue_salt_line","source":"salt_uv"})
 	st.apply_action({"type": "discover_clue", "clue_id": "clue_mirror_uv", "badge": "uv"})
 	st.apply_action({"type": "discover_clue", "clue_id": "clue_cursed_candle", "badge": "emf"})
 	var r_a := DeductionEngine.evaluate(cd, st)
@@ -266,7 +266,7 @@ func _test_serialization_and_save_manager_roundtrip() -> void:
 	var cd := CaseData.load_from_file()
 	var st := CaseState.new(cd)
 	st.apply_action({"type": "set_power_on", "on": true})
-	st.apply_action({"type": "discover_clue", "clue_id": "clue_salt_line", "badge": "uv"})
+	st.apply_action({"type":"scan_uv","clue_id":"clue_salt_line","source":"salt_uv"})
 	_collect_for_report(st, "clue_police_file")
 	st.apply_action({"type": "pin_card", "card_id": "clue_police_file", "x": 222.5, "y": 333.5})
 	st.apply_action({"type": "toggle_link", "from": "clue_police_file", "to": "clue_salt_line"})
@@ -538,7 +538,7 @@ func _test_m5_full_case_playthrough_e2e() -> void:
 	_assert(not gs.case_state.is_clue_discovered("clue_stopped_clocks"), "A repeated clock does not verify a second clock")
 	(game.apartment.interactables["clue_stopped_clocks_alarm"] as Interactable).interact()
 	_assert(gs.case_state.is_clue_discovered("clue_stopped_clocks"), "Both clock sources verified")
-	(game.apartment.interactables["clue_salt_line"] as Interactable).interact({"uv_active": true})
+	gs.dispatch({"type":"scan_uv","clue_id":EvidenceRules.SALT,"source":"salt_uv"})
 	var radio_res := (game.apartment.interactables["clue_radio_tape"] as Interactable).interact()
 	if bool(radio_res.get("play_radio", false)):
 		_assert(not gs.case_state.is_clue_discovered("clue_radio_tape"), "Radio interaction alone is not evidence")
@@ -778,7 +778,7 @@ func _test_m10_coop_sync_and_real_audio() -> void:
 		{"type": "set_power_on", "on": true},
 		{"type": "set_door_open", "door_id": "door_study", "open": true},
 		{"type":"scan_uv","source":"mirror_uv","clue_id":"clue_mirror_uv"},
-		{"type": "discover_clue", "clue_id": "clue_salt_line", "badge": "uv"},
+		{"type":"scan_uv","clue_id":"clue_salt_line","source":"salt_uv"},
 		{"type": "add_note", "text": "Co-op partner checked bathroom"},
 		{"type": "toggle_link", "from": "clue_mirror_uv", "to": "clue_salt_line"},
 	]
@@ -1064,7 +1064,7 @@ func _test_m15_board_profiling_map_notebook_and_dossier() -> void:
 	if gs != null:
 		gs.start_case_by_id("case_01_4b")
 		_collect_for_report(gs.case_state, "clue_police_file")
-		gs.dispatch({"type": "discover_clue", "clue_id": "clue_salt_line"})
+		gs.dispatch({"type":"trace_salt","clue_id":"clue_salt_line"})
 	var eb := EvidenceBoardUI.new()
 	root.add_child(eb)
 	await process_frame
@@ -1718,6 +1718,9 @@ func _test_m25_interrogation_docs_timeline_storm_and_hints() -> void:
 
 
 func _collect_for_report(state: CaseState, cid: String) -> void:
+	if cid == EvidenceRules.SALT:
+		state.apply_action({"type":"trace_salt","clue_id":cid})
+		return
 	if cid == EvidenceRules.MIRROR:
 		state.apply_action({"type":"scan_uv","source":"mirror_uv","clue_id":cid})
 		return

@@ -187,6 +187,8 @@
   "opening.report": "Rapor için yeterli kanıt var.   [Tab]",
   "observe.mirror": "Camda buğu var",
   "observe.mirror_hint": "Buğuyu UV ışığıyla tara veya aynayı net bir kareye al.",
+  "observe.salt": "Kristalleri incele",
+  "observe.salt_hint": "UV ile tara veya eğilip dağılan tanelerin bittiği yere bakarak incele. Odaklanmak da işe yarar.",
   "observe.dial": "Saat kadranı",
   "observe.living_dial": "Salon saati 03.14’te durmuş. Diğer kadranı kontrol et.",
   "observe.bedside_dial": "Başucu saati 03.14’te durmuş. Salondaki saat kaçta?",

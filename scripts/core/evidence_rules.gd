@@ -11,7 +11,10 @@ const DOCUMENTS := {
 }
 const BRASS := "clue_cursed_candle"
 const MIRROR := "clue_mirror_uv"
+const SALT := "clue_salt_line"
 const SOURCES := {
+	"salt_drag": SALT,
+	"salt_uv": SALT,
 	"mirror_uv": MIRROR,
 	"mirror_photo": MIRROR,
 	"brass_seen":BRASS,
@@ -79,7 +82,9 @@ static func in_band(tenths: int, assisted: bool) -> bool:
 
 static func source_for(action: Dictionary) -> String:
 	var key := str(action.get("source", ""))
-	if action.type == "scan_uv" and key == "mirror_uv":
+	if action.type == "trace_salt":
+		return "salt_drag"
+	if action.type == "scan_uv" and key in ["mirror_uv","salt_uv"]:
 		return key
 	if action.type == "inspect_stamp":
 		return "brass_stamp"

@@ -659,9 +659,10 @@ func _update_uv_surfaces(delta: float) -> void:
 					var badges: Array = gs.case_state.get_clue_badges(surf.clue_id) if gs.case_state != null else []
 					if surf.clue_id == EvidenceRules.BRASS and gs.case_data.rules_version == 2:
 						_measure_brass("brass_uv")
-					elif surf.clue_id == EvidenceRules.MIRROR and gs.case_data.rules_version == 2:
+					elif surf.clue_id in [EvidenceRules.MIRROR, EvidenceRules.SALT] and gs.case_data.rules_version == 2:
 						if not badges.has("uv"):
-							gs.dispatch({"type":"scan_uv","source":"mirror_uv","clue_id":surf.clue_id})
+							var source := "mirror_uv" if surf.clue_id == EvidenceRules.MIRROR else "salt_uv"
+							gs.dispatch({"type":"scan_uv","source":source,"clue_id":surf.clue_id})
 					elif not badges.has("uv"):
 						gs.dispatch({"type": "discover_clue", "clue_id": surf.clue_id, "badge": "uv"})
 
@@ -723,7 +724,16 @@ func try_interact(force_peek: bool = false) -> Dictionary:
 	if not is_instance_valid(current_interactable) or _pick_contact() != current_interactable:
 		return {"ok": false}
 	var peek := force_peek or Input.is_action_pressed("sprint")
+	var on_drag := false
+	if current_interactable.target_id == EvidenceRules.SALT and (is_zooming or is_crouching):
+		var origin := camera.global_position
+		var ray := PhysicsRayQueryParameters3D.create(origin,origin-camera.global_basis.z*2.15,3,[get_rid()])
+		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+		if hit.get("collider") == current_interactable:
+			var point := current_interactable.to_local(hit.position)
+			on_drag = Vector2(point.x,point.z).distance_to(preload("res://scripts/world/salt_trace.gd").DRAG) < .094
 	var res := current_interactable.interact({
+		"salt_drag":on_drag,
 		"uv_active": flashlight_on and uv_mode,
 		"emf_active": active_tool == TOOL_EMF,
 		"peek_mode": peek,
