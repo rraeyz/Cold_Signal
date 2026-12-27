@@ -13,6 +13,7 @@ var tension_director: TensionDirector = null
 
 var case_id: String = ""
 var observations := {}
+var reading_document := "" # UI session only. Reopen after loading a save.
 var discovered_clues: Dictionary = {}   # clue_id -> {discovered_at: float, badges: Array[String], photos: Array[String]}
 var photo_session := ""
 var photos: Array = []                  # [{id, path, clue_id, timestamp, has_silhouette, caption_key}]
@@ -70,7 +71,10 @@ func apply_action(action: Dictionary) -> Dictionary:
 
 func _apply(action_type: String, action: Dictionary) -> Dictionary:
 	match action_type:
-		"observe_source", "finish_tuning":
+		"close_document":
+			reading_document = ""
+			return {"ok":true, "type":"close_document", "seq":action_seq}
+		"observe_source", "finish_tuning", "inspect_hotspot":
 			return _observe(action)
 		"discover_clue":
 			var cid := str(action.get("clue_id", ""))
@@ -122,6 +126,13 @@ func _observe(action: Dictionary) -> Dictionary:
 	var rule: Dictionary = case_data.get_clue(cid).get("verify", {})
 	if not EvidenceRules.valid_rule(cid, rule) or (action.type == "finish_tuning" and not observations.has("radio_carrier")):
 		return {"ok":false, "error":"missing_source"}
+	if EvidenceRules.DOCUMENTS.has(cid):
+		if action.type == "observe_source":
+			if cid == "clue_receipt" and not is_drawer_open("drawer_commode") and not discovered_clues.has(cid):
+				return {"ok":false, "error":"drawer_closed"}
+			reading_document = cid
+		elif reading_document != cid or not observations.has(EvidenceRules.DOCUMENTS[cid]):
+			return {"ok":false, "error":"document_closed"}
 	var fresh := not observations.has(key)
 	observations[key] = true
 	if fresh and not discovered_clues.has(cid) and EvidenceRules.verified(cid, rule, observations):
@@ -626,6 +637,7 @@ func deserialize(data: Dictionary) -> bool:
 	for key in restored:
 		if not EvidenceRules.SOURCES.has(key) or restored[key] != true:
 			return false
+	reading_document = ""
 	observations = restored.duplicate()
 	case_id = str(data.get("case_id", case_id))
 	discovered_clues = (data.get("discovered_clues", {}) as Dictionary).duplicate(true)

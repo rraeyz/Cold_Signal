@@ -196,7 +196,7 @@ func _test_tension_director_four_phase_cycle() -> void:
 	_assert(st.tension_phase == TensionDirector.PHASE_BUILD_UP, "Returns to BUILD_UP after RELAX breather")
 
 	# Test blackout path: trigger Surge, keep flashlight ON & moving -> preserve position, heading and evidence.
-	st.apply_action({"type": "discover_clue", "clue_id": "clue_police_file"})
+	_collect_for_report(st, "clue_police_file")
 	st.apply_action({"type": "set_player_pose", "pos": [4.5, 0.0, -3.2], "yaw": 1.2})
 	st.apply_action({"type": "trigger_surge", "reason": "test_blackout"})
 	var blacked_out := false
@@ -252,7 +252,7 @@ func _test_deduction_engine_rejection_and_ranks() -> void:
 	_assert(bool(r_a["accepted"]) and str(r_a["rank"]) == "A", "9 clues + 3/6 badges earns A-Rank")
 
 	# Discover final clue + all remaining badges + photo -> S-Rank!
-	st.apply_action({"type": "discover_clue", "clue_id": "clue_eviction_note"})
+	_collect_for_report(st, "clue_eviction_note")
 	st.apply_action({"type": "discover_clue", "clue_id": "clue_cursed_candle", "badge": "uv"})
 	st.apply_action({"type": "record_photo", "photo_id": "p_mirror", "path": "user://photos/p_mirror.png", "clue_id": "clue_mirror_uv", "has_silhouette": true})
 	st.apply_action({"type": "record_photo", "photo_id": "p_candle", "path": "user://photos/p_candle.png", "clue_id": "clue_cursed_candle", "has_silhouette": true})
@@ -266,7 +266,7 @@ func _test_serialization_and_save_manager_roundtrip() -> void:
 	var st := CaseState.new(cd)
 	st.apply_action({"type": "set_power_on", "on": true})
 	st.apply_action({"type": "discover_clue", "clue_id": "clue_salt_line", "badge": "uv"})
-	st.apply_action({"type": "discover_clue", "clue_id": "clue_police_file"})
+	_collect_for_report(st, "clue_police_file")
 	st.apply_action({"type": "pin_card", "card_id": "clue_police_file", "x": 222.5, "y": 333.5})
 	st.apply_action({"type": "toggle_link", "from": "clue_police_file", "to": "clue_salt_line"})
 	st.apply_action({"type": "set_door_open", "door_id": "door_study", "open": true})
@@ -471,8 +471,8 @@ func _test_m4_menus_and_evidence_board_ui() -> void:
 
 	_assert(game.evidence_board != null and game.pause_menu != null and game.closure_screen != null, "EvidenceBoardUI, PauseMenu, and CaseClosureScreen auto-mounted in Case4BMain")
 
-	gs.dispatch({"type": "discover_clue", "clue_id": "clue_police_file"})
-	gs.dispatch({"type": "discover_clue", "clue_id": "clue_receipt"})
+	_collect_for_report(gs.case_state, "clue_police_file")
+	_collect_for_report(gs.case_state, "clue_receipt")
 	gs.dispatch({"type": "toggle_link", "from": "clue_police_file", "to": "clue_receipt"})
 	game.evidence_board.call("open_board")
 	await process_frame
@@ -531,6 +531,7 @@ func _test_m5_full_case_playthrough_e2e() -> void:
 
 	# 3. Collect all 10 clues + all 6 bonus badges via real world Interactables + Camera PNG captures!
 	(game.apartment.interactables["clue_police_file"] as Interactable).interact()
+	_read_in_world(game.get_meta("document_reader"), "clue_police_file")
 	(game.apartment.interactables["clue_stopped_clocks"] as Interactable).interact()
 	(game.apartment.interactables["clue_stopped_clocks"] as Interactable).interact()
 	_assert(not gs.case_state.is_clue_discovered("clue_stopped_clocks"), "A repeated clock does not verify a second clock")
@@ -546,10 +547,14 @@ func _test_m5_full_case_playthrough_e2e() -> void:
 		game.radio_tuner._on_play_tape()
 	_assert(game.hud._radio_playing, "E2E: 104.7 MHz radio timed subtitle transcript started")
 	(game.apartment.interactables["clue_receipt"] as Interactable).interact()
+	_read_in_world(game.get_meta("document_reader"), "clue_receipt")
 	(game.apartment.interactables["clue_notebook"] as Interactable).interact()
+	_read_in_world(game.get_meta("document_reader"), "clue_notebook")
 	(game.apartment.interactables["clue_eviction_note"] as Interactable).interact()
+	_read_in_world(game.get_meta("document_reader"), "clue_eviction_note")
 	(game.apartment.interactables["clue_mirror_uv"] as Interactable).interact({"uv_active": true})
 	(game.apartment.interactables["clue_burnt_clipping"] as Interactable).interact()
+	_read_in_world(game.get_meta("document_reader"), "clue_burnt_clipping")
 	(game.apartment.interactables["clue_cursed_candle"] as Interactable).interact({"emf_active": true})
 	(game.apartment.interactables["clue_cursed_candle"] as Interactable).interact({"uv_active": true})
 
@@ -759,10 +764,10 @@ func _test_m10_coop_sync_and_real_audio() -> void:
 	var actions: Array[Dictionary] = [
 		{"type": "set_power_on", "on": true},
 		{"type": "set_door_open", "door_id": "door_study", "open": true},
-		{"type": "discover_clue", "clue_id": "clue_police_file"},
+		{"type": "discover_clue", "clue_id": "clue_mirror_uv"},
 		{"type": "discover_clue", "clue_id": "clue_salt_line", "badge": "uv"},
 		{"type": "add_note", "text": "Co-op partner checked bathroom"},
-		{"type": "toggle_link", "from": "clue_police_file", "to": "clue_salt_line"},
+		{"type": "toggle_link", "from": "clue_mirror_uv", "to": "clue_salt_line"},
 	]
 	var all_synced := true
 	for i in range(actions.size()):
@@ -779,7 +784,7 @@ func _test_m10_coop_sync_and_real_audio() -> void:
 
 	# Simulate client desync -> CoopSyncBridge detects mismatch -> full snapshot restores parity.
 	client_state.power_on = false
-	var next_h := host.submit_host_action(1, {"type": "discover_clue", "clue_id": "clue_receipt"})
+	var next_h := host.submit_host_action(1, {"type": "observe_source", "clue_id": "clue_notebook", "source":"notebook_seen"})
 	var desync_res := client.apply_remote_packet(next_h["packet"] as Dictionary)
 	_assert(not bool(desync_res["in_sync"]) and bool(desync_res["needs_snapshot"]), "CoopSyncBridge detects client state desync via SHA-256")
 	var snap := host.export_full_snapshot()
@@ -1043,7 +1048,7 @@ func _test_m15_board_profiling_map_notebook_and_dossier() -> void:
 	var gs := root.get_node_or_null("GameSession")
 	if gs != null:
 		gs.start_case_by_id("case_01_4b")
-		gs.dispatch({"type": "discover_clue", "clue_id": "clue_police_file"})
+		_collect_for_report(gs.case_state, "clue_police_file")
 		gs.dispatch({"type": "discover_clue", "clue_id": "clue_salt_line"})
 	var eb := EvidenceBoardUI.new()
 	root.add_child(eb)
@@ -1124,7 +1129,7 @@ func _test_m16_case00_case03_and_metaboard() -> void:
 	# Full Case 03 S-Rank completion
 	for c in k3_data.clues:
 		var cid := str(c["id"])
-		gs.dispatch({"type": "discover_clue", "clue_id": cid})
+		_collect_for_report(gs.case_state, cid)
 		for b in c.get("bonus_badges", []):
 			gs.dispatch({"type": "discover_clue", "clue_id": cid, "badge": str(b)})
 	k3_game.player.capture_photo("clue_k3_mirror_cctv")
@@ -1365,11 +1370,11 @@ func _test_m20_saves_mutators_settings_gamepad_and_achievements() -> void:
 
 	# 1. Atomic write + .bak corruption auto-recovery + 3 manual save slots
 	var st1 := CaseState.new(cd)
-	st1.apply_action({"type": "discover_clue", "clue_id": "clue_police_file"})
+	_collect_for_report(st1, "clue_police_file")
 	var slot_path: String = str(sm.get_slot_path("case_01_4b", 2))
 	_assert(bool(sm.save_slot(st1, "case_01_4b", 2)), "SaveManager atomically saves to manual Slot 2")
 	# Save a second version so .bak holds valid v1, then corrupt primary file!
-	st1.apply_action({"type": "discover_clue", "clue_id": "clue_receipt"})
+	_collect_for_report(st1, "clue_receipt")
 	sm.save_slot(st1, "case_01_4b", 2)
 	var bad_f := FileAccess.open(slot_path, FileAccess.WRITE)
 	bad_f.store_string("{corrupted_json_truncated")
@@ -1616,8 +1621,8 @@ func _test_m25_interrogation_docs_timeline_storm_and_hints() -> void:
 	print("\n[26] M25 Suspect Interrogation, Document Hotspots, Timeline, StormLightning, Hints & Release")
 	var gs := root.get_node("GameSession")
 	gs.start_case_by_id("case_01_4b")
-	gs.dispatch({"type": "discover_clue", "clue_id": "clue_receipt"})
-	gs.dispatch({"type": "discover_clue", "clue_id": "clue_notebook"})
+	_collect_for_report(gs.case_state, "clue_receipt")
+	_collect_for_report(gs.case_state, "clue_notebook")
 
 	# 1. Suspect Interrogation contradiction engine
 	var io := InterrogationOverlay.new()
@@ -1694,7 +1699,21 @@ func _collect_for_report(state: CaseState, cid: String) -> void:
 	if rule.is_empty():
 		state.apply_action({"type":"discover_clue", "clue_id":cid})
 		return
+	var reopen := cid == "clue_receipt" and not state.is_drawer_open("drawer_commode")
+	if reopen:
+		state.apply_action({"type":"set_drawer_open","drawer_id":"drawer_commode","open":true})
 	for source in rule.get("all_of", []):
-		state.apply_action({"type":"observe_source", "clue_id":cid, "source":source})
+		state.apply_action({"type":"inspect_hotspot" if source.begins_with("hs_") else "observe_source", "clue_id":cid, "source":source})
+	if EvidenceRules.DOCUMENTS.has(cid):
+		state.apply_action({"type":"close_document"})
+	if reopen:
+		state.apply_action({"type":"set_drawer_open","drawer_id":"drawer_commode","open":false})
 	if cid == "clue_radio_tape":
 		state.apply_action({"type":"finish_tuning", "clue_id":cid, "source":"radio_played", "tenths":1047, "held_ms":800})
+
+
+func _read_in_world(reader: DocumentReaderOverlay, cid: String) -> void:
+	_assert(reader.visible and reader.active_clue_id == cid, "Opened world document " + cid)
+	for hs in reader._docs_data[cid].hotspots:
+		_assert(reader.click_hotspot(hs.id), "Inspect " + hs.id)
+	reader.close_document()

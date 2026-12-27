@@ -59,40 +59,157 @@
       "header_key": "doc.police.header",
       "body_key": "doc.police.body",
       "hotspots": [
-        {"id": "hs_0314", "label_key": "doc.hs.0314", "note_key": "doc.hs.0314.note"},
-        {"id": "hs_kemal", "label_key": "doc.hs.kemal", "note_key": "doc.hs.kemal.note"}
-      ]
+        {
+          "id": "hs_0314",
+          "label_key": "doc.hs.0314",
+          "note_key": "doc.hs.0314.note",
+          "rect": [
+            0.08,
+            0.34,
+            0.84,
+            0.14
+          ]
+        },
+        {
+          "id": "hs_0342",
+          "label_key": "doc.hs.0342",
+          "note_key": "doc.hs.0342.note",
+          "rect": [
+            0.08,
+            0.517,
+            0.84,
+            0.14
+          ]
+        },
+        {
+          "id": "hs_kemal",
+          "label_key": "doc.hs.kemal",
+          "note_key": "doc.hs.kemal.note",
+          "rect": [
+            0.08,
+            0.694,
+            0.84,
+            0.14
+          ]
+        }
+      ],
+      "code": "4B-1114   /   14 XI"
     },
     "clue_receipt": {
       "header_key": "doc.receipt.header",
       "body_key": "doc.receipt.body",
       "hotspots": [
-        {"id": "hs_ks78", "label_key": "doc.hs.ks78", "note_key": "doc.hs.ks78.note"},
-        {"id": "hs_nov09", "label_key": "doc.hs.nov09", "note_key": "doc.hs.nov09.note"}
-      ]
+        {
+          "id": "hs_signature",
+          "label_key": "doc.hs.signature",
+          "note_key": "doc.hs.signature.note",
+          "rect": [
+            0.08,
+            0.34,
+            0.84,
+            0.14
+          ]
+        },
+        {
+          "id": "hs_ks78",
+          "label_key": "doc.hs.ks78",
+          "note_key": "doc.hs.ks78.note",
+          "rect": [
+            0.08,
+            0.585,
+            0.84,
+            0.14
+          ]
+        }
+      ],
+      "code": "Nº 884   /   09 XI"
     },
     "clue_eviction_note": {
       "header_key": "doc.eviction.header",
       "body_key": "doc.eviction.body",
       "hotspots": [
-        {"id": "hs_nov12", "label_key": "doc.hs.nov12", "note_key": "doc.hs.nov12.note"}
-      ]
+        {
+          "id": "hs_nov12",
+          "label_key": "doc.hs.nov12",
+          "note_key": "doc.hs.nov12.note",
+          "rect": [
+            0.08,
+            0.34,
+            0.84,
+            0.14
+          ]
+        },
+        {
+          "id": "hs_deadline",
+          "label_key": "doc.hs.deadline",
+          "note_key": "doc.hs.deadline.note",
+          "rect": [
+            0.08,
+            0.59,
+            0.84,
+            0.14
+          ]
+        }
+      ],
+      "code": "4B   /   12 XI"
     },
     "clue_burnt_clipping": {
       "header_key": "doc.clipping.header",
       "body_key": "doc.clipping.body",
       "hotspots": [
-        {"id": "hs_1978", "label_key": "doc.hs.1978", "note_key": "doc.hs.1978.note"},
-        {"id": "hs_sanatorium", "label_key": "doc.hs.sanatorium", "note_key": "doc.hs.sanatorium.note"}
-      ]
+        {
+          "id": "hs_1978",
+          "label_key": "doc.hs.1978",
+          "note_key": "doc.hs.1978.note",
+          "rect": [
+            0.08,
+            0.34,
+            0.84,
+            0.14
+          ]
+        },
+        {
+          "id": "hs_sanatorium",
+          "label_key": "doc.hs.sanatorium",
+          "note_key": "doc.hs.sanatorium.note",
+          "rect": [
+            0.08,
+            0.585,
+            0.84,
+            0.14
+          ]
+        }
+      ],
+      "code": "KARASU   /   IV"
     },
     "clue_notebook": {
       "header_key": "doc.notebook.header",
       "body_key": "doc.notebook.body",
       "hotspots": [
-        {"id": "hs_1047", "label_key": "doc.hs.1047", "note_key": "doc.hs.1047.note"},
-        {"id": "hs_stamp", "label_key": "doc.hs.stamp", "note_key": "doc.hs.stamp.note"}
-      ]
+        {
+          "id": "hs_stamp",
+          "label_key": "doc.hs.stamp",
+          "note_key": "doc.hs.stamp.note",
+          "rect": [
+            0.08,
+            0.34,
+            0.84,
+            0.14
+          ]
+        },
+        {
+          "id": "hs_1047",
+          "label_key": "doc.hs.1047",
+          "note_key": "doc.hs.1047.note",
+          "rect": [
+            0.08,
+            0.585,
+            0.84,
+            0.14
+          ]
+        }
+      ],
+      "code": "M. KAYA   /   XI"
     }
   }
 }

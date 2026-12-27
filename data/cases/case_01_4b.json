@@ -59,6 +59,7 @@
   "clues": [
     {
       "id": "clue_police_file",
+      "verify": {"all_of": ["police_file_seen", "hs_0314", "hs_0342", "hs_kemal"]},
       "room": "study",
       "title_key": "clue.police_file.title",
       "summary_key": "clue.police_file.summary",
@@ -119,6 +120,7 @@
     },
     {
       "id": "clue_receipt",
+      "verify": {"all_of": ["receipt_seen", "hs_signature", "hs_ks78"]},
       "room": "study",
       "title_key": "clue.receipt.title",
       "summary_key": "clue.receipt.summary",
@@ -132,6 +134,7 @@
     },
     {
       "id": "clue_notebook",
+      "verify": {"all_of": ["notebook_seen", "hs_stamp", "hs_1047"]},
       "room": "study",
       "title_key": "clue.notebook.title",
       "summary_key": "clue.notebook.summary",
@@ -145,6 +148,7 @@
     },
     {
       "id": "clue_eviction_note",
+      "verify": {"all_of": ["notice_seen", "hs_nov12", "hs_deadline"]},
       "room": "hallway",
       "title_key": "clue.eviction_note.title",
       "summary_key": "clue.eviction_note.summary",
@@ -171,6 +175,7 @@
     },
     {
       "id": "clue_burnt_clipping",
+      "verify": {"all_of": ["burnt_clipping_seen", "hs_1978", "hs_sanatorium"]},
       "room": "bathroom",
       "title_key": "clue.burnt_clipping.title",
       "summary_key": "clue.burnt_clipping.summary",

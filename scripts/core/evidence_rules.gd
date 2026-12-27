@@ -2,7 +2,30 @@ class_name EvidenceRules
 extends RefCounted
 ## Observation IDs are physical sources or completed investigation actions.
 
+const DOCUMENTS := {
+	"clue_eviction_note": "notice_seen",
+	"clue_police_file": "police_file_seen",
+	"clue_receipt": "receipt_seen",
+	"clue_notebook": "notebook_seen",
+	"clue_burnt_clipping": "burnt_clipping_seen",
+}
 const SOURCES := {
+	"notice_seen": "clue_eviction_note",
+	"hs_nov12": "clue_eviction_note",
+	"hs_deadline": "clue_eviction_note",
+	"police_file_seen": "clue_police_file",
+	"hs_0314": "clue_police_file",
+	"hs_0342": "clue_police_file",
+	"hs_kemal": "clue_police_file",
+	"receipt_seen": "clue_receipt",
+	"hs_signature": "clue_receipt",
+	"hs_ks78": "clue_receipt",
+	"notebook_seen": "clue_notebook",
+	"hs_stamp": "clue_notebook",
+	"hs_1047": "clue_notebook",
+	"burnt_clipping_seen": "clue_burnt_clipping",
+	"hs_1978": "clue_burnt_clipping",
+	"hs_sanatorium": "clue_burnt_clipping",
 	"living_dial": "clue_stopped_clocks",
 	"bedside_dial": "clue_stopped_clocks",
 	"radio_carrier": "clue_radio_tape",
@@ -47,6 +70,10 @@ static func in_band(tenths: int, assisted: bool) -> bool:
 
 static func source_for(action: Dictionary) -> String:
 	var key := str(action.get("source", ""))
+	if action.type == "inspect_hotspot":
+		return key if key.begins_with("hs_") and SOURCES.has(key) else ""
+	if action.type == "observe_source" and key in DOCUMENTS.values():
+		return key
 	if action.type == "observe_source":
 		return key if key in ["living_dial", "bedside_dial", "radio_carrier"] else ""
 	if action.type != "finish_tuning" or key not in ["radio_played", "radio_transcript"]:

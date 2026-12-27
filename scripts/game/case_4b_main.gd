@@ -257,6 +257,14 @@ func _mount_optional_ui_screens() -> void:
 	_ui_layer.add_child(doc_reader)
 	doc_reader.closed.connect(_sync_input_lock)
 	set_meta("document_reader", doc_reader)
+	if apartment is Apartment4B:
+		for cid in EvidenceRules.DOCUMENTS:
+			var target: Interactable = apartment.interactables.get(cid)
+			if target != null:
+				target.interacted.connect(func(item: Interactable, result: Dictionary) -> void:
+					if result.get("read_document", false) and doc_reader.open_document(item.target_id):
+						_sync_input_lock()
+				)
 
 	if ResourceLoader.exists("res://scripts/ui/evidence_board.gd"):
 		var board_scr := load("res://scripts/ui/evidence_board.gd") as Script
@@ -347,6 +355,11 @@ func _on_report_evaluated(result: Dictionary) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if has_meta("document_reader") and get_meta("document_reader").visible:
+		if event.is_action_pressed("pause_menu"):
+			get_meta("document_reader").close_document()
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
 		var kc: int = (event as InputEventKey).keycode
 		if event.is_action_pressed("evidence_board"):

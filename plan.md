@@ -460,6 +460,10 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 
 **Kâğıt ve itiraz**
 
+- [x] 4B’de polis tutanağı (03.14 / 03.42 / ifade), imza ve kenar notu, iki tarihli günlük, ihtar ve kupür ayrı vektör sayfaları. Beş belge ve 11 işaretleme alanı data/interrogations.json içinde. Tekerlek, sürükleme, Tab/Enter, L ile eğik ışık, doğrulanmış belgenin panodan okunması. İhtar ve ifade birlikte doğrulanınca tarih karşılaştırması çıkar.
+- [x] Kısmi okuma kayıtta kalır. Açık belge oturumu yüklemede sıfırlanır. Fişi ilk okumak için çekmece hareketinin fiziksel erişim eşiğini geçmesi gerekir. tests/document_probe.gd kapalı çekmece/belge, UV, zoom, tekrar ve kayıt denetimleri. TR/EN için Mesa Compatibility ekran görüntüleri incelendi.
+- [ ] Belge arka yüzü ve kupür kenarını fiziksel düzeltme, kağıt dokusu ve sorgu kombinasyonları. Mevcut sayfalar vektör çizimdir.
+
 - scripts/ui/document_reader_overlay.gd için fiş, kupür ve ihtar ayrı yüksek çözünürlüklü belge yüzleri. Hotspot rect'lerini 0–1 UV olarak kaydet. Görüntünün gerçek çizildiği dikdörtgeni hesapla, letterbox boşluğunu hariç tut. Zoom/pan dönüşümünü ters uygula. İmzada önce ad, kenarda kalem izi. Eğik ışık açıkken not daha iyi okunur. Klavye ile “imza”, “kenar”, “arka yüz” sırayla seçilebilir.
 - data/interrogations.json içinde Kemal'in “damga yok” iddiasına fiş veya damga + günlük kombinasyonuyla itiraz yolu. Başka belge seçilirse “Bu tarih satışla uyuşmuyor” gibi gerekçeli yanıt. Aynı iddiaya ikinci itiraz iki itiraf üretmesin. Selin'in sert üslubuyla suç arasındaki farkı oyuncu çıkarabilsin.
 

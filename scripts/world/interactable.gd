@@ -128,7 +128,9 @@ func get_prompt_text() -> String:
 			var title := target_id
 			if gs != null and gs.case_data != null:
 				var cdef: Dictionary = gs.case_data.get_clue(target_id)
-				if not source_id.is_empty() and gs.case_state != null and not gs.case_state.is_clue_discovered(target_id):
+				if EvidenceRules.DOCUMENTS.has(target_id):
+					title = i18n.t("doc." + str({"clue_eviction_note":"eviction","clue_police_file":"police","clue_receipt":"receipt","clue_notebook":"notebook","clue_burnt_clipping":"clipping"}[target_id]) + ".header")
+				elif not source_id.is_empty() and gs.case_state != null and not gs.case_state.is_clue_discovered(target_id):
 					title = i18n.t("observe.dial")
 				elif cdef.has("title_key"):
 					title = i18n.t(str(cdef["title_key"]))
@@ -193,6 +195,13 @@ func interact(context: Dictionary = {}) -> Dictionary:
 		"command_hub":
 			res = {"ok": true, "open_command_hub": true}
 		"clue":
+			if gs.case_data.rules_version == 2 and EvidenceRules.DOCUMENTS.has(target_id):
+				if collision_layer == 0:
+					return {"ok":false, "error":"hidden_document"}
+				res = gs.dispatch({"type":"observe_source", "source":EvidenceRules.DOCUMENTS[target_id], "clue_id":target_id})
+				res["read_document"] = res.ok
+				interacted.emit(self, res)
+				return res
 			if not source_id.is_empty():
 				res = gs.dispatch({"type":"observe_source", "source":source_id, "clue_id":target_id})
 				if res.get("fresh", false) and not gs.case_state.is_clue_discovered(target_id):
