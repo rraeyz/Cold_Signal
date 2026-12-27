@@ -1,0 +1,63 @@
+extends SceneTree
+
+var errors := 0
+
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		errors += 1
+		push_error(message)
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func frame(id: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("user://ward_"+id+".png")
+
+
+func _run() -> void:
+	var gs := root.get_node("GameSession")
+	gs.start_case_by_id("case_02_karasu")
+	var game: Case4BMain = load("res://scenes/game/case_4b_main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	game.hud.hide()
+	var actor := game.player
+	actor.set_physics_process(false)
+	var world: KarasuWard4 = game.apartment
+	actor.camera.fov = 70
+	actor.flashlight_on = true
+	await physics_frame
+	var origin := Vector3(-3.35,.85,-.65)
+	var station := world.find_child("HydroStation",true,false) as Node3D
+	check(station != null and (station.to_global(Vector3(0,.728,.56))-Vector3(-3.35,.728,-.65)).length()<.001,"Dish alignment")
+	check(is_equal_approx(world.get_ambient_temperature_c(origin),-3.),"Cold spot misaligned")
+	check(world.get_shadow_casting_world_light_count()<=3,"Shadow budget exceeded")
+	var query := PhysicsRayQueryParameters3D.create(Vector3(-2.03,1.55,-.42),origin,3)
+	query.collide_with_areas = true
+	var hit := world.get_world_3d().direct_space_state.intersect_ray(query)
+	check(hit.get("collider") == world.interactables["clue_k2_ritual_altar"],"Cannot reach tray")
+	for view in [
+		["hydro",Vector3(-1.92,0,-.38),Vector3(-3.5,1.27,-.67)],
+		["origin",Vector3(-2.46,0,-1.18),Vector3(-3.35,.82,-.65)],
+		["obs",Vector3(2.20,0,.21),Vector3(4.65,1.,-.75)]
+	]:
+		actor.position = view[1]
+		actor.camera.look_at(view[2])
+		await physics_frame
+		actor._sample_beam(1.)
+		actor._write_beam()
+		await frame(view[0])
+	for player in world.ambient_players:
+		player.stop()
+	await create_timer(.15).timeout
+	game.free()
+	await process_frame
+	print("Ward failures: ", errors)
+	quit(int(errors>0))

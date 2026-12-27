@@ -844,6 +844,9 @@ Eşyayı görmeden raporu çözen oyuncuya “Odayı mühürle / Odadan kayıt a
 
 ### [ ] I3 — Koğuş 4
 
+- [x] K02 çevre alt işi · Hidroterapi nişinde Blender basınç düzeneği, tavlanmış pirinç tabla, 15 cm seramik, izole is sütunu ve duman sınırı. tests/ward_probe.gd ile merkez, etkileşim ışını, soğuk nokta ve gölge sınırı. Önce ve sonra docs/ward4.
+- [ ] K02 rapor ve kroki karşılaştırması, kazan ve alternatif kanıt rotası açık.
+
 Temel iş fiziksel izlerle resmî raporu sınamaktır. Girişte temizlenmiş koridor, içeride dumanın kesildiği fayans hattı, çıkışa doğru gün ışığı. K01 girişi ve K07 raporu dışında sıra serbest.
 
 | ID | Dünya işi | Sonuç ve geri dönüş |

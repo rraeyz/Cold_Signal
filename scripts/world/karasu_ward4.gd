@@ -58,7 +58,7 @@ func _ready() -> void:
 		Vector3(0.0, 0.015, 0.75),
 		Vector3(-0.95, 0.015, 0.15),
 		Vector3(-2.15, 0.015, -0.40),
-	], "clue_k2_scorch_alcove")
+	])
 
 	if has_node("/root/GameSession"):
 		var gs := get_node("/root/GameSession")
@@ -196,7 +196,17 @@ func _build_five_wing_rooms() -> void:
 	_add_wall_z_with_door(arch, "Wall_Intake_Obs", 1.5, -2.25, 2.25, 0.0, mat_conc, mat_trim)
 	_add_wall_z_with_door(arch, "Wall_Intake_Hydro", -1.5, -2.25, 2.25, -0.8, mat_conc, mat_trim)
 
-	_add_wall_z(arch, "Wall_Hydro_W", -4.0, -2.25, 0.95, mat_tiles, mat_trim)
+	var ceramic := ShaderMaterial.new()
+	ceramic.shader = preload("res://shaders/hydro_ceramic.gdshader")
+	ceramic.set_shader_parameter("weather",preload("res://assets/original/hydro_noise.png"))
+	var tray := ceramic.duplicate() as ShaderMaterial
+	tray.set_shader_parameter("plinth",true)
+	var station := preload("res://assets/original/karasu_hydro.glb").instantiate()
+	station.name = "HydroStation"
+	station.position = Vector3(-3.91,0,-.65)
+	station.rotation.y = PI*.5
+	arch.add_child(station)
+	_add_wall_z(arch, "Wall_Hydro_W", -4.0, -2.25, 0.95, ceramic, mat_trim)
 	_add_wall_x(arch, "Wall_Hydro_S", -4.0, -1.5, 0.95, mat_tiles, mat_trim)
 	_add_wall_x(arch, "Wall_Hydro_N", -4.0, -1.5, -2.25, mat_tiles, mat_trim)
 
@@ -212,7 +222,7 @@ func _build_five_wing_rooms() -> void:
 	_add_wall_x(arch, "Wall_Archive_N", 2.25, 6.25, -6.25, mat_conc, mat_trim)
 
 	# Architectural hydrotherapy scorched concrete plinth & observation foggy mirror glass.
-	_add_slab(arch, "Hydro_Plinth", Vector3(-3.35, 0.36, -0.65), Vector3(0.70, 0.72, 1.10), mat_tiles)
+	_add_slab(arch, "Hydro_Plinth", Vector3(-3.35, 0.36, -0.65), Vector3(0.70, 0.72, 1.10), tray)
 	var mirror_glass := MeshInstance3D.new()
 	mirror_glass.name = "ObsMirrorGlass"
 	var m_quad := QuadMesh.new()
@@ -589,10 +599,9 @@ func _build_asset_slots() -> void:
 	# Hydrotherapy Room
 	_spawn_slot(props, "Shelf_01", Vector3(-2.75, 0.0, 0.65), 180.0, Vector3(0.95, 1.70, 0.38), true)
 	_spawn_slot(props, "medical_box", Vector3(-2.75, 1.08, 0.60), 180.0, Vector3(0.32, 0.22, 0.18), false)
-	_spawn_slot(props, "modular_pipes", Vector3(-3.65, 2.65, -0.65), 90.0, Vector3(0.22, 0.22, 2.4), false)
-	_spawn_slot(props, "industrial_wall_lamp", Vector3(-3.68, 2.05, -0.65), 90.0, Vector3(0.18, 0.24, 0.20), false)
+	_spawn_slot(props, "industrial_wall_lamp", Vector3(-3.81, 2.31, -0.65), 90.0, Vector3(0.18, 0.24, 0.20), false)
 	_spawn_slot(props, "wooden_crate_01", Vector3(-1.95, 0.0, -1.75), 16.0, Vector3(0.42, 0.32, 0.36), true)
-	_spawn_slot(props, "brass_candleholders", Vector3(-3.35, 0.72, -0.65), 35.0, Vector3(0.28, 0.30, 0.14), false)
+	_spawn_slot(props, "brass_candleholders", Vector3(-3.35, 0.728, -0.65), 35.0, Vector3(0.28, 0.30, 0.14), false)
 	_spawn_slot(props, "modern_ceiling_lamp_01", Vector3(-2.75, 2.86, -0.65), 0.0, Vector3(0.38, 0.22, 0.38), false)
 
 
