@@ -451,6 +451,10 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 
 **Radyo ve enerji deneyi**
 
+- [x] Bağımsız masa prizi, iki pimli fiş, çekme eğrisi ve hareketi izleyen kablo. Kadran gerçek glTF parçasına bağlı. Enerji yokken saha kopyası, varken modelin hoparlör konumundan oynatma. Doğrulamadan sonra çıkarınca 3 / 4,12 / 5,8 sn ahşap vuruşları ve 9. saniyede uzaktan aynı parazit. Banyo ve yatak odası seçimi, aktif UI/baskın beklemesi, yeniden bağlayarak iptal, kalıcı tek sonuç ve kapanış satırı. tests/supply_probe.gd ile fizik sorgusu, kesilme, iki oda ve eski kayıt denendi.
+- [x] Mesa masa çekiminde on kâğıt ve iki defter varyantı masadan taşıyordu. AssetSlot artık A4 yığınını ve kapalı günlüğü tekil alıyor. Damga, konumlar ve etkileşim hacimleri güncellendi.
+- [ ] Boş pil bölmesi, sürekli uğultu ve kaide üzerindeki besleme kablosunun prize kadar güzergâhı, gerçek ses miksajı ve VO. Fiziksel fiş hareketi kontrollü animasyon. Kablo bir fizik simülasyonu kullanmıyor.
+
 - [x] 104,7 MHz ayarı, 800 ms kararlılık, geniş tolerans, tekerlek/ok/sürgü ve oynatma veya dökümle doğrulama. tests/tuner_probe.gd TR/EN, kayıt ve eşli oyun denetimi. Fiziksel besleme ve yankı deneyi açık.
 
 - scripts/ui/radio_tuner_overlay.gd frekansını ve scripts/world/interactable.gd radyo dalını bağla. Masada kadran, tuning ibresi, hoparlör, priz ve çıkarılabilir fiş için marker ekle. Teker veya ok tuşu 0,1 MHz, basılı tutmada hızlanma. Fare sürüklemesi ve klavye aynı setter'a gider. Hedef 104,7 çevresinde ±0,10 MHz ve 0,8 sn kararlılık. Geniş tolerans yardımı ±0,3 MHz. Ondalık karşılaştırmayı tam sayı onda birimle yap.

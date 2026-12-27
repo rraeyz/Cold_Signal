@@ -42,6 +42,9 @@ jobs:
           godot --headless --path . --script res://tests/run_tests.gd 2>&1 | tee /tmp/godot_tests.log
           ! grep -E "SCRIPT ERROR|Parse Error|\[FAIL\]" /tmp/godot_tests.log
 
+      - name: Verify independent receiver power and timed echo
+        run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/supply_probe.gd
+
       - name: Verify document interactions and partial saves
         run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/document_probe.gd
 

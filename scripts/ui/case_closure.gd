@@ -124,6 +124,8 @@ func show_result(result: Dictionary) -> void:
 			_rank_lbl.modulate = Color(0.84, 0.68, 0.52)
 			_summary_lbl.text = i18n.t("closure.summary_b")
 
+	if gs != null and gs.case_state != null and not gs.case_state.radio_test.origin.is_empty():
+		_summary_lbl.text += "\n" + i18n.t("supply.result", {"room":i18n.t("room." + gs.case_state.radio_test.origin)})
 	_stats_lbl.text = i18n.t("closure.stats", {
 		"clues": int(result.get("clues_found", 0)),
 		"total_clues": int(result.get("total_clues", 10)),

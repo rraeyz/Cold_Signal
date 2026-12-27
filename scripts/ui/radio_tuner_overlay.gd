@@ -6,6 +6,7 @@ extends Control
 ## the 104.7 MHz anomaly carrier (with a Quick-Tune button so no one can get stuck).
 
 signal closed()
+signal frequency_changed(tenths: int)
 signal tape_playback_requested(clue_id: String)
 
 const MIN_FREQ := 88.0
@@ -196,6 +197,11 @@ func close_tuner() -> void:
 	_reset_lock()
 	visible = false
 	closed.emit()
+	var session := get_node("/root/GameSession")
+	var state: CaseState = session.case_state
+	if state != null and state.case_id == "case_01_4b" and state.is_clue_discovered(current_clue_id) and state.radio_test.elapsed < 0:
+		var key := "supply.hint" if state.radio_test.connected else "supply.again"
+		session.toast_requested.emit(get_node("/root/I18n").t(key), false)
 
 
 func _reset_lock() -> void:
@@ -213,6 +219,7 @@ func tune_to(freq: float) -> void:
 		_stable_time = 0.0
 		_lock_progress.value = 0
 	_tenths = next
+	frequency_changed.emit(_tenths)
 	current_freq = _tenths / 10.0
 	_freq_slider.set_value_no_signal(current_freq)
 	_evaluate_signal()
@@ -327,6 +334,10 @@ func _refresh_ui() -> void:
 	_assist.text = i18n.t("tuner.assist")
 	_transcript.text = i18n.t("tuner.transcript")
 	_title_lbl.text = i18n.t("tuner.title")
+	var session := get_node("/root/GameSession")
+	if session.case_state != null and session.case_state.case_id == "case_01_4b":
+		var mains: bool = session.case_state.power_on and session.case_state.radio_test.connected
+		_title_lbl.text = "FM   /   " + i18n.t("supply.local" if mains else "supply.copy")
 	_freq_lbl.text = i18n.t("tuner.freq_label", {"freq": "%.1f" % current_freq})
 	_quick_btn.text = i18n.t("tuner.lock_btn")
 	_play_btn.text = i18n.t("tuner.play_btn")

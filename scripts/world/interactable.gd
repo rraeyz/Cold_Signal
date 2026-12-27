@@ -6,7 +6,7 @@ extends StaticBody3D
 
 signal interacted(interactable: Interactable, result: Dictionary)
 
-@export_enum("clue", "door", "drawer", "breaker", "radio", "faucet", "light_switch", "keypad_safe", "cassette", "command_hub") var kind: String = "clue"
+@export_enum("clue", "door", "drawer", "breaker", "radio", "radio_plug", "faucet", "light_switch", "keypad_safe", "cassette", "command_hub") var kind: String = "clue"
 @export var source_id := ""
 @export var target_id: String = ""
 @export var inspect_3d: bool = false
@@ -112,6 +112,9 @@ func get_prompt_text() -> String:
 			var p_on: bool = gs != null and gs.case_state != null and bool(gs.case_state.power_on)
 			var key := "hud.interact_breaker_off" if p_on else "hud.interact_breaker_on"
 			return i18n.t("hud.interact_prompt", {"action": i18n.t(key)})
+		"radio_plug":
+			var key := "supply.remove" if gs.case_state.radio_test.connected else "supply.connect"
+			return i18n.t("hud.interact_prompt", {"action":i18n.t(key)})
 		"radio":
 			return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.interact_play_radio")})
 		"faucet":
@@ -176,6 +179,8 @@ func interact(context: Dictionary = {}) -> Dictionary:
 			else:
 				var cur_on: bool = gs.case_state != null and bool(gs.case_state.power_on)
 				res = gs.dispatch({"type": "set_power_on", "on": not cur_on})
+		"radio_plug":
+			res = gs.dispatch({"type":"set_radio_plug","connected":not gs.case_state.radio_test.connected})
 		"radio":
 			if gs.case_data.rules_version == 2:
 				res = {"ok":true, "clue_id":target_id}

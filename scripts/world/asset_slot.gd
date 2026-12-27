@@ -83,7 +83,12 @@ func load_asset() -> bool:
 		_content_root = instance
 		add_child(_content_root)
 		# Poly Haven ships multiple variants in one scene. Filter the instance only.
-		var pattern := {"brass_candleholders": "brass_candleholder_02", "vintage_suitcase": "vintage_suitcase_01_*"}.get(asset_id, "") as String
+		var pattern := {
+			"brass_candleholders":"brass_candleholder_02",
+			"vintage_suitcase":"vintage_suitcase_01_*",
+			"office_notepads":"office_notepads_a4_stack",
+			"binder_notebook":"binder_notebook_closed",
+		}.get(asset_id, "") as String
 		if not pattern.is_empty() and instance.find_child(pattern, true, false) != null:
 			for mesh in instance.find_children("*", "MeshInstance3D", true, false):
 				if not String(mesh.name).match(pattern):

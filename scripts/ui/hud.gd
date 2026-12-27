@@ -325,6 +325,11 @@ func bind_player(player: FPSController) -> void:
 	)
 
 
+func stop_radio_transcript() -> void:
+	_radio_playing = false
+	_subtitle_panel.visible = false
+
+
 func start_radio_transcript(clue_id: String = "clue_radio_tape") -> void:
 	var gs := get_node_or_null("/root/GameSession")
 	if gs == null or gs.case_data == null:

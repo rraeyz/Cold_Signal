@@ -39,6 +39,16 @@ var storm: StormLightning = null
 
 const CANDLE_BASE := Vector3(4.55, 0.0, -3.45)
 var _commode: AssetSlot
+signal receiver_silenced
+
+var _dial: Node3D
+var _dial_home := Basis.IDENTITY
+var _dial_setting := 924
+var _local_playing := false
+var supply: ReceiverSupply
+var _echo: OccludedAudioPlayer3D
+var _knock: OccludedAudioPlayer3D
+var _field_copy: AudioStreamPlayer
 
 var placements: Dictionary[String, AssetSlot] = {}
 @onready var _world_root: Node3D = $GeneratedApartment
@@ -81,7 +91,12 @@ func _ready() -> void:
 	if has_node("/root/GameSession"):
 		var gs := get_node("/root/GameSession")
 		gs.ensure_active_case()
+		gs.state_changed.connect(_supply_changed)
 		gs.power_changed.connect(_on_power_changed)
+		supply.sync(gs.case_state.radio_test.connected, gs.case_state.power_on, true)
+		if gs.case_state.is_clue_discovered("clue_radio_tape"):
+			_dial_setting = EvidenceRules.TARGET
+		_position_dial(gs.case_state.power_on and gs.case_state.radio_test.connected)
 		gs.tension_event.connect(_on_tension_event)
 		gs.surge_started.connect(_on_surge_started)
 		_init_power(gs.case_state.power_on)
@@ -844,8 +859,19 @@ func _build_ten_clues_and_anomalies() -> void:
 	clues_root.name = "CluesAndAnomalies"
 	_world_root.add_child(clues_root)
 
+	var record := Label3D.new()
+	record.name = "FileStamp"
+	record.text = "4B  /  1114"
+	record.font_size = 46
+	record.outline_size = 0
+	record.pixel_size = .00052
+	record.modulate = Color("742b24")
+	record.shaded = true
+	record.rotation.x = -PI / 2.0
+	record.position = Vector3(0,.0115,-.096)
+	_socket("study.desk.police_file").add_child(record)
 	# 1. clue_police_file (Study desk left — readable dossier)
-	_add_clue_trigger(_socket("study.desk.police_file"), "clue_police_file", Vector3(-0.0413, 0.04, -0.0824), Vector3(0.35, 0.14, 0.35), true, "clue")
+	_add_clue_trigger(_socket("study.desk.police_file"), "clue_police_file", Vector3(0, 0.022, 0), Vector3(0.22, 0.044, 0.30), true, "clue")
 	# 2. clue_stopped_clocks (Living Room grandfather clock + Bedroom alarm clock)
 	_add_clue_trigger(_socket("living_room.clock"), "clue_stopped_clocks", Vector3(0.03, 1.50, 0.07), Vector3(0.55, 0.70, 0.45), false, "clue")
 	_add_clue_trigger(_socket("bedroom.nightstand.alarm"), "clue_stopped_clocks", Vector3(0, 0.10, 0), Vector3(0.28, 0.28, 0.28), false, "clue", "clue_stopped_clocks_alarm")
@@ -863,13 +889,18 @@ func _build_ten_clues_and_anomalies() -> void:
 	uv_salt.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 	clues_root.add_child(uv_salt)
 
+	supply = ReceiverSupply.new()
+	supply.name = "ReceiverSupply"
+	supply.position = Vector3(.485,.762,.212)
+	placements["study.desk"].add_child(supply)
+	_add_clue_trigger(supply, "radio_plug", Vector3(-.022,.045,.023),Vector3(.25,.102,.165),false,"radio_plug")
 	# 4. clue_radio_tape (Study desk right — plays 104.7 MHz tape + transcript)
 	_add_clue_trigger(_socket("study.desk.radio"), "clue_radio_tape", Vector3(0, 0.12, 0), Vector3(0.48, 0.32, 0.36), false, "radio")
 
 	_build_commode()
 
 	# 6. clue_notebook (Study desk center — 3D inspect)
-	_add_clue_trigger(_socket("study.desk.notebook"), "clue_notebook", Vector3(0, 0.06, 0), Vector3(0.32, 0.16, 0.34), true, "clue")
+	_add_clue_trigger(_socket("study.desk.notebook"), "clue_notebook", Vector3(0, 0.026, 0), Vector3(0.19, 0.052, 0.22), true, "clue")
 
 	# 7. clue_eviction_note (Hallway console — readable document)
 	_add_clue_trigger(_socket("hallway.console.notice"), "clue_eviction_note", Vector3(0, 0.04, -0.08), Vector3(0.32, 0.12, 0.32), true, "clue")
@@ -1057,11 +1088,30 @@ func _build_bathroom_reverb_zone_and_audio() -> void:
 	# 3D Raycast-occluded spatial emitters (silent safe fallback if CC0 files aren't downloaded yet).
 	_add_occluded_emitter(audio_root, "sfx_bath_drip", &"Room_Bath", Vector3(-3.25, 0.95, -0.75), true)
 	_add_occluded_emitter(audio_root, "sfx_bath_whisper", &"Room_Bath", Vector3(-3.35, 1.45, -0.75), false)
-	_add_occluded_emitter(_socket("study.desk.radio"), "sfx_radio_1047", &"Room_Dry", Vector3.UP * 0.16, false)
+	var receiver := placements["study.desk.radio"]
+	_dial = receiver.find_child("vintage_radio_transceiver_dial", true, false) as Node3D
+	if _dial != null:
+		_dial_home = _dial.basis
+	var cone := receiver.find_child("vintage_radio_transceiver_speaker", true, false) as Node3D
+	var socket := _socket("study.desk.radio")
+	var center := socket.to_local(cone.global_position) if cone else Vector3.UP * .16
+	_add_occluded_emitter(socket, "sfx_radio_1047", &"Room_Dry", center, false)
 	_add_occluded_emitter(audio_root, "sfx_tv_static", &"Room_Dry", Vector3(4.95, 1.05, -1.75), false)
 	_add_occluded_emitter(audio_root, "sfx_wood_creak", &"Room_Dry", Vector3(3.15, 0.15, 0.65), false)
 	_add_occluded_emitter(audio_root, "sfx_door_slam", &"Room_Dry", Vector3(1.25, 1.10, 0.0), false)
 	_add_occluded_emitter(audio_root, "sfx_breaker_switch", &"Room_Dry", Vector3(-1.14, 1.48, 0.92), false)
+
+	_knock = OccludedAudioPlayer3D.new()
+	_knock.audio_id = "sfx_wood_knock"
+	_knock.position = Vector3(0, .12, .06)
+	supply.add_child(_knock)
+	_echo = OccludedAudioPlayer3D.new()
+	_echo.audio_id = "sfx_radio_1047"
+	audio_root.add_child(_echo)
+	_field_copy = AudioStreamPlayer.new()
+	_field_copy.bus = &"Room_Dry"
+	_field_copy.stream = occluded_players["sfx_radio_1047"].stream
+	audio_root.add_child(_field_copy)
 
 	# 2D Ambience beds (rain on window + dark apartment room tone).
 	for amb_id in ["amb_rain_window", "amb_room_tone"]:
@@ -1099,6 +1149,7 @@ func _init_power(power_on: bool) -> void:
 
 
 func _on_power_changed(power_on: bool) -> void:
+	_sync_supply(power_on)
 	if not _circuit.switch_power(power_on):
 		return
 	_update_breaker_led(power_on)
@@ -1119,7 +1170,7 @@ func _on_tension_event(event_name: String) -> void:
 			if occluded_players.has("sfx_wood_creak"):
 				(occluded_players["sfx_wood_creak"] as OccludedAudioPlayer3D).play_safe()
 		"radio_static":
-			if occluded_players.has("sfx_radio_1047"):
+			if _powered() and occluded_players.has("sfx_radio_1047"):
 				(occluded_players["sfx_radio_1047"] as OccludedAudioPlayer3D).play_safe()
 		"lamp_flicker":
 			_circuit.disturb(2.2)
@@ -1144,7 +1195,71 @@ func _on_surge_started() -> void:
 		(occluded_players["sfx_tv_static"] as OccludedAudioPlayer3D).play_safe()
 
 
+func set_receiver_dial(tenths: int) -> void:
+	if _powered():
+		_dial_setting = clampi(tenths, 880, 1080)
+		_position_dial(true)
+
+
+func _position_dial(live: bool) -> void:
+	if _dial != null:
+		var angle := deg_to_rad(270.0 * (_dial_setting - 880) / 200.0) if live else 0.0
+		_dial.basis = _dial_home * Basis(Vector3.RIGHT, angle)
+
+
+func _powered() -> bool:
+	var state: CaseState = get_node("/root/GameSession").case_state
+	return state.power_on and state.radio_test.connected
+
+
+func _sync_supply(power: bool) -> void:
+	var state: CaseState = get_node("/root/GameSession").case_state
+	supply.sync(state.radio_test.connected, power)
+	_position_dial(power and state.radio_test.connected)
+	if not power or not state.radio_test.connected:
+		var speaker: AudioStreamPlayer3D = occluded_players["sfx_radio_1047"]
+		speaker.stop()
+		if _local_playing:
+			receiver_silenced.emit()
+			_local_playing = false
+		for child in speaker.get_children():
+			if child is AudioStreamPlayer3D:
+				child.stop()
+				child.queue_free()
+
+
+func _supply_changed(action: String, result: Dictionary) -> void:
+	if action != "set_radio_plug" or not result.get("changed", false):
+		return
+	var state: CaseState = get_node("/root/GameSession").case_state
+	_sync_supply(state.power_on)
+	if state.radio_test.elapsed == 0:
+		_field_copy.stop()
+		receiver_silenced.emit()
+	get_node("/root/GameSession").play_ui_sound("sfx_cassette_click")
+
+
+func advance_experiment(delta: float, room: String, suspended: bool) -> void:
+	var gs := get_node("/root/GameSession")
+	var state: CaseState = gs.case_state
+	var i18n := get_node("/root/I18n")
+	for cue in state.radio_test.advance(delta, room, suspended or state.surge_active):
+		if cue == "knock":
+			_knock.play_safe()
+			gs.toast_requested.emit(i18n.t("supply.knock"),false)
+		else:
+			_echo.global_position = Vector3(-3.25,1.2,-.78) if cue == "bathroom" else Vector3(4.5,1.1,-4.3)
+			_echo.play_safe()
+			gs.toast_requested.emit(i18n.t("supply.echo", {"room":i18n.t("room." + cue)}),true)
+
+
 func play_radio_tape_audio() -> void:
+	_local_playing = _powered()
+	_field_copy.stop()
+	if not _powered():
+		if _field_copy.stream != null:
+			_field_copy.play()
+		return
 	if occluded_players.has("sfx_radio_1047"):
 		(occluded_players["sfx_radio_1047"] as OccludedAudioPlayer3D).play_safe()
 	# Optional localized voiceover (`assets/audio/vo/{en,tr}/radio_1047.ogg`) if placed in Phase 2.

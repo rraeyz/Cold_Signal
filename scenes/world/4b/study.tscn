@@ -124,12 +124,12 @@ generate_collision = false
 [node name="Socket" type="Marker3D" parent="FixedProps/desk/radio"]
 
 [node name="notebook" type="Node3D" parent="FixedProps/desk"]
-position = Vector3(-0.03, 0.76, 0.17)
+position = Vector3(-0.045, 0.762, 0.17)
 rotation = Vector3(0.0, 0.1396263, 0.0)
 script = ExtResource("1_slot")
 placement_id = "study.desk.notebook"
 asset_id = "binder_notebook"
-expected_size_m = Vector3(0.24, 0.05, 0.30)
+expected_size_m = Vector3(0.171, 0.025, 0.20)
 generate_collision = false
 
 [node name="Socket" type="Marker3D" parent="FixedProps/desk/notebook"]
@@ -145,12 +145,12 @@ expected_size_m = Vector3(0.18, 0.04, 0.10)
 generate_collision = false
 
 [node name="police_file" type="Node3D" parent="FixedProps/desk"]
-position = Vector3(-0.31, 0.76, 0.2)
+position = Vector3(-0.345, 0.762, 0.15)
 rotation = Vector3(0.0, -0.2443461, 0.0)
 script = ExtResource("1_slot")
 placement_id = "study.desk.police_file"
 asset_id = "office_notepads"
-expected_size_m = Vector3(0.24, 0.06, 0.20)
+expected_size_m = Vector3(0.21, 0.01, 0.29)
 generate_collision = false
 
 [node name="Socket" type="Marker3D" parent="FixedProps/desk/police_file"]

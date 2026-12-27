@@ -214,7 +214,7 @@ func _check_rooms() -> void:
 				failures.append("invalid placement " + str(slot.get_path()))
 			seen[slot.placement_id] = true
 	var desk := apt.placements["study.desk"] as AssetSlot
-	var attached := [apt.interactables.clue_radio_tape, apt.interactables.clue_notebook,
+	var attached := [apt.interactables.radio_plug, apt.interactables.clue_radio_tape, apt.interactables.clue_notebook,
 		apt.interactables.clue_police_file, apt.occluded_players.sfx_radio_1047,
 		apt.find_child("EMF_Radio", true, false), apt.find_child("DeskLamp_Study", true, false)]
 	var initial := desk.position

@@ -19,6 +19,7 @@ var photo_session := ""
 var photos: Array = []                  # [{id, path, clue_id, timestamp, has_silhouette, caption_key}]
 var mechanisms: Dictionary = {} # stable id -> kind, progress, target, revision, quiet
 var power_on: bool = false
+var radio_test := RadioExperiment.new()
 var board_cards: Dictionary = {}        # card_id -> {x: float, y: float, pinned: bool}
 var board_links: Array = []             # [{from: String, to: String}]
 var board_notes: Array = []             # [{id: String, text: String}]
@@ -87,6 +88,12 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 			return _act_set_door_open(action)
 		"set_drawer_open":
 			return _act_set_drawer_open(action)
+		"set_radio_plug":
+			var plug: Variant = action.get("connected")
+			if case_id != "case_01_4b" or not plug is bool:
+				return {"ok":false, "error":"invalid_plug"}
+			var moved := radio_test.set_connected(plug, is_clue_discovered("clue_radio_tape"))
+			return {"ok":true, "type":"set_radio_plug", "changed":moved, "connected":plug, "seq":action_seq}
 		"set_power_on":
 			return _act_set_power_on(action)
 		"pin_card":
@@ -559,6 +566,7 @@ func serialize() -> Dictionary:
 		"case_id": case_id,
 		"discovered_clues": clues_copy,
 		"observations": observations.duplicate(),
+		"radio_test": radio_test.snapshot(),
 		"photo_session": photo_session,
 		"photos": photos.duplicate(true),
 		"mechanisms": mechanisms.duplicate(true),
@@ -638,6 +646,8 @@ func deserialize(data: Dictionary) -> bool:
 		if not EvidenceRules.SOURCES.has(key) or restored[key] != true:
 			return false
 	reading_document = ""
+	if not radio_test.restore(data.get("radio_test", {})):
+		return false
 	observations = restored.duplicate()
 	case_id = str(data.get("case_id", case_id))
 	discovered_clues = (data.get("discovered_clues", {}) as Dictionary).duplicate(true)

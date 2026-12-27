@@ -74,6 +74,9 @@ func _ready() -> void:
 	radio_tuner.name = "RadioTunerOverlay"
 	_ui_layer.add_child(radio_tuner)
 	radio_tuner.closed.connect(_sync_input_lock)
+	if apartment is Apartment4B:
+		radio_tuner.frequency_changed.connect(apartment.set_receiver_dial)
+		apartment.receiver_silenced.connect(hud.stop_radio_transcript)
 	radio_tuner.tape_playback_requested.connect(func(clue_id: String) -> void:
 		hud.start_radio_transcript(clue_id)
 		if apartment != null and apartment.has_method("play_radio_tape_audio"):
@@ -445,6 +448,8 @@ func _process(delta: float) -> void:
 			var rid: String = player.room_id if apartment is Apartment4B else str(apartment.call("get_room_id_at", player.global_position))
 			var temp: float = float(apartment.call("get_ambient_temperature_c", player.global_position))
 			hud.update_room_and_temp(rid, temp)
+			if apartment is Apartment4B:
+				apartment.advance_experiment(delta, rid, player.ui_locked)
 			if has_meta("blueprint_map"):
 				(get_meta("blueprint_map") as BlueprintMapOverlay).mark_room_visited(rid)
 			if tension_fx != null and tension_fx.has_method("set_cold_factor"):
