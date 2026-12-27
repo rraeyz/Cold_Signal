@@ -77,6 +77,7 @@ func _ready() -> void:
 	_build_ten_clues_and_anomalies()
 	_build_lighting_shadow_budgeted()
 	_build_bathroom_reverb_zone_and_audio()
+	preload("res://scripts/world/room_light_layers.gd").bind(self,_world_root,ROOMS)
 	WorldOptHelper.ensure_shadow_manager(_world_root, 3).priority_at = _shadow_priority
 
 	var atmo := AtmosphereFX.new()
@@ -509,6 +510,7 @@ func _mount_seal(leaf: Interactable) -> void:
 func _create_hinged_door(parent: Node3D, door_id: String, center: Vector3, aligned_z: bool, open_deg: float, mat_casing: Material, mat_leaf: Material) -> void:
 	var frame := Node3D.new()
 	frame.name = "DoorFrame_%s" % door_id
+	frame.set_meta("portal_id",door_id)
 	frame.position = center
 	parent.add_child(frame)
 

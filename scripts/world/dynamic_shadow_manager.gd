@@ -76,7 +76,7 @@ func update_shadows_now(elapsed := 0.0) -> void:
 			_candidates.remove_at(i)
 			continue
 		if not l.visible or l.light_energy <= 0.01:
-			l.shadow_enabled = false
+			_set_shadow(l,false)
 			continue
 		var d2 := ref_pos.distance_squared_to(l.global_position)
 		if d2 <= max_d2:
@@ -84,7 +84,7 @@ func update_shadows_now(elapsed := 0.0) -> void:
 			var cost := tier * (max_shadow_distance_m + 1.0) + sqrt(d2)
 			scored.append({"light": l, "cost": cost - (0.35 if l.shadow_enabled else 0.0)})
 		else:
-			l.shadow_enabled = false
+			_set_shadow(l,false)
 
 	scored.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.cost < b.cost)
 	var desired: Array[int] = []
@@ -108,8 +108,17 @@ func update_shadows_now(elapsed := 0.0) -> void:
 	var selected := current if keep else desired
 	for item in scored:
 		var light: Light3D = item.light
-		light.shadow_enabled = selected.has(light.get_instance_id())
+		_set_shadow(light,selected.has(light.get_instance_id()))
 	_active_count = selected.size()
+
+
+func _set_shadow(light: Light3D, enabled: bool) -> void:
+	if light.shadow_enabled == enabled:
+		return
+	light.shadow_enabled = enabled
+	# Only a real shadow map can safely project through an open doorway.
+	if light.has_meta("local_receivers"):
+		light.light_cull_mask = light.get_meta("original_receivers" if enabled else "local_receivers")
 
 
 func get_active_shadow_count() -> int:

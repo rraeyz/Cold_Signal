@@ -51,6 +51,9 @@ jobs:
       - name: Verify linen parcel collision, resume and reveal
         run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/parcel_probe.gd
 
+      - name: Check room lighting across shadow budget changes
+        run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/spill_probe.gd
+
       - name: Verify desk lamp alignment and independent bulb material
         run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/desk_light_probe.gd
 

@@ -351,6 +351,8 @@ Yeni tools/audit_room_layout.gd ile hem JSON raporu hem editörde açılıp kapa
 
 ### [ ] D2 — Fener, güç ve gölge sürekliliği
 
+- [x] Altı odanın gölgesiz aydınlatması ayrı ışık katmanlarında. Eşik iki odaya, taşıyıcı yüzeyler kesiştikleri odalara ait. DynamicShadowManager gerçek gölge atadığında lamba özgün maskesine döner. tests/spill_probe.gd 1 → 3 → 2 → 1 bütçe değişimini, ayna ve fotoğraf katmanlarını sınar. Mesa Compatibility kontrolünde banyo lambasını tek başına açıp koridordaki sızıntı karşılaştırıldı. Hareketli nesnelerin başka bir odaya taşınması henüz kapsam dışı.
+
 - [x] Çalışma masası ışığı glTF ampulünün ekseninden ve boyutundan hesaplanan 51° koniye taşındı. Elektrik kesilince yalnız bu örneğin ampul malzemesi söner. Mat dosya kapağı tools/print_case_folder.py ile üretilir. tests/desk_light_probe.gd ve docs/4b/dosya.webp içinde dört ışık durumu ve pozlama kontrolü var.
 
 - [x] Üç dünya gölgesi + bir fener, sahne üst limiti grafik profilinden bağımsız. 4B geçerli oda, fiziksel olarak %25 üzerinde açık kapı komşusu, uzaklık sırası. 35 cm avantaj ve 0,5 sn kararlılık eşiği. Altı kamera × 3 dünya gölgesi, fener açık. Profil sonrası duvar parlaklığı 0,622, kırpılma %0.
