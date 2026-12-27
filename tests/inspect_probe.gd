@@ -22,8 +22,9 @@ func shot(key: String) -> void:
 func _run() -> void:
 	var gs := root.get_node("GameSession")
 	gs.start_case_by_id("case_01_4b")
+	_check_reconstruction(gs.case_data)
 	root.get_node("I18n").set_locale("tr")
-	gs.dispatch({"type":"discover_clue","clue_id":"clue_cursed_candle"})
+	gs.dispatch({"type":"observe_source","source":"brass_seen","clue_id":EvidenceRules.BRASS})
 	var view := Inspect3DOverlay.new()
 	root.add_child(view)
 	view.open_for_clue("clue_cursed_candle")
@@ -45,3 +46,31 @@ func _run() -> void:
 	await process_frame
 	print("Inspection failures: ", failures)
 	quit(int(failures > 0))
+
+
+func _check_reconstruction(data: CaseData) -> void:
+	var cid := EvidenceRules.BRASS
+	for sample in ["uv","emf","photo"]:
+		for first in [true,false]:
+			var state := CaseState.new(data)
+			var snap := {"type":"record_photo","photo_id":"blur","clue_id":cid,"framing_quality":"PARTIAL"}
+			state.apply_action(snap)
+			check(not state.observations.has("brass_photo") and state.photos[0].clue_id.is_empty(),"Partial photo identified brass")
+			var reading := {"type":"measure_brass","source":"brass_"+sample,"clue_id":cid}
+			if sample == "photo":
+				reading = {"type":"record_photo","photo_id":"clear","clue_id":cid,"framing_quality":"CLEAR"}
+			if first:
+				state.apply_action(reading)
+				check(not state.is_clue_discovered(cid),"Equipment alone awarded brass")
+			state.apply_action({"type":"observe_source","source":"brass_seen","clue_id":cid})
+			check(not state.is_clue_discovered(cid),"Missing stamp")
+			if not first:
+				state.apply_action({"type":"inspect_stamp"})
+				check(not state.is_clue_discovered(cid),"Stamp alone awarded brass")
+			var restored := CaseState.new(data)
+			check(restored.deserialize(JSON.parse_string(JSON.stringify(state.serialize()))),"Rejected partial investigation")
+			var result := restored.apply_action({"type":"inspect_stamp"} if first else reading)
+			check(result.ok and restored.stamp_seen and restored.is_clue_discovered(cid),"Incomplete outcome "+sample)
+			check(restored.get_clue_badges(cid)==[sample],"Unexpected badges "+sample)
+			if sample == "photo":
+				check(restored.photos[1].clue_id==cid and restored.discovered_clues[cid].photos==["clear"],"Lost association with original photo")

@@ -9,7 +9,13 @@ const DOCUMENTS := {
 	"clue_notebook": "notebook_seen",
 	"clue_burnt_clipping": "burnt_clipping_seen",
 }
+const BRASS := "clue_cursed_candle"
 const SOURCES := {
+	"brass_seen":BRASS,
+	"brass_stamp":BRASS,
+	"brass_emf":BRASS,
+	"brass_photo":BRASS,
+	"brass_uv":BRASS,
 	"notice_seen": "clue_eviction_note",
 	"hs_nov12": "clue_eviction_note",
 	"hs_deadline": "clue_eviction_note",
@@ -70,12 +76,16 @@ static func in_band(tenths: int, assisted: bool) -> bool:
 
 static func source_for(action: Dictionary) -> String:
 	var key := str(action.get("source", ""))
+	if action.type == "inspect_stamp":
+		return "brass_stamp"
+	if action.type == "measure_brass":
+		return key if key in ["brass_uv","brass_emf"] else ""
 	if action.type == "inspect_hotspot":
 		return key if key.begins_with("hs_") and SOURCES.has(key) else ""
 	if action.type == "observe_source" and key in DOCUMENTS.values():
 		return key
 	if action.type == "observe_source":
-		return key if key in ["living_dial", "bedside_dial", "radio_carrier"] else ""
+		return key if key in ["living_dial", "bedside_dial", "radio_carrier", "brass_seen"] else ""
 	if action.type != "finish_tuning" or key not in ["radio_played", "radio_transcript"]:
 		return ""
 	var frequency: Variant = action.get("tenths")

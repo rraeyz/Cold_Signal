@@ -71,6 +71,11 @@ func _visit(key: String) -> bool:
 	if key == "clue_mirror_uv":
 		actor.flashlight_on = true
 		actor.uv_mode = true
+	if key == EvidenceRules.BRASS:
+		actor.active_tool = FPSController.TOOL_EMF
+		actor._update_emf_meter(1.)
+		if not gs.case_state.observations.has("brass_emf") or gs.case_state.is_clue_discovered(key):
+			return false
 	var result := actor.try_interact()
 	if not result.ok:
 		print(result)

@@ -194,6 +194,7 @@
       "summary_key": "clue.cursed_candle.summary",
       "detail_key": "clue.cursed_candle.detail",
       "method": "inspect_emf_photo",
+      "verify": {"all_of": ["brass_seen", "brass_stamp"], "any_of": ["brass_uv", "brass_emf", "brass_photo"]},
       "bonus_badges": ["emf", "uv", "photo"],
       "emf_level": 5,
       "photo_target": true,

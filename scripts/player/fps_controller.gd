@@ -656,7 +656,9 @@ func _update_uv_surfaces(delta: float) -> void:
 			if illuminated and check_discover and not surf.clue_id.is_empty() and gs != null:
 				if surf.is_hit_by_uv(light_pos, light_dir, true, cone_cos, 4.2):
 					var badges: Array = gs.case_state.get_clue_badges(surf.clue_id) if gs.case_state != null else []
-					if not badges.has("uv"):
+					if surf.clue_id == EvidenceRules.BRASS and gs.case_data.rules_version == 2:
+						_measure_brass("brass_uv")
+					elif not badges.has("uv"):
 						gs.dispatch({"type": "discover_clue", "clue_id": surf.clue_id, "badge": "uv"})
 
 
@@ -757,8 +759,22 @@ func _update_emf_meter(delta: float) -> void:
 			_emf_scan_timer = 0.5
 			var gs := get_node_or_null("/root/GameSession")
 			if gs != null and gs.case_state != null:
-				if not gs.case_state.get_clue_badges(peak_clue).has("emf"):
+				if peak_clue == EvidenceRules.BRASS and gs.case_data.rules_version == 2:
+					_measure_brass("brass_emf")
+				elif not gs.case_state.get_clue_badges(peak_clue).has("emf"):
 					gs.dispatch({"type": "discover_clue", "clue_id": peak_clue, "badge": "emf"})
+
+
+func _measure_brass(source: String) -> void:
+	var gs := get_node("/root/GameSession")
+	if gs.case_state.observations.has(source):
+		return
+	var target := _pick_contact()
+	if target == null or target.target_id != EvidenceRules.BRASS:
+		return
+	var res: Dictionary = gs.dispatch({"type":"measure_brass","source":source,"clue_id":target.target_id})
+	if res.get("fresh",false):
+		gs.toast_requested.emit(get_node("/root/I18n").t("observe.brass_sample"),false)
 
 
 func capture_photo(forced_clue_id: String = "") -> Dictionary:

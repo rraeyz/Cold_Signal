@@ -77,7 +77,11 @@ func apply_action(action: Dictionary) -> Dictionary:
 
 func _apply(action_type: String, action: Dictionary) -> Dictionary:
 	match action_type:
+		"measure_brass":
+			return _observe(action)
 		"inspect_stamp":
+			if case_data != null and case_data.rules_version == 2:
+				return _observe({"type":"inspect_stamp","clue_id":EvidenceRules.BRASS})
 			if not is_clue_discovered("clue_cursed_candle"):
 				return {"ok":false, "error":"missing_object"}
 			stamp_seen = true
@@ -212,11 +216,37 @@ func _observe(action: Dictionary) -> Dictionary:
 			reading_document = cid
 		elif reading_document != cid or not observations.has(EvidenceRules.DOCUMENTS[cid]):
 			return {"ok":false, "error":"document_closed"}
+	if key == "brass_stamp":
+		if not observations.has("brass_seen") and not discovered_clues.has(cid):
+			return {"ok":false,"error":"missing_object"}
+		stamp_seen = true
+		observations.brass_seen = true
 	var fresh := not observations.has(key)
 	observations[key] = true
-	if fresh and not discovered_clues.has(cid) and EvidenceRules.verified(cid, rule, observations):
+	if cid == EvidenceRules.BRASS and fresh:
+		if not discovered_clues.has(cid) and EvidenceRules.verified(cid, rule, observations):
+			return _confirm_brass()
+		if discovered_clues.has(cid) and key in ["brass_emf","brass_uv"]:
+			return _act_discover_clue({"clue_id":cid,"badge":key.trim_prefix("brass_")})
+	elif fresh and not discovered_clues.has(cid) and EvidenceRules.verified(cid, rule, observations):
 		return _act_discover_clue({"clue_id":cid})
 	return {"ok":true, "type":"observe_source", "source":key, "clue_id":cid, "fresh":fresh, "seq":action_seq}
+
+
+func _confirm_brass() -> Dictionary:
+	var result := {}
+	for method in ["emf","uv","photo"]:
+		if not observations.has("brass_"+method):
+			continue
+		var discovery := _act_discover_clue({"clue_id":EvidenceRules.BRASS,"badge":method})
+		if result.is_empty():
+			result = discovery
+	for photo in photos:
+		if photo.get("source_id","") == EvidenceRules.BRASS:
+			photo.clue_id = EvidenceRules.BRASS
+			photo.caption_key = "clue.cursed_candle.title"
+			discovered_clues[EvidenceRules.BRASS].photos.append(photo.id)
+	return result
 
 
 func _act_discover_clue(action: Dictionary) -> Dictionary:
@@ -301,11 +331,21 @@ func _act_record_photo(action: Dictionary) -> Dictionary:
 	board_cards[card_id] = _free_board_cell()
 
 	var clue_result: Dictionary = {}
+	if cid == EvidenceRules.BRASS and case_data != null and case_data.rules_version == 2:
+		if photo_record.framing_quality != "CLEAR":
+			photo_record.clue_id = ""
+			photo_record.caption_key = ""
+			cid = ""
+		else:
+			photo_record["source_id"] = cid
+			observations.brass_photo = true
+			if not discovered_clues.has(cid) and EvidenceRules.verified(cid,case_data.get_clue(cid).verify,observations):
+				clue_result = _confirm_brass()
 	if case_data != null and case_data.get_clue(cid).has("verify") and not discovered_clues.has(cid):
 		# A photo of an unverified source belongs in the archive, not in the report.
 		photo_record.caption_key = ""
 		photo_record.clue_id = ""
-	elif not cid.is_empty() and (case_data == null or case_data.has_clue(cid)):
+	elif clue_result.is_empty() and not cid.is_empty() and (case_data == null or case_data.has_clue(cid)):
 		clue_result = _act_discover_clue({"clue_id": cid, "badge": "photo"})
 		var entry: Dictionary = discovered_clues[cid]
 		var cl_photos: Array = entry["photos"] as Array
@@ -739,7 +779,9 @@ func deserialize(data: Dictionary) -> bool:
 	var saved: Variant = data.get("testimony", {})
 	var stamp: Variant = data.get("stamp_seen", false)
 	var inventory: Dictionary = data.get("discovered_clues", {})
-	if not saved is Dictionary or not stamp is bool or (stamp and not inventory.has("clue_cursed_candle")):
+	if not saved is Dictionary or not stamp is bool or (stamp and not inventory.has(EvidenceRules.BRASS) and not (restored.has("brass_seen") and restored.has("brass_stamp"))):
+		return false
+	if restored.has("brass_stamp") and (not stamp or not restored.has("brass_seen")):
 		return false
 	for line in saved:
 		if case_data == null or not case_data.statements.has(line) or not saved[line] is Array:

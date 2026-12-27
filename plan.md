@@ -423,6 +423,7 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 
 ### [ ] E2 — Kanıtı görmek ile doğrulamayı ayır
 
+- [x] 4B şamdanı ancak nesne, kaide damgası ve yakın görüş doğrulamalı EMF/UV veya net fotoğraf birlikte kaydedildiğinde panoya girer. Önceden çekilen kare asıl kimliğiyle ilişkilendirilir. tests/inspect_probe.gd tüm yöntemleri iki sırada, arada kayıt yükleyerek sınar. İki Jolt rotası gerçek EMF taramasından geçer.
 - [x] 4B v2 kural motoru, kalıcı gözlemler ve iki farklı kadran. Doğrulanmamış kurallı kanıta doğrudan keşif, EMF ve fotoğrafla erişim kapalı. Reddedilen eylem eşli oyun sıra numarasını tüketmez. Tek kadran + çağrı seçeneği bekliyor.
 
 **Mevcut açıklar** Interactable.interact radyo için hemen discover_clue çağırıyor, RadioTunerOverlay tekrar çağırıyor. Normal clue dalı da yöntemi tamamlamadan keşif verebiliyor. FPSController UV, EMF ve fotoğraf yollarının her biri ayrı ilerleme üretebiliyor. JSON method yalnız ekranda yazan açıklama kalmamalı.

@@ -213,6 +213,11 @@ func interact(context: Dictionary = {}) -> Dictionary:
 					gs.toast_requested.emit(get_node("/root/I18n").t("observe." + source_id), false)
 				interacted.emit(self, res)
 				return res
+			if target_id == EvidenceRules.BRASS and gs.case_data.rules_version == 2:
+				res = gs.dispatch({"type":"observe_source","source":"brass_seen","clue_id":target_id})
+				res["open_inspect_3d"] = inspect_3d
+				interacted.emit(self,res)
+				return res
 			var badge := ""
 			if bool(context.get("uv_active", false)):
 				badge = "uv"

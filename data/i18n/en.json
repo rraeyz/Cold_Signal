@@ -657,6 +657,8 @@
   "interrog.unknown": "This record is still unverified.",
   "interrog.once": "This answer is already on file.",
   "interrog.none": "No statements are available for this case.",
+  "observe.brass_sample": "Anomaly recorded on the brass. Check the base.",
+  "observe.brass_next": "Stamp recorded. Aim the EMF or UV at the holder up close, or take a clear photo.",
   "inspect.base": "Turn the base toward the light",
   "closure.statement": "Supplement   /   Kemal admitted concealing the mark on the sale item.",
   "interrog.title": "BUREAU INTERCOM // SUSPECT INTERROGATION",

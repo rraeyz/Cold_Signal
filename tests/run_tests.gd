@@ -100,12 +100,12 @@ func _test_case_state_actions_and_badges() -> void:
 	_assert(bool(p_on["ok"]) and st.power_on, "Breaker can be flipped ON")
 
 	var d1 := st.apply_action({"type": "discover_clue", "clue_id": "clue_cursed_candle"})
-	_assert(bool(d1["ok"]) and bool(d1["newly_discovered"]), "Base inspect discovers clue_cursed_candle (no soft-lock)")
-	_assert(st.get_clue_badges("clue_cursed_candle").is_empty(), "Base inspect grants 0 bonus badges initially")
-
-	var d2 := st.apply_action({"type": "discover_clue", "clue_id": "clue_cursed_candle", "badge": "emf"})
-	_assert(bool(d2["ok"]) and not bool(d2["newly_discovered"]) and bool(d2["badge_added"]), "EMF adds bonus badge to existing clue")
-
+	_assert(not d1.ok and not st.apply_action({"type":"inspect_stamp"}).ok, "Neither a clue grant nor a stamp without an object verifies brass")
+	st.apply_action({"type":"observe_source","source":"brass_seen","clue_id":EvidenceRules.BRASS})
+	st.apply_action({"type":"inspect_stamp"})
+	_assert(not st.is_clue_discovered(EvidenceRules.BRASS), "Stamp alone does not identify the cursed object")
+	var d2 := st.apply_action({"type":"measure_brass","source":"brass_emf","clue_id":EvidenceRules.BRASS})
+	_assert(d2.ok and d2.newly_discovered and d2.badge_added,"EMF ties the anomaly to the stamped holder")
 	var d3 := st.apply_action({"type": "discover_clue", "clue_id": "clue_cursed_candle", "badge": "emf"})
 	_assert(not bool(d3["badge_added"]), "Duplicate badge is not added twice")
 
@@ -240,7 +240,7 @@ func _test_deduction_engine_rejection_and_ranks() -> void:
 	# Fix Q3 -> Accepted B-Rank (6/10 clues, 0 badges).
 	st.apply_action({"type": "set_answer", "question_id": "q_who_hid_truth", "relation":"statement", "option": "antiquarian_kemal", "evidence": ["clue_police_file", "clue_receipt"]})
 	var r_b := st.apply_action({"type": "submit_report"})["result"] as Dictionary
-	_assert(bool(r_b["accepted"]) and str(r_b["rank"]) == "B", "Valid core report with 6 clues / 0 badges earns B-Rank")
+	_assert(bool(r_b["accepted"]) and str(r_b["rank"]) == "B", "Valid core report with 6 clues / 1 badge earns B-Rank")
 
 	# Discover 3 more clues + 3 badges -> A-Rank.
 	for cid in ["clue_notebook", "clue_salt_line", "clue_mirror_uv"]:
@@ -255,7 +255,7 @@ func _test_deduction_engine_rejection_and_ranks() -> void:
 	_collect_for_report(st, "clue_eviction_note")
 	st.apply_action({"type": "discover_clue", "clue_id": "clue_cursed_candle", "badge": "uv"})
 	st.apply_action({"type": "record_photo", "photo_id": "p_mirror", "path": "user://photos/p_mirror.png", "clue_id": "clue_mirror_uv", "has_silhouette": true})
-	st.apply_action({"type": "record_photo", "photo_id": "p_candle", "path": "user://photos/p_candle.png", "clue_id": "clue_cursed_candle", "has_silhouette": true})
+	st.apply_action({"type": "record_photo", "photo_id": "p_candle", "path": "user://photos/p_candle.png", "clue_id": "clue_cursed_candle", "has_silhouette": true, "framing_quality":"CLEAR"})
 	var r_s := DeductionEngine.evaluate(cd, st)
 	_assert(bool(r_s["accepted"]) and str(r_s["rank"]) == "S" and int(r_s["score"]) == 100, "All 10 clues + all 6 badges + photos earns S-Rank (100)")
 
@@ -556,7 +556,11 @@ func _test_m5_full_case_playthrough_e2e() -> void:
 	(game.apartment.interactables["clue_burnt_clipping"] as Interactable).interact()
 	_read_in_world(game.get_meta("document_reader"), "clue_burnt_clipping")
 	(game.apartment.interactables["clue_cursed_candle"] as Interactable).interact({"emf_active": true})
-	(game.apartment.interactables["clue_cursed_candle"] as Interactable).interact({"uv_active": true})
+	game.inspect_overlay.open_for_clue(EvidenceRules.BRASS)
+	game.inspect_overlay.align_base()
+	game.inspect_overlay.close_overlay()
+	for source in ["brass_uv","brass_emf"]:
+		gs.dispatch({"type":"measure_brass","source":source,"clue_id":EvidenceRules.BRASS})
 
 	var ph1 := game.player.capture_photo("clue_mirror_uv")
 	var ph2 := game.player.capture_photo("clue_cursed_candle")
@@ -977,7 +981,7 @@ func _test_m14_interactive_forensics_and_polaroid() -> void:
 	var insp := Inspect3DOverlay.new()
 	root.add_child(insp)
 	await process_frame
-	gs.dispatch({"type":"discover_clue","clue_id":"clue_cursed_candle"})
+	gs.dispatch({"type":"observe_source","source":"brass_seen","clue_id":EvidenceRules.BRASS})
 	insp.open_for_clue("clue_cursed_candle")
 	_assert(insp.inspect_forensic_hotspot().is_empty(), "Stamp cannot be recorded through the upright holder")
 	var h_note := insp.align_base()
@@ -1033,8 +1037,8 @@ func _test_m15_board_profiling_map_notebook_and_dossier() -> void:
 	var partial := DeductionEngine.evaluate_partial(cd, st)
 	_assert(int(partial.get("locked_count", 0)) == 1 and int(partial.get("total_questions", 0)) == 3, "Partial lock-in confirms 1/3 verified theory individually")
 	_assert(not bool(partial.get("ready_to_deduce", true)), "Ready-to-Deduce stays false until Q2 supporting clues are found")
-	st.apply_action({"type": "discover_clue", "clue_id": "clue_cursed_candle"})
-	st.apply_action({"type": "discover_clue", "clue_id": "clue_burnt_clipping"})
+	_collect_for_report(st, EvidenceRules.BRASS)
+	_collect_for_report(st,"clue_burnt_clipping")
 	_assert(DeductionEngine.is_ready_to_deduce(cd, st), "Ready-to-Deduce turns true once all 3 questions have sufficient supporting clues")
 
 	# 2. Alan Wake 2 Quick Suspect Profiling & Red-Pen Contradiction Matcher
@@ -1705,6 +1709,11 @@ func _test_m25_interrogation_docs_timeline_storm_and_hints() -> void:
 
 
 func _collect_for_report(state: CaseState, cid: String) -> void:
+	if cid == EvidenceRules.BRASS:
+		state.apply_action({"type":"observe_source","source":"brass_seen","clue_id":cid})
+		state.apply_action({"type":"inspect_stamp"})
+		state.apply_action({"type":"measure_brass","source":"brass_emf","clue_id":cid})
+		return
 	var rule: Dictionary = state.case_data.get_clue(cid).get("verify", {})
 	if rule.is_empty():
 		state.apply_action({"type":"discover_clue", "clue_id":cid})

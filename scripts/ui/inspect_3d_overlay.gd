@@ -318,6 +318,8 @@ func _refresh_text() -> void:
 	_detail_lbl.text = i18n.t(str(cdef.get("detail_key", "")))
 	if hotspot_btn.visible and gs.case_state != null and gs.case_state.stamp_seen:
 		_detail_lbl.text += "\n\n[color=#f2c970]%s[/color]" % i18n.t("inspect.hotspot_found")
+		if not gs.case_state.is_clue_discovered(_current_clue_id):
+			_detail_lbl.text += "\n\n"+i18n.t("observe.brass_next")
 
 
 func _input(event: InputEvent) -> void:

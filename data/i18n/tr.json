@@ -657,6 +657,8 @@
   "interrog.unknown": "Bu belge henüz doğrulanmadı.",
   "interrog.once": "Bu yanıt zaten tutanakta.",
   "interrog.none": "Bu vaka için kayıtlı ifade yok.",
+  "observe.brass_sample": "Pirinç üzerinde anomali kaydedildi. Kaideyi kontrol et.",
+  "observe.brass_next": "Damgayı kaydettin. Şamdanı yakından EMF veya UV ile tara ya da net fotoğrafını çek.",
   "inspect.base": "Kaideyi ışığa çevir",
   "closure.statement": "Ek ifade   /   Kemal satış kaydındaki işareti sakladığını kabul etti.",
   "interrog.title": "BÜRO TELSİZ HATTI // ŞÜPHELİ SORGUSU",
