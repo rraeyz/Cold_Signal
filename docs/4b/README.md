@@ -34,3 +34,9 @@ Aşağıdaki kareler sonraki salon düzenini ve iki kadranı gösteriyor. 800 ×
 Aynı konumdan kapalı ekran ve olay sırasında kavisli cam. Mesa Compatibility, 800 × 450.
 
 ![TV](crt.webp)
+
+## Yatağın ayak ucu
+
+Üstte kapalı paket, ortada 30 cm çekildikten sonra açılmış kumaş, altta yakından pirinç şamdan. tests/parcel_probe.gd, Mesa Compatibility, 800 × 450.
+
+![Keten paket](paket.webp)

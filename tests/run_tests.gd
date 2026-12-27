@@ -555,7 +555,13 @@ func _test_m5_full_case_playthrough_e2e() -> void:
 	(game.apartment.interactables["clue_mirror_uv"] as Interactable).interact({"uv_active": true})
 	(game.apartment.interactables["clue_burnt_clipping"] as Interactable).interact()
 	_read_in_world(game.get_meta("document_reader"), "clue_burnt_clipping")
-	(game.apartment.interactables["clue_cursed_candle"] as Interactable).interact({"emf_active": true})
+	var parcel := game.apartment.interactables[EvidenceRules.BRASS] as Interactable
+	_assert(parcel.interact().ok and parcel.covered(), "E2E: first interaction pulls the wrapped object")
+	for tick in 120:
+		await physics_frame
+		if not parcel.covered():
+			break
+	_assert(not parcel.covered() and parcel.interact().ok, "E2E: complete the pull before inspecting brass")
 	game.inspect_overlay.open_for_clue(EvidenceRules.BRASS)
 	game.inspect_overlay.align_base()
 	game.inspect_overlay.close_overlay()

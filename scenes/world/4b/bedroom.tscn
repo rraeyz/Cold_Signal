@@ -1,8 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/room_shell.gd" id="3_shell"]
 [ext_resource type="Resource" path="res://scenes/world/4b/bedroom.tres" id="2_room"]
 [ext_resource type="Script" path="res://scripts/world/asset_slot.gd" id="1_slot"]
+
+[ext_resource type="Script" path="res://scripts/world/evidence_wrap.gd" id="4_cloth"]
 
 [node name="bedroom" type="Node3D"]
 
@@ -124,9 +126,13 @@ asset_id = "potted_plant_01"
 expected_size_m = Vector3(0.46, 0.78, 0.46)
 generate_collision = false
 
-[node name="candle" type="Node3D" parent="FixedProps"]
-position = Vector3(4.55, 0.0, -3.45)
-rotation = Vector3(0.0, 0.3839724, 0.0)
+[node name="Parcel" type="Node3D" parent="Mechanisms"]
+position = Vector3(4.55, 0, -3.75)
+script = ExtResource("4_cloth")
+
+[node name="candle" type="Node3D" parent="Mechanisms/Parcel"]
+position = Vector3(0, 0.065, 0.15)
+rotation = Vector3(-1.5707963, 0, 0)
 script = ExtResource("1_slot")
 placement_id = "bedroom.candle"
 asset_id = "brass_candleholders"
@@ -134,7 +140,9 @@ expected_size_m = Vector3(0.28, 0.30, 0.14)
 generate_collision = false
 fit_scale_to_expected = true
 
-[node name="Socket" type="Marker3D" parent="FixedProps/candle"]
+[node name="Socket" type="Marker3D" parent="Mechanisms/Parcel/candle"]
+position = Vector3(0, 0.15, -0.065)
+rotation = Vector3(1.5707963, 0, 0)
 
 [node name="cardboard_box_01" type="Node3D" parent="FixedProps"]
 position = Vector3(2.55, 0.0, -4.95)

@@ -55,6 +55,8 @@ var placements: Dictionary[String, AssetSlot] = {}
 
 
 func _ready() -> void:
+	if has_node("/root/GameSession"):
+		get_node("/root/GameSession").ensure_active_case()
 
 	animator = WorldAnimator.new()
 	animator.name = "WorldAnimator"
@@ -81,6 +83,10 @@ func _ready() -> void:
 	atmo.cold_spot_pos = _socket("bedroom.candle").global_position + Vector3(0.00, 0.55, 0.00)
 	atmo.center_pos = Vector3(1.5, 1.4, -1.8)
 	_world_root.add_child(atmo)
+	var holder := _socket("bedroom.candle")
+	interactables[EvidenceRules.BRASS].travel_changed.connect(func(_fraction: float) -> void:
+		atmo.move_cold_spot(holder.global_position+Vector3.UP*.55)
+	)
 	AtmosphereFX.add_uv_footprint_trail(_world_root, [
 		Vector3(-0.35, 0.015, 0.65),
 		Vector3(-0.85, 0.015, 0.05),
@@ -90,7 +96,6 @@ func _ready() -> void:
 
 	if has_node("/root/GameSession"):
 		var gs := get_node("/root/GameSession")
-		gs.ensure_active_case()
 		gs.state_changed.connect(_supply_changed)
 		gs.power_changed.connect(_on_power_changed)
 		supply.sync(gs.case_state.radio_test.connected, gs.case_state.power_on, true)
@@ -976,7 +981,8 @@ func _build_ten_clues_and_anomalies() -> void:
 	_add_clue_trigger(clues_root, "clue_burnt_clipping", Vector3(-3.32, 0.90, -0.75), Vector3(0.32, 0.16, 0.36), true, "clue")
 
 	# 10. clue_cursed_candle (Bedroom at foot of GothicBed_01 — Inspect + EMF Level 5 + UV KS-78 + PhotoOnly silhouette!)
-	_add_clue_trigger(_socket("bedroom.candle"), "clue_cursed_candle", Vector3(0.00, 0.22, 0.00), Vector3(0.45, 0.42, 0.42), true, "clue")
+	var parcel := placements["bedroom.candle"].get_parent() as Node3D
+	var brass := _add_clue_trigger(parcel, EvidenceRules.BRASS, Vector3(0,.091,.012), Vector3(.362,.166,.384), true, "parcel")
 
 	var emf_candle := EMFSource.new()
 	emf_candle.name = "EMF_CursedCandle"
@@ -1012,7 +1018,7 @@ func _build_ten_clues_and_anomalies() -> void:
 	uv_candle.pattern_kind = "ks78_stamp"
 	uv_candle.surface_size = Vector2(0.32, 0.16)
 	uv_candle.glow_color = Color(0.70, 0.48, 1.0, 1.0)
-	uv_candle.position = Vector3(-0.086, 0.03, 0.213)
+	uv_candle.position = Vector3(-.028,.016,.159)
 	uv_candle.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 	_socket("bedroom.candle").add_child(uv_candle)
 
@@ -1022,6 +1028,11 @@ func _build_ten_clues_and_anomalies() -> void:
 	sil_candle.silhouette_size = Vector2(0.70, 1.50)
 	sil_candle.position = Vector3(-0.223, 0.82, 0.018)
 	_socket("bedroom.candle").add_child(sil_candle)
+	brass.travel_changed.connect(func(value: float) -> void:
+		sil_candle.visible = value >= 1.
+		uv_candle.visible = value >= 1.
+	)
+	brass.bind_parcel(parcel)
 
 
 func _add_clue_trigger(parent: Node3D, clue_id: String, pos: Vector3, sz: Vector3, is_3d_inspect: bool, kind_name: String, reg_key: String = "") -> Interactable:

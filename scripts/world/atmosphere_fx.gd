@@ -40,6 +40,25 @@ func _build_lightning_light() -> void:
 	add_child(_flash_light)
 
 
+func move_cold_spot(world_point: Vector3) -> void:
+	cold_spot_pos = to_local(world_point)
+	_cold_particles.position = cold_spot_pos
+
+
+static func _mist_mask() -> ImageTexture:
+	var image := Image.create(96,96,false,Image.FORMAT_RGBA8)
+	var noise := FastNoiseLite.new()
+	noise.seed = 314
+	noise.frequency = .064
+	for y in 96:
+		for x in 96:
+			var radius := Vector2(x-47.5,y-47.5).length()/47.5
+			var density := .6+.4*noise.get_noise_2d(x,y)
+			image.set_pixel(x,y,Color(1,1,1,density*(1.-smoothstep(.08,1.,radius))))
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
+
+
 func _build_particles() -> void:
 	# Subtle airborne dust motes across the apartment/complex.
 	_dust_particles = GPUParticles3D.new()
@@ -88,16 +107,23 @@ func _build_particles() -> void:
 	cmat.initial_velocity_max = 0.06
 	cmat.scale_min = 0.12
 	cmat.scale_max = 0.28
-	cmat.color = Color(0.62, 0.82, 0.98, 0.14)
+	cmat.color = Color(.77,.88,.96,.32)
+	var fade := GradientTexture1D.new()
+	fade.gradient = Gradient.new()
+	fade.gradient.offsets = PackedFloat32Array([0.,.28,.55,1.])
+	fade.gradient.colors = PackedColorArray([Color(1,1,1,0),Color.WHITE,Color.WHITE,Color(1,1,1,0)])
+	cmat.color_ramp = fade
 	_cold_particles.process_material = cmat
 
 	var cq := QuadMesh.new()
-	cq.size = Vector2(0.32, 0.32)
+	cq.size = Vector2(1.36,.94)
 	var cq_mat := StandardMaterial3D.new()
 	cq_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	cq_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	cq_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	cq_mat.albedo_color = Color(0.70, 0.86, 1.0, 0.12)
+	cq_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	cq_mat.vertex_color_use_as_albedo = true
+	cq_mat.albedo_texture = _mist_mask()
+	cq_mat.albedo_color = Color(0.70, 0.86, 1.0, 0.28)
 	cq.material = cq_mat
 	_cold_particles.draw_pass_1 = cq
 	add_child(_cold_particles)

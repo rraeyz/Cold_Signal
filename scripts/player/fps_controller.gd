@@ -41,6 +41,7 @@ var recovery_info := {}
 var room_id := ""
 var _room_candidate := ""
 var _room_time := 0.0
+var _parcel_prompt := ""
 var _pending_contact: Interactable
 var _contact_time := 0.0
 var _requested_contact: Interactable
@@ -696,6 +697,11 @@ func _pick_contact(for_photo := false) -> Interactable:
 func _update_interaction_hover(delta: float = 0.0) -> void:
 	var next := _pick_contact()
 	if next == current_interactable:
+		if next != null and next.kind == "parcel":
+			var prompt := next.get_prompt_text()
+			if prompt != _parcel_prompt:
+				_parcel_prompt = prompt
+				hover_prompt_changed.emit(prompt,true)
 		_pending_contact = null
 		return
 	if next != null and is_instance_valid(current_interactable):
@@ -770,7 +776,7 @@ func _measure_brass(source: String) -> void:
 	if gs.case_state.observations.has(source):
 		return
 	var target := _pick_contact()
-	if target == null or target.target_id != EvidenceRules.BRASS:
+	if target == null or target.target_id != EvidenceRules.BRASS or target.covered():
 		return
 	var res: Dictionary = gs.dispatch({"type":"measure_brass","source":source,"clue_id":target.target_id})
 	if res.get("fresh",false):
@@ -811,7 +817,7 @@ func capture_photo(forced_clue_id: String = "") -> Dictionary:
 		shot.clue_id = forced_clue_id
 	if shot.clue_id.is_empty():
 		var subject := _pick_contact(true)
-		if subject != null and subject.kind == "clue":
+		if subject != null and subject.kind in ["clue","parcel"] and not subject.covered():
 			shot.clue_id = subject.target_id
 			shot.framing_quality = "CLEAR"
 	if offline:

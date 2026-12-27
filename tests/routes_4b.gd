@@ -72,6 +72,15 @@ func _visit(key: String) -> bool:
 		actor.flashlight_on = true
 		actor.uv_mode = true
 	if key == EvidenceRules.BRASS:
+		if not actor.try_interact().ok or game.inspect_overlay.is_open:
+			return false
+		for i in 120:
+			await physics_frame
+			if not target.covered():
+				break
+		if target.covered() or not _walk_to(target):
+			print("Parcel blocked ",target.blocked," at ",target.travel)
+			return false
 		actor.active_tool = FPSController.TOOL_EMF
 		actor._update_emf_meter(1.)
 		if not gs.case_state.observations.has("brass_emf") or gs.case_state.is_clue_discovered(key):

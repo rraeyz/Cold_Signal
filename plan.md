@@ -487,7 +487,10 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 
 **Tek şamdan**
 
-- [x] Tek brass_candleholder_02 merkezinde döner. Kaide altındaki çift halkalı pirinç disk ve KS-78 sadece doğru açı ve ışıkta okunur. Tek tuşla hizalama, yanlış yüz, kapalı ekran ve karanlık testleri tests/inspect_probe.gd içinde. Gerçek oyma, mum kalıntısı ve paket rayı açık.
+- [x] Karyolanın kapalı ahşap ayaklığı nedeniyle paketi ayak ucuna dayadım. E ile 30 cm sürüklenir, keten iki yandan açılır. İkinci E incelemeyi başlatır. Ayakta da erişilebilir. Jolt engelinde durur, mekanizma ilerlemesi kayda girer, eski keşifler açık başlar. Kapalıyken UV, fotoğraf silüeti ve nesne doğrulaması gizli. Soğuk sisin kare kenarları ve yüklemeden sonra engel önündeki kayma giderildi. tests/parcel_probe.gd ve docs/4b/paket.webp.
+- [ ] Sürtünme izini ve gerçek balmumu kalıntılarını ekle.
+
+- [x] Tek brass_candleholder_02 merkezinde döner. Kaide altındaki çift halkalı pirinç disk ve KS-78 sadece doğru açı ve ışıkta okunur. Tek tuşla hizalama, yanlış yüz, kapalı ekran ve karanlık testleri tests/inspect_probe.gd içinde. Gerçek oyma ve mum kalıntısı açık.
 
 - Yerel brass_candleholders bir grup görünümü veriyor. Önce alt mesh'leri listele. Uygun tek parça yoksa Blender'da bir şamdanı ayır, taban açıklığını ve UV'yi düzelt. Kaide altına kazınmış KS-78, kenarda kurumuş mum, üstte koyu oksit. Dönüş merkezini tabana kilitleme, incelemede nesnenin merkezinden çevir.
 - Yerdeki paketi E ile yaklaşık 30 cm yerel rayda çek. Engel varsa oyuncu mesafesini ayarla, nesneyi duvardan geçirme. Alt yüz kameraya baktığında ve ışık açısı uygunsa harfler belirsin. inspect_3d_overlay.gd::inspect_forensic_hotspot doğru yüz ve aktif hedefi doğrulasın. Tek tuş yardımı uygun açıya geçsin. İleri yaş veya motor erişimi için sürtme zorunlu olmasın.

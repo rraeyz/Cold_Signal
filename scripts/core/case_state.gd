@@ -77,6 +77,11 @@ func apply_action(action: Dictionary) -> Dictionary:
 
 func _apply(action_type: String, action: Dictionary) -> Dictionary:
 	match action_type:
+		"pull_parcel":
+			if case_data == null or case_data.rules_version != 2 or mechanisms.has(EvidenceRules.BRASS):
+				return {"ok":false,"error":"unavailable_parcel"}
+			request_motion(EvidenceRules.BRASS,"parcel",1.)
+			return {"ok":true,"type":"pull_parcel","seq":action_seq}
 		"measure_brass":
 			return _observe(action)
 		"inspect_stamp":
@@ -733,7 +738,9 @@ func deserialize(data: Dictionary) -> bool:
 		return false
 	for id in data.mechanisms:
 		var record: Variant = data.mechanisms[id]
-		if not record is Dictionary or record.get("kind") not in ["door", "drawer"]:
+		if not record is Dictionary or record.get("kind") not in ["door", "drawer", "parcel"]:
+			return false
+		if record.kind == "parcel" and (id != EvidenceRules.BRASS or record.get("target") != 1.):
 			return false
 		for field in ["progress", "target", "revision"]:
 			var value: Variant = record.get(field)

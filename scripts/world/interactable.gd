@@ -93,12 +93,37 @@ func guard_motion(shape: CollisionShape3D, ignore: Array[RID] = []) -> void:
 	_probe_offset = transform * shape.transform
 
 
+func bind_parcel(parcel: Node3D) -> void:
+	_session_state = get_node("/root/GameSession").case_state
+	slide_offset = Vector3(0,0,.30)
+	travel_changed.connect(parcel.set_travel)
+	guard_motion(get_child(0) as CollisionShape3D)
+	if not _session_state.mechanisms.has(target_id) and (_session_state.is_clue_discovered(target_id) or _session_state.observations.has("brass_seen")):
+		# Already examined in a save made before the cloth mechanism existed.
+		_session_state.request_motion(target_id,"parcel",1.)
+		_session_state.record_travel(target_id,1.)
+	bind_pivot(parcel)
+	get_node("/root/GameSession").state_changed.connect(_on_parcel_command)
+
+
+func _on_parcel_command(command: String, _result: Dictionary) -> void:
+	if command == "pull_parcel":
+		restore_from_state()
+
+
+func covered() -> bool:
+	return kind == "parcel" and travel < 1.
+
+
 func get_prompt_text() -> String:
 	var i18n := get_node_or_null("/root/I18n")
 	var gs := get_node_or_null("/root/GameSession")
 	if i18n == null:
 		return "[E] %s" % target_id
 
+	if covered():
+		var key := "parcel.back" if blocked else ("parcel.moving" if _goal > 0 else "parcel.pull")
+		return i18n.t("hud.interact_prompt",{"action":i18n.t(key)}) if _goal == 0 else i18n.t(key)
 	match kind:
 		"door":
 			if is_locked:
@@ -144,6 +169,7 @@ func contact_distance() -> float:
 	match kind:
 		"door": return 1.70
 		"drawer": return 1.35
+		"parcel": return 1.92
 		"clue": return 2.15 if target_id == "clue_salt_line" else 1.55
 		_: return 1.65
 
@@ -199,7 +225,11 @@ func interact(context: Dictionary = {}) -> Dictionary:
 			res = {"ok": true, "collect_cassette": target_id}
 		"command_hub":
 			res = {"ok": true, "open_command_hub": true}
-		"clue":
+		"parcel","clue":
+			if covered():
+				if _goal != 0:
+					return {"ok":false,"error":"motion_pending"}
+				return gs.dispatch({"type":"pull_parcel"})
 			if gs.case_data.rules_version == 2 and EvidenceRules.DOCUMENTS.has(target_id):
 				if collision_layer == 0:
 					return {"ok":false, "error":"hidden_document"}
@@ -302,9 +332,20 @@ func _physics_process(delta: float) -> void:
 	var span := maxf(1.0, absf(open_angle_deg))
 	var limit := (30.0 if _quiet else 108.0) / span
 	var accel := 340.0 / span
-	if kind == "drawer":
+	if kind == "parcel":
+		limit = 1.38
+		accel = 5.5
+	elif kind == "drawer":
 		limit = 2.35 if _goal > 0.0 else 2.85
 		accel = 16.0
+	# On restart, check a complete sweep interval first. Otherwise resetting
+	# velocity after each blocked frame lets the parcel creep forward.
+	if kind == "parcel" and is_zero_approx(_speed) and _probe != null:
+		var ahead := move_toward(travel,_goal,.01/slide_offset.length())
+		_probe.transform = _pivot_node.get_parent_node_3d().global_transform * _pose_at(ahead) * _probe_offset
+		if not get_world_3d().direct_space_state.intersect_shape(_probe,1).is_empty():
+			blocked = true
+			return
 	var remaining := _goal - travel
 	var desired := signf(remaining) * minf(limit, sqrt(2.0 * accel * absf(remaining)))
 	_speed = move_toward(_speed, desired, accel * delta)
