@@ -287,6 +287,8 @@ Bunlar birbirinden bağımsız kutu üretim koordinatları değildir. Ortak yüz
 
 ### [ ] C4 — Oda başına sanat ve hikâye düzeltmeleri
 
+- [x] Salonun doğu duvarında iki uzun pencere açıldı. 03.14 saati ortadaki duvar parçasının önünde, giriş ekseninde. Kitaplık batıya alındı, oturma alanı ve kilim geçişe yer açıyor. Sandalye yalnız surge darbesiyle salınıp altı saniyede duruyor. İki saatin aktarılan mesh uçları üzerinden akrep 97°, yelkovan 84° ayarlandı. Örnek bazlı cam kaplaması opak kadranı düzeltiyor. tests/dial_probe.gd kontrolü ve iki yürüyüş rotası geçer. İlk köşe yerleşiminde erişim başarısız olduğundan bu düzen seçildi.
+
 - [x] İlk mekân yenilemesi. Karasu girişinde yeşil seramik, pirinç yelpaze ve kademeli söve. Salonun toplanmış perdeleri, yatak odasının uzun açık kumaşı ve çalışma odasının eğri jaluzi kanatları ayrı geometriler. Negatif sinüs üzerinde pow kaynaklı siyah cam bandı giderildi. Sabit kamera karşılaştırmaları [docs/4b](docs/4b/README.md).
 - [x] Banyo tezgâhına projeye özgü porselen lavabo, iki vanalı pirinç batarya ve süzgeç eklendi. Kaynak tools/model_karasu_basin.py, GLB depoda.
 - [ ] Pencereden görülen çevre, odaların büyük mobilya dağılımı, ışık sızıntıları, temas gölgeleri ve malzeme yaşlandırması üzerinde çalış. RTX üzerinde görüntü ve hız karşılaştırması henüz yok.

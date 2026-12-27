@@ -48,6 +48,9 @@ jobs:
       - name: Verify testimony, corroboration and partial objections
         run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/interview_probe.gd
 
+      - name: Check stopped clock hands and rocker impulse
+        run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/dial_probe.gd
+
       - name: Check candle inspection angle and lighting
         run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/inspect_probe.gd
 

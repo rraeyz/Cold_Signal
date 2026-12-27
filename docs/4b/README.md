@@ -16,3 +16,9 @@ Her çiftte üst kare d5d71be sürümünden, alt kare ilk mekân yenilemesinden.
 
 ## Banyo
 ![Banyo, önce ve sonra](bath.webp)
+
+## İkinci geçiş • Saatlerin durduğu gece
+
+Aşağıdaki kareler sonraki salon düzenini ve iki kadranı gösteriyor. 800 × 450, Mesa Compatibility. Yakın çekimler tests/dial_probe.gd ile alınan denetim kameralarıdır.
+
+![Salon ve iki saat](saatsalonu.webp)

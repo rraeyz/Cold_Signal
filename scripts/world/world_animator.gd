@@ -5,6 +5,7 @@ extends Node
 ## Drives haunted rocking chairs, swaying chandeliers/hanging lamps, draft-billowing
 ## curtains & crime-scene police tape, grandfather clock 03:14 shudders. Circuit transitions live in lighting_controller.gd.
 
+var _rock_age := 6.0
 var _t: float = 0.0
 var _rocking_nodes: Array[Dictionary] = []
 var _swaying_nodes: Array[Dictionary] = []
@@ -32,6 +33,10 @@ func register_haunted_clock(node: Node3D) -> void:
 		_clock_nodes.append({"node": node, "base_rot": node.rotation})
 
 
+func start_rocking() -> void:
+	_rock_age = 0.0
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	var tension := 18.0
@@ -45,15 +50,15 @@ func _process(delta: float) -> void:
 	if surge:
 		t_norm = 1.0
 
-	# Haunted rocking chairs: idle at low tension, eerie rhythmic rocking as dread climbs.
+	# A surge pushes the rocker once. Let friction bring it back to rest.
+	_rock_age = minf(_rock_age+delta,6.)
+	var swing := deg_to_rad(7.)*exp(-.76*_rock_age)*sin(PI*1.5*_rock_age)
 	for entry in _rocking_nodes:
 		var n := entry["node"] as Node3D
 		if n == null or not is_instance_valid(n):
 			continue
 		var base_r: Vector3 = entry["base_rot"] as Vector3
-		var rock_amp := deg_to_rad(1.2 + t_norm * 8.5) if (tension > 30.0 or surge) else deg_to_rad(0.45)
-		var rock_spd := 1.45 + t_norm * 1.4
-		n.rotation.x = base_r.x + sin(_t * rock_spd) * rock_amp
+		n.rotation.x = base_r.x+swing
 
 	# Chandeliers & hanging industrial lamps: subtle pendulum sway boosted by tension/surge.
 	for entry in _swaying_nodes:
@@ -77,8 +82,8 @@ func _process(delta: float) -> void:
 		n.rotation.z = base_r.z + sin(_t * 1.8 + ph) * amp
 
 	# Grandfather clock 03:14 subtle shudder pulse at high tension.
-	if t_norm > 0.35:
-		var pulse := pow(maxf(0.0, sin(_t * 3.14159)), 12.0) * deg_to_rad(0.85) * t_norm
+	if not _clock_nodes.is_empty():
+		var pulse := pow(maxf(0.0, sin(_t * 3.14159)), 12.0) * deg_to_rad(0.85) * smoothstep(.35,1.,t_norm)
 		for entry in _clock_nodes:
 			var n := entry["node"] as Node3D
 			if n == null or not is_instance_valid(n):

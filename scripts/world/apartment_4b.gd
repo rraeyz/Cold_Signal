@@ -268,8 +268,9 @@ func _build_five_rooms_architecture() -> void:
 		line.position = Vector3(0,.115-i*.113,.035)
 		board_frame.add_child(line)
 
-	# East Living Room exterior wall (x = 6.25, z[-2.25, 2.25]) with window opening z[-0.7, 0.7].
-	_add_wall_z_with_window(arch, "Wall_Living_E", 6.25, -2.25, 2.25, -0.75, 0.75, 0.9, 2.25, mat_living_wall, mat_trim)
+	# Paired tall windows frame the one surviving solid pier behind the clock.
+	_add_wall_z_with_window(arch, "Wall_Living_NE", 6.25,-2.25,0,-1.48,-.46,.46,2.41,mat_living_wall,mat_trim)
+	_add_wall_z_with_window(arch, "Wall_Living_SE", 6.25,0,2.25,.46,1.48,.46,2.41,mat_living_wall,mat_trim)
 
 	# Partition Hallway <-> Living Room (x = 1.25, z[-2.25, 2.25]) with door_living at z = 0.0.
 	_add_wall_z_with_door(arch, "Wall_Hall_Living", 1.25, -2.25, 2.25, 0.0, mat_hall_wall, mat_trim)
@@ -637,8 +638,16 @@ func _build_rain_windows() -> void:
 	mat_rain.shader = rain_shader
 	var mat_frame := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(1.0, 1.0), Color(0.14, 0.12, 0.11), 0.75)
 
-	# Living Room East window (x = 6.22, z = 0.0)
-	_create_window_unit(win_root, "Window_Living_E", Vector3(6.22, 1.58, 0.0), Vector3(0.0, -90.0, 0.0), Vector2(1.48, 1.32), mat_rain, mat_frame)
+	for side in [-1,1]:
+		var win_name := "Window_Living_NE" if side < 0 else "Window_Living_SE"
+		_create_window_unit(win_root,win_name,Vector3(6.22,1.435,.97*side),Vector3(0,-90,0),Vector2(1.02,1.95),mat_rain,mat_frame)
+		var unit := win_root.get_node(win_name) as Node3D
+		var curtain := preload("res://scripts/world/window_textiles.gd").panel(side,false)
+		curtain.position = Vector3(-side*.18,1.075,.235)
+		unit.add_child(curtain)
+		animator.register_draft_sway(curtain,.22)
+		_add_trim_box(unit,Vector3(.14*side,1.084,.235),Vector3(1.55,.04,.04),mat_frame)
+		_add_trim_box(unit,Vector3(0,-.28,.06),Vector3(1.02,.028,.066),mat_frame)
 	# Study North window (x = 0.0, z = -5.72)
 	_create_window_unit(win_root, "Window_Study_N", Vector3(0.0, 1.58, -5.72), Vector3(0.0, 0.0, 0.0), Vector2(1.48, 1.32), mat_rain, mat_frame)
 	# Bedroom North window (x = 4.0, z = -6.22)
@@ -699,7 +708,7 @@ func _create_window_unit(parent: Node3D, win_name: String, pos: Vector3, rot_deg
 		unit.add_child(rack)
 		for side in [-1,1]:
 			_add_trim_box(unit,Vector3(side*.55,.27-side*.016,.212),Vector3(.013,.84+side*.032,.005),mat_frame)
-	elif win_name != "Window_Landing_W":
+	elif win_name == "Window_Bed_N":
 		_add_trim_box(unit,Vector3(0,.86,.21),Vector3(2.25,.038,.043),mat_frame)
 		for side in [-1,1]:
 			var curtain := preload("res://scripts/world/window_textiles.gd").panel(side,win_name=="Window_Bed_N")
@@ -837,6 +846,7 @@ func _build_furniture_and_props_asset_slots() -> void:
 	live_mirror.reparent(_socket("bathroom.mirror"), false)
 	live_mirror.position = Vector3(0, 0.35, 0.045)
 	live_mirror.rotation = Vector3.ZERO
+	preload("res://scripts/world/stopped_dials.gd").set_time(placements)
 	animator.register_rocking_chair(placements["living_room.rocker"])
 	animator.register_haunted_clock(placements["living_room.clock"])
 	animator.register_swaying_lamp(placements["living_room.chandelier"], 1.4)
@@ -920,7 +930,7 @@ func _build_ten_clues_and_anomalies() -> void:
 	# 1. clue_police_file (Study desk left — readable dossier)
 	_add_clue_trigger(_socket("study.desk.police_file"), "clue_police_file", Vector3(0, 0.022, 0), Vector3(0.22, 0.044, 0.30), true, "clue")
 	# 2. clue_stopped_clocks (Living Room grandfather clock + Bedroom alarm clock)
-	_add_clue_trigger(_socket("living_room.clock"), "clue_stopped_clocks", Vector3(0.03, 1.50, 0.07), Vector3(0.55, 0.70, 0.45), false, "clue")
+	_add_clue_trigger(_socket("living_room.clock"), "clue_stopped_clocks", Vector3(0, 1.732, 0.14), Vector3(0.44, 0.46, 0.25), false, "clue")
 	_add_clue_trigger(_socket("bedroom.nightstand.alarm"), "clue_stopped_clocks", Vector3(0, 0.10, 0), Vector3(0.28, 0.28, 0.28), false, "clue", "clue_stopped_clocks_alarm")
 	interactables.clue_stopped_clocks.source_id = "living_dial"
 	interactables.clue_stopped_clocks_alarm.source_id = "bedside_dial"
@@ -1048,14 +1058,14 @@ func _build_lighting_shadow_budgeted() -> void:
 	_world_root.add_child(lights_root)
 
 	# Cold blue moonlight slicing through rainy windows (#5d9dff) — shadow_enabled = true (2 of 4 max budget).
-	_add_moon_spot(lights_root, "MoonSpot_Living_E", Vector3(6.85, 2.15, 0.0), Vector3(3.2, 0.4, 0.0), true)
+	_add_moon_spot(lights_root, "MoonSpot_Living_E", Vector3(6.85, 2.15, -.98), Vector3(3.2, 0.4, 0.0), true)
 	_add_moon_spot(lights_root, "MoonSpot_Study_N", Vector3(0.0, 2.15, -6.35), Vector3(-0.2, 0.5, -4.0), true)
 	_add_moon_spot(lights_root, "MoonSpot_Bed_N", Vector3(4.0, 2.15, -6.85), Vector3(4.3, 0.4, -4.5), false)
 
 	# Moody horror tungsten pools (lower ambient wash so corners stay shadowy, warm practical lamps pop!).
 	# Only 1 ceiling light casts shadows (3 world shadow lights + 1 player flashlight = 4 total!).
 	_add_tungsten_light(lights_root, "CeilingLight_Living", Vector3(3.65, 2.35, 0.25), 0.78, 5.4, true)
-	_add_tungsten_light(lights_root, "TableLamp_Living", Vector3(4.92, 1.05, 1.55), 1.35, 3.2, false)
+	_add_tungsten_light(lights_root, "TableLamp_Living", Vector3(4.87, 1.05, 1.73), 1.35, 3.2, false)
 	_add_tungsten_light(lights_root, "CeilingLight_Hallway", Vector3(0.0, 2.45, 0.0), 0.65, 4.4, false)
 	_add_tungsten_light(lights_root, "CeilingLight_Study", Vector3(0.0, 2.45, -4.0), 0.55, 4.6, false)
 	_add_tungsten_light(_socket("study.desk.lamp"), "DeskLamp_Study", Vector3(-0.018, 0.46, 0.061), 1.65, 3.4, false)
@@ -1246,6 +1256,7 @@ func _on_tension_event(event_name: String) -> void:
 
 
 func _on_surge_started() -> void:
+	animator.start_rocking()
 	_on_power_changed(false)
 	_tv_static_timer = 4.0
 	if occluded_players.has("sfx_tv_static"):
