@@ -1,3 +1,4 @@
+@tool
 class_name AssetSlot
 extends Node3D
 
@@ -7,6 +8,7 @@ extends Node3D
 ## Never constructs procedural box/cylinder furniture: if binaries are not yet
 ## downloaded (offline CI mode), displays a labeled dimension guide box only.
 
+@export var placement_id := ""
 @export var asset_id: String = ""
 @export var expected_size_m: Vector3 = Vector3(0.8, 0.8, 0.8)
 @export var generate_collision: bool = true

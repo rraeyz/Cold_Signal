@@ -1,0 +1,125 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/room_shell.gd" id="3_shell"]
+[ext_resource type="Resource" path="res://scenes/world/4b/bathroom.tres" id="2_room"]
+[ext_resource type="Script" path="res://scripts/world/asset_slot.gd" id="1_slot"]
+
+[node name="bathroom" type="Node3D"]
+
+[node name="Shell" type="Node3D" parent="."]
+script = ExtResource("3_shell")
+definition = ExtResource("2_room")
+
+[node name="FixedProps" type="Node3D" parent="."]
+
+[node name="Mechanisms" type="Node3D" parent="."]
+
+[node name="EvidenceSockets" type="Node3D" parent="."]
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="Audio" type="Node3D" parent="."]
+
+[node name="RoomVolume" type="Node3D" parent="."]
+metadata/definition = ExtResource("2_room")
+
+[node name="QA" type="Node3D" parent="."]
+
+[node name="mirror" type="Node3D" parent="FixedProps"]
+position = Vector3(-3.64, 1.03, -0.75)
+rotation = Vector3(0.0, 1.5707963, 0.0)
+script = ExtResource("1_slot")
+placement_id = "bathroom.mirror"
+asset_id = "ornate_mirror_01"
+expected_size_m = Vector3(0.65, 0.90, 0.06)
+generate_collision = false
+
+[node name="Socket" type="Marker3D" parent="FixedProps/mirror"]
+
+[node name="industrial_wall_lamp" type="Node3D" parent="FixedProps"]
+position = Vector3(-3.64, 1.88, -0.75)
+rotation = Vector3(0.0, 1.5707963, 0.0)
+script = ExtResource("1_slot")
+placement_id = "bathroom.industrial_wall_lamp"
+asset_id = "industrial_wall_lamp"
+expected_size_m = Vector3(0.18, 0.24, 0.20)
+generate_collision = false
+
+[node name="antique_ceramic_vase_01" type="Node3D" parent="FixedProps"]
+position = Vector3(-3.3, 0.84, -1.18)
+rotation = Vector3(0.0, 0.3490659, 0.0)
+scale = Vector3(0.55, 0.55, 0.55)
+script = ExtResource("1_slot")
+placement_id = "bathroom.antique_ceramic_vase_01"
+asset_id = "antique_ceramic_vase_01"
+expected_size_m = Vector3(0.14, 0.20, 0.14)
+generate_collision = false
+
+[node name="medical_box" type="Node3D" parent="FixedProps"]
+position = Vector3(-3.3, 0.84, -0.35)
+rotation = Vector3(0.0, 1.5707963, 0.0)
+script = ExtResource("1_slot")
+placement_id = "bathroom.medical_box"
+asset_id = "medical_box"
+expected_size_m = Vector3(0.28, 0.18, 0.16)
+generate_collision = false
+
+[node name="shelf_01" type="Node3D" parent="FixedProps"]
+position = Vector3(-2.55, 0.0, 0.48)
+rotation = Vector3(0.0, 3.1415927, 0.0)
+script = ExtResource("1_slot")
+placement_id = "bathroom.shelf_01"
+asset_id = "Shelf_01"
+expected_size_m = Vector3(0.95, 1.70, 0.38)
+
+[node name="medical_box" type="Node3D" parent="FixedProps/shelf_01"]
+position = Vector3(0.0, 1.08, 0.03)
+script = ExtResource("1_slot")
+placement_id = "bathroom.shelf_01.medical_box"
+asset_id = "medical_box"
+expected_size_m = Vector3(0.32, 0.22, 0.18)
+generate_collision = false
+
+[node name="brass_vase_01" type="Node3D" parent="FixedProps/shelf_01"]
+position = Vector3(-0.27, 1.44, 0.03)
+rotation = Vector3(0.0, -3.1415927, 0.0)
+script = ExtResource("1_slot")
+placement_id = "bathroom.shelf_01.brass_vase_01"
+asset_id = "brass_vase_01"
+expected_size_m = Vector3(0.16, 0.24, 0.16)
+generate_collision = false
+
+[node name="wooden_crate_01" type="Node3D" parent="FixedProps"]
+position = Vector3(-2.65, 0.0, -1.92)
+rotation = Vector3(0.0, 0.2094395, 0.0)
+script = ExtResource("1_slot")
+placement_id = "bathroom.wooden_crate_01"
+asset_id = "wooden_crate_01"
+expected_size_m = Vector3(0.42, 0.32, 0.36)
+fit_scale_to_expected = true
+
+[node name="modular_pipes" type="Node3D" parent="FixedProps"]
+position = Vector3(-3.6, 2.52, -0.75)
+rotation = Vector3(0.0, 1.5707963, 0.0)
+script = ExtResource("1_slot")
+placement_id = "bathroom.modular_pipes"
+asset_id = "modular_pipes"
+expected_size_m = Vector3(0.22, 0.22, 2.4)
+generate_collision = false
+
+[node name="metal_trash_can" type="Node3D" parent="FixedProps"]
+position = Vector3(-3.25, 0.0, 0.38)
+scale = Vector3(0.4, 0.4, 0.4)
+script = ExtResource("1_slot")
+placement_id = "bathroom.metal_trash_can"
+asset_id = "metal_trash_can"
+expected_size_m = Vector3(0.28, 0.38, 0.28)
+generate_collision = false
+
+[node name="modern_ceiling_lamp_01" type="Node3D" parent="FixedProps"]
+position = Vector3(-2.5, 2.56, -0.75)
+script = ExtResource("1_slot")
+placement_id = "bathroom.modern_ceiling_lamp_01"
+asset_id = "modern_ceiling_lamp_01"
+expected_size_m = Vector3(0.38, 0.22, 0.38)
+generate_collision = false

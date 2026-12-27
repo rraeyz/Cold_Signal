@@ -220,6 +220,9 @@ her fizik adımında
 
 ### [ ] C1 — Kodla saçılmış koordinatlardan düzenlenebilir odalara
 
+- [x] 109 yerleşim artık scenes/world/4b altındaki altı sahnede. AssetSlot ve RoomShell editörde model ve zemin gösterir. RoomDefinition taban, tavan, ayak sesi, kapı komşuluğu, oda etiketi, ipucu ve kroki sınırlarını paylaşır. Betikteki eski eşya üretimi kaldırıldı. Masa 40 cm taşındığında üç hedef, EMF, ses ve lamba birlikte hareket etti. Kimlikler ve oda boyutları CI denetiminde. 4B kontrolünde 109/109, paket testinde 89/89 model, rota hatası yok.
+- [ ] Ortak duvarların iki yüzünü ayır, kalan sabit ses ve ışık noktalarını bağla, editörde kontrol et.
+
 - [x] Oda hacimlerinin XZ sınırı ve yükseklik kontrolü, landing/unknown, 12 cm + 150 ms eşik kararlılığı. Sahanlıkta süre akarken gerilim birikmez. Aktif dalga devam eder. Batı çalışma köşesi artık banyo sayılmaz. 398 test ve kayıt deneyi geçti.
 
 Mevcut scenes/world/apartment_4b.tscn yalnız bir kök ve betik içeriyor. apartment_4b.gd yaklaşık 1.400 satırda mimari, yerleşim, delil, ışık ve ses üretiyor. Görsel kompozisyonu görmek için her defasında oyunu çalıştırmak gerekiyor. Karar, editörde açılabilen gerçek oda sahnelerine kademeli geçiş.

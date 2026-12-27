@@ -6,7 +6,7 @@ Verifies:
 2. 100% EN <-> TR i18n key parity.
 3. Every i18n key referenced in Case 01 and Case 02 exists in BOTH en.json and tr.json.
 4. Zero forbidden Python audio-synthesis imports (numpy/wave/scipy) in tools/.
-5. Full Asset Manifest coverage across the 3D world scripts.
+5. Full Asset Manifest coverage across world scripts, room scenes and resources.
 6. Current local CC0 binary asset & audio download progress.
 """
 
@@ -88,10 +88,31 @@ def main() -> int:
         if forbidden_audio.search(py_file.read_text(encoding="utf-8")):
             errors.append(f"Forbidden audio synthesis import detected in {py_file.name}")
 
-    # 4. Verify all manifest asset IDs are used across the 3D world scripts
+    # 4. Verify all manifest asset IDs are used across world scripts, room scenes and resources
     world_code = ""
     for gd in (ROOT / "scripts" / "world").glob("*.gd"):
         world_code += "\n" + gd.read_text(encoding="utf-8")
+
+    model_ids = {m["id"] for m in asset_manifest["polyhaven_models"]}
+    placements = set()
+    for path in (ROOT / "scenes" / "world").rglob("*"):
+        if path.suffix not in {".tscn", ".tres"}:
+            continue
+        source = path.read_text(encoding="utf-8")
+        world_code += "\n" + source
+        for model in re.findall(r'^asset_id = "([^"]*)"', source, re.M):
+            if model not in model_ids:
+                errors.append(f"Unknown asset in {path.name}: {model}")
+        if path.parent.name != "4b" or path.suffix != ".tscn":
+            continue
+        for node in re.split(r"^\[node ", source, flags=re.M):
+            if not re.search(r"^asset_id = ", node, re.M):
+                continue
+            match = re.search(r'^placement_id = "([^"]+)"', node, re.M)
+            key = match.group(1) if match else ""
+            if not key.startswith(path.stem + ".") or key in placements:
+                errors.append(f"Invalid or duplicate placement in {path.name}: {key!r}")
+            placements.add(key)
 
     for m in asset_manifest.get("polyhaven_models", []):
         if f'"{m["id"]}"' not in world_code:

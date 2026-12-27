@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RoomDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/room_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+room_id = "living_room"
+label_key = "room.living_room"
+footprint = Rect2(1.25, -2.25, 5, 4.5)
+doors = Dictionary[String, String]({"door_living": "hallway", "door_bedroom": "bedroom"})
+surface = "wood"
+texture_id = "herringbone_parquet"
+uv_scale = Vector2(0.52, 0.52)
+floor_color = Color(0.25, 0.19, 0.14, 1)
+roughness = 0.85
+tint = Color(0.835294, 0.717647, 0.584314, 1)

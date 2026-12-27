@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RoomDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/room_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+room_id = "bedroom"
+label_key = "room.bedroom"
+footprint = Rect2(2, -6.25, 4, 4)
+doors = Dictionary[String, String]({"door_bedroom": "living_room"})
+surface = "wood"
+texture_id = "wood_floor_worn"
+uv_scale = Vector2(0.6, 0.6)
+floor_color = Color(0.22, 0.17, 0.13, 1)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoomDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/room_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+room_id = "landing"
+label_key = "room.entry_landing"
+footprint = Rect2(-2, 2.25, 4, 3)
+doors = Dictionary[String, String]({"door_entry_4b": "hallway"})
+surface = "concrete"
+texture_id = "dirty_concrete"
+uv_scale = Vector2(0.65, 0.65)
+floor_color = Color(0.24, 0.25, 0.27, 1)
+roughness = 0.88

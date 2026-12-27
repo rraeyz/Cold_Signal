@@ -1,0 +1,233 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/room_shell.gd" id="3_shell"]
+[ext_resource type="Resource" path="res://scenes/world/4b/study.tres" id="2_room"]
+[ext_resource type="Script" path="res://scripts/world/asset_slot.gd" id="1_slot"]
+
+[node name="study" type="Node3D"]
+
+[node name="Shell" type="Node3D" parent="."]
+script = ExtResource("3_shell")
+definition = ExtResource("2_room")
+
+[node name="FixedProps" type="Node3D" parent="."]
+
+[node name="Mechanisms" type="Node3D" parent="."]
+
+[node name="EvidenceSockets" type="Node3D" parent="."]
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="Audio" type="Node3D" parent="."]
+
+[node name="RoomVolume" type="Node3D" parent="."]
+metadata/definition = ExtResource("2_room")
+
+[node name="QA" type="Node3D" parent="."]
+
+[node name="desk" type="Node3D" parent="FixedProps"]
+position = Vector3(-0.25, 0.0, -4.55)
+script = ExtResource("1_slot")
+placement_id = "study.desk"
+asset_id = "WoodenTable_01"
+expected_size_m = Vector3(1.45, 0.76, 0.80)
+fit_footprint = true
+fit_scale_to_expected = true
+
+[node name="dining_chair_02" type="Node3D" parent="FixedProps"]
+position = Vector3(-0.25, 0.0, -3.72)
+rotation = Vector3(0.0, 3.0019663, 0.0)
+script = ExtResource("1_slot")
+placement_id = "study.dining_chair_02"
+asset_id = "dining_chair_02"
+expected_size_m = Vector3(0.50, 0.90, 0.52)
+
+[node name="commode" type="Node3D" parent="Mechanisms"]
+position = Vector3(1.52, 0.0, -4.1)
+rotation = Vector3(0.0, -1.5707963, 0.0)
+script = ExtResource("1_slot")
+placement_id = "study.commode"
+asset_id = "GothicCommode_01"
+expected_size_m = Vector3(1.05, 0.88, 0.52)
+generate_collision = false
+fit_scale_to_expected = true
+
+[node name="bookshelf" type="Node3D" parent="FixedProps"]
+position = Vector3(-1.68, 0.0, -3.75)
+rotation = Vector3(0.0, 1.5707963, 0.0)
+script = ExtResource("1_slot")
+placement_id = "study.bookshelf"
+asset_id = "wooden_bookshelf_worn"
+expected_size_m = Vector3(1.05, 1.95, 0.38)
+
+[node name="book_encyclopedia_set_01" type="Node3D" parent="FixedProps/bookshelf"]
+position = Vector3(-0.2, 0.38, 0.06)
+script = ExtResource("1_slot")
+placement_id = "study.bookshelf.book_encyclopedia_set_01"
+asset_id = "book_encyclopedia_set_01"
+expected_size_m = Vector3(0.48, 0.26, 0.22)
+generate_collision = false
+
+[node name="book_encyclopedia_set_01_53" type="Node3D" parent="FixedProps/bookshelf"]
+position = Vector3(0.15, 0.74, 0.06)
+script = ExtResource("1_slot")
+placement_id = "study.bookshelf.book_encyclopedia_set_01_53"
+asset_id = "book_encyclopedia_set_01"
+expected_size_m = Vector3(0.48, 0.26, 0.22)
+generate_collision = false
+
+[node name="book_encyclopedia_set_01_54" type="Node3D" parent="FixedProps/bookshelf"]
+position = Vector3(-0.1, 1.1, 0.06)
+script = ExtResource("1_slot")
+placement_id = "study.bookshelf.book_encyclopedia_set_01_54"
+asset_id = "book_encyclopedia_set_01"
+expected_size_m = Vector3(0.48, 0.26, 0.22)
+generate_collision = false
+
+[node name="book_encyclopedia_set_01_55" type="Node3D" parent="FixedProps/bookshelf"]
+position = Vector3(0.13, 1.48, 0.06)
+script = ExtResource("1_slot")
+placement_id = "study.bookshelf.book_encyclopedia_set_01_55"
+asset_id = "book_encyclopedia_set_01"
+expected_size_m = Vector3(0.48, 0.26, 0.22)
+generate_collision = false
+
+[node name="portable_cassette_player" type="Node3D" parent="FixedProps/bookshelf"]
+position = Vector3(-0.3, 1.48, 0.06)
+script = ExtResource("1_slot")
+placement_id = "study.bookshelf.portable_cassette_player"
+asset_id = "portable_cassette_player"
+expected_size_m = Vector3(0.24, 0.14, 0.18)
+generate_collision = false
+
+[node name="lamp" type="Node3D" parent="FixedProps/desk"]
+position = Vector3(-0.49, 0.76, -0.13)
+rotation = Vector3(0.0, 0.6108652, 0.0)
+script = ExtResource("1_slot")
+placement_id = "study.desk.lamp"
+asset_id = "desk_lamp_arm_01"
+expected_size_m = Vector3(0.24, 0.52, 0.34)
+generate_collision = false
+fit_scale_to_expected = true
+
+[node name="Socket" type="Marker3D" parent="FixedProps/desk/lamp"]
+
+[node name="radio" type="Node3D" parent="FixedProps/desk"]
+position = Vector3(0.47, 0.76, -0.1)
+rotation = Vector3(0.0, -0.2443461, 0.0)
+script = ExtResource("1_slot")
+placement_id = "study.desk.radio"
+asset_id = "vintage_radio_transceiver"
+expected_size_m = Vector3(0.42, 0.24, 0.28)
+generate_collision = false
+
+[node name="Socket" type="Marker3D" parent="FixedProps/desk/radio"]
+
+[node name="notebook" type="Node3D" parent="FixedProps/desk"]
+position = Vector3(-0.03, 0.76, 0.17)
+rotation = Vector3(0.0, 0.1396263, 0.0)
+script = ExtResource("1_slot")
+placement_id = "study.desk.notebook"
+asset_id = "binder_notebook"
+expected_size_m = Vector3(0.24, 0.05, 0.30)
+generate_collision = false
+
+[node name="Socket" type="Marker3D" parent="FixedProps/desk/notebook"]
+
+[node name="magnifier" type="Node3D" parent="FixedProps/desk"]
+position = Vector3(0.23, 0.78, 0.23)
+rotation = Vector3(1.5707963, 0.4886922, 0.0)
+scale = Vector3(0.26, 0.26, 0.26)
+script = ExtResource("1_slot")
+placement_id = "study.desk.magnifier"
+asset_id = "magnifying_glass_01"
+expected_size_m = Vector3(0.18, 0.04, 0.10)
+generate_collision = false
+
+[node name="police_file" type="Node3D" parent="FixedProps/desk"]
+position = Vector3(-0.31, 0.76, 0.2)
+rotation = Vector3(0.0, -0.2443461, 0.0)
+script = ExtResource("1_slot")
+placement_id = "study.desk.police_file"
+asset_id = "office_notepads"
+expected_size_m = Vector3(0.24, 0.06, 0.20)
+generate_collision = false
+
+[node name="Socket" type="Marker3D" parent="FixedProps/desk/police_file"]
+
+[node name="classic_laptop" type="Node3D" parent="Mechanisms/commode"]
+position = Vector3(-0.22, 0.88, 0.04)
+script = ExtResource("1_slot")
+placement_id = "study.commode.classic_laptop"
+asset_id = "classic_laptop"
+expected_size_m = Vector3(0.36, 0.24, 0.28)
+generate_collision = false
+
+[node name="camera_01" type="Node3D" parent="Mechanisms/commode"]
+position = Vector3(0.25, 0.88, 0.04)
+rotation = Vector3(0.0, 0.3490659, 0.0)
+script = ExtResource("1_slot")
+placement_id = "study.commode.camera_01"
+asset_id = "Camera_01"
+expected_size_m = Vector3(0.16, 0.12, 0.14)
+generate_collision = false
+
+[node name="metal_toolbox" type="Node3D" parent="FixedProps"]
+position = Vector3(-1.45, 0.0, -5.25)
+rotation = Vector3(0.0, 0.3141593, 0.0)
+script = ExtResource("1_slot")
+placement_id = "study.metal_toolbox"
+asset_id = "metal_toolbox"
+expected_size_m = Vector3(0.45, 0.24, 0.22)
+
+[node name="old_military_crate" type="Node3D" parent="FixedProps"]
+position = Vector3(1.38, 0.0, -5.22)
+rotation = Vector3(0.0, -0.2617994, 0.0)
+script = ExtResource("1_slot")
+placement_id = "study.old_military_crate"
+asset_id = "old_military_crate"
+expected_size_m = Vector3(0.65, 0.40, 0.42)
+
+[node name="metal_trash_can" type="Node3D" parent="FixedProps"]
+position = Vector3(0.95, 0.0, -5.32)
+scale = Vector3(0.42, 0.42, 0.42)
+script = ExtResource("1_slot")
+placement_id = "study.metal_trash_can"
+asset_id = "metal_trash_can"
+expected_size_m = Vector3(0.30, 0.40, 0.30)
+generate_collision = false
+
+[node name="potted_plant_02" type="Node3D" parent="FixedProps"]
+position = Vector3(-1.48, 0.0, -2.72)
+rotation = Vector3(0.0, 0.7853982, 0.0)
+script = ExtResource("1_slot")
+placement_id = "study.potted_plant_02"
+asset_id = "potted_plant_02"
+expected_size_m = Vector3(0.42, 0.65, 0.42)
+generate_collision = false
+
+[node name="hanging_picture_frame_03" type="Node3D" parent="FixedProps"]
+position = Vector3(1.89, 1.62, -4.1)
+rotation = Vector3(0.0, -1.5707963, 0.0)
+script = ExtResource("1_slot")
+placement_id = "study.hanging_picture_frame_03"
+asset_id = "hanging_picture_frame_03"
+expected_size_m = Vector3(0.48, 0.62, 0.04)
+generate_collision = false
+
+[node name="industrial_wall_lamp" type="Node3D" parent="FixedProps"]
+position = Vector3(-1.86, 1.92, -4.75)
+rotation = Vector3(0.0, 1.5707963, 0.0)
+script = ExtResource("1_slot")
+placement_id = "study.industrial_wall_lamp"
+asset_id = "industrial_wall_lamp"
+expected_size_m = Vector3(0.18, 0.26, 0.22)
+generate_collision = false
+
+[node name="modern_ceiling_lamp_01" type="Node3D" parent="FixedProps"]
+position = Vector3(0.0, 2.56, -4.0)
+script = ExtResource("1_slot")
+placement_id = "study.modern_ceiling_lamp_01"
+asset_id = "modern_ceiling_lamp_01"
+expected_size_m = Vector3(0.38, 0.22, 0.38)
+generate_collision = false

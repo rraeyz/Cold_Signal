@@ -1,6 +1,12 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/apartment_4b.gd" id="1_apt"]
+[ext_resource type="PackedScene" path="res://scenes/world/4b/hallway.tscn" id="room_hallway"]
+[ext_resource type="PackedScene" path="res://scenes/world/4b/living_room.tscn" id="room_living_room"]
+[ext_resource type="PackedScene" path="res://scenes/world/4b/study.tscn" id="room_study"]
+[ext_resource type="PackedScene" path="res://scenes/world/4b/landing.tscn" id="room_landing"]
+[ext_resource type="PackedScene" path="res://scenes/world/4b/bedroom.tscn" id="room_bedroom"]
+[ext_resource type="PackedScene" path="res://scenes/world/4b/bathroom.tscn" id="room_bathroom"]
 
 [node name="Apartment4B" type="Node3D"]
 script = ExtResource("1_apt")
@@ -36,3 +42,19 @@ position = Vector3(4.0, 0, -3.25)
 
 [node name="BedroomWest" type="Marker3D" parent="Recovery"]
 position = Vector3(3.25, 0, -4.45)
+
+[node name="GeneratedApartment" type="Node3D" parent="."]
+
+[node name="Rooms" type="Node3D" parent="GeneratedApartment"]
+
+[node name="hallway" parent="GeneratedApartment/Rooms" instance=ExtResource("room_hallway")]
+
+[node name="living_room" parent="GeneratedApartment/Rooms" instance=ExtResource("room_living_room")]
+
+[node name="study" parent="GeneratedApartment/Rooms" instance=ExtResource("room_study")]
+
+[node name="landing" parent="GeneratedApartment/Rooms" instance=ExtResource("room_landing")]
+
+[node name="bedroom" parent="GeneratedApartment/Rooms" instance=ExtResource("room_bedroom")]
+
+[node name="bathroom" parent="GeneratedApartment/Rooms" instance=ExtResource("room_bathroom")]

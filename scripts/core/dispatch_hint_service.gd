@@ -10,7 +10,7 @@ static func get_next_hint(case_data: CaseData, state: CaseState, player_pos: Vec
 	if case_data == null or state == null:
 		return {"key": "hint.ready_for_board", "params": {}}
 
-	if case_data.case_id == "case_01_4b" and player_pos.z > 2.30 and not state.is_door_open("door_entry_4b"):
+	if case_data.case_id == "case_01_4b" and Apartment4B.ROOMS.landing.contains(player_pos) and not state.is_door_open("door_entry_4b"):
 		return {"key": "hint.cross_door_4b", "params": {}}
 
 	if not state.power_on and state.get_discovered_clue_count() < 2:

@@ -1,0 +1,151 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/room_shell.gd" id="3_shell"]
+[ext_resource type="Resource" path="res://scenes/world/4b/hallway.tres" id="2_room"]
+[ext_resource type="Script" path="res://scripts/world/asset_slot.gd" id="1_slot"]
+
+[node name="hallway" type="Node3D"]
+
+[node name="Shell" type="Node3D" parent="."]
+script = ExtResource("3_shell")
+definition = ExtResource("2_room")
+
+[node name="FixedProps" type="Node3D" parent="."]
+
+[node name="Mechanisms" type="Node3D" parent="."]
+
+[node name="EvidenceSockets" type="Node3D" parent="."]
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="Audio" type="Node3D" parent="."]
+
+[node name="RoomVolume" type="Node3D" parent="."]
+metadata/definition = ExtResource("2_room")
+
+[node name="QA" type="Node3D" parent="."]
+
+[node name="console" type="Node3D" parent="FixedProps"]
+position = Vector3(0.91, 0.0, 1.24)
+rotation = Vector3(0.0, -1.5707963, 0.0)
+script = ExtResource("1_slot")
+placement_id = "hallway.console"
+asset_id = "ClassicConsole_01"
+expected_size_m = Vector3(1.10, 0.80, 0.40)
+fit_scale_to_expected = true
+
+[node name="shelf_01" type="Node3D" parent="FixedProps"]
+position = Vector3(-0.92, 0.0, -1.85)
+rotation = Vector3(0.0, 1.5707963, 0.0)
+script = ExtResource("1_slot")
+placement_id = "hallway.shelf_01"
+asset_id = "Shelf_01"
+expected_size_m = Vector3(0.95, 1.70, 0.38)
+
+[node name="cardboard_box_01" type="Node3D" parent="FixedProps"]
+position = Vector3(-0.78, 0.0, 1.65)
+rotation = Vector3(0.0, 0.2443461, 0.0)
+script = ExtResource("1_slot")
+placement_id = "hallway.cardboard_box_01"
+asset_id = "cardboard_box_01"
+expected_size_m = Vector3(0.48, 0.38, 0.42)
+
+[node name="wooden_crate_01" type="Node3D" parent="FixedProps/cardboard_box_01"]
+position = Vector3(0.0, 0.38, 0.0)
+rotation = Vector3(0.0, -0.418879, 0.0)
+script = ExtResource("1_slot")
+placement_id = "hallway.cardboard_box_01.wooden_crate_01"
+asset_id = "wooden_crate_01"
+expected_size_m = Vector3(0.42, 0.32, 0.38)
+generate_collision = false
+fit_scale_to_expected = true
+
+[node name="metal_toolbox" type="Node3D" parent="FixedProps"]
+position = Vector3(-0.82, 0.0, 0.25)
+rotation = Vector3(0.0, 0.4363323, 0.0)
+script = ExtResource("1_slot")
+placement_id = "hallway.metal_toolbox"
+asset_id = "metal_toolbox"
+expected_size_m = Vector3(0.45, 0.24, 0.22)
+
+[node name="vintage_flashlight" type="Node3D" parent="FixedProps/console"]
+position = Vector3(-0.09, 0.8, 0.06)
+rotation = Vector3(0.0, 2.268928, 0.0)
+script = ExtResource("1_slot")
+placement_id = "hallway.console.vintage_flashlight"
+asset_id = "vintage_flashlight"
+expected_size_m = Vector3(0.08, 0.08, 0.24)
+generate_collision = false
+
+[node name="vintage_oil_lamp" type="Node3D" parent="FixedProps/console"]
+position = Vector3(0.34, 0.8, 0.03)
+rotation = Vector3(0.0, 1.8325957, 0.0)
+script = ExtResource("1_slot")
+placement_id = "hallway.console.vintage_oil_lamp"
+asset_id = "vintage_oil_lamp"
+expected_size_m = Vector3(0.16, 0.28, 0.16)
+generate_collision = false
+
+[node name="notice" type="Node3D" parent="FixedProps/console"]
+position = Vector3(-0.32, 0.8, 0.07)
+rotation = Vector3(0.0, 1.3613568, 0.0)
+script = ExtResource("1_slot")
+placement_id = "hallway.console.notice"
+asset_id = "clipboard"
+expected_size_m = Vector3(0.24, 0.03, 0.32)
+generate_collision = false
+
+[node name="Socket" type="Marker3D" parent="FixedProps/console/notice"]
+
+[node name="vintage_telephone_wall_clock" type="Node3D" parent="FixedProps"]
+position = Vector3(1.14, 1.45, -1.12)
+rotation = Vector3(0.0, -1.5707963, 0.0)
+script = ExtResource("1_slot")
+placement_id = "hallway.vintage_telephone_wall_clock"
+asset_id = "vintage_telephone_wall_clock"
+expected_size_m = Vector3(0.26, 0.42, 0.14)
+generate_collision = false
+
+[node name="hanging_picture_frame_01" type="Node3D" parent="FixedProps"]
+position = Vector3(1.14, 1.58, 1.15)
+rotation = Vector3(0.0, -1.5707963, 0.0)
+script = ExtResource("1_slot")
+placement_id = "hallway.hanging_picture_frame_01"
+asset_id = "hanging_picture_frame_01"
+expected_size_m = Vector3(0.55, 0.72, 0.04)
+generate_collision = false
+
+[node name="hanging_picture_frame_03" type="Node3D" parent="FixedProps"]
+position = Vector3(-1.14, 1.62, -0.1)
+rotation = Vector3(0.0, 1.5707963, 0.0)
+script = ExtResource("1_slot")
+placement_id = "hallway.hanging_picture_frame_03"
+asset_id = "hanging_picture_frame_03"
+expected_size_m = Vector3(0.48, 0.62, 0.04)
+generate_collision = false
+
+[node name="industrial_wall_lamp" type="Node3D" parent="FixedProps"]
+position = Vector3(-1.14, 1.98, 1.25)
+rotation = Vector3(0.0, 1.5707963, 0.0)
+script = ExtResource("1_slot")
+placement_id = "hallway.industrial_wall_lamp"
+asset_id = "industrial_wall_lamp"
+expected_size_m = Vector3(0.18, 0.26, 0.22)
+generate_collision = false
+
+[node name="potted_plant_02" type="Node3D" parent="FixedProps"]
+position = Vector3(0.86, 0.0, -1.78)
+rotation = Vector3(0.0, 0.6108652, 0.0)
+script = ExtResource("1_slot")
+placement_id = "hallway.potted_plant_02"
+asset_id = "potted_plant_02"
+expected_size_m = Vector3(0.42, 0.65, 0.42)
+generate_collision = false
+
+[node name="modern_ceiling_lamp_01" type="Node3D" parent="FixedProps"]
+position = Vector3(0.0, 2.56, 0.0)
+script = ExtResource("1_slot")
+placement_id = "hallway.modern_ceiling_lamp_01"
+asset_id = "modern_ceiling_lamp_01"
+expected_size_m = Vector3(0.38, 0.22, 0.38)
+generate_collision = false

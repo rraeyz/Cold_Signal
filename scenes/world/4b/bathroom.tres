@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoomDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/room_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+room_id = "bathroom"
+label_key = "room.bathroom"
+footprint = Rect2(-3.75, -2.25, 2.5, 3)
+doors = Dictionary[String, String]({"door_bathroom": "hallway"})
+surface = "tile"
+texture_id = "blue_floor_tiles_01"
+uv_scale = Vector2(2.2, 2.2)
+floor_color = Color(0.24, 0.30, 0.34, 1)
+roughness = 0.42

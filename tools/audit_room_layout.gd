@@ -105,6 +105,7 @@ func _run() -> void:
 	shape.height = FPSController.STAND_CAPSULE_H
 	capsule.shape = shape
 	capsule.collision_mask = 1
+	_check_rooms()
 	var cells := await _stage("closed")
 	report.real_slots = apt.asset_slots.filter(func(slot: AssetSlot) -> bool: return slot.loaded_real_asset).size()
 	print("Real 4B slots: ", report.real_slots, "/", apt.asset_slots.size())
@@ -190,3 +191,40 @@ func _check_sweep(body: Interactable) -> void:
 			var collider: Node = hits[0].collider
 			failures.append("%s at %.2f hits %s" % [body.target_id, progress, collider.get_path()])
 			return
+
+
+func _check_rooms() -> void:
+	var seen := {}
+	var data: CaseData = root.get_node("GameSession").case_data
+	for id in Apartment4B.ROOMS:
+		var room: RoomDefinition = Apartment4B.ROOMS[id]
+		var scene := apt.get_node("GeneratedApartment/Rooms/" + id)
+		if room.room_id != id or scene.get_node("Shell").definition != room:
+			failures.append("room mismatch " + id)
+		if id != "landing":
+			var dims: Array = data.get_room(id).get("size_m", [])
+			if dims.size() != 3 or not Vector3(dims[0], dims[1], dims[2]).is_equal_approx(Vector3(room.footprint.size.x, room.height, room.footprint.size.y)):
+				failures.append("case dimensions " + id)
+		for door in room.doors:
+			var other: RoomDefinition = Apartment4B.ROOMS.get(room.doors[door])
+			if not apt.interactables.has(door) or other == null or other.doors.get(door) != id:
+				failures.append("unpaired doorway " + door)
+		for slot: AssetSlot in scene.find_children("*", "AssetSlot", true, false):
+			if not slot.placement_id.begins_with(id + ".") or seen.has(slot.placement_id) or slot.asset_id.is_empty():
+				failures.append("invalid placement " + str(slot.get_path()))
+			seen[slot.placement_id] = true
+	var desk := apt.placements["study.desk"] as AssetSlot
+	var attached := [apt.interactables.clue_radio_tape, apt.interactables.clue_notebook,
+		apt.interactables.clue_police_file, apt.occluded_players.sfx_radio_1047,
+		apt.find_child("EMF_Radio", true, false), apt.find_child("DeskLamp_Study", true, false)]
+	var initial := desk.position
+	var shift := Vector3.RIGHT * 0.4
+	var positions: Array[Vector3] = []
+	for node: Node3D in attached:
+		positions.append(node.global_position)
+	desk.position = initial + shift
+	for index in attached.size():
+		if not (positions[index] + shift).is_equal_approx(attached[index].global_position):
+			failures.append("detached " + str(attached[index].name))
+	desk.position = initial
+	print("Placement IDs: ", seen.size(), ", desk attachments: ", attached.size())
