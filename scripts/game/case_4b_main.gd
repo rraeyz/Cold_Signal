@@ -79,6 +79,7 @@ func _ready() -> void:
 	if apartment is Apartment4B:
 		radio_tuner.frequency_changed.connect(apartment.set_receiver_dial)
 		apartment.receiver_silenced.connect(hud.stop_radio_transcript)
+		apartment.echo_located.connect(hud.refresh_all)
 	radio_tuner.tape_playback_requested.connect(func(clue_id: String) -> void:
 		hud.start_radio_transcript(clue_id)
 		if apartment != null and apartment.has_method("play_radio_tape_audio"):

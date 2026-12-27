@@ -36,6 +36,7 @@ var _radio_playing: bool = false
 var _radio_elapsed: float = 0.0
 var _radio_lines: Array = []
 
+var _goals: ObjectiveRules
 var _objective_lbl: Label = null
 var _opening_mode := false
 var _status_widgets: Array[Control] = []
@@ -294,7 +295,7 @@ func _connect_signals() -> void:
 		var gs := get_node("/root/GameSession")
 		gs.toast_requested.connect(show_toast)
 		gs.state_changed.connect(func(action: String, result: Dictionary) -> void:
-			if action == "observe_source" and result.get("fresh", false):
+			if action in ["set_radio_plug","present_evidence","set_door_open","load_case","submit_report"] or (action == "observe_source" and result.get("fresh", false)):
 				refresh_all()
 		)
 		gs.clue_discovered.connect(_on_clue_discovered)
@@ -454,14 +455,11 @@ func _update_objective_tracker(i18n: Node, gs: Node, found: int, total: int) -> 
 	var p_on: bool = gs != null and gs.case_state != null and bool(gs.case_state.power_on)
 	if gs != null and gs.case_state != null and gs.active_case_id == "case_01_4b":
 		var state: CaseState = gs.case_state
-		var goal := "opening.goal"
-		if DeductionEngine.is_ready_to_deduce(gs.case_data, state):
-			goal = "opening.report"
-		elif state.observations.has("living_dial") or state.observations.has("bedside_dial"):
-			goal = "opening.compare" if not state.is_clue_discovered("clue_stopped_clocks") else "opening.trace"
-		elif not _opening_mode and found > 0:
-			goal = "opening.trace"
-		_objective_lbl.text = i18n.t(goal)
+		if _goals == null:
+			_goals = ObjectiveRules.new()
+			_goals.load_rules(state,i18n)
+		var leads: Array = _goals.evaluate(state).leads
+		_objective_lbl.text = i18n.t(leads[0] if not leads.is_empty() else "opening.trace")
 		return
 	if not p_on and found < 2:
 		_objective_lbl.text = str(i18n.call("t", "hud.objective_breaker"))

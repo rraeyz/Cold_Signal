@@ -1,0 +1,112 @@
+class_name ObjectiveRules
+extends RefCounted
+## Ordered by presentation priority only. A rule can read durable case facts,
+## never another objective, so resolution cannot depend on traversal order.
+
+const PATH := "res://data/story/case_01_4b.json"
+var rules: Array = []
+
+
+func load_rules(state: CaseState, i18n: Node) -> bool:
+	var entries: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	if not validate(entries,state,i18n):
+		push_error("Invalid investigation objectives: "+PATH)
+		return false
+	rules = entries
+	return true
+
+
+static func facts(state: CaseState) -> Dictionary:
+	var result := {
+		"case.started": true, "entry.used": state.mechanisms.has("door_entry_4b"),
+		"evidence.found": not state.discovered_clues.is_empty(),
+		"brass.pending": not state.is_clue_discovered(EvidenceRules.BRASS),
+		"radio.pending": not state.is_clue_discovered("clue_radio_tape"),
+		"report.ready": DeductionEngine.is_ready_to_deduce(state.case_data,state),
+		"report.accepted": state.report_submitted,
+		"supply.connected": state.radio_test.connected,
+		"experiment.running": state.radio_test.elapsed >= 0. and state.radio_test.origin.is_empty(),
+		"echo.located": not state.radio_test.origin.is_empty(),
+	}
+	for source in EvidenceRules.SOURCES:
+		result["seen."+source] = state.observations.has(source)
+	for clue in state.case_data.get_all_clue_ids():
+		result["verified."+clue] = state.is_clue_discovered(clue)
+	for line in state.case_data.statements:
+		var routes: Array = state.case_data.statements[line].get("routes",[])
+		result["testimony."+line] = routes.has(state.testimony.get(line,[]))
+	return result
+
+
+static func _valid_condition(condition: Variant, known: Dictionary) -> bool:
+	if not condition is Dictionary or condition.is_empty():
+		return false
+	var seen := {}
+	for op in condition:
+		if op not in ["all","any"] or not condition[op] is Array or condition[op].is_empty():
+			return false
+		for fact in condition[op]:
+			if not fact is String or not known.has(fact) or seen.has(fact):
+				return false
+			seen[fact] = true
+	return true
+
+
+static func _localized(key: Variant, i18n: Node) -> bool:
+	return key is String and i18n.has_key(key,"en") and i18n.has_key(key,"tr")
+
+
+static func validate(entries: Variant, state: CaseState, i18n: Node) -> bool:
+	if not entries is Array or entries.is_empty():
+		return false
+	var known := facts(state)
+	var ids := {}
+	for entry in entries:
+		if not entry is Dictionary or not entry.get("id") is String or entry.id.is_empty() or ids.has(entry.id):
+			return false
+		ids[entry.id] = true
+		if not entry.get("optional") is bool or not _localized(entry.get("title_key"),i18n):
+			return false
+		for field in ["resolve_if","show_if"]:
+			if not _valid_condition(entry.get(field),known):
+				return false
+		if not entry.get("hints",[]) is Array:
+			return false
+		for hint in entry.get("hints",[]):
+			if not hint is Dictionary or not _localized(hint.get("key"),i18n) or not _valid_condition(hint.get("when"),known):
+				return false
+	return true
+
+
+static func _matches(condition: Dictionary, values: Dictionary) -> bool:
+	for fact in condition.get("all",[]):
+		if not values.get(fact,false):
+			return false
+	for fact in condition.get("any",[]):
+		if values.get(fact,false):
+			return true
+	return not condition.has("any")
+
+
+func evaluate(state: CaseState) -> Dictionary:
+	var values := facts(state)
+	var status := {}
+	var leads := []
+	for entry in rules:
+		var id: String = entry.id
+		if _matches(entry.resolve_if,values):
+			status[id] = "resolved"
+		elif entry.optional and state.report_submitted:
+			status[id] = "superseded"
+		elif _matches(entry.show_if,values):
+			status[id] = "active" if leads.is_empty() else "available"
+			if leads.size() < 3:
+				var key: String = entry.title_key
+				for hint in entry.get("hints",[]):
+					if _matches(hint.when,values):
+						key = hint.key
+						break
+				leads.append(key)
+		else:
+			status[id] = "hidden"
+	return {"status":status,"leads":leads}

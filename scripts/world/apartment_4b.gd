@@ -39,6 +39,7 @@ var storm: StormLightning = null
 
 var _commode: AssetSlot
 signal receiver_silenced
+signal echo_located
 
 var _dial: Node3D
 var _dial_home := Basis.IDENTITY
@@ -1337,6 +1338,7 @@ func advance_experiment(delta: float, room: String, suspended: bool) -> void:
 		else:
 			_echo.global_position = Vector3(-3.25,1.2,-.78) if cue == "bathroom" else Vector3(4.5,1.1,-4.3)
 			_echo.play_safe()
+			echo_located.emit()
 			gs.toast_requested.emit(i18n.t("supply.echo", {"room":i18n.t("room." + cue)}),true)
 
 

@@ -14,6 +14,7 @@ var current_hint_tier: int = 0
 var _title_lbl: Label = null
 var _note_input: LineEdit = null
 var _add_btn: Button = null
+var _goals: ObjectiveRules
 var _notes_log: RichTextLabel = null
 var _hint_btn: Button = null
 var _hint_lbl: Label = null
@@ -171,8 +172,17 @@ func refresh_notes() -> void:
 	var lines: Array[String] = []
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null and gs.case_state != null:
+		if gs.active_case_id == "case_01_4b" and gs.settings.get("show_objectives", true):
+			if _goals == null:
+				_goals = ObjectiveRules.new()
+				_goals.load_rules(gs.case_state,i18n)
+			for key in _goals.evaluate(gs.case_state).leads:
+				var lead: String = i18n.t(key).replace("[","[lb]")
+				lines.append("[b]◆  " + lead + "[/b]" if lines.is_empty() else "  ◇  " + lead)
+			if not lines.is_empty() and not gs.case_state.board_notes.is_empty():
+				lines.append("")
 		for n in gs.case_state.board_notes:
-			lines.append("• " + str(n.get("text", "")))
+			lines.append("• " + str(n.get("text", "")).replace("[","[lb]"))
 	if lines.is_empty():
-		lines.append("[i]No field notes yet. Type above or record EVP [R].[/i]")
+		lines.append("[i]" + i18n.t("goal.empty") + "[/i]")
 	_notes_log.text = "\n".join(lines)

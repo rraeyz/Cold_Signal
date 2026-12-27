@@ -804,6 +804,9 @@ data/interrogations.json içinde her claim_id için kaynak tarihi, açılış ko
 
 ### [ ] I1 — Akış ve görev verisi
 
+- [x] I1a · data/story/case_01_4b.json içinde A01, A02, A03, A04, A05, A07 için mevcut eylemleri okuyan altı takip kuralı. ObjectiveRules önce çözümü değerlendirir. Sadece üretilen gerçekler okunur, görevden göreve referans kabul edilmez. HUD tek soru, J defteri en fazla iki yan iz. tests/objective_probe.gd boş any, üretici, dil, tekrar, erken fiş, kayıt yükleme, ifade sırası, ayar ve UI sınar. PCK 89 model, 21 efekt ve görev JSON kontrolü geçti.
+- [ ] I1b · İlk çözüm günlük etkileri, A06 ve A08, diğer vakaların kuralları, eksik alternatif yollar açık. Altı takip kuralı altı tamamlanmış görev anlamına gelmez.
+
 Hikâye sırası Daire → Koğuş → Röle → Son değerlendirme. Vaka arşivinden tek bölüm seçilebilir. Önceki vakaların 20 saniyelik atlanabilir özeti delil vermez. Eğitim 3–5 dk, ayrı Kompleks operasyonu 15–25 dk. Ana hikâyede Daire 20–30, Koğuş 25–35, Röle 25–35, kapanış 4–7 dk. Toplam 74–107 dk bir tasarım hedefidir. Süre doldurmak için bekleme ekleme.
 
 Yeni data/story/<case_id>.json dosyalarını scripts/core/objective_rules.gd okuyacak. CaseState kalıcı gerçekleri saklar. Görevler bunlardan türetilir. Çözülme koşulunu görünürlükten önce değerlendir. Oyuncu bir izi önceden bulursa tekrar toplatmadan tamamla. hidden, available, active, resolved, superseded durumlarını kullan. Günlükte bir ana soru ve en fazla iki yan iz. Görev kelimesi, UI görünürlüğü ve oda koordinatı oyun durumu yerine geçmez.

@@ -51,6 +51,8 @@ jobs:
       - name: Verify linen parcel collision, resume and reveal
         run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/parcel_probe.gd
 
+      - name: Validate adaptive leads and test HUD, notebook and saved experiment
+        run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/objective_probe.gd
       - name: Check Ward 4 hydrotherapy installation and evidence access
         run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/ward_probe.gd
       - name: Check storm lighting and delayed thunder

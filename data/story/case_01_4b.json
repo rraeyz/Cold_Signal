@@ -1,0 +1,46 @@
+[
+  {
+    "id":"A07", "title_key":"opening.report", "optional":false,
+    "show_if":{"all":["report.ready"]},
+    "resolve_if":{"all":["report.accepted"]}
+  },
+  {
+    "id":"A03", "title_key":"goal.source", "optional":true,
+    "show_if":{"any":["seen.radio_carrier","verified.clue_radio_tape"]},
+    "resolve_if":{"all":["verified.clue_radio_tape","echo.located"]},
+    "hints":[
+      {"when":{"all":["experiment.running"]},"key":"goal.listen"},
+      {"when":{"all":["verified.clue_radio_tape","supply.connected"]},"key":"goal.disconnect"},
+      {"when":{"all":["verified.clue_radio_tape"]},"key":"goal.reconnect"}
+    ]
+  },
+  {
+    "id":"A02", "title_key":"opening.compare", "optional":true,
+    "show_if":{"any":["seen.living_dial","seen.bedside_dial"]},
+    "resolve_if":{"all":["verified.clue_stopped_clocks"]}
+  },
+  {
+    "id":"A05", "title_key":"goal.statement", "optional":true,
+    "show_if":{"any":["verified.clue_receipt","verified.clue_cursed_candle"]},
+    "resolve_if":{"any":["testimony.k_s2","testimony.k_s3"]},
+    "hints":[
+      {"when":{"all":["verified.clue_receipt"]},"key":"goal.signature"},
+      {"when":{"all":["verified.clue_notebook","verified.clue_cursed_candle"]},"key":"goal.drawing"}
+    ]
+  },
+  {
+    "id":"A04", "title_key":"goal.inventory", "optional":true,
+    "show_if":{"any":["seen.brass_seen","seen.hs_stamp","verified.clue_mirror_uv","verified.clue_burnt_clipping"]},
+    "resolve_if":{"all":["verified.clue_burnt_clipping","verified.clue_mirror_uv"],"any":["verified.clue_cursed_candle","verified.clue_notebook"]},
+    "hints":[
+      {"when":{"all":["seen.brass_stamp","brass.pending"]},"key":"goal.instrument"},
+      {"when":{"all":["seen.brass_seen","brass.pending"]},"key":"goal.stamp"},
+      {"when":{"all":["verified.clue_mirror_uv","radio.pending"]},"key":"goal.frequency"}
+    ]
+  },
+  {
+    "id":"A01", "title_key":"opening.goal", "optional":false,
+    "show_if":{"all":["case.started"]},
+    "resolve_if":{"any":["entry.used","seen.living_dial","seen.bedside_dial","evidence.found"]}
+  }
+]
