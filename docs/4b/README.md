@@ -22,3 +22,9 @@ Her çiftte üst kare d5d71be sürümünden, alt kare ilk mekân yenilemesinden.
 Aşağıdaki kareler sonraki salon düzenini ve iki kadranı gösteriyor. 800 × 450, Mesa Compatibility. Yakın çekimler tests/dial_probe.gd ile alınan denetim kameralarıdır.
 
 ![Salon ve iki saat](saatsalonu.webp)
+
+## Salon mutfağı
+
+İlk karede sigorta kapalı ve el feneri açık. İkinci karede sigorta açık ve el feneri kapalı. 800 × 450, Mesa Compatibility, tests/kitchen_probe.gd.
+
+![Tezgâh aydınlatması](mutfak.webp)

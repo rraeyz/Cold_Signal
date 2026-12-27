@@ -644,6 +644,9 @@ func _build_rain_windows() -> void:
 		var unit := win_root.get_node(win_name) as Node3D
 		var curtain := preload("res://scripts/world/window_textiles.gd").panel(side,false)
 		curtain.position = Vector3(-side*.18,1.075,.235)
+		if side < 0:
+			curtain.scale = Vector3(.72,.59,1)
+			curtain.position.x = .25
 		unit.add_child(curtain)
 		animator.register_draft_sway(curtain,.22)
 		_add_trim_box(unit,Vector3(.14*side,1.084,.235),Vector3(1.55,.04,.04),mat_frame)
@@ -862,7 +865,7 @@ func _build_furniture_and_props_asset_slots() -> void:
 	_tv_screen_mat.shader = load("res://shaders/crt_static.gdshader") as Shader
 	_tv_screen_mat.set_shader_parameter("static_power", 0.0)
 	tv_quad.material_override = _tv_screen_mat
-	placements["living_room.classicconsole_01.tv"].add_child(tv_quad)
+	placements["living_room.vintage_cabinet_01.tv"].add_child(tv_quad)
 
 
 func _build_architectural_depth_trim(parent: Node3D) -> void:
@@ -880,11 +883,12 @@ func _build_architectural_depth_trim(parent: Node3D) -> void:
 
 	# Horizontal wainscoting chair-rail along Living Room, Study, Bedroom & Hallway walls (y = 0.95m)
 	_add_trim_box(parent, Vector3(3.75, 0.95, 2.16), Vector3(4.9, 0.06, 0.05), beam_mat)
-	_add_trim_box(parent, Vector3(3.75, 0.95, -2.16), Vector3(4.9, 0.06, 0.05), beam_mat)
-	_add_trim_box(parent, Vector3(6.16, 0.95, 0.0), Vector3(0.05, 0.06, 4.35), beam_mat)
+	_add_trim_box(parent, Vector3(2.29, 0.95, -2.16), Vector3(1.8, 0.06, 0.05), beam_mat)
+	_add_trim_box(parent, Vector3(6.16, 0.95, 0.0), Vector3(0.05, 0.06, 0.86), beam_mat)
 	_add_trim_box(parent, Vector3(-1.90, 0.95, -4.0), Vector3(0.05, 0.06, 3.4), beam_mat)
 	_add_trim_box(parent, Vector3(5.90, 0.95, -4.25), Vector3(0.05, 0.06, 3.85), beam_mat)
-	_add_trim_box(parent, Vector3(4.0, 0.95, -6.16), Vector3(3.85, 0.06, 0.05), beam_mat)
+	_add_trim_box(parent, Vector3(2.66, 0.95, -6.16), Vector3(1.08, 0.06, 0.05), beam_mat)
+	_add_trim_box(parent, Vector3(5.34, 0.95, -6.16), Vector3(1.08, 0.06, 0.05), beam_mat)
 
 	# Upper crown molding (y = 2.74m)
 	_add_trim_box(parent, Vector3(3.75, 2.74, 2.16), Vector3(4.9, 0.08, 0.07), beam_mat)
@@ -1064,6 +1068,18 @@ func _build_lighting_shadow_budgeted() -> void:
 
 	# Moody horror tungsten pools (lower ambient wash so corners stay shadowy, warm practical lamps pop!).
 	# Only 1 ceiling light casts shadows (3 world shadow lights + 1 player flashlight = 4 total!).
+	var strip := _world_root.get_node("Rooms/living_room/FixedProps/Kitchen/Strip") as Node3D
+	var tube := SpotLight3D.new()
+	tube.name = "CounterLight_Living"
+	tube.light_color = Color("ffdbac")
+	tube.spot_angle = 64
+	tube.spot_range = 1.13
+	tube.rotation_degrees.x = -90
+	tube.set_meta("base_energy",1.24)
+	strip.add_child(tube)
+	if strip.has_meta("diffuser"):
+		tube.set_meta("diffuser",strip.get_meta("diffuser"))
+	_powered_lights.append(tube)
 	_add_tungsten_light(lights_root, "CeilingLight_Living", Vector3(3.65, 2.35, 0.25), 0.78, 5.4, true)
 	_add_tungsten_light(lights_root, "TableLamp_Living", Vector3(4.87, 1.05, 1.73), 1.35, 3.2, false)
 	_add_tungsten_light(lights_root, "CeilingLight_Hallway", Vector3(0.0, 2.45, 0.0), 0.65, 4.4, false)
@@ -1163,7 +1179,7 @@ func _build_bathroom_reverb_zone_and_audio() -> void:
 	var socket := _socket("study.desk.radio")
 	var center := socket.to_local(cone.global_position) if cone else Vector3.UP * .16
 	_add_occluded_emitter(socket, "sfx_radio_1047", &"Room_Dry", center, false)
-	_add_occluded_emitter(audio_root, "sfx_tv_static", &"Room_Dry", Vector3(4.95, 1.05, -1.75), false)
+	_add_occluded_emitter(placements["living_room.vintage_cabinet_01.tv"], "sfx_tv_static", &"Room_Dry", Vector3(0,.26,.15), false)
 	_add_occluded_emitter(audio_root, "sfx_wood_creak", &"Room_Dry", Vector3(3.15, 0.15, 0.65), false)
 	_add_occluded_emitter(audio_root, "sfx_door_slam", &"Room_Dry", Vector3(1.25, 1.10, 0.0), false)
 	_add_occluded_emitter(audio_root, "sfx_breaker_switch", &"Room_Dry", Vector3(-1.14, 1.48, 0.92), false)

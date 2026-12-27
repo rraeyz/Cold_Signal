@@ -269,6 +269,9 @@ static func bounds_in_slot(slot: Node3D, meshes: Array[MeshInstance3D]) -> AABB:
 
 ### [ ] C3 — Yeni kat planı ve insan ölçeği
 
+- [x] Salon kuzey duvarında 1,80 m mutfak. Blender kaynağı tools/model_karasu_kitchen.py, model assets/original/karasu_kitchen.glb. Sol evye altında gider ve iki besleme döşemeden yükseliyor. Sağ uçta sıva üstü elektrik borusu, priz ve tek ocak var. Dolap altı ışık sigortaya bağlı. TV ve ses kaynağı kapının batısındaki dolaba alındı. İkinci vitrin ve fazlalıklar çıkarıldı. 104/104 harici model yerleşimi ve iki yerel Blender modeli. tests/kitchen_probe.gd ve docs/4b/mutfak.webp.
+- [ ] Kalan kat planı ve geçiş genişlikleri için C3 kabulü açık. Geçişteki duvar çıtaları yatak kapısı ve pencere açıklıklarında kesildi.
+
 Ortak koordinat +Y yukarı, −Z pencerelere doğru. İlk beyaz kutu çalışmasında mevcut bağlantıları koru. Önce doğru ölçekli mobilya ve oyuncuyla dolaş. 2,8 m tavanı otomatik olarak yükseltme. Karanlık tavan, büyük avize, dar FOV ve geçişe konan mobilya alçaklık hissini büyütüyor. Alternatif tavanı 2,95 m ile aynı açıdan karşılaştır.
 
 | Alan | İlk deneme iç ölçüsü | Oyuncu rotası ve boş bırakılacak yer | Odak |

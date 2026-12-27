@@ -51,3 +51,6 @@ func _render() -> void:
 		var ignition := smoothstep(0.0, 0.24, _age - _delays[i]) if powered else 0.0
 		lamp.visible = ignition > 0.0
 		lamp.light_energy = float(lamp.get_meta("base_energy", 1.2)) * ignition * gain
+		if lamp.has_meta("diffuser"):
+			var diffuser := lamp.get_meta("diffuser") as StandardMaterial3D
+			diffuser.emission_energy_multiplier = lamp.light_energy * 2.2
