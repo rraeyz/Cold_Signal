@@ -494,7 +494,8 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 - [x] 4B gerekçeli rapor, renkli ilişki türleri, panodaki çifti aktarma, eski serbest çizgiler, kayıt ve gönderim tekrarı kontrolü. Kısmi değerlendirme bulunmamış kanıtı kabul etmez. Ayna yazısında hem çağrı saati hem frekans, günlükte şamdan türü ve satıcının beyanı var.
 - [x] H ve J için eksik soru ve kısmi gözlem öncelikli üç aşamalı yardım, ilerlemeyle sıfırlama. Yeterli destek varsa tüm daireyi toplatmadan rapora yönlendirir.
 - [x] tests/reason_probe.gd 27 farklı geçerli destek kombinasyonu, her biri için beş olumsuz senaryo, eski çizgi ve TR/EN seçimleri. Bunlar veri ve arayüz denetimleri.
-- [ ] İki fiziksel rota, klavye ile ilişki notu düzenleme ve serbest notun bağlantıda gösterimi. Oyuncu deneyimiyle gerekçelerin zorluğunu ayrıca ölç.
+- [x] tests/routes_4b.gd çözüm A (24,8 m, 6 kanıt) ve B (22,4 m, 5 kanıt). Koridordan kapanışa Jolt hareketi, kamera seçimi ve gerçek rapor formuyla geçildi. Yürüyüş ve nişan betikle kontrol ediliyor. 33 cm mimari tarama payı ile oyuncunun 30 cm yarıçapı ayrı tutulur. Varlıksız testte çekmece hareketini engellerse oyuncu geri adım atar. CI ve sürüm iş akışına eklendi.
+- [ ] Klavye ile ilişki notu düzenleme ve serbest notun bağlantıda gösterimi. Oyuncu deneyimiyle gerekçelerin zorluğunu ayrıca ölç.
 
 - [x] Zaman çizelgesinde yalnız doğrulanmış kaynağın metni ve tarihi açılır. Dört kaynak olmadan sıralama kabul edilmez. Sıra ve doğrulama kayıtta korunur. Pilot ifadeleri ve çizelgesi diğer vakalardan ayrıldı.
 

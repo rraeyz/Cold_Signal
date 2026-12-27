@@ -7,6 +7,7 @@ var space: PhysicsDirectSpaceState3D
 var apt: Node3D
 var capsule := PhysicsShapeQueryParameters3D.new()
 var failures: Array[String] = []
+var predecessors := {}
 var report := {"stages": [], "contacts": {}}
 
 
@@ -18,8 +19,9 @@ func _center(cell: Vector2i) -> Vector3:
 	return Vector3(cell.x * STEP, 0.88, cell.y * STEP + 0.05)
 
 
-func _reachable() -> Array[Vector2i]:
-	var spawn: Vector3 = apt.get_spawn_position()
+func _reachable(origin := Vector3.INF) -> Array[Vector2i]:
+	predecessors.clear()
+	var spawn: Vector3 = apt.get_spawn_position() if origin == Vector3.INF else origin
 	var queue: Array[Vector2i] = [Vector2i(roundi(spawn.x / STEP), roundi((spawn.z - 0.05) / STEP))]
 	capsule.transform = Transform3D(Basis.IDENTITY, _center(queue[0]))
 	capsule.motion = Vector3.ZERO
@@ -51,6 +53,7 @@ func _reachable() -> Array[Vector2i]:
 			if space.cast_motion(capsule)[0] < 1.0:
 				continue
 			seen[next] = true
+			predecessors[next] = cell
 			queue.append(next)
 	return queue
 
