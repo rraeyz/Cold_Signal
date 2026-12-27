@@ -51,6 +51,8 @@ jobs:
       - name: Verify linen parcel collision, resume and reveal
         run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/parcel_probe.gd
 
+      - name: Check storm lighting and delayed thunder
+        run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/weather_probe.gd
       - name: Check room lighting across shadow budget changes
         run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/spill_probe.gd
 

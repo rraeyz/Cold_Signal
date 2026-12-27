@@ -21,7 +21,7 @@ Use Godot 4.8-stable (Standard) and matching 4.8-stable export templates for Win
 ```bash
 python3 tools/fetch_assets.py        # Fetch visual assets (gitignored)
 python3 tools/verify_visual_assets.py # Verify pinned CC0 source sizes and SHA-256
-python3 tools/fetch_audio.py --locked # 19 verified CC0 effects, requires ffmpeg with libvorbis
+python3 tools/fetch_audio.py --locked # 21 verified CC0 effects, requires ffmpeg with libvorbis
 python3 tools/verify_project.py      # Verify manifests, 554/554 EN/TR parity & red lines
 python3 tools/lint_gdscript.py       # Static GDScript quality & red-line linter
 python3 tools/analyze_cases.py       # Graph-theory zero-soft-lock verification across all 5 cases

@@ -12,9 +12,8 @@ extends Node3D
 @export var cold_spot_pos: Vector3 = Vector3(4.35, 0.55, -4.45)
 @export var center_pos: Vector3 = Vector3(1.5, 1.4, -1.8)
 
-var _lightning_timer: float = 18.0
-var _flash_decay: float = 0.0
-var _thunder_delay: float = -1.0
+var storm: StormLightning
+var _last_rain := -1.
 var _flash_light: DirectionalLight3D = null
 var _rain_materials: Array[ShaderMaterial] = []
 var _dust_particles: GPUParticles3D = null
@@ -23,21 +22,13 @@ var _cold_particles: GPUParticles3D = null
 
 func _ready() -> void:
 	name = "AtmosphereFX"
-	_build_lightning_light()
+	if storm == null:
+		storm = StormLightning.new()
+		add_child(storm)
+	storm.automatic = lightning_enabled
+	_flash_light = storm._flash_light
 	_build_particles()
 	call_deferred("_collect_rain_materials")
-
-
-func _build_lightning_light() -> void:
-	# Shadow-free distant lightning pulse (NEVER consumes a shadow slot!).
-	_flash_light = DirectionalLight3D.new()
-	_flash_light.name = "LightningFlash_NoShadow"
-	_flash_light.shadow_enabled = false
-	_flash_light.light_color = Color(0.76, 0.88, 1.0)
-	_flash_light.light_energy = 0.0
-	_flash_light.rotation_degrees = Vector3(-42.0, 28.0, 0.0)
-	_flash_light.visible = false
-	add_child(_flash_light)
 
 
 func move_cold_spot(world_point: Vector3) -> void:
@@ -141,49 +132,30 @@ func _collect_rain_materials() -> void:
 			var mi := cur as MeshInstance3D
 			if mi.material_override is ShaderMaterial:
 				var sm := mi.material_override as ShaderMaterial
-				if sm.shader != null and sm.shader.resource_path.ends_with("rain_window.gdshader"):
+				if sm.shader != null and sm.shader.resource_path.ends_with("rain_window.gdshader") and not _rain_materials.has(sm):
 					_rain_materials.append(sm)
 		for ch in cur.get_children():
 			stack.append(ch)
 
 
+	storm.glass = _rain_materials
+
+
 func trigger_lightning_now() -> void:
-	_flash_decay = 0.42
-	_thunder_delay = randf_range(1.1, 2.6)
-	if _flash_light != null:
-		_flash_light.visible = true
-		_flash_light.light_energy = 1.65
+	storm.trigger_strike(randf_range(1.1,2.6))
 
 
-func _process(delta: float) -> void:
-	if lightning_enabled:
-		_lightning_timer -= delta
-		if _lightning_timer <= 0.0:
-			_lightning_timer = randf_range(26.0, 52.0)
-			trigger_lightning_now()
-
-	if _flash_decay > 0.0:
-		_flash_decay = maxf(0.0, _flash_decay - delta)
-		if _flash_light != null:
-			var pulse := sin(_flash_decay * 26.0) * 0.35 + 0.65
-			_flash_light.light_energy = (_flash_decay / 0.42) * 1.65 * pulse
-			_flash_light.visible = _flash_decay > 0.01
-
-	if _thunder_delay > 0.0:
-		_thunder_delay -= delta
-		if _thunder_delay <= 0.0:
-			_thunder_delay = -1.0
-			var gs := get_node_or_null("/root/GameSession")
-			if gs != null:
-				gs.play_ui_sound("sfx_thunder_distant")
-
-	# Tension-scaled dynamic rain speed/density on rain_window shaders.
-	if not _rain_materials.is_empty() and has_node("/root/GameSession"):
-		var gs := get_node("/root/GameSession")
-		if gs.case_state != null:
-			var t_norm := clampf(float(gs.case_state.tension) / 100.0, 0.0, 1.0)
+func _process(_delta: float) -> void:
+	storm.automatic = lightning_enabled
+	if _rain_materials.is_empty():
+		return
+	var gs := get_node_or_null("/root/GameSession")
+	if gs != null and gs.case_state != null:
+		var intensity := lerpf(.65,1.45,clampf(gs.case_state.tension/100.,0.,1.))
+		if absf(_last_rain-intensity) > .005:
+			_last_rain = intensity
 			for sm in _rain_materials:
-				sm.set_shader_parameter("rain_intensity", lerpf(0.65, 1.45, t_norm))
+				sm.set_shader_parameter("rain_intensity",intensity)
 
 
 static func add_uv_footprint_trail(parent: Node3D, points: Array[Vector3], clue_id: String = "") -> Array[UVRevealSurface]:

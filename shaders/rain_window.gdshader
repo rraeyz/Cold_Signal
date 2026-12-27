@@ -3,6 +3,8 @@ render_mode depth_draw_opaque, cull_back, specular_schlick_ggx;
 
 uniform vec4 glass_tint : source_color = vec4(0.14, 0.22, 0.34, 0.58);
 uniform vec3 moonlight_color : source_color = vec3(0.498, 0.702, 1.0);
+uniform float sky_flash = 0.;
+uniform float rain_intensity = 1.;
 uniform float rain_speed : hint_range(0.1, 3.0) = 0.85;
 uniform float rain_density : hint_range(4.0, 28.0) = 14.0;
 uniform float condensation : hint_range(0.0, 1.0) = 0.32;
@@ -73,7 +75,7 @@ void fragment() {
 	vec3 r1 = rain_layer(UV, t, rain_density);
 	vec3 r2 = rain_layer(UV * 1.37 + vec2(0.31, 0.19), t * 1.25, rain_density * 1.35);
 
-	float mask = clamp(r1.z + r2.z * 0.65, 0.0, 1.0);
+	float mask = clamp((r1.z + r2.z * 0.65)*rain_intensity, 0.0, 1.0);
 	vec2 offset = (r1.xy + r2.xy * 0.6) * normal_strength;
 
 	// Subtle night moonlight streaks through wet glass.
@@ -83,9 +85,10 @@ void fragment() {
 	vec2 pane = (UV-.5)*vec2(1.48,-1.32);
 	vec2 wet = offset*1.6+vec2(mask*.002);
 	vec3 sky = vec3(.097,.198,.307)*clamp(1.-ray.y,.32,1.45);
+	sky += vec3(.61,.78,1.)*sky_flash*2.8;
 	vec3 far_street = district(sky,(pane+ray*62.)/2.9+wet+vec2(18.5,1.),13.);
 	vec3 street = district(mix(far_street,sky,.37),(pane+ray*19.)/2.8+wet+vec2(5.4,1.),27.);
-	EMISSION = street + moonlight_color*(.013+mask*.105);
+	EMISSION = street + moonlight_color*(.013+mask*(.105+.92*sky_flash));
 	ROUGHNESS = mix(0.24 + condensation * 0.42, 0.04, mask);
 	METALLIC = 0.05;
 	float coverage = clamp(glass_tint.a + .22 + condensation * 0.18 + mask * 0.22, 0.35, 0.92);

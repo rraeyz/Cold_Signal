@@ -183,6 +183,7 @@ def import_locked(manifest: dict, cache: pathlib.Path, dry_run: bool) -> None:
                     ], input=data, stdout=subprocess.PIPE, check=True).stdout
                 if not data.startswith(b"OggS") or b"vorbis" not in data[:100]:
                     raise ValueError(f"Invalid Vorbis effect: {key}")
+                subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-i", "pipe:0", "-vn", "-abort_on", "empty_output", "-f", "null", "-"], input=data, check=True)
                 out = pathlib.Path(stage) / f"{len(pending)}.ogg"
                 out.write_bytes(data)
                 if dst.exists() and dst.read_bytes() == data:

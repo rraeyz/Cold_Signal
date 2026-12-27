@@ -18,6 +18,30 @@ var _next_strike_timer: float = 12.0
 var _flash_timer: float = 0.0
 var _pending_thunder_timer: float = -1.0
 var strike_count: int = 0
+var automatic := true
+var windows: Dictionary = {}
+var glass: Array[ShaderMaterial] = []
+var _strength := -1.
+
+
+func register_window(spot: SpotLight3D) -> void:
+	windows[spot] = spot.light_energy
+	_flash_light.visible = false
+
+
+func _render(value: float) -> void:
+	var gs := get_node_or_null("/root/GameSession")
+	if gs != null and gs.settings.get("steady_lights",false):
+		value = 0.
+	if is_equal_approx(value,_strength):
+		return
+	_strength = value
+	_flash_light.light_energy = 2.6*value if windows.is_empty() else 0.
+	for spot: SpotLight3D in windows:
+		spot.light_energy = float(windows[spot]) * (1.+7.*value)
+	for material in glass:
+		material.set_shader_parameter("sky_flash",value)
+
 
 
 func _ready() -> void:
@@ -44,26 +68,17 @@ func trigger_strike(thunder_delay_s: float = 1.45) -> void:
 	strike_count += 1
 	_flash_timer = 0.42
 	_pending_thunder_timer = clampf(thunder_delay_s, 0.4, 3.2)
-	if _flash_light != null:
-		_flash_light.light_energy = 2.6
-	lightning_flashed.emit(1.0)
+	_render(1.)
+	if _strength > 0.:
+		lightning_flashed.emit(_strength)
 
 
 func _process(delta: float) -> void:
 	if _flash_timer > 0.0:
-		_flash_timer -= delta
-		if _flash_light != null:
-			# Realistic double-peak lightning decay envelope
-			if _flash_timer > 0.30:
-				_flash_light.light_energy = 2.6
-			elif _flash_timer > 0.22:
-				_flash_light.light_energy = 0.45
-			elif _flash_timer > 0.14:
-				_flash_light.light_energy = 2.1
-			else:
-				_flash_light.light_energy = maxf(0.0, (_flash_timer / 0.14) * 1.6)
-	elif _flash_light != null and _flash_light.light_energy > 0.0:
-		_flash_light.light_energy = 0.0
+		_flash_timer = maxf(0.,_flash_timer-delta)
+		var peak := smoothstep(.30,.34,_flash_timer)
+		var return_stroke := smoothstep(.0,.14,_flash_timer)*(1.-smoothstep(.20,.25,_flash_timer))
+		_render(maxf(peak,return_stroke*.73))
 
 	if _pending_thunder_timer > 0.0:
 		_pending_thunder_timer -= delta
@@ -71,6 +86,8 @@ func _process(delta: float) -> void:
 			_pending_thunder_timer = -1.0
 			_play_thunder()
 
+	if not automatic:
+		return
 	_next_strike_timer -= delta
 	if _next_strike_timer <= 0.0:
 		var gs := get_node_or_null("/root/GameSession")
@@ -85,8 +102,6 @@ func _play_thunder() -> void:
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null and _thunder_player != null:
 		var st: AudioStream = gs.load_audio_stream_safe("sfx_thunder_distant")
-		if st == null:
-			st = gs.load_audio_stream_safe("sfx_door_slam")
 		if st != null:
 			_thunder_player.stream = st
 			_thunder_player.pitch_scale = randf_range(0.72, 0.94)

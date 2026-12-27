@@ -47,6 +47,25 @@
   ],
   "locked_sources": [
     {
+      "url": "https://opengameart.org/sites/default/files/rain-thunder.ogg",
+      "page": "https://opengameart.org/content/rain-long-thunder",
+      "author": "WuxiaScrub",
+      "date": "2026-12-27",
+      "license": "CC0 1.0",
+      "bytes": 875624,
+      "sha256": "9499fd1aefa3b5d8ba3764ea46d15c00ab449be7e19c029290a1f52228f1434c",
+      "outputs": {
+        "amb_rain_window": {
+          "member": "",
+          "filter": "asplit=2[a][b];[a]atrim=end=20[x];[x][b]acrossfade=d=2:c1=qsin:c2=qsin,atrim=start=2:end=20,asetpts=N/SR/TB,highpass=f=80,lowpass=f=5400,volume=5dB"
+        },
+        "sfx_thunder_distant": {
+          "member": "",
+          "filter": "atrim=21.28:39.28,asetpts=PTS-STARTPTS,highpass=f=33,lowpass=f=1800,afade=t=in:d=0.09,afade=t=out:st=12:d=6,volume=-5dB"
+        }
+      }
+    },
+    {
       "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
       "page": "https://opengameart.org/content/interface-sounds",
       "author": "Kenney",
@@ -230,7 +249,7 @@
   },
   "entries": [
     { "id": "sfx_wood_knock", "path": "assets/audio/sfx/wood_knock.ogg", "bus": "Room_Dry", "loop": false, "occluded_capable": true, "source_hint": "Ogrebane / wood_and_metal_vol.2/wood2.aif", "license": "CC0 1.0" },
-    { "id": "amb_rain_window", "path": "assets/audio/ambience/rain_on_window.ogg", "bus": "Ambience", "loop": true, "source_hint": "Freesound CC0 / Sonniss GDC: rain on window night interior", "license": "CC0 1.0" },
+    { "id": "amb_rain_window", "path": "assets/audio/ambience/rain_on_window.ogg", "bus": "Ambience", "loop": true, "source_hint": "WuxiaScrub rain-thunder.ogg, rain before first strike", "license": "CC0 1.0" },
     { "id": "amb_room_tone", "path": "assets/audio/ambience/apartment_room_tone.ogg", "bus": "Ambience", "loop": true, "source_hint": "Nick_IT Horror Starter / Freesound CC0: dark room tone low hum", "license": "CC0 1.0" },
     { "id": "sfx_radio_1047", "path": "assets/audio/sfx/radio_static_1047.ogg", "bus": "Room_Dry", "loop": false, "occluded_capable": true, "source_hint": "bretbernhoft / static1.wav", "license": "CC0 1.0" },
     { "id": "sfx_tv_static", "path": "assets/audio/sfx/tv_static_burst.ogg", "bus": "Room_Dry", "loop": false, "occluded_capable": true, "source_hint": "bretbernhoft / static1.wav", "license": "CC0 1.0" },
@@ -242,7 +261,7 @@
     { "id": "sfx_door_slam", "path": "assets/audio/sfx/door_slam.ogg", "bus": "Room_Dry", "loop": false, "occluded_capable": true, "source_hint": "Ogrebane / wood_and_metal_vol.2/wood16.aif", "license": "CC0 1.0" },
     { "id": "sfx_breaker_switch", "path": "assets/audio/sfx/breaker_switch.ogg", "bus": "Room_Dry", "loop": false, "occluded_capable": true, "source_hint": "Kenney / Audio/switch_004.ogg", "license": "CC0 1.0" },
     { "id": "sfx_surge_hum", "path": "assets/audio/sfx/surge_sub_hum.ogg", "bus": "Ambience", "loop": true, "source_hint": "Nick_IT / Signature Sounds CC0: electrical transformer surge drone", "license": "CC0 1.0" },
-    { "id": "sfx_thunder_distant", "path": "assets/audio/sfx/thunder_distant.ogg", "bus": "Ambience", "loop": false, "source_hint": "Sonniss GDC / Freesound CC0: distant night thunder rumble", "license": "CC0 1.0" },
+    { "id": "sfx_thunder_distant", "path": "assets/audio/sfx/thunder_distant.ogg", "bus": "Ambience", "loop": false, "source_hint": "WuxiaScrub rain-thunder.ogg, delayed thunder", "license": "CC0 1.0" },
     { "id": "sfx_heartbeat_pulse", "path": "assets/audio/sfx/heartbeat_pulse.ogg", "bus": "Ambience", "loop": true, "source_hint": "Nick_IT Horror Starter: heartbeat loop", "license": "CC0 1.0" },
     { "id": "sfx_clock_chime", "path": "assets/audio/sfx/clock_chime.ogg", "bus": "Room_Dry", "loop": false, "occluded_capable": true, "source_hint": "Freesound CC0: grandfather clock single midnight chime", "license": "CC0 1.0" },
     { "id": "sfx_evp_whisper", "path": "assets/audio/sfx/evp_whisper.ogg", "bus": "UI", "loop": false, "source_hint": "Freesound CC0: radio evp morse static whisper", "license": "CC0 1.0" },

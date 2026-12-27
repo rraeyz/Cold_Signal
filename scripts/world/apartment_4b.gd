@@ -81,6 +81,7 @@ func _ready() -> void:
 	WorldOptHelper.ensure_shadow_manager(_world_root, 3).priority_at = _shadow_priority
 
 	var atmo := AtmosphereFX.new()
+	atmo.storm = storm
 	atmo.cold_spot_pos = _socket("bedroom.candle").global_position + Vector3(0.00, 0.55, 0.00)
 	atmo.center_pos = Vector3(1.5, 1.4, -1.8)
 	_world_root.add_child(atmo)
@@ -1112,6 +1113,7 @@ func _add_moon_spot(parent: Node3D, l_name: String, pos: Vector3, look_target: V
 	spot.position = pos
 	spot.light_color = Color("#82b0cd")
 	spot.light_energy = 4.2
+	storm.register_window(spot)
 	spot.light_size = .23
 	spot.shadow_blur = 2.8
 	spot.spot_range = 10.5
@@ -1201,6 +1203,9 @@ func _build_bathroom_reverb_zone_and_audio() -> void:
 		if has_node("/root/GameSession"):
 			var stream: AudioStream = get_node("/root/GameSession").load_audio_stream_safe(amb_id)
 			if stream != null:
+				if stream is AudioStreamOggVorbis:
+					stream = stream.duplicate()
+					(stream as AudioStreamOggVorbis).loop = true
 				asp.stream = stream
 				asp.autoplay = true
 		audio_root.add_child(asp)
