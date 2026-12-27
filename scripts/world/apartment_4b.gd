@@ -1171,6 +1171,7 @@ func _add_moon_spot(parent: Node3D, l_name: String, pos: Vector3, look_target: V
 	spot.light_energy = 3.2
 	spot.spot_range = 10.5
 	spot.spot_angle = 44.0
+	spot.set_meta("source_room", get_room_id_at(look_target))
 	spot.set_meta("shadow_candidate", true)
 	spot.shadow_enabled = shadows
 	spot.shadow_bias = 0.03
@@ -1422,7 +1423,7 @@ func _gate_receipt(progress: float, target: Interactable) -> void:
 
 
 func get_spawn_position() -> Vector3:
-	return Vector3(0.0, 0.0, 3.85)
+	return $Recovery/Landing.global_position
 
 
 const CONNECTIONS := {
@@ -1433,12 +1434,12 @@ const CONNECTIONS := {
 
 
 func _shadow_room(point: Vector3) -> String:
-	return "landing" if point.z > 2.25 else get_room_id_at(point)
+	return get_room_id_at(point)
 
 
 func _shadow_priority(viewer: Vector3, lamp: Light3D) -> int:
 	var room := _shadow_room(viewer)
-	var source := _shadow_room(lamp.global_position)
+	var source := str(lamp.get_meta("source_room", _shadow_room(lamp.global_position)))
 	if room == source:
 		return 0
 	var gs := get_node_or_null("/root/GameSession")
@@ -1450,12 +1451,66 @@ func _shadow_priority(viewer: Vector3, lamp: Light3D) -> int:
 	return 2
 
 
-func get_room_id_at(pos: Vector3) -> String:
-	if pos.z < -2.25:
-		return "bedroom" if pos.x >= 2.0 else "study"
-	if pos.x < -1.25:
-		return "bathroom"
-	return "living_room" if pos.x >= 1.25 else "hallway"
+const ROOM_FOOTPRINTS := {
+	"landing": Rect2(-2, 2.25, 4, 3),
+	"hallway": Rect2(-1.25, -2.25, 2.5, 4.5),
+	"bathroom": Rect2(-3.75, -2.25, 2.5, 3),
+	"study": Rect2(-2, -5.75, 4, 3.5),
+	"bedroom": Rect2(2, -6.25, 4, 4),
+	"living_room": Rect2(1.25, -2.25, 5, 4.5)
+}
+
+
+func get_room_id_at(pos: Vector3, previous := "") -> String:
+	var local := to_local(pos)
+	if local.y < -0.2 or local.y > CEILING_H:
+		return "unknown"
+	var point := Vector2(local.x, local.z)
+	if ROOM_FOOTPRINTS.has(previous) and ROOM_FOOTPRINTS[previous].grow(0.12).has_point(point):
+		return previous
+	for room in ROOM_FOOTPRINTS:
+		if ROOM_FOOTPRINTS[room].has_point(point):
+			return room
+	return "unknown"
+
+
+func recover_position(saved: Vector3, radius: float, height: float) -> Dictionary:
+	var space := get_world_3d().direct_space_state
+	var probe := PhysicsShapeQueryParameters3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	probe.shape = shape
+	probe.collision_mask = 1
+	var room := get_room_id_at(saved)
+	if room != "unknown" and _safe_feet(space, probe, saved):
+		return {}
+	var options: Array[Node] = get_node("Recovery").get_children()
+	options.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+		return saved.distance_squared_to(a.global_position) < saved.distance_squared_to(b.global_position))
+	for marker: Marker3D in options:
+		if room == "unknown" or get_room_id_at(marker.global_position) != room:
+			continue
+		if _safe_feet(space, probe, marker.global_position):
+			return {"position":marker.global_position, "reason":"blocked", "marker":marker.name}
+	var landing := get_spawn_position()
+	if _safe_feet(space, probe, landing):
+		return {"position":landing, "reason":"outside" if room == "unknown" else "no_clear_marker", "marker":"Landing"}
+	for marker: Marker3D in options:
+		if _safe_feet(space, probe, marker.global_position):
+			return {"position":marker.global_position, "reason":"landing_blocked", "marker":marker.name}
+	push_error("No safe recovery position in Apartment 4B")
+	return {}
+
+
+func _safe_feet(space: PhysicsDirectSpaceState3D, probe: PhysicsShapeQueryParameters3D, feet: Vector3) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(feet + Vector3.UP * 0.06, feet - Vector3.UP * 0.12, 1)
+	var floor_hit := space.intersect_ray(ray)
+	if floor_hit.is_empty() or floor_hit.normal.y < 0.95 or not String(floor_hit.collider.name).begins_with("Floor_"):
+		return false
+	var height := (probe.shape as CapsuleShape3D).height
+	probe.transform = Transform3D(Basis.IDENTITY, feet + Vector3.UP * (height * 0.5 + 0.01))
+	return space.intersect_shape(probe, 1).is_empty()
 
 
 func get_ambient_temperature_c(pos: Vector3) -> float:

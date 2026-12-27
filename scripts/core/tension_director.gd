@@ -67,6 +67,11 @@ func step(state: CaseState, dt: float, context: Dictionary = {}) -> Dictionary:
 	state.elapsed_seconds += clamped_dt
 	state.event_cooldown = maxf(0.0, state.event_cooldown - clamped_dt)
 
+	if context.get("on_landing", false) and state.tension_phase == PHASE_BUILD_UP:
+		return {"tension":state.tension, "tier":get_tier(state.tension), "phase":state.tension_phase,
+			"surge_active":false, "should_close_ui":false, "surge_triggered":false,
+			"surge_resolved_outcome":"", "events":events}
+
 	match state.tension_phase:
 		PHASE_BUILD_UP:
 			var rate := float(config["darkness_rate_per_sec"]) if in_darkness else float(config["lit_rate_per_sec"])

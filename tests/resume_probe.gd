@@ -34,6 +34,8 @@ func _run() -> void:
 	check(gs.case_state == original, "Missing save replaced live session")
 	original.player_pos = [0.0, 0.0, -2.85]
 	original.player_yaw = 0.75
+	original.player_pitch = -0.37
+	original.player_crouched = true
 	original.apply_action({"type":"add_note", "text":"KS-78"})
 	var payload := original.serialize()
 	for bad in ["{", "{}", JSON.stringify(merged(payload, {"version":999})),
@@ -59,6 +61,7 @@ func _run() -> void:
 	root.add_child(game)
 	check(game.player.global_position.distance_to(Vector3(0, 0, -2.85)) < 0.01, "Spawn overrode saved position")
 	check(absf(game.player.rotation.y - 0.75) < 0.001, "Saved yaw")
+	check(absf(game.player.head.rotation.x + 0.37) < 0.001 and game.player.is_crouching, "Saved pitch and stance")
 	game.player.global_position = Vector3(0.16, 0, -2.65)
 	check(gs.save_current_case(), "Save after recovery")
 	var copy: CaseState = sm.load_state(gs.case_data, path)
@@ -78,11 +81,33 @@ func _run() -> void:
 	root.add_child(game)
 	check(absf(game.player.global_position.x - 0.16) < 0.001, "Manual position")
 	check(gs.case_state.board_notes.size() == 1, "Manual slot notes")
+	await physics_frame
+	await physics_frame
+	check(game.player.recovery_info.is_empty(), "Unobstructed pose displaced")
+	game.player.global_position = Vector3(4.55, 0, -5.03)
+	check(gs.save_current_case(), "Obstructed fixture")
+	game.free()
+	check(gs.continue_case_by_id(id), "Load obstructed pose")
+	game = scene.instantiate()
+	root.add_child(game)
+	await physics_frame
+	await physics_frame
+	check(game.player.recovery_info.get("reason") == "blocked", "Missing recovery diagnostic")
+	check(game.player.room_id == "bedroom" and game.player.global_position.x < 4.4, "Same room marker")
+	check(game.apartment.get_room_id_at(Vector3(-1.8, 0, -4)) == "study", "Study mislabeled")
+	check(game.apartment.get_room_id_at(Vector3(10, 0, 10)) == "unknown", "Outside bounds")
+	check(game.apartment.get_room_id_at(Vector3(0, 0, 2.19), "landing") == "landing", "Doorway jitter")
+	var outside: Dictionary = game.apartment.recover_position(Vector3(20, 0, 20), 0.30, 1.72)
+	check(outside.get("reason") == "outside" and outside.get("position") == game.apartment.get_spawn_position(), "Outside recovery")
 	game.free()
 	gs.start_case_by_id(id)
 	game = scene.instantiate()
 	root.add_child(game)
 	check(game.player.global_position.is_equal_approx(game.apartment.get_spawn_position()), "New game spawn")
+	var before: float = gs.case_state.tension
+	game.player.flashlight_on = false
+	game.player._step_tension_director(5.0, false)
+	check(gs.case_state.tension == before and gs.case_state.elapsed_seconds >= 5.0, "Landing safety and time")
 	await verify_motion(game, gs, scene, path)
 	game.free()
 	await process_frame

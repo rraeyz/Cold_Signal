@@ -45,6 +45,9 @@ func _ready() -> void:
 	if session.start_reason == session.StartReason.NEW and apartment.has_method("get_spawn_position"):
 		player.global_position = apartment.call("get_spawn_position") as Vector3
 
+	if apartment is Apartment4B:
+		player.bind_apartment(apartment, session.start_reason != session.StartReason.NEW)
+
 	# 3. Post-process TensionFX.
 	tension_fx = TensionFX.new()
 	tension_fx.name = "TensionFX"
@@ -426,7 +429,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if apartment != null and player != null and hud != null:
 		if apartment.has_method("get_room_id_at") and apartment.has_method("get_ambient_temperature_c"):
-			var rid: String = str(apartment.call("get_room_id_at", player.global_position))
+			var rid: String = player.room_id if apartment is Apartment4B else str(apartment.call("get_room_id_at", player.global_position))
 			var temp: float = float(apartment.call("get_ambient_temperature_c", player.global_position))
 			hud.update_room_and_temp(rid, temp)
 			if has_meta("blueprint_map"):

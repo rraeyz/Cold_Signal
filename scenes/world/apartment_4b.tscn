@@ -4,3 +4,35 @@
 
 [node name="Apartment4B" type="Node3D"]
 script = ExtResource("1_apt")
+
+[node name="Recovery" type="Node3D" parent="."]
+
+[node name="Landing" type="Marker3D" parent="Recovery"]
+position = Vector3(0, 0, 3.85)
+
+[node name="Hall" type="Marker3D" parent="Recovery"]
+position = Vector3(0, 0, 0.4)
+
+[node name="HallNorth" type="Marker3D" parent="Recovery"]
+position = Vector3(0, 0, -1.1)
+
+[node name="Bathroom" type="Marker3D" parent="Recovery"]
+position = Vector3(-2.1, 0, -0.65)
+
+[node name="Study" type="Marker3D" parent="Recovery"]
+position = Vector3(0, 0, -2.95)
+
+[node name="StudyEast" type="Marker3D" parent="Recovery"]
+position = Vector3(0.6, 0, -3.35)
+
+[node name="Living" type="Marker3D" parent="Recovery"]
+position = Vector3(2.55, 0, -0.32)
+
+[node name="LivingNorth" type="Marker3D" parent="Recovery"]
+position = Vector3(3.7, 0, -1.1)
+
+[node name="Bedroom" type="Marker3D" parent="Recovery"]
+position = Vector3(4.0, 0, -3.25)
+
+[node name="BedroomWest" type="Marker3D" parent="Recovery"]
+position = Vector3(3.25, 0, -4.45)

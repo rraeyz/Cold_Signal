@@ -39,6 +39,8 @@ var blackout_count: int = 0
 var elapsed_seconds: float = 0.0
 
 var player_pos: Array = [0.0, 0.0, 1.4]
+var player_pitch := 0.0
+var player_crouched := false
 var player_yaw: float = 0.0
 var action_seq: int = 0
 
@@ -538,6 +540,8 @@ func serialize() -> Dictionary:
 		"elapsed_seconds": elapsed_seconds,
 		"player_pos": [float(player_pos[0]), float(player_pos[1]), float(player_pos[2])],
 		"player_yaw": player_yaw,
+		"player_pitch": player_pitch,
+		"player_crouched": player_crouched,
 		"action_seq": action_seq,
 	}
 
@@ -563,7 +567,9 @@ func deserialize(data: Dictionary) -> bool:
 		return false
 	if not data.get("player_pos") is Array or data.player_pos.size() != 3:
 		return false
-	for n in data.player_pos + [data.get("player_yaw", 0)]:
+	if not data.get("player_crouched", false) is bool:
+		return false
+	for n in data.player_pos + [data.get("player_yaw", 0), data.get("player_pitch", 0)]:
 		if not (n is int or n is float) or not is_finite(n):
 			return false
 	for field in ["discovered_clues", "board_cards", "report_answers", "report_result"]:
@@ -619,5 +625,7 @@ func deserialize(data: Dictionary) -> bool:
 	if pos.size() == 3:
 		player_pos = [float(pos[0]), float(pos[1]), float(pos[2])]
 	player_yaw = float(data.get("player_yaw", 0.0))
+	player_pitch = clampf(float(data.get("player_pitch", 0.0)), -deg_to_rad(85.0), deg_to_rad(85.0))
+	player_crouched = data.get("player_crouched", false)
 	action_seq = int(data.get("action_seq", 0))
 	return true

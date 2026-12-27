@@ -35,6 +35,12 @@ var is_zooming: bool = false
 var ui_locked: bool = false
 var board_or_inspect_open: bool = false
 var current_emf_level: int = 1
+var _room_source: Apartment4B
+var _needs_recovery := false
+var recovery_info := {}
+var room_id := ""
+var _room_candidate := ""
+var _room_time := 0.0
 var _pending_contact: Interactable
 var _contact_time := 0.0
 var _requested_contact: Interactable
@@ -203,6 +209,39 @@ func _sync_from_session() -> void:
 			global_position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
 		_yaw = float(gs.case_state.player_yaw)
 		rotation.y = _yaw
+		_pitch = gs.case_state.player_pitch
+		head.rotation.x = _pitch
+		is_crouching = gs.case_state.player_crouched
+		if is_crouching:
+			_capsule_shape.height = CROUCH_CAPSULE_H
+			_capsule_col.position.y = CROUCH_CAPSULE_H * 0.5
+			head.position.y = CROUCH_EYE_H
+
+
+func bind_apartment(world: Apartment4B, restored: bool) -> void:
+	_room_source = world
+	_needs_recovery = restored
+	room_id = world.get_room_id_at(global_position)
+
+
+func _update_room(delta: float) -> void:
+	if not is_instance_valid(_room_source):
+		return
+	if _needs_recovery:
+		_needs_recovery = false
+		recovery_info = _room_source.recover_position(global_position, _capsule_shape.radius, _capsule_shape.height)
+		if not recovery_info.is_empty():
+			global_position = recovery_info.position
+			room_id = _room_source.get_room_id_at(global_position)
+			print("4B position recovery: ", recovery_info)
+			get_node("/root/GameSession").capture_pose()
+	var next := _room_source.get_room_id_at(global_position, room_id)
+	if next != _room_candidate:
+		_room_time = 0.0
+		_room_candidate = next
+	_room_time += delta
+	if _room_time >= 0.15:
+		room_id = next
 
 
 func _on_settings_changed(s: Dictionary) -> void:
@@ -236,7 +275,7 @@ func can_stand_up() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if ui_locked:
+	if ui_locked or _needs_recovery:
 		return
 
 	if event is InputEventMouseMotion:
@@ -371,6 +410,7 @@ func _sample_beam(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_update_room(delta)
 	_camera_cooldown = maxf(0.0, _camera_cooldown - delta)
 	_tool_switch_dip = lerpf(_tool_switch_dip, 0.0, clampf(delta * 9.0, 0.0, 1.0))
 	_land_dip = lerpf(_land_dip, 0.0, clampf(delta * 10.0, 0.0, 1.0))
@@ -526,6 +566,8 @@ func _process_movement(delta: float) -> bool:
 	if gs != null and gs.case_state != null:
 		gs.case_state.player_pos = [global_position.x, global_position.y, global_position.z]
 		gs.case_state.player_yaw = _yaw
+		gs.case_state.player_pitch = _pitch
+		gs.case_state.player_crouched = is_crouching
 
 	return is_moving
 
@@ -871,6 +913,7 @@ func _step_tension_director(delta: float, moving: bool) -> void:
 		"type": "step_tension",
 		"dt": step_dt,
 		"in_darkness": in_darkness,
+		"on_landing": room_id == "landing",
 		"board_open": board_or_inspect_open,
 		"flashlight_on": flashlight_on,
 		"player_moving": moving,

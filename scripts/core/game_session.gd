@@ -139,6 +139,8 @@ func capture_pose() -> void:
 		var pos := player.global_position
 		case_state.player_pos = [pos.x, pos.y, pos.z]
 		case_state.player_yaw = player.rotation.y
+		case_state.player_pitch = player.head.rotation.x
+		case_state.player_crouched = player.is_crouching
 
 
 func ensure_active_case() -> void:

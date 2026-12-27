@@ -1587,7 +1587,7 @@ func _test_m24_immersion_mirror_landing_and_animations() -> void:
 	var hud := InvestigationHUD.new()
 	root.add_child(hud)
 	hud.bind_player(p)
-	hud.update_room_and_temp("hallway", 15.2)
+	hud.update_room_and_temp(apt.get_room_id_at(p.global_position), 15.2)
 	var i18n := root.get_node("I18n")
 	var expected_landing := str(i18n.t("room.entry_landing"))
 	_assert(hud._room_watch_lbl.text.contains(expected_landing), "HUD detects 4th-floor landing outside Door 4B (%s)" % hud._room_watch_lbl.text)

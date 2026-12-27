@@ -355,7 +355,7 @@ func _refresh_room_watch() -> void:
 		return
 	var room_name := _current_room_id
 	var active_cid := str(gs.active_case_id) if gs != null else "case_01_4b"
-	if active_cid == "case_01_4b" and _current_room_id == "hallway" and _player_ref != null and is_instance_valid(_player_ref) and _player_ref.global_position.z > 2.30:
+	if active_cid == "case_01_4b" and _current_room_id == "landing":
 		room_name = i18n.t("room.entry_landing")
 	elif gs != null and gs.case_data != null:
 		var rdef: Dictionary = gs.case_data.get_room(_current_room_id)
