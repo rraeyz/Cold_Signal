@@ -26,6 +26,11 @@ func _run() -> void:
 	var gs := root.get_node("GameSession")
 	gs.start_case_by_id("case_01_4b")
 	var st: CaseState = gs.case_state
+	var discoveries: Array[String] = []
+	gs.clue_discovered.connect(func(key: String, fresh: bool, _badge: String, _added: bool) -> void:
+		if fresh:
+			discoveries.append(key)
+	)
 	var reader := DocumentReaderOverlay.new()
 	root.add_child(reader)
 	var open := {"type":"observe_source","clue_id":CID,"source":"receipt_seen"}
@@ -55,7 +60,7 @@ func _run() -> void:
 	check(reader._at(point) == "hs_ks78", "Incorrect inverse transform")
 	pointer(reader, point, MOUSE_BUTTON_LEFT, true)
 	pointer(reader, point, MOUSE_BUTTON_LEFT, false)
-	check(st.is_clue_discovered(CID) and st.board_cards.size() == 1, "Receipt verification failed")
+	check(discoveries == [CID] and st.is_clue_discovered(CID) and st.board_cards.size() == 1, "Receipt verification failed")
 	reader.close_document()
 	gs.dispatch({"type":"set_drawer_open","drawer_id":"drawer_commode","open":false})
 	for locale in ["tr","en"]:
