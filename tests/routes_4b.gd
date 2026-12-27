@@ -112,7 +112,7 @@ func _visit(key: String) -> bool:
 		game.radio_tuner.close_tuner()
 	elif game.inspect_overlay.is_open:
 		if key == "clue_cursed_candle":
-			game.inspect_overlay.inspect_forensic_hotspot()
+			game.inspect_overlay.align_base()
 		game.inspect_overlay.close_overlay()
 	actor.uv_mode = false
 	await physics_frame

@@ -979,7 +979,8 @@ func _test_m14_interactive_forensics_and_polaroid() -> void:
 	await process_frame
 	gs.dispatch({"type":"discover_clue","clue_id":"clue_cursed_candle"})
 	insp.open_for_clue("clue_cursed_candle")
-	var h_note := insp.inspect_forensic_hotspot()
+	_assert(insp.inspect_forensic_hotspot().is_empty(), "Stamp cannot be recorded through the upright holder")
+	var h_note := insp.align_base()
 	_assert(not h_note.is_empty() and insp._detail_lbl.text.contains("KS-78"), "3D Inspect Forensic Hotspot reveals KS-78 micro-stamp detail")
 	root.remove_child(insp)
 	insp.free()

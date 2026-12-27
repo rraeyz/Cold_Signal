@@ -10,6 +10,10 @@ var is_open: bool = false
 var hotspot_btn := Button.new()
 var _current_clue_id: String = ""
 var _dragging: bool = false
+var _stamp: Label3D
+var _key_light: DirectionalLight3D
+var _preview: SubViewportContainer
+var _base_depth := 0.0
 var _zoom_z: float = 1.05
 
 var _title_lbl: Label = null
@@ -60,6 +64,7 @@ func _build_ui() -> void:
 	hbox.add_child(vp_frame)
 
 	var vpc := SubViewportContainer.new()
+	_preview = vpc
 	vpc.stretch = true
 	vpc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vp_frame.add_child(vpc)
@@ -77,10 +82,19 @@ func _build_ui() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.55, 0.62, 0.72)
 	env.ambient_light_energy = 0.65
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	var studio := ProceduralSkyMaterial.new()
+	studio.sky_top_color = Color("#516175")
+	studio.sky_horizon_color = Color("#ffeacd")
+	studio.ground_horizon_color = studio.sky_horizon_color
+	studio.ground_bottom_color = Color("#28222a")
+	env.sky = Sky.new()
+	env.sky.sky_material = studio
 	env_node.environment = env
 	_sub_vp.add_child(env_node)
 
 	var key_light := DirectionalLight3D.new()
+	_key_light = key_light
 	key_light.rotation_degrees = Vector3(-35, 35, 0)
 	key_light.light_color = Color("#ffe6c4")
 	key_light.light_energy = 1.8
@@ -129,6 +143,7 @@ func _build_ui() -> void:
 	_detail_lbl = RichTextLabel.new()
 	_detail_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail_lbl.fit_content = false
+	_detail_lbl.bbcode_enabled = true
 	_detail_lbl.add_theme_font_size_override("normal_font_size", 16)
 	vbox.add_child(_detail_lbl)
 
@@ -141,7 +156,7 @@ func _build_ui() -> void:
 	hotspot_btn.name = "ForensicHotspotBtn"
 	hotspot_btn.visible = false
 	hotspot_btn.custom_minimum_size = Vector2(0, 34)
-	hotspot_btn.pressed.connect(inspect_forensic_hotspot)
+	hotspot_btn.pressed.connect(align_base)
 	vbox.add_child(hotspot_btn)
 
 	_close_btn = Button.new()
@@ -151,31 +166,94 @@ func _build_ui() -> void:
 	vbox.add_child(_close_btn)
 
 
+func _mount_stamp(slot: AssetSlot) -> void:
+	var bounds := AssetSlot.model_bounds(slot)
+	slot.position = -bounds.get_center()
+	_base_depth = bounds.size.y * 0.5
+	var mount := Node3D.new()
+	mount.position.y = -_base_depth
+	mount.rotation.x = PI / 2
+	_pivot.add_child(mount)
+	# Blackened brass inset. Keep its scale relative to the imported foot.
+	var radius := minf(bounds.size.z * .39, .043)
+	var disk := CylinderMesh.new()
+	disk.top_radius = radius
+	disk.bottom_radius = radius * .97
+	disk.height = .0015
+	var plate := MeshInstance3D.new()
+	plate.mesh = disk
+	plate.rotation.x = PI / 2
+	var patina := StandardMaterial3D.new()
+	patina.albedo_color = Color("#886138")
+	patina.metallic = .36
+	patina.roughness = .63
+	plate.material_override = patina
+	mount.add_child(plate)
+	for size in [.94, .81]:
+		var edge := MeshInstance3D.new()
+		var ring := TorusMesh.new()
+		ring.outer_radius = radius * size
+		ring.inner_radius = ring.outer_radius - .0018
+		edge.mesh = ring
+		edge.rotation.x = PI / 2
+		edge.material_override = patina
+		mount.add_child(edge)
+	_stamp = Label3D.new()
+	_stamp.text = "KS-78"
+	_stamp.font_size = 96
+	_stamp.pixel_size = radius / 210
+	_stamp.modulate = Color("#25170e")
+	_stamp.outline_size = 2
+	_stamp.outline_modulate = Color("#c99d62")
+	_stamp.double_sided = false
+	_stamp.position.z = .00095
+	mount.add_child(_stamp)
+	_update_stamp()
+
+
+func _update_stamp() -> bool:
+	if not is_open or _current_clue_id != "clue_cursed_candle" or not is_instance_valid(_stamp):
+		return false
+	var normal := _stamp.global_basis.z.normalized()
+	var eye := _stamp.global_position.direction_to(_inspect_cam.global_position)
+	var incidence := normal.dot(_key_light.global_basis.z)
+	_stamp.visible = normal.dot(eye) > .78 and incidence > .24 and _key_light.is_visible_in_tree() and _key_light.light_energy > 0
+	return _stamp.visible
+
+
+func align_base() -> String:
+	if not is_open or not is_instance_valid(_stamp):
+		return ""
+	_pivot.rotation = Vector3(-PI / 2, 0, 0)
+	_zoom_z = _base_depth + .19
+	_inspect_cam.position.z = _zoom_z
+	return inspect_forensic_hotspot()
+
+
 func inspect_forensic_hotspot() -> String:
-	if not is_open or _current_clue_id != "clue_cursed_candle":
+	if not _update_stamp():
 		return ""
 	var gs := get_node("/root/GameSession")
-	if not gs.dispatch({"type":"inspect_stamp"}).ok:
+	if not gs.case_state.stamp_seen and not gs.dispatch({"type":"inspect_stamp"}).ok:
 		return ""
-	if _pivot != null:
-		_pivot.rotation = Vector3(-0.35, PI * 0.85, 0.0)
-	var i18n := get_node_or_null("/root/I18n")
-	var note := str(i18n.call("t", "inspect.hotspot_found")) if i18n != null else "FORENSIC DETAIL: Micro-stamped serial 'KS-78' + soot residue confirmed."
-	if _detail_lbl != null and not _detail_lbl.text.contains(note):
-		_detail_lbl.text += "\n\n[color=#f2c970]%s[/color]" % note
-	return note
+	_refresh_text()
+	return get_node("/root/I18n").t("inspect.hotspot_found")
 
 
 func open_for_clue(clue_id: String) -> void:
 	_current_clue_id = clue_id
 	is_open = true
 	visible = true
-	_zoom_z = 0.95
+	_stamp = null
+	_dragging = false
+	var candle := clue_id == "clue_cursed_candle"
+	_zoom_z = .58 if candle else .95
 	_pivot.rotation = Vector3(0.22, -0.45, 0.0)
 	if _inspect_cam != null:
-		_inspect_cam.position = Vector3(0.0, 0.08, _zoom_z)
+		_inspect_cam.position = Vector3(0, 0 if candle else .08, _zoom_z)
 
 	for ch in _pivot.get_children():
+		_pivot.remove_child(ch)
 		ch.queue_free()
 
 	var model_id := ""
@@ -190,7 +268,12 @@ func open_for_clue(clue_id: String) -> void:
 		slot.expected_size_m = Vector3(0.32, 0.28, 0.24)
 		slot.generate_collision = false
 		slot.position = Vector3(0.0, -0.10, 0.0)
+		if candle:
+			slot.position = Vector3.ZERO
+			slot.fit_scale_to_expected = true
 		_pivot.add_child(slot)
+		if candle:
+			_mount_stamp(slot)
 	else:
 		# Flat document / newspaper clipping inspect card (architectural paper plane, not furniture).
 		var mi := MeshInstance3D.new()
@@ -243,17 +326,19 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
-			_dragging = mb.pressed
+			_dragging = mb.pressed and _preview.get_global_rect().has_point(mb.position)
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_zoom_z = clampf(_zoom_z - 0.1, 0.45, 1.8)
+			_zoom_z = clampf(_zoom_z - 0.1, _base_depth + .145 if _stamp else .45, 1.8)
 			_inspect_cam.position.z = _zoom_z
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_zoom_z = clampf(_zoom_z + 0.1, 0.45, 1.8)
+			_zoom_z = clampf(_zoom_z + 0.1, _base_depth + .145 if _stamp else .45, 1.8)
 			_inspect_cam.position.z = _zoom_z
 	elif event is InputEventMouseMotion and _dragging:
 		var mm := event as InputEventMouseMotion
 		_pivot.rotate_y(mm.relative.x * 0.01)
 		_pivot.rotate_x(mm.relative.y * 0.01)
+		if _update_stamp() and not get_node("/root/GameSession").case_state.stamp_seen:
+			inspect_forensic_hotspot()
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
 		if event.is_action_pressed("interact") or event.is_action_pressed("pause_menu"):
 			get_viewport().set_input_as_handled()
