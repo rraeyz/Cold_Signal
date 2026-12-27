@@ -562,18 +562,24 @@ func _build_timeline_tab() -> void:
 
 func _init_timeline_data() -> void:
 	_timeline_order.clear()
-	var path := "res://data/interrogations.json"
-	if FileAccess.file_exists(path):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if typeof(parsed) == TYPE_DICTIONARY:
-			var cases_map: Dictionary = (parsed as Dictionary).get("cases", {}) as Dictionary
-			var cblock: Dictionary = cases_map.get("case_01_4b", {}) as Dictionary
-			var raw: Array = cblock.get("timeline", []) as Array
-			# Start intentionally scrambled so the detective actively reconstructs chronology!
-			var idx_order := [2, 0, 3, 1]
-			for idx in idx_order:
-				if idx < raw.size():
-					_timeline_order.append(raw[idx] as Dictionary)
+	var gs := get_node("/root/GameSession")
+	if gs.case_data == null or gs.case_state == null:
+		return
+	var events: Array = gs.case_data.chronology
+	timeline_verified = gs.case_state.timeline_verified
+	if not gs.case_state.timeline_ids.is_empty():
+		for id in gs.case_state.timeline_ids:
+			for event in events:
+				if event.id == id:
+					_timeline_order.append(event)
+	elif events.size() == 4:
+		for index in [2, 0, 3, 1]:
+			_timeline_order.append(events[index])
+
+
+func _submit_order(verify: bool) -> Dictionary:
+	var ids := _timeline_order.map(func(event: Dictionary) -> String: return event.id)
+	return get_node("/root/GameSession").dispatch({"type":"order_timeline","ids":ids,"verify":verify})
 
 
 func move_timeline_item(index: int, delta_i: int) -> void:
@@ -583,17 +589,18 @@ func move_timeline_item(index: int, delta_i: int) -> void:
 	var tmp: Dictionary = _timeline_order[index]
 	_timeline_order[index] = _timeline_order[nxt]
 	_timeline_order[nxt] = tmp
-	timeline_verified = false
+	if not _submit_order(false).ok:
+		_init_timeline_data()
+	else:
+		timeline_verified = false
+	_timeline_status_lbl.text = ""
 	_rebuild_timeline()
 
 
 func validate_timeline() -> bool:
 	var i18n := get_node_or_null("/root/I18n")
-	var ok := true
-	for i in range(_timeline_order.size()):
-		if int(_timeline_order[i].get("order", i + 1)) != i + 1:
-			ok = false
-			break
+	var result := _submit_order(true)
+	var ok := bool(result.get("verified", false))
 	timeline_verified = ok
 	if _timeline_status_lbl != null:
 		if ok:
@@ -602,6 +609,7 @@ func validate_timeline() -> bool:
 		else:
 			_timeline_status_lbl.modulate = Color(0.96, 0.45, 0.42)
 			_timeline_status_lbl.text = str(i18n.t("timeline.wrong")) if i18n != null else "Chronological mismatch — re-check dates."
+	_rebuild_timeline()
 	return ok
 
 
@@ -613,6 +621,17 @@ func _rebuild_timeline() -> void:
 	var i18n := get_node_or_null("/root/I18n")
 	if _timeline_order.is_empty():
 		_init_timeline_data()
+	var state: CaseState = get_node("/root/GameSession").case_state
+	var complete := state != null and not _timeline_order.is_empty()
+	for entry in _timeline_order:
+		complete = complete and state.is_clue_discovered(entry.clue_id)
+	_timeline_verify_btn.disabled = not complete
+	if not complete:
+		_timeline_status_lbl.text = i18n.t("timeline.missing")
+	elif timeline_verified:
+		_timeline_status_lbl.text = i18n.t("timeline.verified")
+	elif _timeline_status_lbl.text != i18n.t("timeline.wrong"):
+		_timeline_status_lbl.text = ""
 	for i in range(_timeline_order.size()):
 		var ev: Dictionary = _timeline_order[i]
 		var card := PanelContainer.new()
@@ -637,21 +656,22 @@ func _rebuild_timeline() -> void:
 		var txt := Label.new()
 		var dstr := str(i18n.t(str(ev.get("date_key", "")))) if i18n != null else ""
 		var lstr := str(i18n.t(str(ev.get("label_key", "")))) if i18n != null else ""
-		txt.text = "%s  —  %s" % [dstr, lstr]
+		txt.text = "%s  —  %s" % [dstr, lstr] if state != null and state.is_clue_discovered(ev.clue_id) else "— — —"
+		txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		txt.add_theme_font_size_override("font_size", 15)
 		h.add_child(txt)
 
 		var up := Button.new()
 		up.text = "▲"
-		up.disabled = i == 0
+		up.disabled = not complete or i == 0
 		var idx_u := i
 		up.pressed.connect(func() -> void: move_timeline_item(idx_u, -1))
 		h.add_child(up)
 
 		var dn := Button.new()
 		dn.text = "▼"
-		dn.disabled = i == _timeline_order.size() - 1
+		dn.disabled = not complete or i == _timeline_order.size() - 1
 		var idx_d := i
 		dn.pressed.connect(func() -> void: move_timeline_item(idx_d, 1))
 		h.add_child(dn)
@@ -667,13 +687,15 @@ func _refresh_static_labels() -> void:
 	var case_title: String = str(i18n.t(gs.case_data.title_key)) if (gs != null and gs.case_data != null and not gs.case_data.title_key.is_empty()) else str(i18n.t("board.title"))
 	_title_lbl.text = "%s — %s" % [i18n.t("board.tab_board").to_upper(), case_title]
 	if _interrog_btn != null:
-		_interrog_btn.text = "☎ " + str(i18n.t("interrog.open_btn"))
+		_interrog_btn.visible = gs != null and gs.case_data != null and not gs.case_data.interviews.is_empty()
+		_interrog_btn.text = "" + str(i18n.t("interrog.open_btn"))
 	_close_btn.text = i18n.t("board.close")
 	_tab_container.set_tab_title(0, i18n.t("board.tab_board"))
 	_tab_container.set_tab_title(1, i18n.t("board.tab_suspects"))
 	_tab_container.set_tab_title(2, i18n.t("board.tab_report"))
 	_tab_container.set_tab_title(3, i18n.t("board.tab_log"))
 	if _tab_container.get_tab_count() >= 5:
+		_tab_container.set_tab_hidden(4, gs == null or gs.case_data == null or gs.case_data.chronology.is_empty())
 		_tab_container.set_tab_title(4, i18n.t("board.tab_timeline"))
 	if _timeline_verify_btn != null:
 		_timeline_verify_btn.text = i18n.t("timeline.verify_btn")
@@ -1090,6 +1112,8 @@ func _show_card_detail(card_id: String, photo_rec: Dictionary = {}) -> void:
 		_selected_detail_clue = card_id
 		if _open_doc_btn != null:
 			var doc_clues := ["clue_police_file", "clue_receipt", "clue_eviction_note", "clue_burnt_clipping", "clue_notebook"]
+			if card_id == "clue_cursed_candle" and gs.case_state.stamp_seen:
+				_detail_body.text += "\n\n" + i18n.t("inspect.hotspot_found")
 			_open_doc_btn.visible = doc_clues.has(card_id)
 			_open_doc_btn.text = "🔍 " + str(i18n.t("doc.open_btn"))
 

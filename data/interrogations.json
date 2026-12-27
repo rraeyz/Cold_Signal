@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "cases": {
     "case_01_4b": {
       "suspects": [
@@ -10,20 +10,38 @@
           "statements": [
             {
               "id": "k_s1",
-              "text_key": "interrog.kemal.s1",
-              "contradiction_clues": []
+              "text_key": "interrog.kemal.s1"
             },
             {
               "id": "k_s2",
               "text_key": "interrog.kemal.s2",
-              "contradiction_clues": ["clue_receipt", "clue_notebook", "clue_cursed_candle"],
-              "confession_key": "interrog.kemal.confession"
+              "routes": [
+                [
+                  "clue_receipt"
+                ],
+                [
+                  "clue_cursed_candle",
+                  "clue_notebook"
+                ]
+              ],
+              "reply": "interrog.kemal.confession",
+              "outcome": "contradiction"
             },
             {
               "id": "k_s3",
               "text_key": "interrog.kemal.s3",
-              "contradiction_clues": ["clue_burnt_clipping", "clue_cursed_candle"],
-              "confession_key": "interrog.kemal.confession"
+              "routes": [
+                [
+                  "clue_burnt_clipping",
+                  "clue_receipt"
+                ],
+                [
+                  "clue_burnt_clipping",
+                  "clue_cursed_candle"
+                ]
+              ],
+              "reply": "interrog.kemal.origin",
+              "outcome": "contradiction"
             }
           ]
         },
@@ -34,14 +52,19 @@
           "statements": [
             {
               "id": "s_s1",
-              "text_key": "interrog.selin.s1",
-              "contradiction_clues": []
+              "text_key": "interrog.selin.s1"
             },
             {
               "id": "s_s2",
               "text_key": "interrog.selin.s2",
-              "contradiction_clues": ["clue_eviction_note", "clue_police_file"],
-              "confession_key": "interrog.selin.confession"
+              "routes": [
+                [
+                  "clue_police_file",
+                  "clue_eviction_note"
+                ]
+              ],
+              "reply": "interrog.selin.confession",
+              "outcome": "corroboration"
             }
           ]
         }

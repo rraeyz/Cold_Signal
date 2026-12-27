@@ -358,6 +358,11 @@ func _on_report_evaluated(result: Dictionary) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if has_meta("interrogation_overlay") and get_meta("interrogation_overlay").visible:
+		if event.is_action_pressed("pause_menu") or (event is InputEventKey and event.keycode == KEY_I and event.pressed and not event.echo):
+			get_meta("interrogation_overlay").close_interrogation()
+			get_viewport().set_input_as_handled()
+		return
 	if has_meta("document_reader") and get_meta("document_reader").visible:
 		if event.is_action_pressed("pause_menu"):
 			get_meta("document_reader").close_document()

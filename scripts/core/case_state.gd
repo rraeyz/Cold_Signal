@@ -13,6 +13,10 @@ var tension_director: TensionDirector = null
 
 var case_id: String = ""
 var observations := {}
+var testimony := {}
+var timeline_ids: Array = []
+var timeline_verified := false
+var stamp_seen := false
 var reading_document := "" # UI session only. Reopen after loading a save.
 var discovered_clues: Dictionary = {}   # clue_id -> {discovered_at: float, badges: Array[String], photos: Array[String]}
 var photo_session := ""
@@ -72,6 +76,20 @@ func apply_action(action: Dictionary) -> Dictionary:
 
 func _apply(action_type: String, action: Dictionary) -> Dictionary:
 	match action_type:
+		"inspect_stamp":
+			if not is_clue_discovered("clue_cursed_candle"):
+				return {"ok":false, "error":"missing_object"}
+			stamp_seen = true
+			return {"ok":true, "type":"inspect_stamp", "seq":action_seq}
+		"order_timeline":
+			var ids: Variant = action.get("ids")
+			if not _valid_sequence(ids, discovered_clues):
+				return {"ok":false, "error":"invalid_timeline"}
+			timeline_ids = ids.duplicate()
+			timeline_verified = action.get("verify", false) == true and _chronological(ids)
+			return {"ok":true, "type":"order_timeline", "verified":timeline_verified, "seq":action_seq}
+		"present_evidence":
+			return _challenge(action)
 		"close_document":
 			reading_document = ""
 			return {"ok":true, "type":"close_document", "seq":action_seq}
@@ -123,6 +141,59 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 			return _act_set_player_pose(action)
 		_:
 			return {"ok": false, "error": "unknown_action_type:%s" % action_type}
+
+
+func _valid_sequence(ids: Variant, inventory: Dictionary) -> bool:
+	if not ids is Array or ids.is_empty() or case_data == null or ids.size() != case_data.chronology.size():
+		return false
+	for event in case_data.chronology:
+		if not inventory.has(event.clue_id) or not ids.has(event.id):
+			return false
+	return true
+
+
+func _chronological(ids: Array) -> bool:
+	for i in ids.size():
+		if ids[i] != case_data.chronology[i].id:
+			return false
+	return true
+
+
+func _challenge(action: Dictionary) -> Dictionary:
+	var line := str(action.get("statement", ""))
+	var cid := str(action.get("clue_id", ""))
+	if case_data == null or not case_data.statements.has(line) or not is_clue_discovered(cid):
+		return {"ok":false, "error":"interrog.unknown", "exposed":false}
+	var stmt: Dictionary = case_data.statements[line]
+	var result := {"ok":true, "type":"present_evidence", "exposed":false, "seq":action_seq,
+		"message":"interrog.no_contradiction", "clue_id":cid, "statement":line}
+	var record: Array = testimony.get(line, [])
+	var routes: Array = stmt.get("routes", [])
+	if routes.has(record):
+		result.message = "interrog.once"
+		result.reply = stmt.reply
+		return result
+	if cid == "clue_cursed_candle" and not stamp_seen:
+		result.message = "interrog.stamp"
+		return result
+	var candidate := false
+	for route in routes:
+		if not route.has(cid):
+			continue
+		candidate = true
+		if route.size() == 2 and (record.is_empty() or record[0] == cid or not route.has(record[0])):
+			continue
+		testimony[line] = route.duplicate()
+		result.exposed = stmt.outcome == "contradiction"
+		result.message = "interrog.contradiction_hit" if result.exposed else "interrog.corroborated"
+		result.reply = stmt.reply
+		return result
+	if candidate:
+		testimony[line] = [cid]
+		result.message = "interrog.partial"
+	elif cid == "clue_eviction_note" and line in ["k_s2","k_s3"]:
+		result.message = "interrog.date"
+	return result
 
 
 func _observe(action: Dictionary) -> Dictionary:
@@ -567,6 +638,10 @@ func serialize() -> Dictionary:
 		"discovered_clues": clues_copy,
 		"observations": observations.duplicate(),
 		"radio_test": radio_test.snapshot(),
+		"testimony":testimony.duplicate(true),
+		"timeline_ids":timeline_ids.duplicate(),
+		"timeline_verified":timeline_verified,
+		"stamp_seen":stamp_seen,
 		"photo_session": photo_session,
 		"photos": photos.duplicate(true),
 		"mechanisms": mechanisms.duplicate(true),
@@ -648,6 +723,36 @@ func deserialize(data: Dictionary) -> bool:
 	reading_document = ""
 	if not radio_test.restore(data.get("radio_test", {})):
 		return false
+	var saved: Variant = data.get("testimony", {})
+	var stamp: Variant = data.get("stamp_seen", false)
+	var inventory: Dictionary = data.get("discovered_clues", {})
+	if not saved is Dictionary or not stamp is bool or (stamp and not inventory.has("clue_cursed_candle")):
+		return false
+	for line in saved:
+		if case_data == null or not case_data.statements.has(line) or not saved[line] is Array:
+			return false
+		var items: Array = saved[line]
+		var valid := false
+		for route in case_data.statements[line].get("routes", []):
+			if items == route or (items.size() == 1 and route.has(items[0])):
+				valid = true
+		if not valid:
+			return false
+		for item in items:
+			if not inventory.has(item) or (item == "clue_cursed_candle" and not stamp):
+				return false
+	var sequence: Variant = data.get("timeline_ids", [])
+	var verified: Variant = data.get("timeline_verified", false)
+	if not sequence is Array or not verified is bool:
+		return false
+	if not sequence.is_empty() and not _valid_sequence(sequence, inventory):
+		return false
+	if verified and (sequence.is_empty() or not _chronological(sequence)):
+		return false
+	timeline_ids = sequence.duplicate()
+	timeline_verified = verified
+	testimony = saved.duplicate(true)
+	stamp_seen = stamp
 	observations = restored.duplicate()
 	case_id = str(data.get("case_id", case_id))
 	discovered_clues = (data.get("discovered_clues", {}) as Dictionary).duplicate(true)

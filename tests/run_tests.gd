@@ -977,6 +977,7 @@ func _test_m14_interactive_forensics_and_polaroid() -> void:
 	var insp := Inspect3DOverlay.new()
 	root.add_child(insp)
 	await process_frame
+	gs.dispatch({"type":"discover_clue","clue_id":"clue_cursed_candle"})
 	insp.open_for_clue("clue_cursed_candle")
 	var h_note := insp.inspect_forensic_hotspot()
 	_assert(not h_note.is_empty() and insp._detail_lbl.text.contains("KS-78"), "3D Inspect Forensic Hotspot reveals KS-78 micro-stamp detail")
@@ -1649,10 +1650,18 @@ func _test_m25_interrogation_docs_timeline_storm_and_hints() -> void:
 	root.add_child(eb)
 	eb.open_board()
 	_assert(eb._tab_container.get_tab_count() == 5, "EvidenceBoardUI mounts all 5 tabs including Timeline Reconstruction")
+	_assert(not eb.validate_timeline() and eb._timeline_verify_btn.disabled, "Timeline conceals missing records")
+	for cid in ["clue_burnt_clipping", "clue_eviction_note", "clue_radio_tape"]:
+		_collect_for_report(gs.case_state, cid)
+	eb._rebuild_timeline()
 	_assert(not eb.validate_timeline(), "Timeline starts scrambled before detective orders events")
 	# Sort into chronological order (1, 2, 3, 4) and verify
 	eb._timeline_order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("order", 0)) < int(b.get("order", 0)))
 	_assert(eb.validate_timeline() and eb.timeline_verified, "Timeline validates chronological sequence (1978 -> Nov 09 -> Nov 12 -> Nov 14 03:14)")
+	var restored := CaseState.new(gs.case_data)
+	_assert(restored.deserialize(JSON.parse_string(JSON.stringify(gs.case_state.serialize()))) and restored.timeline_verified, "Verified chronology survives save")
+	eb.move_timeline_item(0, 1)
+	_assert(not gs.case_state.timeline_verified, "Moving an event invalidates verification")
 	root.remove_child(eb)
 	eb.free()
 

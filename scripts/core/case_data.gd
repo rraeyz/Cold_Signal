@@ -18,6 +18,9 @@ var missing_person: String = ""
 
 var rooms: Array = []
 var suspects: Array = []
+var interviews: Array = []
+var chronology: Array = []
+var statements := {}
 var clues: Array = []
 var final_questions: Array = []
 var tension_config: Dictionary = {}
@@ -111,6 +114,35 @@ func load_from_dict(data: Dictionary) -> bool:
 				validation_errors.append("Clue %s missing %s" % [cid, req_key])
 		_clues_by_id[cid] = c
 
+	interviews = []
+	chronology = []
+	statements.clear()
+	if case_id == "case_01_4b" and validation_errors.is_empty():
+		var records: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/interrogations.json"))
+		if records is Dictionary:
+			var record: Dictionary = records.get("cases", {}).get(case_id, {})
+			interviews = record.get("suspects", [])
+			chronology = record.get("timeline", [])
+			var unique := {}
+			for event in chronology:
+				if not _clues_by_id.has(event.clue_id) or unique.has(event.id) or int(event.order) != unique.size() + 1:
+					validation_errors.append("Invalid event sequence")
+				unique[event.id] = true
+		if interviews.is_empty():
+			validation_errors.append("Missing 4B interview data")
+		for person in interviews:
+			if not _suspects_by_id.has(person.id):
+				validation_errors.append("Unknown interview subject")
+			for line in person.statements:
+				if statements.has(line.id):
+					validation_errors.append("Duplicate interview statement")
+				statements[line.id] = line
+				for route in line.get("routes", []):
+					if route.is_empty() or route.size() > 2 or (route.size() == 2 and route[0] == route[1]):
+						validation_errors.append("Invalid evidence combination")
+					for clue in route:
+						if not _clues_by_id.has(clue):
+							validation_errors.append("Unknown interview evidence")
 	for q in final_questions:
 		if typeof(q) != TYPE_DICTIONARY or not q.has("id"):
 			validation_errors.append("Invalid final_question entry")

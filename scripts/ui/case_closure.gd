@@ -126,6 +126,9 @@ func show_result(result: Dictionary) -> void:
 
 	if gs != null and gs.case_state != null and not gs.case_state.radio_test.origin.is_empty():
 		_summary_lbl.text += "\n" + i18n.t("supply.result", {"room":i18n.t("room." + gs.case_state.radio_test.origin)})
+	if gs != null and gs.case_state != null and gs.case_data.statements.has("k_s2"):
+		if gs.case_data.statements.k_s2.routes.has(gs.case_state.testimony.get("k_s2", [])):
+			_summary_lbl.text += "\n" + i18n.t("closure.statement")
 	_stats_lbl.text = i18n.t("closure.stats", {
 		"clues": int(result.get("clues_found", 0)),
 		"total_clues": int(result.get("total_clues", 10)),

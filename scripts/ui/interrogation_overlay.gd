@@ -10,7 +10,6 @@ signal contradiction_exposed(suspect_id: String, clue_id: String)
 
 var exposed_suspects: Dictionary = {} # suspect_id -> confession_text
 
-var _data: Dictionary = {}
 var _active_suspect_idx: int = 0
 var _active_stmt_idx: int = 0
 var _suspect_list: Array = []
@@ -30,21 +29,23 @@ var _close_btn: Button = null
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
-	_load_data()
+	get_node("/root/GameSession").ui_force_close_requested.connect(func(_r: String) -> void: close_interrogation())
 	_build_ui()
 
 
-func _load_data() -> void:
-	var path := "res://data/interrogations.json"
-	if FileAccess.file_exists(path):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if typeof(parsed) == TYPE_DICTIONARY:
-			_data = parsed as Dictionary
-
-
 func open_interrogation() -> void:
+	var gs := get_node("/root/GameSession")
+	_suspect_list = gs.case_data.interviews
+	exposed_suspects.clear()
+	if _suspect_list.is_empty():
+		gs.toast_requested.emit(get_node("/root/I18n").t("interrog.none"), false)
+		return
 	visible = true
-	_load_active_case_suspects()
+	_feedback_lbl.text = ""
+	for person in _suspect_list:
+		for line in person.statements:
+			if line.get("outcome", "") == "contradiction" and line.routes.has(gs.case_state.testimony.get(line.id, [])):
+				exposed_suspects[person.id] = get_node("/root/I18n").t(line.reply)
 	_active_suspect_idx = 0
 	_active_stmt_idx = 0
 	_refresh_view()
@@ -55,16 +56,6 @@ func close_interrogation() -> void:
 		return
 	visible = false
 	closed.emit()
-
-
-func _load_active_case_suspects() -> void:
-	var cid := "case_01_4b"
-	var gs := get_node_or_null("/root/GameSession")
-	if gs != null:
-		cid = str(gs.active_case_id)
-	var cases_map: Dictionary = _data.get("cases", {}) as Dictionary
-	var cblock: Dictionary = cases_map.get(cid, cases_map.get("case_01_4b", {})) as Dictionary
-	_suspect_list = cblock.get("suspects", []) as Array
 
 
 func _build_ui() -> void:
@@ -165,6 +156,7 @@ func _build_ui() -> void:
 	right.add_child(_feedback_lbl)
 
 	var ev_scroll := ScrollContainer.new()
+	ev_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	ev_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(ev_scroll)
 
@@ -188,36 +180,33 @@ func _step_statement(delta_i: int) -> void:
 
 
 func present_evidence(clue_id: String) -> Dictionary:
-	## Evaluates whether `clue_id` exposes a lie in the currently selected suspect statement.
-	if _suspect_list.is_empty():
-		return {"ok": false, "exposed": false}
-	var sdef: Dictionary = _suspect_list[_active_suspect_idx] as Dictionary
-	var stmts: Array = sdef.get("statements", []) as Array
-	if _active_stmt_idx < 0 or _active_stmt_idx >= stmts.size():
-		return {"ok": false, "exposed": false}
-	var stmt: Dictionary = stmts[_active_stmt_idx] as Dictionary
-	var valid_clues: Array = stmt.get("contradiction_clues", []) as Array
-	var i18n := get_node_or_null("/root/I18n")
-	var sid := str(sdef.get("id", ""))
-	if valid_clues.has(clue_id):
-		var conf_key := str(stmt.get("confession_key", ""))
-		var conf_txt := str(i18n.t(conf_key)) if (i18n != null and not conf_key.is_empty()) else conf_key
-		exposed_suspects[sid] = conf_txt
-		_feedback_lbl.modulate = Color(0.98, 0.76, 0.34)
-		_feedback_lbl.text = "%s\n%s" % [
-			str(i18n.t("interrog.contradiction_hit")) if i18n != null else "CONTRADICTION EXPOSED!",
-			conf_txt,
-		]
-		var gs := get_node_or_null("/root/GameSession")
-		if gs != null:
-			gs.play_ui_sound("ui_click")
-		contradiction_exposed.emit(sid, clue_id)
+	if not visible or _suspect_list.is_empty():
+		return {"ok":false,"exposed":false}
+	var person: Dictionary = _suspect_list[_active_suspect_idx]
+	var stmt: Dictionary = person.statements[_active_stmt_idx]
+	var gs := get_node("/root/GameSession")
+	var result: Dictionary = gs.dispatch({"type":"present_evidence","statement":stmt.id,"clue_id":clue_id})
+	if not result.ok:
+		_feedback_lbl.text = get_node("/root/I18n").t("interrog.unknown")
+		return result
+	result.suspect_id = person.id
+	_feedback(result.message, clue_id, result.get("reply", ""))
+	if result.exposed:
+		exposed_suspects[person.id] = get_node("/root/I18n").t(result.reply)
+		gs.play_ui_sound("ui_click")
+		contradiction_exposed.emit(person.id, clue_id)
 		_refresh_suspect_buttons()
-		return {"ok": true, "exposed": true, "suspect_id": sid, "clue_id": clue_id}
-	else:
-		_feedback_lbl.modulate = Color(0.92, 0.45, 0.42)
-		_feedback_lbl.text = str(i18n.t("interrog.no_contradiction")) if i18n != null else "No contradiction with this statement."
-		return {"ok": true, "exposed": false, "suspect_id": sid, "clue_id": clue_id}
+	return result
+
+
+func _feedback(key: String, cid: String, reply: String) -> void:
+	var i18n := get_node("/root/I18n")
+	var clue: Dictionary = get_node("/root/GameSession").case_data.get_clue(cid)
+	_feedback_lbl.text = i18n.t(key, {"title":i18n.t(clue.title_key)})
+	_feedback_lbl.modulate = Color("d8c9a9")
+	if not reply.is_empty():
+		_feedback_lbl.text += "\n" + i18n.t(reply)
+		_feedback_lbl.modulate = Color("9fcbbf") if key == "interrog.corroborated" else Color("f2bf74")
 
 
 func _refresh_suspect_buttons() -> void:
@@ -270,6 +259,12 @@ func _refresh_view() -> void:
 		if _active_stmt_idx < stmts.size():
 			var st: Dictionary = stmts[_active_stmt_idx] as Dictionary
 			var txt := str(i18n.t(str(st.get("text_key", "")))) if i18n != null else ""
+			var items: Array = gs.case_state.testimony.get(st.id, [])
+			if not items.is_empty():
+				if st.routes.has(items):
+					_feedback("interrog.corroborated" if st.outcome == "corroboration" else "interrog.once", items[0], st.reply)
+				else:
+					_feedback("interrog.partial", items[0], "")
 			_statement_lbl.text = "[font_size=17]\"%s\"[/font_size]" % txt
 		_prev_btn.disabled = _active_stmt_idx <= 0
 		_next_btn.disabled = _active_stmt_idx >= stmts.size() - 1
@@ -290,6 +285,6 @@ func _refresh_view() -> void:
 				var cdef: Dictionary = gs.case_data.get_clue(cid)
 				var ctitle := str(i18n.t(str(cdef.get("title_key", cid)))) if i18n != null else cid
 				var b := Button.new()
-				b.text = "📎 " + ctitle
+				b.text = ctitle
 				b.pressed.connect(func() -> void: present_evidence(cid))
 				_evidence_box.add_child(b)

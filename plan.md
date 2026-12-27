@@ -466,7 +466,8 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 
 - [x] 4B’de polis tutanağı (03.14 / 03.42 / ifade), imza ve kenar notu, iki tarihli günlük, ihtar ve kupür ayrı vektör sayfaları. Beş belge ve 11 işaretleme alanı data/interrogations.json içinde. Tekerlek, sürükleme, Tab/Enter, L ile eğik ışık, doğrulanmış belgenin panodan okunması. İhtar ve ifade birlikte doğrulanınca tarih karşılaştırması çıkar.
 - [x] Kısmi okuma kayıtta kalır. Açık belge oturumu yüklemede sıfırlanır. Fişi ilk okumak için çekmece hareketinin fiziksel erişim eşiğini geçmesi gerekir. tests/document_probe.gd kapalı çekmece/belge, UV, zoom, tekrar ve kayıt denetimleri. TR/EN için Mesa Compatibility ekran görüntüleri incelendi.
-- [ ] Belge arka yüzü ve kupür kenarını fiziksel düzeltme, kağıt dokusu ve sorgu kombinasyonları. Mevcut sayfalar vektör çizimdir.
+- [x] Kayıtlı itirazlar. Kemal için imzalı fiş veya incelenmiş damga + günlük, kaynağa itiraz için kupür + fiş/damga. Selin için ihtar + ifade tarih teyidi, suçlama üretmez. Kısmi sunum ve tek yanıt CaseState.testimony ile saklanıyor. tests/interview_probe.gd.
+- [ ] Belge arka yüzü ve kupür kenarını fiziksel düzeltme, kağıt dokusu. Mevcut sayfalar vektör çizimdir.
 
 - scripts/ui/document_reader_overlay.gd için fiş, kupür ve ihtar ayrı yüksek çözünürlüklü belge yüzleri. Hotspot rect'lerini 0–1 UV olarak kaydet. Görüntünün gerçek çizildiği dikdörtgeni hesapla, letterbox boşluğunu hariç tut. Zoom/pan dönüşümünü ters uygula. İmzada önce ad, kenarda kalem izi. Eğik ışık açıkken not daha iyi okunur. Klavye ile “imza”, “kenar”, “arka yüz” sırayla seçilebilir.
 - data/interrogations.json içinde Kemal'in “damga yok” iddiasına fiş veya damga + günlük kombinasyonuyla itiraz yolu. Başka belge seçilirse “Bu tarih satışla uyuşmuyor” gibi gerekçeli yanıt. Aynı iddiaya ikinci itiraz iki itiraf üretmesin. Selin'in sert üslubuyla suç arasındaki farkı oyuncu çıkarabilsin.
@@ -489,6 +490,8 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 - user://photos altında photos.size()+1 biçiminde ortak ad farklı vakalarda çakışabilir. Vaka ve oyun oturumu kimliğini dizine kat, kalıcı benzersiz photo_id üret. PNG yazım sonucu OK değilse kart ekleme. Eski dosya eksikse yer tutucu ve tekrar çekme öner. Galeride küçük önizlemeler, yalnız seçilende tam doku. Silinmiş görüntü başka vakadaki aynı adlı fotoğrafla eşleşmesin.
 
 ### [ ] E4 — Rapor gerçekten akıl yürütme istesin
+
+- [x] Zaman çizelgesinde yalnız doğrulanmış kaynağın metni ve tarihi açılır. Dört kaynak olmadan sıralama kabul edilmez. Sıra ve doğrulama kayıtta korunur. Pilot ifadeleri ve çizelgesi diğer vakalardan ayrıldı.
 
 Mevcut data/cases/case_01_4b.json üç soruda üçer destekten ikisini istiyor. scripts/core/deduction_engine.gd içindeki tekrar ayıklama ve keşfedilmiş kanıt kontrolünü koru. İlk oynanabilir sürümde cevap kimliklerini değiştirme.
 

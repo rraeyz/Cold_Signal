@@ -7,6 +7,7 @@ extends Control
 signal closed()
 
 var is_open: bool = false
+var hotspot_btn := Button.new()
 var _current_clue_id: String = ""
 var _dragging: bool = false
 var _zoom_z: float = 1.05
@@ -21,7 +22,7 @@ var _sub_vp: SubViewport = null
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
 	_build_ui()
 
@@ -36,12 +37,12 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.02, 0.03, 0.05, 0.86)
 	add_child(bg)
 
 	var margin := MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 48)
 	margin.add_theme_constant_override("margin_right", 48)
 	margin.add_theme_constant_override("margin_top", 36)
@@ -60,7 +61,7 @@ func _build_ui() -> void:
 
 	var vpc := SubViewportContainer.new()
 	vpc.stretch = true
-	vpc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vpc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vp_frame.add_child(vpc)
 
 	_sub_vp = SubViewport.new()
@@ -137,9 +138,8 @@ func _build_ui() -> void:
 	_hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(_hint_lbl)
 
-	var hotspot_btn := Button.new()
 	hotspot_btn.name = "ForensicHotspotBtn"
-	hotspot_btn.text = "Inspect Forensic Detail (Serial / Stamp)"
+	hotspot_btn.visible = false
 	hotspot_btn.custom_minimum_size = Vector2(0, 34)
 	hotspot_btn.pressed.connect(inspect_forensic_hotspot)
 	vbox.add_child(hotspot_btn)
@@ -152,7 +152,11 @@ func _build_ui() -> void:
 
 
 func inspect_forensic_hotspot() -> String:
-	## Rotates the 3D evidence to reveal hidden forensic markings (serial KS-78, scorch marks, dates).
+	if not is_open or _current_clue_id != "clue_cursed_candle":
+		return ""
+	var gs := get_node("/root/GameSession")
+	if not gs.dispatch({"type":"inspect_stamp"}).ok:
+		return ""
 	if _pivot != null:
 		_pivot.rotation = Vector3(-0.35, PI * 0.85, 0.0)
 	var i18n := get_node_or_null("/root/I18n")
@@ -217,6 +221,8 @@ func _refresh_text() -> void:
 	var gs := get_node_or_null("/root/GameSession")
 	if i18n == null:
 		return
+	hotspot_btn.visible = _current_clue_id == "clue_cursed_candle"
+	hotspot_btn.text = i18n.t("inspect.base")
 	_hint_lbl.text = i18n.t("inspect.hint")
 	if _close_btn != null:
 		_close_btn.text = i18n.t("menu.back")
@@ -227,6 +233,8 @@ func _refresh_text() -> void:
 	var cdef: Dictionary = gs.case_data.get_clue(_current_clue_id)
 	_title_lbl.text = i18n.t(str(cdef.get("title_key", "inspect.title")))
 	_detail_lbl.text = i18n.t(str(cdef.get("detail_key", "")))
+	if hotspot_btn.visible and gs.case_state != null and gs.case_state.stamp_seen:
+		_detail_lbl.text += "\n\n[color=#f2c970]%s[/color]" % i18n.t("inspect.hotspot_found")
 
 
 func _input(event: InputEvent) -> void:
