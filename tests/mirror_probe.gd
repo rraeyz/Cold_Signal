@@ -23,6 +23,26 @@ func _run() -> void:
 	var actor := game.player
 	actor.set_physics_process(false)
 	var mirror: Interactable = game.apartment.interactables[EvidenceRules.MIRROR]
+	var pane: LiveMirror = game.apartment.live_mirror
+	if game.apartment.placements["bathroom.mirror"].loaded_real_asset:
+		check(pane.mesh is ArrayMesh and pane.mesh.get_faces().size()==240, "Front glass was not extracted")
+		print("Pane position ", pane.position, " size ", pane.mirror_size)
+	if DisplayServer.get_name() == "headless":
+		var viewport := SubViewport.new()
+		viewport.size = pane.projection_size()
+		root.add_child(viewport)
+		pane._cam = Camera3D.new()
+		viewport.add_child(pane._cam)
+		var size := Vector2(viewport.size)
+		var corner := Vector3(-pane.mirror_size.x, pane.mirror_size.y, 0) * .5
+		for eye in [Vector3(0,0,1),Vector3(.35,.25,1),Vector3(-.4,-.23,2)]:
+			pane._project_eye(pane.to_global(eye))
+			var top := pane._cam.unproject_position(pane.to_global(corner))
+			var bottom := pane._cam.unproject_position(pane.to_global(-corner))
+			check(top.distance_to(Vector2(size.x,0)) < 1., "Upper edge drift at " + str(eye))
+			check(bottom.distance_to(Vector2(0,size.y)) < 1., "Lower edge drift at " + str(eye))
+		pane._cam = null
+		viewport.free()
 	var state: CaseState = gs.case_state
 	var test := CaseState.new(gs.case_data)
 	test.apply_action({"type":"record_photo","clue_id":EvidenceRules.MIRROR,"framing_quality":"CLEAR"})
@@ -48,8 +68,14 @@ func _run() -> void:
 	check(not state.is_clue_discovered(EvidenceRules.MIRROR),"Missed cone registered")
 	actor.camera.look_at(mirror.global_position)
 	actor.camera.fov = 54
-	for mode in ["white","uv"]:
-		actor.uv_mode = mode == "uv"
+	check(pane._in_view(actor.camera), "Visible mirror was culled")
+	actor.camera.look_at(actor.camera.global_position + Vector3.RIGHT)
+	check(not pane._in_view(actor.camera), "Mirror rendered behind the player")
+	actor.camera.look_at(mirror.global_position)
+	for mode in ["white","uv","tr"]:
+		if mode == "tr":
+			root.get_node("I18n").set_locale("tr")
+		actor.uv_mode = mode != "white"
 		actor._apply_flashlight_visuals()
 		actor._sample_beam(1.)
 		actor._write_beam()

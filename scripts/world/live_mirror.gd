@@ -3,10 +3,14 @@ extends MeshInstance3D
 
 ## Real-time distance-culled Planar Reflection Mirror for horror interiors.
 ## Mounts inside ornate_mirror_01; uses a shared World3D SubViewport that only renders
-## when the player is within 6.5m and in front of the mirror (0 GPU overhead elsewhere,
-## 0 SubViewport cost in headless CI).
+## when in view from the front within 6.5m. Headless runs allocate
+## no reflection viewport.
 
-@export var mirror_size: Vector2 = Vector2(0.58, 0.80)
+@export var mirror_size: Vector2 = Vector2(0.58, 0.80):
+	set(value):
+		mirror_size = value
+		if _vp != null:
+			_vp.size = projection_size()
 @export var max_active_distance: float = 6.5
 @export var resolution: Vector2i = Vector2i(384, 512)
 
@@ -38,7 +42,7 @@ func _ready() -> void:
 
 	_vp = SubViewport.new()
 	_vp.name = "MirrorReflectionVP"
-	_vp.size = resolution
+	_vp.size = projection_size()
 	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_vp.msaa_3d = Viewport.MSAA_DISABLED
 	_vp.world_3d = get_world_3d()
@@ -73,24 +77,13 @@ func _process(_delta: float) -> void:
 	var side := to_cam.dot(mirror_n)
 
 	# Cull mirror rendering whenever player is far away or behind the bathroom wall.
-	if dist > max_active_distance or side <= 0.05:
+	if dist > max_active_distance or side <= 0.05 or not is_visible_in_tree() or not _in_view(main_cam):
 		_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
 
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 
-	# Reflect main camera eye position & look direction across the mirror plane.
-	var reflected_pos := main_cam.global_position - mirror_n * (2.0 * side)
-	var cam_fwd := -main_cam.global_transform.basis.z
-	var ref_fwd := (cam_fwd - mirror_n * (2.0 * cam_fwd.dot(mirror_n))).normalized()
-	var cam_up := main_cam.global_transform.basis.y
-	var ref_up := (cam_up - mirror_n * (2.0 * cam_up.dot(mirror_n))).normalized()
-	if absf(ref_fwd.dot(ref_up)) > 0.98:
-		ref_up = Vector3.UP
-
-	_cam.fov = clampf(main_cam.fov * 0.92, 42.0, 82.0)
-	_cam.global_position = reflected_pos
-	_cam.look_at(reflected_pos + ref_fwd, ref_up)
+	_project_eye(main_cam.global_position)
 
 	# Drive tension-reactive paranormal mirror haunt intensity.
 	var haunt := 0.0
@@ -102,3 +95,32 @@ func _process(_delta: float) -> void:
 		elif t > 55.0:
 			haunt = clampf((t - 55.0) / 40.0, 0.0, 0.72)
 	_mat.set_shader_parameter("haunt_intensity", haunt)
+
+func projection_size() -> Vector2i:
+	return Vector2i(roundi(resolution.y * mirror_size.aspect()), resolution.y)
+
+
+func _in_view(eye: Camera3D) -> bool:
+	var bounds := mesh.get_aabb()
+	for plane in eye.get_frustum():
+		var outside := true
+		for i in 8:
+			if not plane.is_point_over(to_global(bounds.get_endpoint(i))):
+				outside = false
+				break
+		if outside:
+			return false
+	return true
+
+
+func _project_eye(eye: Vector3) -> void:
+	# The virtual eye looks through a fixed opening, independent of head rotation.
+	# The near plane clips out the wall and the mirror backing behind the glass.
+	var pose := global_transform.orthonormalized()
+	var offset := pose.affine_inverse() * eye
+	_cam.global_transform = Transform3D(Basis(-pose.basis.x,pose.basis.y,-pose.basis.z),
+		pose * Vector3(offset.x,offset.y,-offset.z))
+	var near_z := offset.z + .004
+	var scale_factor := near_z / offset.z
+	_cam.set_frustum(mirror_size.y * scale_factor,
+		Vector2(offset.x,-offset.y) * scale_factor,near_z,22.)

@@ -853,6 +853,7 @@ func _build_furniture_and_props_asset_slots() -> void:
 	live_mirror.reparent(_socket("bathroom.mirror"), false)
 	live_mirror.position = Vector3(0, 0.35, 0.045)
 	live_mirror.rotation = Vector3.ZERO
+	preload("res://scripts/world/arched_glass.gd").fit(placements["bathroom.mirror"], live_mirror)
 	preload("res://scripts/world/stopped_dials.gd").set_time(placements)
 	animator.register_rocking_chair(placements["living_room.rocker"])
 	animator.register_haunted_clock(placements["living_room.clock"])
@@ -960,21 +961,23 @@ func _build_ten_clues_and_anomalies() -> void:
 	_add_clue_trigger(_socket("hallway.console.notice"), "clue_eviction_note", Vector3(0, 0.04, -0.08), Vector3(0.32, 0.12, 0.32), true, "clue")
 
 	# 8. clue_mirror_uv (Bathroom mirror — UV text + PhotoOnly silhouette!)
-	_add_clue_trigger(_socket("bathroom.mirror"), "clue_mirror_uv", Vector3(0, 0.35, 0.075), Vector3(0.42, 0.62, 0.058), false, "clue")
+	_add_clue_trigger(_socket("bathroom.mirror"), "clue_mirror_uv", live_mirror.position + Vector3(0,0,.032), Vector3(live_mirror.mirror_size.x,live_mirror.mirror_size.y,.06), false, "clue")
 	var uv_mirror := UVRevealSurface.new()
 	uv_mirror.name = "UV_MirrorInscription"
 	uv_mirror.clue_id = "clue_mirror_uv"
-	uv_mirror.pattern_kind = "mirror_text"
+	uv_mirror.pattern_kind = "traced_glass"
 	uv_mirror.surface_size = Vector2(0.415, 0.205)
 	uv_mirror.glow_color = Color(0.75, 0.42, 1.0, 1.0)
-	uv_mirror.position = Vector3(0, 0.39, 0.048)
+	uv_mirror.position = live_mirror.position + Vector3(0,.04,.002)
 	_socket("bathroom.mirror").add_child(uv_mirror)
 
 	var sil_mirror := PhotoAnomalySilhouette.new()
 	sil_mirror.name = "PhotoOnly_MirrorSilhouette"
 	sil_mirror.clue_id = "clue_mirror_uv"
-	sil_mirror.position = Vector3(0, 0.12, 0.26)
+	sil_mirror.silhouette_size = Vector2(.308,.56)
+	sil_mirror.position = live_mirror.position + Vector3(0,-.026,.001)
 	_socket("bathroom.mirror").add_child(sil_mirror)
+	(sil_mirror.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
 
 	# 9. clue_burnt_clipping (Bathroom sink — 3D inspect)
 	var clipping := get_node("GeneratedApartment/Rooms/bathroom/EvidenceSockets/Clipping") as Node3D

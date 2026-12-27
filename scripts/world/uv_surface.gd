@@ -7,7 +7,7 @@ extends MeshInstance3D
 ## Supports bilingual dynamic UV inscriptions updating live on `I18n.locale_changed`.
 
 @export var clue_id: String = ""
-@export_enum("mirror_text", "ks78_stamp", "salt_line", "ward_warning", "ritual_sigil") var pattern_kind: String = "mirror_text"
+@export_enum("traced_glass", "mirror_text", "ks78_stamp", "salt_line", "ward_warning", "ritual_sigil") var pattern_kind: String = "mirror_text"
 @export var surface_size: Vector2 = Vector2(0.55, 0.28)
 @export var glow_color: Color = Color(0.72, 0.45, 1.0, 1.0)
 
@@ -65,6 +65,8 @@ func is_hit_by_uv(pos: Vector3, dir: Vector3, active: bool, cone_cos: float, lig
 
 
 static func _build_pattern_mask(kind: String, locale: String = "en") -> ImageTexture:
+	if kind == "traced_glass":
+		return preload("res://scripts/world/mirror_writing.gd").mask(locale)
 	var w := 288
 	var h := 128
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
