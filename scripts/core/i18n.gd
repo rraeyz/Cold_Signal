@@ -19,6 +19,13 @@ var _tables: Dictionary = {}
 
 func _ready() -> void:
 	load_all_tables()
+	# ProjectSettings loads custom_font before the first import scan has created
+	# the font resource. Install it at runtime, before any screen is built.
+	if self == get_node_or_null("/root/I18n"):
+		var window := get_tree().root
+		if window.theme == null:
+			window.theme = Theme.new()
+		window.theme.default_font = load("res://assets/fonts/LiberationSans-Regular.ttf") as Font
 
 
 func load_all_tables() -> bool:

@@ -15,6 +15,12 @@ func check(ok: bool, label: String) -> void:
 
 
 func _run() -> void:
+	var label := Label.new()
+	root.add_child(label)
+	var font := label.get_theme_font("font")
+	check(font.resource_path == "res://assets/fonts/LiberationSans-Regular.ttf", "Unexpected UI font " + font.resource_path)
+	check(font.has_char(0x130) and font.has_char(0x11f), "Missing Turkish glyphs")
+	label.free()
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/asset_manifest.json"))
 	var required := ["asset_calibration", "audio_manifest", "interrogations", "i18n/en", "i18n/tr", "cases/cases_index"]
 	for name in required:

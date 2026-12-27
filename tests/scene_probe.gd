@@ -26,6 +26,12 @@ func settle() -> void:
 		await process_frame
 
 func _run() -> void:
+	var label := Label.new()
+	root.add_child(label)
+	var font := label.get_theme_font("font")
+	check(font.resource_path == "res://assets/fonts/LiberationSans-Regular.ttf", "Unexpected UI font " + font.resource_path)
+	check(font.has_char(0x130) and font.has_char(0x11f), "Missing Turkish glyphs")
+	label.free()
 	var gs := root.get_node("GameSession")
 	var lang := root.get_node("I18n")
 	var capture := "--capture" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless"
