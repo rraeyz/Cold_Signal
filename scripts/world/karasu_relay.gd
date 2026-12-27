@@ -39,10 +39,17 @@ func _ready() -> void:
 	atmo.center_pos = Vector3(1.0, 1.6, -2.2)
 	_world_root.add_child(atmo)
 	AtmosphereFX.add_uv_footprint_trail(_world_root, [
-		Vector3(0.0, 0.015, 0.6),
-		Vector3(1.2, 0.015, -1.6),
-		Vector3(2.8, 0.015, -3.8),
-	], "clue_k3_generator_log")
+		Vector3(0.1, .008, 0.67),
+		Vector3(0.73, .008, 0.4),
+		Vector3(1.28, .008, 0.08),
+		Vector3(1.96, .008, 0),
+		Vector3(2.58, .008, -0.17),
+		Vector3(3.18, .008, -0.47),
+		Vector3(3.65, .008, -0.94),
+		Vector3(3.8, .008, -1.58),
+		Vector3(3.8, .008, -2.22),
+		Vector3(3.78, .008, -2.87),
+	])
 
 	if has_node("/root/GameSession"):
 		var gs := get_node("/root/GameSession")

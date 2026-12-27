@@ -66,8 +66,8 @@ func _build_particles() -> void:
 	dmat.gravity = Vector3(0.0, -0.015, 0.0)
 	dmat.initial_velocity_min = 0.01
 	dmat.initial_velocity_max = 0.04
-	dmat.scale_min = 0.008
-	dmat.scale_max = 0.018
+	dmat.scale_min = 0.11
+	dmat.scale_max = 0.34
 	dmat.color = Color(0.72, 0.78, 0.88, 0.22)
 	_dust_particles.process_material = dmat
 
@@ -77,7 +77,17 @@ func _build_particles() -> void:
 	dq_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	dq_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	dq_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	dq_mat.albedo_color = Color(0.82, 0.86, 0.94, 0.26)
+	var soft := GradientTexture2D.new()
+	soft.width = 32
+	soft.height = 32
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2(.5,.5)
+	soft.fill_to = Vector2(1.,.5)
+	soft.gradient = Gradient.new()
+	soft.gradient.colors = PackedColorArray([Color.WHITE,Color(1,1,1,0)])
+	dq_mat.albedo_texture = soft
+	dq_mat.vertex_color_use_as_albedo = true
+	dq_mat.albedo_color = Color(0.82, 0.86, 0.94, 0.48)
 	dq.material = dq_mat
 	_dust_particles.draw_pass_1 = dq
 	add_child(_dust_particles)
@@ -158,21 +168,23 @@ func _process(_delta: float) -> void:
 				sm.set_shader_parameter("rain_intensity",intensity)
 
 
-static func add_uv_footprint_trail(parent: Node3D, points: Array[Vector3], clue_id: String = "") -> Array[UVRevealSurface]:
+static func add_uv_footprint_trail(parent: Node3D, points: Array[Vector3]) -> Array[UVRevealSurface]:
 	## Places subtle 365nm UV-only forensic footprints leading toward anomalies/clues.
 	var created: Array[UVRevealSurface] = []
 	for i in range(points.size()):
 		var surf := UVRevealSurface.new()
 		surf.name = "UVFootprint_%02d" % i
-		surf.clue_id = clue_id
-		surf.pattern_kind = "salt_line"
-		surf.surface_size = Vector2(0.32, 0.18)
+		# A trail leads to evidence. It cannot award the destination clue.
+		surf.pattern_kind = "left_sole" if i%2 == 0 else "right_sole"
+		surf.surface_size = Vector2(.126,.295)
 		surf.glow_color = Color(0.55, 0.32, 1.0, 1.0)
 		surf.position = points[i]
 		surf.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
-		if i + 1 < points.size():
-			var d := points[i + 1] - points[i]
-			surf.rotation.y = atan2(d.x, d.z)
+		if points.size() > 1:
+			var d := (points[mini(i+1,points.size()-1)] - points[maxi(0,i-1)]).normalized()
+			var side := -1. if i%2 == 0 else 1.
+			surf.position += d.cross(Vector3.UP)*side*.072
+			surf.rotation.y = atan2(-d.x,-d.z)-side*.075
 		parent.add_child(surf)
 		created.append(surf)
 	return created

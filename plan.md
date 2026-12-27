@@ -845,6 +845,8 @@ Eşyayı görmeden raporu çözen oyuncuya “Odayı mühürle / Odadan kayıt a
 ### [ ] I3 — Koğuş 4
 
 - [x] K02 çevre alt işi · Hidroterapi nişinde Blender basınç düzeneği, tavlanmış pirinç tabla, 15 cm seramik, izole is sütunu ve duman sınırı. tests/ward_probe.gd ile merkez, etkileşim ışını, soğuk nokta ve gölge sınırı. Önce ve sonra docs/ward4.
+- [x] K03 iz alt işi · Sağ ve sol ayakkabı tabanı, adım yönü ve UV görünürlüğü 4B, koğuş ve kuleye ortak. İzlerin uzak delil açması kaldırıldı. Koğuş ve kule izleri kapılardan geçer. Koğuş görüntüsü docs/ward4/iz.webp. 427 tam varlık ve 424 temiz kopya testi geçti.
+- [ ] K03 külü iki yönden okuma, yön doğrulaması ve erişilebilir kroki açık.
 - [ ] K02 rapor ve kroki karşılaştırması, kazan ve alternatif kanıt rotası açık.
 
 Temel iş fiziksel izlerle resmî raporu sınamaktır. Girişte temizlenmiş koridor, içeride dumanın kesildiği fayans hattı, çıkışa doğru gün ışığı. K01 girişi ve K07 raporu dışında sıra serbest.

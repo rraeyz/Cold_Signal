@@ -54,6 +54,22 @@ func _run() -> void:
 		actor._sample_beam(1.)
 		actor._write_beam()
 		await frame(view[0])
+	actor.position = Vector3(.03,0,.66)
+	actor.camera.look_at(Vector3(-.44,0,-.22))
+	actor.uv_mode = true
+	actor._apply_flashlight_visuals()
+	actor._sample_beam(1.)
+	actor._write_beam()
+	actor._update_uv_surfaces(1.)
+	await frame("trace")
+	for i in 7:
+		var trace := world.find_child("UVFootprint_%02d"%i,true,false) as UVRevealSurface
+		check(trace.pattern_kind == ("left_sole" if i%2==0 else "right_sole"),"Gait")
+		check(trace.clue_id.is_empty(),"Remote evidence shortcut")
+		check(trace.global_basis.z.dot(Vector3.UP)>.99,"Print not flat")
+		if i==6:
+			check(trace.global_basis.y.dot(Vector3.LEFT)>.9,"Last step reversed")
+	check(gs.case_state.get_clue_badges("clue_k2_ritual_altar").is_empty(),"UV through door")
 	for player in world.ambient_players:
 		player.stop()
 	await create_timer(.15).timeout

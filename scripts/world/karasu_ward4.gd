@@ -55,9 +55,13 @@ func _ready() -> void:
 	atmo.center_pos = Vector3(1.0, 1.5, -1.8)
 	_world_root.add_child(atmo)
 	AtmosphereFX.add_uv_footprint_trail(_world_root, [
-		Vector3(0.0, 0.015, 0.75),
-		Vector3(-0.95, 0.015, 0.15),
-		Vector3(-2.15, 0.015, -0.40),
+		Vector3(0, .008, 0.8),
+		Vector3(-0.09, .008, 0.24),
+		Vector3(-0.4, .008, -0.31),
+		Vector3(-0.94, .008, -0.72),
+		Vector3(-1.53, .008, -0.8),
+		Vector3(-2.12, .008, -0.8),
+		Vector3(-2.63, .008, -0.74),
 	])
 
 	if has_node("/root/GameSession"):

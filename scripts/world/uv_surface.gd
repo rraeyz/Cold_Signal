@@ -7,7 +7,7 @@ extends MeshInstance3D
 ## Supports bilingual dynamic UV inscriptions updating live on `I18n.locale_changed`.
 
 @export var clue_id: String = ""
-@export_enum("halite", "traced_glass", "mirror_text", "ks78_stamp", "salt_line", "ward_warning", "ritual_sigil") var pattern_kind: String = "mirror_text"
+@export_enum("left_sole", "right_sole", "halite", "traced_glass", "mirror_text", "ks78_stamp", "salt_line", "ward_warning", "ritual_sigil") var pattern_kind: String = "mirror_text"
 @export var surface_size: Vector2 = Vector2(0.55, 0.28)
 @export var glow_color: Color = Color(0.72, 0.45, 1.0, 1.0)
 
@@ -27,6 +27,8 @@ func _ready() -> void:
 	_shader_mat = ShaderMaterial.new()
 	_shader_mat.shader = shader
 	_shader_mat.set_shader_parameter("glow_color", glow_color)
+	if pattern_kind in ["left_sole","right_sole"]:
+		_shader_mat.set_shader_parameter("emission_strength",5.4)
 	_shader_mat.set_shader_parameter("uv_light_active", 0.0)
 	material_override = _shader_mat
 
@@ -65,6 +67,8 @@ func is_hit_by_uv(pos: Vector3, dir: Vector3, active: bool, cone_cos: float, lig
 
 
 static func _build_pattern_mask(kind: String, locale: String = "en") -> ImageTexture:
+	if kind in ["left_sole","right_sole"]:
+		return _sole_trace(kind == "left_sole")
 	if kind == "halite":
 		return preload("res://scripts/world/salt_trace.gd").mask()
 	if kind == "traced_glass":
@@ -160,3 +164,33 @@ static func _draw_bitmap_string(img: Image, text: String, start_x: int, start_y:
 								if px >= 0 and px < img.get_width() and py >= 0 and py < img.get_height():
 									img.set_pixel(px, py, Color(1, 1, 1, 1))
 		cx += 4 * scale
+
+# Staggered heel blocks and interrupted herringbone tread. The arch faces inwards.
+static var _soles: Dictionary = {}
+
+
+static func _sole_trace(left: bool) -> ImageTexture:
+	if _soles.has(left):
+		return _soles[left]
+	var print_mask := Image.create(96,224,false,Image.FORMAT_RGBA8)
+	print_mask.fill(Color(1,1,1,0))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1047 if left else 1978
+	for y in 224:
+		for x in 96:
+			var u := (x-48.)/48. * (1. if left else -1.)
+			var v := y/224.
+			var toe := Vector2((u+.08)/.86,(v-.30)/.28).length()
+			var heel := Vector2((u+.047)/.69,(v-.806)/.165).length()
+			var waist := Vector2((u+.44)/.235,(v-.56)/.20).length()
+			var edge := minf(minf(toe,heel),waist)
+			if edge > 1. or rng.randf() < .19:
+				continue
+			var groove := fposmod(v*18.+absf(u)*.59,1.)
+			if edge < .91 and (groove < .31 or absf(u)<.068 or absf(absf(u)-.54)<.043):
+				continue
+			var wear := .69+.25*sin(u*5.+v*32.)
+			print_mask.set_pixel(x,y,Color(1,1,1,rng.randf_range(.47,1.)*wear))
+	print_mask.generate_mipmaps()
+	_soles[left] = ImageTexture.create_from_image(print_mask)
+	return _soles[left]
