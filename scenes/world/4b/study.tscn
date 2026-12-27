@@ -1,8 +1,24 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/room_shell.gd" id="3_shell"]
 [ext_resource type="Resource" path="res://scenes/world/4b/study.tres" id="2_room"]
 [ext_resource type="Script" path="res://scripts/world/asset_slot.gd" id="1_slot"]
+
+[ext_resource type="PackedScene" path="res://assets/original/karasu_lab.glb" id="4_lab"]
+[ext_resource type="Shader" path="res://shaders/karasu_scope.gdshader" id="5_scope"]
+[ext_resource type="Script" path="res://scripts/world/receiver_bench.gd" id="6_bench"]
+
+[sub_resource type="ShaderMaterial" id="Display"]
+resource_local_to_scene = true
+shader = ExtResource("5_scope")
+
+[sub_resource type="QuadMesh" id="Scope"]
+resource_local_to_scene = true
+material = SubResource("Display")
+size = Vector2(0.334, 0.234)
+
+[sub_resource type="BoxShape3D" id="Bench"]
+size = Vector3(3.52, 1.12, 0.62)
 
 [node name="study" type="Node3D"]
 
@@ -155,14 +171,6 @@ generate_collision = false
 
 [node name="Socket" type="Marker3D" parent="FixedProps/desk/police_file"]
 
-[node name="classic_laptop" type="Node3D" parent="Mechanisms/commode"]
-position = Vector3(-0.22, 0.88, 0.04)
-script = ExtResource("1_slot")
-placement_id = "study.commode.classic_laptop"
-asset_id = "classic_laptop"
-expected_size_m = Vector3(0.36, 0.24, 0.28)
-generate_collision = false
-
 [node name="camera_01" type="Node3D" parent="Mechanisms/commode"]
 position = Vector3(0.25, 0.88, 0.04)
 rotation = Vector3(0.0, 0.3490659, 0.0)
@@ -170,31 +178,6 @@ script = ExtResource("1_slot")
 placement_id = "study.commode.camera_01"
 asset_id = "Camera_01"
 expected_size_m = Vector3(0.16, 0.12, 0.14)
-generate_collision = false
-
-[node name="metal_toolbox" type="Node3D" parent="FixedProps"]
-position = Vector3(-1.45, 0.0, -5.25)
-rotation = Vector3(0.0, 0.3141593, 0.0)
-script = ExtResource("1_slot")
-placement_id = "study.metal_toolbox"
-asset_id = "metal_toolbox"
-expected_size_m = Vector3(0.45, 0.24, 0.22)
-
-[node name="old_military_crate" type="Node3D" parent="FixedProps"]
-position = Vector3(1.38, 0.0, -5.22)
-rotation = Vector3(0.0, -0.2617994, 0.0)
-script = ExtResource("1_slot")
-placement_id = "study.old_military_crate"
-asset_id = "old_military_crate"
-expected_size_m = Vector3(0.65, 0.40, 0.42)
-
-[node name="metal_trash_can" type="Node3D" parent="FixedProps"]
-position = Vector3(0.95, 0.0, -5.32)
-scale = Vector3(0.42, 0.42, 0.42)
-script = ExtResource("1_slot")
-placement_id = "study.metal_trash_can"
-asset_id = "metal_trash_can"
-expected_size_m = Vector3(0.30, 0.40, 0.30)
 generate_collision = false
 
 [node name="potted_plant_02" type="Node3D" parent="FixedProps"]
@@ -231,3 +214,18 @@ placement_id = "study.modern_ceiling_lamp_01"
 asset_id = "modern_ceiling_lamp_01"
 expected_size_m = Vector3(0.38, 0.22, 0.38)
 generate_collision = false
+
+[node name="Bench" type="StaticBody3D" parent="Mechanisms"]
+position = Vector3(0, 0, -5.328)
+script = ExtResource("6_bench")
+
+[node name="Lab" parent="Mechanisms/Bench" instance=ExtResource("4_lab")]
+
+[node name="Trace" type="MeshInstance3D" parent="Mechanisms/Bench"]
+position = Vector3(-0.529, 0.948, 0.234)
+mesh = SubResource("Scope")
+cast_shadow = 0
+
+[node name="Workbench" type="CollisionShape3D" parent="Mechanisms/Bench"]
+position = Vector3(0, 0.56, 0)
+shape = SubResource("Bench")

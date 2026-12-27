@@ -290,6 +290,8 @@ Bunlar birbirinden bağımsız kutu üretim koordinatları değildir. Ortak yüz
 
 ### [ ] C4 — Oda başına sanat ve hikâye düzeltmeleri
 
+- [x] Çalışma odası kuzey duvarında 3,52 m tamir tezgâhı, kablo askıları, parçalık, ölçüm cihazları, makaralı kayıt cihazı ve arşiv. Blender kaynağı tools/model_karasu_lab.py. Elektrik ve fiş osiloskopu besler. Frekans sapması eğriyi değiştirir. Kayıt sırasında iki makara, 19 cm/sn bant hızından ve sarım yarıçaplarından hesaplanan açısal hızla döner. tests/bench_probe.gd ve docs/4b/atolye.webp. Şifonyere giren dizüstü kaldırıldı. Masa ışığı açıkken evrak pozlaması hâlâ yüksek.
+
 - [x] 4B ornate_mirror_01 modelinin ön camındaki 80 üçgen çerçeveden ayrıldı. Canlı yansıma bu kemere kaplanır. Silüet yalnız fotoğraf katmanında cam düzlemine sabitlendi. UV izi Türkçe ve İngilizce çizgi yazı. Tüm LiveMirror örneklerinde sanal gözden cam sınırlarına asimetrik izdüşüm, arka duvarı kesen yakın düzlem ve görüş dışında render durdurma var. tests/mirror_probe.gd üç ayrı göz konumunda köşe hatasını 1 piksel altında doğruluyor. Görüntüler docs/4b/ayna.webp. Diğer bölüm aynalarında görsel kontrol açık.
 
 - [x] Banyoda raf ile iç içe geçen eşyaları ve sandığı kaldır. 108 × 84 cm emaye tekne, gider, çift vana, yükselen boru, pirinç duş başlığı ve askıda havlu Blender üretimi. Dört oluklu cam yüzeyinde damla ve kireç shaderı var. Sabit kabinin ön sınırı üç Jolt ışınıyla doğrulanır. Görsel docs/4b/dus.webp.

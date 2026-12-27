@@ -44,6 +44,7 @@ var _dial: Node3D
 var _dial_home := Basis.IDENTITY
 var _dial_setting := 924
 var _local_playing := false
+@onready var bench: StaticBody3D = $GeneratedApartment/Rooms/study/Mechanisms/Bench
 var supply: ReceiverSupply
 var _echo: OccludedAudioPlayer3D
 var _knock: OccludedAudioPlayer3D
@@ -1291,6 +1292,7 @@ func set_receiver_dial(tenths: int) -> void:
 
 
 func _position_dial(live: bool) -> void:
+	bench.tune(live,_dial_setting)
 	if _dial != null:
 		var angle := deg_to_rad(270.0 * (_dial_setting - 880) / 200.0) if live else 0.0
 		_dial.basis = _dial_home * Basis(Vector3.RIGHT, angle)
@@ -1344,6 +1346,7 @@ func advance_experiment(delta: float, room: String, suspended: bool) -> void:
 
 func play_radio_tape_audio() -> void:
 	_local_playing = _powered()
+	bench.play()
 	_field_copy.stop()
 	if not _powered():
 		if _field_copy.stream != null:

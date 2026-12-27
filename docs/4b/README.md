@@ -64,3 +64,9 @@ Aynı konumdan kapalı ekran ve olay sırasında kavisli cam. Mesa Compatibility
 Tuz tanelerinin kapıya doğru sürüklendiği yer ayakta, eğilerek ve UV altında. tests/salt_probe.gd, Mesa Compatibility, 800 × 450.
 
 ![Tuz çizgisi](tuz.webp)
+
+## Mert’in radyo atölyesi
+
+Önceki çalışma odası, yeni tezgâhın elektriksiz ve elektrikli hâlleri, altta 104.7 MHz’e kilitlenen osiloskop. İlk kare 960 × 540'tan küçültüldü. Son üçü tests/bench_probe.gd ile Mesa Compatibility, 800 × 450.
+
+![Radyo atölyesi](atolye.webp)
