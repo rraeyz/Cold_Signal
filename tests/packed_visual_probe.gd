@@ -19,6 +19,15 @@ func _run() -> void:
 	var required := ["asset_calibration", "audio_manifest", "interrogations", "i18n/en", "i18n/tr", "cases/cases_index"]
 	for name in required:
 		check(FileAccess.file_exists("res://data/%s.json" % name), "Missing JSON: " + name)
+	var audio: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/audio_manifest.json"))
+	var sounds := 0
+	for source in audio.locked_sources:
+		for key in source.outputs:
+			var stream: AudioStream = root.get_node("GameSession").load_audio_stream_safe(key)
+			check(stream != null and stream.get_length() > 0.01, "Missing or invalid effect: " + key)
+			if stream != null:
+				sounds += 1
+	print("Packaged sound effects: ", sounds)
 	var slot_script := load("res://scripts/world/asset_slot.gd") as Script
 	var loader := load("res://scripts/world/pbr_material_loader.gd") as Script
 	var count := 0

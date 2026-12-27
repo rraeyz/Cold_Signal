@@ -1,6 +1,6 @@
 # Credits & Third-Party Asset Licenses
 
-_Auto-generated from `data/asset_manifest.json` and `data/audio_manifest.json` (2026-12-23)._
+_Auto-generated from `data/asset_manifest.json` and `data/audio_manifest.json` (2026-12-27)._
 
 All 3D models, PBR materials, HDRIs, and leak decals listed below are **CC0 1.0 Universal (Public Domain)** and fetched on demand via `python3 tools/fetch_assets.py` (excluded from Git).
 
@@ -142,6 +142,15 @@ All 3D models, PBR materials, HDRIs, and leak decals listed below are **CC0 1.0 
 
 ## Audio Sources (CC0 1.0 / Royalty-Free)
 - **Kenney Interface Sounds & Impact Sounds** — https://kenney.nl/assets/category:Audio (CC0 1.0)
-- **OpenGameArt CC0 Sound Effects (`rubberduck`, `kindland`, `qubodup`, community CC0 packs)** — https://opengameart.org (CC0 1.0)
 - **Freesound CC0 Ambience & Foley** — https://freesound.org (CC0 1.0, see `data/audio_manifest.json`)
 - **Sonniss GDC Game Audio Bundles (Optional Phase 2 Polish)** — https://sonniss.com/gameaudiogdc
+
+## Packaged CC0 effects
+
+Source versions, sizes, SHA-256 digests and FFmpeg filters are in `data/audio_manifest.json` under `locked_sources`.
+
+- [Kenney](https://opengameart.org/content/interface-sounds) (CC0 1.0) — `ui_click`, `sfx_flashlight_click`, `ui_pin_card`, `ui_report_error`, `ui_report_success`, `sfx_keypad_beep`, `sfx_cassette_click`, `sfx_ping_radio`, `sfx_breaker_switch`, `sfx_emf_beep`
+- [Ogrebane](https://opengameart.org/content/wood-and-metal-sound-effects-volume-2) (CC0 1.0) — `sfx_wood_knock`, `sfx_door_slam`
+- [bretbernhoft](https://opengameart.org/content/frequency-static-sound-effects) (CC0 1.0) — `sfx_radio_1047`, `sfx_tv_static`
+- [GboxMikeFozzy](https://opengameart.org/content/footsteps-0) (CC0 1.0) — `sfx_footstep_concrete_1`, `sfx_footstep_wood_1`, `sfx_footstep_carpet_1`
+- [GboxMikeFozzy](https://opengameart.org/content/footsteps-0) (CC0 1.0) — `sfx_footstep_tile_1`, `sfx_footstep_wood_2`

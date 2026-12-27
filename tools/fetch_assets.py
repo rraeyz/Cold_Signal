@@ -335,6 +335,12 @@ def write_credits(manifest: dict[str, Any]) -> None:
         "- **Sonniss GDC Game Audio Bundles (Optional Phase 2 Polish)** — https://sonniss.com/gameaudiogdc",
         "",
     ]
+    sound = json.loads((ROOT_DIR / "data/audio_manifest.json").read_text(encoding="utf-8"))
+    lines += ["## Packaged CC0 effects", "", "Source versions, sizes, SHA-256 digests and FFmpeg filters are in `data/audio_manifest.json` under `locked_sources`.", ""]
+    for source in sound["locked_sources"]:
+        outputs = ", ".join(f"`{key}`" for key in source["outputs"])
+        lines.append(f"- [{source['author']}]({source['page']}) ({source['license']}) — {outputs}")
+    lines.append("")
     CREDITS_PATH.write_text("\n".join(lines), encoding="utf-8")
 
 

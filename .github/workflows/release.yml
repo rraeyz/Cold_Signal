@@ -37,6 +37,17 @@ jobs:
             assets/hdri
           key: visuals-${{ hashFiles('tools/visual_assets.lock.json', 'data/asset_manifest.json') }}
 
+      - name: Cache reviewed CC0 audio sources
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/cold-signal/audio
+          key: effects-${{ hashFiles('data/audio_manifest.json') }}
+
+      - name: Install reviewed sound effects
+        run: |
+          if ! command -v ffmpeg; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          python3 tools/fetch_audio.py --locked
+
       - name: Prepare CC0 visual assets
         run: |
           python3 tools/fetch_assets.py --all

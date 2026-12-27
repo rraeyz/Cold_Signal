@@ -9,6 +9,13 @@ Imports downloaded Kenney, itch.io CC0, OpenGameArt, or Sonniss audio archives/f
 from __future__ import annotations
 
 import argparse
+import hashlib
+import http.client
+import io
+import subprocess
+import tempfile
+import time
+import urllib.request
 import fnmatch
 import json
 import pathlib
@@ -123,16 +130,86 @@ def audit_audio(manifest: dict) -> tuple[int, int]:
     return present, missing
 
 
+def locked_source(source: dict, cache: pathlib.Path) -> bytes:
+    path = cache / source["sha256"]
+    size = source["bytes"]
+    for attempt in range(3):
+        try:
+            if path.is_file() and path.stat().st_size == size:
+                raw = path.read_bytes()
+            else:
+                with urllib.request.urlopen(source["url"], timeout=90) as response:
+                    raw = response.read(size + 1)
+            if len(raw) != size or hashlib.sha256(raw).hexdigest() != source["sha256"]:
+                path.unlink(missing_ok=True)
+                raise ValueError(f"Source verification failed: {source['url']}")
+            if not path.exists():
+                cache.mkdir(parents=True, exist_ok=True)
+                with tempfile.NamedTemporaryFile(dir=cache, delete=False) as tmp:
+                    tmp.write(raw)
+                pathlib.Path(tmp.name).replace(path)
+            return raw
+        except (OSError, ValueError, http.client.HTTPException):
+            if attempt == 2:
+                raise
+            time.sleep(2 ** attempt)
+
+
+def import_locked(manifest: dict, cache: pathlib.Path, dry_run: bool) -> None:
+    """Install only the exact CC0 effects listed in the release manifest."""
+    paths = {e["id"]: ROOT_DIR / e["path"] for e in manifest["entries"]}
+    with tempfile.TemporaryDirectory(dir=ROOT_DIR, prefix=".audio-") as stage:
+        pending = []
+        for source in manifest["locked_sources"]:
+            if source["license"] != "CC0 1.0":
+                raise ValueError("Only reviewed CC0 effects can be installed")
+            print("[CC0]", source["author"], source["page"], flush=True)
+            if dry_run:
+                continue
+            raw = locked_source(source, cache)
+            for key, clip in source["outputs"].items():
+                dst = paths[key]
+                if not dst.resolve().is_relative_to((ROOT_DIR / "assets/audio").resolve()):
+                    raise ValueError("Output must be inside assets/audio")
+                data = raw
+                if clip["member"]:
+                    with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+                        data = zf.read(clip["member"])
+                if clip["filter"]:
+                    data = subprocess.run([
+                        "ffmpeg", "-v", "error", "-i", "pipe:0", "-vn", "-map_metadata", "-1",
+                        "-af", clip["filter"], "-ac", "1", "-ar", "44100", "-c:a", "libvorbis",
+                        "-q:a", "5", "-fflags", "+bitexact", "-f", "ogg", "pipe:1",
+                    ], input=data, stdout=subprocess.PIPE, check=True).stdout
+                if not data.startswith(b"OggS") or b"vorbis" not in data[:100]:
+                    raise ValueError(f"Invalid Vorbis effect: {key}")
+                out = pathlib.Path(stage) / f"{len(pending)}.ogg"
+                out.write_bytes(data)
+                if dst.exists() and dst.read_bytes() == data:
+                    continue
+                if dst.exists():
+                    raise FileExistsError(f"Existing clip differs, preserving local file: {dst}")
+                pending.append((out, dst))
+        for out, dst in pending:
+            dst.parent.mkdir(exist_ok=True, parents=True)
+            out.replace(dst)
+        print(f"[OK] Installed {len(pending)} new effects")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Import downloaded CC0 audio packs and audit Cold Signal audio slots.")
     parser.add_argument("--from-dir", type=str, default=str(pathlib.Path.home() / "Downloads"),
                         help="Folder containing downloaded CC0 zip/audio packs (default: ~/Downloads).")
     parser.add_argument("--dry-run", action="store_true", help="Preview extraction without writing files.")
     parser.add_argument("--audit-only", action="store_true", help="Only audit present vs missing audio files.")
+    parser.add_argument("--locked", action="store_true", help="Download verified CC0 effects, requires FFmpeg with libvorbis.")
+    parser.add_argument("--cache", type=pathlib.Path, default=pathlib.Path.home() / ".cache/cold-signal/audio")
     args = parser.parse_args()
 
     manifest = json.loads(AUDIO_MANIFEST.read_text(encoding="utf-8"))
-    if not args.audit_only:
+    if args.locked and not args.audit_only:
+        import_locked(manifest, args.cache, args.dry_run)
+    elif not args.audit_only:
         src = pathlib.Path(args.from_dir).expanduser()
         import_kenney_from_dir(manifest, src, dry_run=args.dry_run)
         import_generic_cc0_from_dir(manifest, src, dry_run=args.dry_run)

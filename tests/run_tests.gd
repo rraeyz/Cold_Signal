@@ -800,7 +800,7 @@ func _test_m10_coop_sync_and_real_audio() -> void:
 	var slam_abs := ProjectSettings.globalize_path("res://assets/audio/sfx/door_slam.ogg")
 	if gs != null and FileAccess.file_exists(slam_abs):
 		var st2: AudioStream = gs.load_audio_stream_safe("sfx_door_slam")
-		_assert(st2 != null, "GameSession loaded genuine Kenney CC0 OGG AudioStream (sfx_door_slam)")
+		_assert(st2 != null, "GameSession loaded genuine Ogrebane CC0 OGG AudioStream (sfx_door_slam)")
 
 
 func _test_m12_optimization_and_calibration() -> void:
