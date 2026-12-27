@@ -49,6 +49,6 @@ Aynı konumdan kapalı ekran ve olay sırasında kavisli cam. Mesa Compatibility
 
 ## Banyo
 
-Üstte eski raf, ortada aynı konumdan yeni duş ve altta lavabo yönüne bakış. tests/shower_probe.gd, Mesa Compatibility, 800 × 450. Kabin sabit dekor.
+Üstte eski raf, ortada aynı konumdan yeni duş ve altta lavabo ile 1978 tarihli kupürün yakından görünümü. tests/shower_probe.gd, Mesa Compatibility, 800 × 450. Kabin sabit dekor.
 
 ![Banyo](dus.webp)

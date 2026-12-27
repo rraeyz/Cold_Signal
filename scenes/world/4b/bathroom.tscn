@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/original/karasu_basin.glb" id="4_basin"]
 [ext_resource type="Script" path="res://scripts/world/room_shell.gd" id="3_shell"]
@@ -7,6 +7,19 @@
 
 [ext_resource type="PackedScene" path="res://assets/original/karasu_shower.glb" id="5_shower"]
 [ext_resource type="Shader" path="res://shaders/karasu_reeded.gdshader" id="6_glass"]
+
+[ext_resource type="Shader" path="res://shaders/karasu_news.gdshader" id="7_news"]
+[ext_resource type="Texture2D" path="res://assets/original/karasu_news.png" id="8_print"]
+
+[sub_resource type="ShaderMaterial" id="Newsprint"]
+shader = ExtResource("7_news")
+shader_parameter/print_mask = ExtResource("8_print")
+
+[sub_resource type="QuadMesh" id="Paper"]
+material = SubResource("Newsprint")
+size = Vector2(0.285, 0.274)
+subdivide_width = 24
+subdivide_depth = 18
 
 [sub_resource type="ShaderMaterial" id="Etched"]
 shader = ExtResource("6_glass")
@@ -63,15 +76,13 @@ asset_id = "industrial_wall_lamp"
 expected_size_m = Vector3(0.18, 0.24, 0.20)
 generate_collision = false
 
-[node name="antique_ceramic_vase_01" type="Node3D" parent="FixedProps"]
-position = Vector3(-3.3, 0.84, -1.18)
-rotation = Vector3(0.0, 0.3490659, 0.0)
-scale = Vector3(0.55, 0.55, 0.55)
-script = ExtResource("1_slot")
-placement_id = "bathroom.antique_ceramic_vase_01"
-asset_id = "antique_ceramic_vase_01"
-expected_size_m = Vector3(0.14, 0.20, 0.14)
-generate_collision = false
+[node name="Clipping" type="Node3D" parent="EvidenceSockets"]
+position = Vector3(-3.25, 0.841, -1.143)
+rotation = Vector3(0, 1.505, 0)
+
+[node name="Newsprint" type="MeshInstance3D" parent="EvidenceSockets/Clipping"]
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("Paper")
 
 [node name="medical_box" type="Node3D" parent="FixedProps"]
 position = Vector3(-3.36, 0.84, -0.34)

@@ -291,7 +291,7 @@ Bunlar birbirinden bağımsız kutu üretim koordinatları değildir. Ortak yüz
 ### [ ] C4 — Oda başına sanat ve hikâye düzeltmeleri
 
 - [x] Banyoda raf ile iç içe geçen eşyaları ve sandığı kaldır. 108 × 84 cm emaye tekne, gider, çift vana, yükselen boru, pirinç duş başlığı ve askıda havlu Blender üretimi. Dört oluklu cam yüzeyinde damla ve kireç shaderı var. Sabit kabinin ön sınırı üç Jolt ışınıyla doğrulanır. Görsel docs/4b/dus.webp.
-- [ ] Yeni kadrajda yanık kupürün görünür bir modeli yok. Etkileşim merkezi lavabonun içinde kalıyor.
+- [x] Görünmeyen kupürün lavabo içindeki tetikleyicisi kaldırıldı. Karasu Postası baskısı tools/print_karasu_news.py ile birlikte geliyor. Su lekesi, kıvrılmış köşe ve yanmış kenarlar shader ile işleniyor. Temas alanı baskıyla aynı EvidenceSockets/Clipping düğümünde. tests/shower_probe.gd bakış hedefini de doğrular. Eğilerek çok yakından bakışta fener tezgâhı aydınlatıyor, baskı karanlık kalabiliyor.
 
 - [x] Yatak doğu duvarına döndü. Yeni komodin, çalar saat ve lambanın ışığı aynı yerleşimi izliyor. Yün örtü tools/drape_karasu_blanket.py ile Blender’da yatak ve zemin üzerinde çevrimdışı hesaplanıyor. Eski kanat yatağa giden yolu kestiği için kapı salona doğru 88° açılır. Paket yerel +Z boyunca batıya çıkar. tests/routes_4b.gd iki kanıt sırasıyla hem indirilen varlıkları hem yedek sahneyi geçti. Görüntüler docs/4b/yatak.webp ve paket.webp.
 

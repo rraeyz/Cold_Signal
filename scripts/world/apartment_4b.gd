@@ -977,7 +977,8 @@ func _build_ten_clues_and_anomalies() -> void:
 	_socket("bathroom.mirror").add_child(sil_mirror)
 
 	# 9. clue_burnt_clipping (Bathroom sink — 3D inspect)
-	_add_clue_trigger(clues_root, "clue_burnt_clipping", Vector3(-3.32, 0.90, -0.75), Vector3(0.32, 0.16, 0.36), true, "clue")
+	var clipping := get_node("GeneratedApartment/Rooms/bathroom/EvidenceSockets/Clipping") as Node3D
+	_add_clue_trigger(clipping, "clue_burnt_clipping", Vector3(0, .028, 0), Vector3(.285, .056, .274), true, "clue")
 
 	# 10. clue_cursed_candle (Bedroom at foot of GothicBed_01 — Inspect + EMF Level 5 + UV KS-78 + PhotoOnly silhouette!)
 	var parcel := placements["bedroom.candle"].get_parent() as Node3D

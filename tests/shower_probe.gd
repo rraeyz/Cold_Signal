@@ -31,10 +31,22 @@ func _run() -> void:
 		if not pane.get_active_material(0) is ShaderMaterial:
 			push_error("Missing glass material on " + panel)
 			failed = true
-	for view in ["bath","shower"]:
+	var paper: Interactable = game.apartment.interactables["clue_burnt_clipping"]
+	actor.position = Vector3(-2.52,0,-1.14)
+	actor.camera.look_at(paper.global_position)
+	if actor._pick_contact() != paper:
+		push_error("Cannot target the clipping from the basin")
+		failed = true
+	actor.position = Vector3(-1.82,0,-1.65)
+	for view in ["bath","shower","clipping"]:
 		if DisplayServer.get_name() == "headless":
 			break
 		actor.camera.look_at(Vector3(-3.32,1.25,-.62) if view == "bath" else Vector3(-2.57,1.06,.05))
+		if view == "clipping":
+			actor.position = Vector3(-2.68,0,-1.14)
+			actor.head.position.y = 1.6
+			actor.camera.fov = 44
+			actor.camera.look_at(paper.global_position)
 		actor._sample_beam(1.)
 		actor._write_beam()
 		await process_frame
