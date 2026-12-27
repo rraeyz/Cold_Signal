@@ -38,10 +38,10 @@ position = Vector3(2.55, 0, -0.32)
 position = Vector3(3.7, 0, -1.1)
 
 [node name="Bedroom" type="Marker3D" parent="Recovery"]
-position = Vector3(4.0, 0, -3.25)
+position = Vector3(3.42, 0, -3.14)
 
 [node name="BedroomWest" type="Marker3D" parent="Recovery"]
-position = Vector3(3.25, 0, -4.45)
+position = Vector3(3.66, 0, -5.45)
 
 [node name="GeneratedApartment" type="Node3D" parent="."]
 

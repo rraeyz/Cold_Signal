@@ -290,6 +290,8 @@ Bunlar birbirinden bağımsız kutu üretim koordinatları değildir. Ortak yüz
 
 ### [ ] C4 — Oda başına sanat ve hikâye düzeltmeleri
 
+- [x] Yatak doğu duvarına döndü. Yeni komodin, çalar saat ve lambanın ışığı aynı yerleşimi izliyor. Yün örtü tools/drape_karasu_blanket.py ile Blender’da yatak ve zemin üzerinde çevrimdışı hesaplanıyor. Eski kanat yatağa giden yolu kestiği için kapı salona doğru 88° açılır. Paket yerel +Z boyunca batıya çıkar. tests/routes_4b.gd iki kanıt sırasıyla hem indirilen varlıkları hem yedek sahneyi geçti. Görüntüler docs/4b/yatak.webp ve paket.webp.
+
 - [x] Television_01 modelinin 100 köşeli kavisli cam parçasını komşu üçgenlerden ayır, yalnız bu örneğe parazit malzemesi uygula. Öndeki bağımsız düzlem kalktı. Dört saniye sonunda sönme ve TV ses kaynağı tests/kitchen_probe.gd ile doğrulandı. Görüntüler docs/4b/crt.webp.
 
 - [x] Salonun doğu duvarında iki uzun pencere açıldı. 03.14 saati ortadaki duvar parçasının önünde, giriş ekseninde. Kitaplık batıya alındı, oturma alanı ve kilim geçişe yer açıyor. Sandalye yalnız surge darbesiyle salınıp altı saniyede duruyor. İki saatin aktarılan mesh uçları üzerinden akrep 97°, yelkovan 84° ayarlandı. Örnek bazlı cam kaplaması opak kadranı düzeltiyor. tests/dial_probe.gd kontrolü ve iki yürüyüş rotası geçer. İlk köşe yerleşiminde erişim başarısız olduğundan bu düzen seçildi.

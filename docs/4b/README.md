@@ -40,3 +40,9 @@ Aynı konumdan kapalı ekran ve olay sırasında kavisli cam. Mesa Compatibility
 Üstte kapalı paket, ortada 30 cm çekildikten sonra açılmış kumaş, altta yakından pirinç şamdan. tests/parcel_probe.gd, Mesa Compatibility, 800 × 450.
 
 ![Keten paket](paket.webp)
+
+## Yatak odasının yeni düzeni
+
+Üstte önceki oda, ortada yeni giriş görüşü, altta doğu duvarına çevrilen yatak ve simüle edilmiş yün örtü. İlk görüntü 960 × 540'tan küçültüldü. Diğerleri tests/parcel_probe.gd ile Mesa Compatibility üzerinde 800 × 450.
+
+![Yatak odası](yatak.webp)

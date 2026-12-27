@@ -525,8 +525,8 @@ func _test_m5_full_case_playthrough_e2e() -> void:
 	_assert(drawer.travel == 1.0 and receipt_inter.global_position.x < receipt_start.x - 0.2, "4B receipt moves out on the local rail")
 	_assert(gs.case_state.is_drawer_open("drawer_commode"), "E2E: Study commode drawer opened")
 	_assert(receipt_inter.collision_layer == 2, "E2E: clue_receipt unlocked (layer 2) once commode drawer opens")
-	_assert(game.apartment.get_room_id_at(Apartment4B.CANDLE_BASE + Vector3.UP * 0.2) == "bedroom", "E2E: Room zone identifies bedroom accurately")
-	_assert(game.apartment.get_ambient_temperature_c(Apartment4B.CANDLE_BASE + Vector3.UP * 0.2) < 2.0, "E2E: Paranormal cold spot drops below 2C near KS-78 candleholder")
+	_assert(game.apartment.get_room_id_at(game.apartment.interactables[EvidenceRules.BRASS].global_position + Vector3.UP * 0.2) == "bedroom", "E2E: Room zone identifies bedroom accurately")
+	_assert(game.apartment.get_ambient_temperature_c(game.apartment.interactables[EvidenceRules.BRASS].global_position + Vector3.UP * 0.2) < 2.0, "E2E: Paranormal cold spot drops below 2C near KS-78 candleholder")
 	_assert(game.apartment.get_ambient_temperature_c(Vector3(0.0, 0.0, 1.4)) > 14.0, "E2E: Entry hallway temperature stays normal (>14C)")
 
 	# 3. Collect all 10 clues + all 6 bonus badges via real world Interactables + Camera PNG captures!

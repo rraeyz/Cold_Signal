@@ -37,7 +37,6 @@ var animator: WorldAnimator = null
 var live_mirror: LiveMirror = null
 var storm: StormLightning = null
 
-const CANDLE_BASE := Vector3(4.55, 0.0, -3.45)
 var _commode: AssetSlot
 signal receiver_silenced
 
@@ -459,7 +458,7 @@ func _build_doors_and_casings() -> void:
 	_create_hinged_door(doors_root, "door_living", Vector3(1.25, 0.0, 0.0), true, 88.0, mat_casing, mat_leaf)
 	_create_hinged_door(doors_root, "door_bathroom", Vector3(-1.25, 0.0, -1.0), true, -88.0, mat_casing, mat_leaf)
 	_create_hinged_door(doors_root, "door_study", Vector3(0.0, 0.0, -2.25), false, 88.0, mat_casing, mat_leaf)
-	_create_hinged_door(doors_root, "door_bedroom", Vector3(3.75, 0.0, -2.25), false, 88.0, mat_casing, mat_leaf)
+	_create_hinged_door(doors_root, "door_bedroom", Vector3(3.75, 0.0, -2.25), false, -88.0, mat_casing, mat_leaf)
 
 
 func _mount_seal(leaf: Interactable) -> void:
@@ -1086,7 +1085,7 @@ func _build_lighting_shadow_budgeted() -> void:
 	_add_tungsten_light(lights_root, "CeilingLight_Study", Vector3(0.0, 2.45, -4.0), 0.55, 4.6, false)
 	_add_tungsten_light(_socket("study.desk.lamp"), "DeskLamp_Study", Vector3(-0.018, 0.46, 0.061), 1.65, 3.4, false)
 	_add_tungsten_light(lights_root, "CeilingLight_Bedroom", Vector3(4.0, 2.45, -4.25), 0.68, 5.0, false)
-	_add_tungsten_light(lights_root, "BedsideLamp_Bedroom", Vector3(3.05, 0.96, -5.58), 1.05, 3.0, false)
+	_add_tungsten_light(placements["bedroom.nightstand.vintage_oil_lamp"], "BedsideLamp_Bedroom", Vector3(0, .32, 0), 1.05, 3.0, false)
 	_add_tungsten_light(lights_root, "CeilingLight_Bathroom", Vector3(-2.5, 2.45, -0.75), 0.78, 4.4, false)
 	# Always-on exterior 4th-floor stairwell landing light (on building common circuit, independent of 4B breaker!)
 	var landing_light := OmniLight3D.new()

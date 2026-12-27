@@ -1,10 +1,16 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/room_shell.gd" id="3_shell"]
 [ext_resource type="Resource" path="res://scenes/world/4b/bedroom.tres" id="2_room"]
 [ext_resource type="Script" path="res://scripts/world/asset_slot.gd" id="1_slot"]
 
 [ext_resource type="Script" path="res://scripts/world/evidence_wrap.gd" id="4_cloth"]
+
+[ext_resource type="PackedScene" path="res://assets/original/karasu_blanket.glb" id="5_wool"]
+[ext_resource type="Shader" path="res://shaders/karasu_wool.gdshader" id="6_wool"]
+
+[sub_resource type="ShaderMaterial" id="Wool"]
+shader = ExtResource("6_wool")
 
 [node name="bedroom" type="Node3D"]
 
@@ -28,25 +34,23 @@ metadata/definition = ExtResource("2_room")
 [node name="QA" type="Node3D" parent="."]
 
 [node name="bed" type="Node3D" parent="FixedProps"]
-position = Vector3(4.55, 0.0, -5.03)
+position = Vector3(4.78, 0, -4.25)
+rotation = Vector3(0, -1.5707963, 0)
 script = ExtResource("1_slot")
 placement_id = "bedroom.bed"
 asset_id = "GothicBed_01"
-expected_size_m = Vector3(1.75, 1.25, 2.15)
+expected_size_m = Vector3(1.75, 1.50, 2.15)
 fit_footprint = true
 fit_scale_to_expected = true
 
-[node name="throw_pillows_01" type="Node3D" parent="FixedProps/bed"]
-position = Vector3(0.0, 0.68, -0.7)
-rotation = Vector3(0.0, 0.2094395, 0.0)
-script = ExtResource("1_slot")
-placement_id = "bedroom.bed.throw_pillows_01"
-asset_id = "throw_pillows_01"
-expected_size_m = Vector3(0.48, 0.32, 0.26)
-generate_collision = false
+[node name="Cover" parent="FixedProps/bed" instance=ExtResource("5_wool")]
+
+[node name="Thrown blanket" parent="FixedProps/bed/Cover" index="0"]
+material_override = SubResource("Wool")
 
 [node name="nightstand" type="Node3D" parent="FixedProps"]
-position = Vector3(3.25, 0.0, -5.55)
+position = Vector3(5.56, 0, -5.50)
+rotation = Vector3(0, -1.5707963, 0)
 script = ExtResource("1_slot")
 placement_id = "bedroom.nightstand"
 asset_id = "ClassicNightstand_01"
@@ -56,7 +60,7 @@ fit_scale_to_expected = true
 
 [node name="alarm" type="Node3D" parent="FixedProps/nightstand"]
 position = Vector3(-0.03, 0.62, 0.03)
-rotation = Vector3(0.0, 0.2617994, 0.0)
+rotation = Vector3(0.0, 0.10, 0.0)
 script = ExtResource("1_slot")
 placement_id = "bedroom.nightstand.alarm"
 asset_id = "alarm_clock_01"
@@ -75,7 +79,8 @@ expected_size_m = Vector3(0.15, 0.26, 0.15)
 generate_collision = false
 
 [node name="side_table_01" type="Node3D" parent="FixedProps"]
-position = Vector3(5.65, 0.0, -5.55)
+position = Vector3(5.56, 0, -2.81)
+rotation = Vector3(0, -1.5707963, 0)
 script = ExtResource("1_slot")
 placement_id = "bedroom.side_table_01"
 asset_id = "side_table_01"
@@ -91,7 +96,7 @@ expected_size_m = Vector3(0.24, 0.14, 0.18)
 generate_collision = false
 
 [node name="gothiccabinet_01" type="Node3D" parent="FixedProps"]
-position = Vector3(2.42, 0.0, -3.9)
+position = Vector3(2.40, 0, -3.08)
 rotation = Vector3(0.0, 1.5707963, 0.0)
 script = ExtResource("1_slot")
 placement_id = "bedroom.gothiccabinet_01"
@@ -110,15 +115,15 @@ expected_size_m = Vector3(0.16, 0.28, 0.16)
 generate_collision = false
 
 [node name="dining_chair_02" type="Node3D" parent="FixedProps"]
-position = Vector3(5.32, 0.0, -3.35)
-rotation = Vector3(0.0, -2.443461, 0.0)
+position = Vector3(2.71, 0, -5.48)
+rotation = Vector3(0.0, 0.91, 0.0)
 script = ExtResource("1_slot")
 placement_id = "bedroom.dining_chair_02"
 asset_id = "dining_chair_02"
 expected_size_m = Vector3(0.50, 0.90, 0.52)
 
 [node name="potted_plant_01" type="Node3D" parent="FixedProps"]
-position = Vector3(2.58, 0.0, -5.62)
+position = Vector3(3.38, 0, -5.76)
 rotation = Vector3(0.0, 0.5235988, 0.0)
 script = ExtResource("1_slot")
 placement_id = "bedroom.potted_plant_01"
@@ -127,7 +132,8 @@ expected_size_m = Vector3(0.46, 0.78, 0.46)
 generate_collision = false
 
 [node name="Parcel" type="Node3D" parent="Mechanisms"]
-position = Vector3(4.55, 0, -3.75)
+position = Vector3(3.44, 0, -4.43)
+rotation = Vector3(0, -1.5707963, 0)
 script = ExtResource("4_cloth")
 
 [node name="candle" type="Node3D" parent="Mechanisms/Parcel"]
@@ -144,17 +150,9 @@ fit_scale_to_expected = true
 position = Vector3(0, 0.15, -0.065)
 rotation = Vector3(1.5707963, 0, 0)
 
-[node name="cardboard_box_01" type="Node3D" parent="FixedProps"]
-position = Vector3(2.55, 0.0, -4.95)
-rotation = Vector3(0.0, -0.3141593, 0.0)
-script = ExtResource("1_slot")
-placement_id = "bedroom.cardboard_box_01"
-asset_id = "cardboard_box_01"
-expected_size_m = Vector3(0.48, 0.38, 0.42)
-
 [node name="vintage_suitcase" type="Node3D" parent="FixedProps"]
-position = Vector3(5.45, 0.0, -2.75)
-rotation = Vector3(0.0, -0.6108652, 0.0)
+position = Vector3(2.32, 0, -4.22)
+rotation = Vector3(0.0, 1.43, 0.0)
 script = ExtResource("1_slot")
 placement_id = "bedroom.vintage_suitcase"
 asset_id = "vintage_suitcase"
@@ -179,7 +177,7 @@ expected_size_m = Vector3(0.62, 0.78, 0.05)
 generate_collision = false
 
 [node name="hanging_picture_frame_02" type="Node3D" parent="FixedProps"]
-position = Vector3(5.88, 1.62, -4.35)
+position = Vector3(5.88, 1.69, -4.25)
 rotation = Vector3(0.0, -1.5707963, 0.0)
 script = ExtResource("1_slot")
 placement_id = "bedroom.hanging_picture_frame_02"
@@ -188,7 +186,7 @@ expected_size_m = Vector3(0.68, 0.52, 0.04)
 generate_collision = false
 
 [node name="industrial_wall_lamp" type="Node3D" parent="FixedProps"]
-position = Vector3(5.88, 1.92, -3.15)
+position = Vector3(5.88, 1.86, -2.86)
 rotation = Vector3(0.0, -1.5707963, 0.0)
 script = ExtResource("1_slot")
 placement_id = "bedroom.industrial_wall_lamp"
@@ -203,3 +201,5 @@ placement_id = "bedroom.modern_ceiling_lamp_01"
 asset_id = "modern_ceiling_lamp_01"
 expected_size_m = Vector3(0.38, 0.22, 0.38)
 generate_collision = false
+
+[editable path="FixedProps/bed/Cover"]
