@@ -112,6 +112,7 @@ func _test_case_state_actions_and_badges() -> void:
 	var ph := st.apply_action({
 		"type": "record_photo",
 		"photo_id": "p001",
+		"framing_quality": "CLEAR",
 		"path": "user://photos/p001.png",
 		"clue_id": "clue_mirror_uv",
 		"has_silhouette": true,
@@ -254,7 +255,7 @@ func _test_deduction_engine_rejection_and_ranks() -> void:
 	# Discover final clue + all remaining badges + photo -> S-Rank!
 	_collect_for_report(st, "clue_eviction_note")
 	st.apply_action({"type": "discover_clue", "clue_id": "clue_cursed_candle", "badge": "uv"})
-	st.apply_action({"type": "record_photo", "photo_id": "p_mirror", "path": "user://photos/p_mirror.png", "clue_id": "clue_mirror_uv", "has_silhouette": true})
+	st.apply_action({"type": "record_photo", "photo_id": "p_mirror", "path": "user://photos/p_mirror.png", "clue_id": "clue_mirror_uv", "has_silhouette": true, "framing_quality":"CLEAR"})
 	st.apply_action({"type": "record_photo", "photo_id": "p_candle", "path": "user://photos/p_candle.png", "clue_id": "clue_cursed_candle", "has_silhouette": true, "framing_quality":"CLEAR"})
 	var r_s := DeductionEngine.evaluate(cd, st)
 	_assert(bool(r_s["accepted"]) and str(r_s["rank"]) == "S" and int(r_s["score"]) == 100, "All 10 clues + all 6 badges + photos earns S-Rank (100)")
@@ -553,6 +554,8 @@ func _test_m5_full_case_playthrough_e2e() -> void:
 	(game.apartment.interactables["clue_eviction_note"] as Interactable).interact()
 	_read_in_world(game.get_meta("document_reader"), "clue_eviction_note")
 	(game.apartment.interactables["clue_mirror_uv"] as Interactable).interact({"uv_active": true})
+	_assert(not gs.case_state.is_clue_discovered(EvidenceRules.MIRROR), "A UV mode flag is not a mirror scan")
+	gs.dispatch({"type":"scan_uv","clue_id":EvidenceRules.MIRROR,"source":"mirror_uv"})
 	(game.apartment.interactables["clue_burnt_clipping"] as Interactable).interact()
 	_read_in_world(game.get_meta("document_reader"), "clue_burnt_clipping")
 	var parcel := game.apartment.interactables[EvidenceRules.BRASS] as Interactable
@@ -774,7 +777,7 @@ func _test_m10_coop_sync_and_real_audio() -> void:
 	var actions: Array[Dictionary] = [
 		{"type": "set_power_on", "on": true},
 		{"type": "set_door_open", "door_id": "door_study", "open": true},
-		{"type": "discover_clue", "clue_id": "clue_mirror_uv"},
+		{"type":"scan_uv","source":"mirror_uv","clue_id":"clue_mirror_uv"},
 		{"type": "discover_clue", "clue_id": "clue_salt_line", "badge": "uv"},
 		{"type": "add_note", "text": "Co-op partner checked bathroom"},
 		{"type": "toggle_link", "from": "clue_mirror_uv", "to": "clue_salt_line"},
@@ -1715,6 +1718,9 @@ func _test_m25_interrogation_docs_timeline_storm_and_hints() -> void:
 
 
 func _collect_for_report(state: CaseState, cid: String) -> void:
+	if cid == EvidenceRules.MIRROR:
+		state.apply_action({"type":"scan_uv","source":"mirror_uv","clue_id":cid})
+		return
 	if cid == EvidenceRules.BRASS:
 		state.apply_action({"type":"observe_source","source":"brass_seen","clue_id":cid})
 		state.apply_action({"type":"inspect_stamp"})

@@ -960,14 +960,14 @@ func _build_ten_clues_and_anomalies() -> void:
 	_add_clue_trigger(_socket("hallway.console.notice"), "clue_eviction_note", Vector3(0, 0.04, -0.08), Vector3(0.32, 0.12, 0.32), true, "clue")
 
 	# 8. clue_mirror_uv (Bathroom mirror — UV text + PhotoOnly silhouette!)
-	_add_clue_trigger(_socket("bathroom.mirror"), "clue_mirror_uv", Vector3(0, 0.45, 0.09), Vector3(0.25, 0.82, 0.62), false, "clue")
+	_add_clue_trigger(_socket("bathroom.mirror"), "clue_mirror_uv", Vector3(0, 0.35, 0.075), Vector3(0.42, 0.62, 0.058), false, "clue")
 	var uv_mirror := UVRevealSurface.new()
 	uv_mirror.name = "UV_MirrorInscription"
 	uv_mirror.clue_id = "clue_mirror_uv"
 	uv_mirror.pattern_kind = "mirror_text"
-	uv_mirror.surface_size = Vector2(0.52, 0.32)
+	uv_mirror.surface_size = Vector2(0.415, 0.205)
 	uv_mirror.glow_color = Color(0.75, 0.42, 1.0, 1.0)
-	uv_mirror.position = Vector3(0, 0.47, 0.03)
+	uv_mirror.position = Vector3(0, 0.39, 0.048)
 	_socket("bathroom.mirror").add_child(uv_mirror)
 
 	var sil_mirror := PhotoAnomalySilhouette.new()

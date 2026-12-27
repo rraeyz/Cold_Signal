@@ -82,7 +82,7 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 				return {"ok":false,"error":"unavailable_parcel"}
 			request_motion(EvidenceRules.BRASS,"parcel",1.)
 			return {"ok":true,"type":"pull_parcel","seq":action_seq}
-		"measure_brass":
+		"measure_brass", "scan_uv":
 			return _observe(action)
 		"inspect_stamp":
 			if case_data != null and case_data.rules_version == 2:
@@ -228,6 +228,8 @@ func _observe(action: Dictionary) -> Dictionary:
 		observations.brass_seen = true
 	var fresh := not observations.has(key)
 	observations[key] = true
+	if cid == EvidenceRules.MIRROR and fresh and EvidenceRules.verified(cid, rule, observations):
+		return _act_discover_clue({"clue_id":cid,"badge":"uv"})
 	if cid == EvidenceRules.BRASS and fresh:
 		if not discovered_clues.has(cid) and EvidenceRules.verified(cid, rule, observations):
 			return _confirm_brass()
@@ -336,6 +338,16 @@ func _act_record_photo(action: Dictionary) -> Dictionary:
 	board_cards[card_id] = _free_board_cell()
 
 	var clue_result: Dictionary = {}
+	if cid == EvidenceRules.MIRROR and case_data != null and case_data.rules_version == 2:
+		if photo_record.framing_quality == "CLEAR" and has_sil:
+			observations.mirror_photo = true
+			if not discovered_clues.has(cid) and EvidenceRules.verified(cid,case_data.get_clue(cid).verify,observations):
+				clue_result = _act_discover_clue({"clue_id":cid,"badge":"photo"})
+				discovered_clues[cid].photos.append(photo_id)
+		else:
+			photo_record.clue_id = ""
+			photo_record.caption_key = ""
+			cid = ""
 	if cid == EvidenceRules.BRASS and case_data != null and case_data.rules_version == 2:
 		if photo_record.framing_quality != "CLEAR":
 			photo_record.clue_id = ""

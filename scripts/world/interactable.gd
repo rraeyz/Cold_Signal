@@ -156,6 +156,8 @@ func get_prompt_text() -> String:
 			var title := target_id
 			if gs != null and gs.case_data != null:
 				var cdef: Dictionary = gs.case_data.get_clue(target_id)
+				if target_id == EvidenceRules.MIRROR and gs.case_data.rules_version == 2 and not gs.case_state.is_clue_discovered(target_id):
+					return i18n.t("observe.mirror")
 				if EvidenceRules.DOCUMENTS.has(target_id):
 					title = i18n.t("doc." + str({"clue_eviction_note":"eviction","clue_police_file":"police","clue_receipt":"receipt","clue_notebook":"notebook","clue_burnt_clipping":"clipping"}[target_id]) + ".header")
 				elif not source_id.is_empty() and gs.case_state != null and not gs.case_state.is_clue_discovered(target_id):
@@ -248,6 +250,10 @@ func interact(context: Dictionary = {}) -> Dictionary:
 				res["open_inspect_3d"] = inspect_3d
 				interacted.emit(self,res)
 				return res
+			if target_id == EvidenceRules.MIRROR and gs.case_data.rules_version == 2:
+				if not gs.case_state.is_clue_discovered(target_id):
+					gs.toast_requested.emit(get_node("/root/I18n").t("observe.mirror_hint"), false)
+				return {"ok":true,"type":"look_at_mirror","clue_id":target_id}
 			var badge := ""
 			if bool(context.get("uv_active", false)):
 				badge = "uv"

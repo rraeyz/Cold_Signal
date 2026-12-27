@@ -185,6 +185,8 @@
   "opening.compare": "Check the other clock face.",
   "opening.trace": "Compare the call with the traces in the flat.",
   "opening.report": "You have enough evidence to file a report.   [Tab]",
+  "observe.mirror": "Condensation on the glass",
+  "observe.mirror_hint": "Sweep the glass with UV light or take a clear photograph of the mirror.",
   "observe.dial": "Clock face",
   "observe.living_dial": "The living room clock stopped at 03:14. Check the other dial.",
   "observe.bedside_dial": "The bedside clock stopped at 03:14. Check the living room.",

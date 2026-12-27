@@ -71,6 +71,13 @@ func _visit(key: String) -> bool:
 	if key == "clue_mirror_uv":
 		actor.flashlight_on = true
 		actor.uv_mode = true
+		target.interact({"uv_active":true})
+		if gs.case_state.is_clue_discovered(key):
+			return false
+		actor._update_uv_surfaces(1.)
+		if not gs.case_state.get_clue_badges(key).has("uv"):
+			print("No mirror UV evidence at ",actor.global_position)
+			return false
 	if key == EvidenceRules.BRASS:
 		if not actor.try_interact().ok or game.inspect_overlay.is_open:
 			return false

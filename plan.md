@@ -428,6 +428,9 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 
 ### [ ] E2 — Kanıtı görmek ile doğrulamayı ayır
 
+- [x] 4B ayna doğrulamasında E ve uv_active bayrağı yeterli değil. Işık konisi, menzil ve Jolt engel denetiminden geçen scan_uv veya CLEAR ve silüet içeren fotoğraf gerekiyor. Normal bakışta buğu ipucu var. tests/mirror_probe.gd kapı, yanlış yön, beyaz ışık, eksik ve net fotoğrafı sınar.
+- [ ] Fotoğrafı galeride bizzat büyütme adımı açık. Doğrulama şimdilik net çekimde gerçekleşir.
+
 - [x] 4B şamdanı ancak nesne, kaide damgası ve yakın görüş doğrulamalı EMF/UV veya net fotoğraf birlikte kaydedildiğinde panoya girer. Önceden çekilen kare asıl kimliğiyle ilişkilendirilir. tests/inspect_probe.gd tüm yöntemleri iki sırada, arada kayıt yükleyerek sınar. İki Jolt rotası gerçek EMF taramasından geçer.
 - [x] 4B v2 kural motoru, kalıcı gözlemler ve iki farklı kadran. Doğrulanmamış kurallı kanıta doğrudan keşif, EMF ve fotoğrafla erişim kapalı. Reddedilen eylem eşli oyun sıra numarasını tüketmez. Tek kadran + çağrı seçeneği bekliyor.
 

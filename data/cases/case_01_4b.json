@@ -162,6 +162,7 @@
     },
     {
       "id": "clue_mirror_uv",
+      "verify": {"any_of": ["mirror_uv", "mirror_photo"]},
       "room": "bathroom",
       "title_key": "clue.mirror_uv.title",
       "summary_key": "clue.mirror_uv.summary",

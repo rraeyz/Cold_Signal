@@ -10,7 +10,10 @@ const DOCUMENTS := {
 	"clue_burnt_clipping": "burnt_clipping_seen",
 }
 const BRASS := "clue_cursed_candle"
+const MIRROR := "clue_mirror_uv"
 const SOURCES := {
+	"mirror_uv": MIRROR,
+	"mirror_photo": MIRROR,
 	"brass_seen":BRASS,
 	"brass_stamp":BRASS,
 	"brass_emf":BRASS,
@@ -76,6 +79,8 @@ static func in_band(tenths: int, assisted: bool) -> bool:
 
 static func source_for(action: Dictionary) -> String:
 	var key := str(action.get("source", ""))
+	if action.type == "scan_uv" and key == "mirror_uv":
+		return key
 	if action.type == "inspect_stamp":
 		return "brass_stamp"
 	if action.type == "measure_brass":

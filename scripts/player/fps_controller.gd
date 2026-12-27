@@ -659,6 +659,9 @@ func _update_uv_surfaces(delta: float) -> void:
 					var badges: Array = gs.case_state.get_clue_badges(surf.clue_id) if gs.case_state != null else []
 					if surf.clue_id == EvidenceRules.BRASS and gs.case_data.rules_version == 2:
 						_measure_brass("brass_uv")
+					elif surf.clue_id == EvidenceRules.MIRROR and gs.case_data.rules_version == 2:
+						if not badges.has("uv"):
+							gs.dispatch({"type":"scan_uv","source":"mirror_uv","clue_id":surf.clue_id})
 					elif not badges.has("uv"):
 						gs.dispatch({"type": "discover_clue", "clue_id": surf.clue_id, "badge": "uv"})
 
@@ -817,7 +820,7 @@ func capture_photo(forced_clue_id: String = "") -> Dictionary:
 		shot.clue_id = forced_clue_id
 	if shot.clue_id.is_empty():
 		var subject := _pick_contact(true)
-		if subject != null and subject.kind in ["clue","parcel"] and not subject.covered():
+		if subject != null and subject.kind in ["clue","parcel"] and not subject.covered() and subject.target_id != EvidenceRules.MIRROR:
 			shot.clue_id = subject.target_id
 			shot.framing_quality = "CLEAR"
 	if offline:
