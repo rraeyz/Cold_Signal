@@ -992,7 +992,7 @@ func _test_m14_interactive_forensics_and_polaroid() -> void:
 	root.add_child(gal)
 	await process_frame
 	gal.open_gallery()
-	_assert(gal.is_open and gal._photo_paths.size() >= 1, "PhotoArchiveGallery loads captured PNG evidence from user://photos/")
+	_assert(gal.is_open and gal._photo_paths.has(cap.photo.path) and not gal._photo_paths.has(cap.photo.path.get_basename() + ".thumb.png"), "PhotoArchiveGallery loads captured PNG evidence from user://photos/")
 	gal.close_gallery()
 	root.remove_child(gal)
 	gal.free()

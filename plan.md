@@ -466,6 +466,8 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 
 **Ayna ve fotoğraf**
 
+- [x] Ana menü galerisinde eski fotoğraflar ve vaka/oturum klasörleri birlikte taranır. Önizlemeler ayrı delil sayılmaz. Temiz profil testi son çekilen PNG yolunu doğrular. 397/397 geçti.
+
 - [x] Tek bekleyen pozlama, fotoğraf kamerası kadrajı, 5 görüş noktasıyla en iyi silüet, gerçek frame_post_draw ve bir boş kare tekrarı. Normal oyunda sentetik kare yok. `tests/photo_probe.gd` hem headless hem Mesa X11 geçti. Deklanşör sonrası dönünce ilk PNG kırmızı, ikinci mavi. UV görüşü de dünya engelini denetler.
 - [x] İlk başarılı çekimde oturum kimliğini eylemle taşı. Rastgele kimlik boş CaseState kurulurken oluşturulursa co-op durumları ayrışır. Vaka/oturum klasörü, benzersiz ad, 192×108 önizleme, eksik fotoğraf uyarısı ve yüklemede sayısal katman türü korunuyor. PNG başarısızsa kart yok. 398 test ve iki dilli pano geçti.
 - [ ] GPU ile gerçek ayna kadrajını, yazılamayan dizin durumunu ve uzaktaki eşin görsel dosya aktarımını ayrıca doğrula.

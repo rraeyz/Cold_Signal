@@ -139,29 +139,53 @@ func close_gallery() -> void:
 	closed.emit()
 
 
+func _scan_archive(folder: String, depth := 0) -> void:
+	var directory := DirAccess.open(folder)
+	if directory == null:
+		return
+	# Legacy root-level images and case/session images share one archive.
+	for file in directory.get_files():
+		var lower := file.to_lower()
+		if lower.ends_with(".png") and not lower.ends_with(".thumb.png") and not directory.is_link(file):
+			_photo_paths.append(folder.path_join(file))
+	if depth < 2:
+		for child in directory.get_directories():
+			if not directory.is_link(child):
+				_scan_archive(folder.path_join(child), depth + 1)
+
+
 func refresh_photos() -> void:
+	var previous := _photo_paths[_selected_idx] if _selected_idx >= 0 and _selected_idx < _photo_paths.size() else ""
+	var pinned := _photo_paths[_compare_idx] if _compare_idx >= 0 and _compare_idx < _photo_paths.size() else ""
 	_photo_paths.clear()
 	for ch in _list_box.get_children():
+		_list_box.remove_child(ch)
 		ch.queue_free()
-
 	var sm := get_node_or_null("/root/SaveManager")
-	var dir_path: String = str(sm.ensure_photos_dir()) if sm != null else "user://photos"
-	var da := DirAccess.open(ProjectSettings.globalize_path(dir_path))
-	if da != null:
-		da.list_dir_begin()
-		var fn := da.get_next()
-		while not fn.is_empty():
-			if not da.current_is_dir() and fn.to_lower().ends_with(".png"):
-				_photo_paths.append("%s/%s" % [dir_path, fn])
-			fn = da.get_next()
-		da.list_dir_end()
-	_photo_paths.sort()
+	_scan_archive(str(sm.ensure_photos_dir()) if sm != null else "user://photos")
+	var times := {}
+	for path in _photo_paths:
+		times[path] = FileAccess.get_modified_time(path)
+	_photo_paths.sort_custom(func(a: String, b: String) -> bool:
+		return a < b if times[a] == times[b] else times[a] > times[b])
+	_compare_idx = _photo_paths.find(pinned)
+	_compare_tex.visible = _compare_idx >= 0
+	if _compare_idx < 0:
+		_compare_tex.texture = null
+	if _photo_paths.has(previous):
+		_selected_idx = _photo_paths.find(previous)
 
 	for i in range(_photo_paths.size()):
 		var p := _photo_paths[i]
 		var btn := Button.new()
 		var star := "★ " if bool(_favorites.get(p, false)) else ""
-		btn.text = "%s%s" % [star, p.get_file()]
+		btn.text = "%s%s" % [star, Time.get_datetime_string_from_unix_time(times[p], true)]
+		btn.tooltip_text = p.trim_prefix("user://photos/")
+		var thumb := p.get_basename() + ".thumb.png"
+		if FileAccess.file_exists(thumb):
+			btn.icon = _load_png_texture(thumb)
+			btn.add_theme_constant_override("icon_max_width", 64)
+		btn.clip_text = true
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.pressed.connect(func() -> void: select_photo(i))
 		_list_box.add_child(btn)
@@ -216,7 +240,12 @@ func _delete_selected() -> void:
 		return
 	var abs_p := ProjectSettings.globalize_path(_photo_paths[_selected_idx])
 	if FileAccess.file_exists(abs_p):
-		DirAccess.remove_absolute(abs_p)
+		if DirAccess.remove_absolute(abs_p) != OK:
+			return
+		var thumb := abs_p.get_basename() + ".thumb.png"
+		if FileAccess.file_exists(thumb):
+			DirAccess.remove_absolute(thumb)
+		_favorites.erase(_photo_paths[_selected_idx])
 	_compare_idx = -1
 	_compare_tex.visible = false
 	refresh_photos()
