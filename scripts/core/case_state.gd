@@ -12,6 +12,7 @@ var case_data: CaseData = null
 var tension_director: TensionDirector = null
 
 var case_id: String = ""
+var observations := {}
 var discovered_clues: Dictionary = {}   # clue_id -> {discovered_at: float, badges: Array[String], photos: Array[String]}
 var photo_session := ""
 var photos: Array = []                  # [{id, path, clue_id, timestamp, has_silhouette, caption_key}]
@@ -60,9 +61,21 @@ func apply_action(action: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "missing_action_type"}
 
 	action_seq += 1
+	var result := _apply(action_type, action)
+	# Rejected commands are never replicated. Leave no gap in the packet stream.
+	if not result.get("ok", false):
+		action_seq -= 1
+	return result
 
+
+func _apply(action_type: String, action: Dictionary) -> Dictionary:
 	match action_type:
+		"observe_source", "finish_tuning":
+			return _observe(action)
 		"discover_clue":
+			var cid := str(action.get("clue_id", ""))
+			if case_data != null and case_data.get_clue(cid).has("verify") and not discovered_clues.has(cid):
+				return {"ok":false, "error":"verification_required"}
 			return _act_discover_clue(action)
 		"record_photo":
 			return _act_record_photo(action)
@@ -99,6 +112,21 @@ func apply_action(action: Dictionary) -> Dictionary:
 			return _act_set_player_pose(action)
 		_:
 			return {"ok": false, "error": "unknown_action_type:%s" % action_type}
+
+
+func _observe(action: Dictionary) -> Dictionary:
+	var key := EvidenceRules.source_for(action)
+	var cid := str(action.get("clue_id", ""))
+	if case_data == null or case_data.rules_version != 2 or EvidenceRules.SOURCES.get(key) != cid:
+		return {"ok":false, "error":"invalid_observation"}
+	var rule: Dictionary = case_data.get_clue(cid).get("verify", {})
+	if not EvidenceRules.valid_rule(cid, rule) or (action.type == "finish_tuning" and not observations.has("radio_carrier")):
+		return {"ok":false, "error":"missing_source"}
+	var fresh := not observations.has(key)
+	observations[key] = true
+	if fresh and not discovered_clues.has(cid) and EvidenceRules.verified(cid, rule, observations):
+		return _act_discover_clue({"clue_id":cid})
+	return {"ok":true, "type":"observe_source", "source":key, "clue_id":cid, "fresh":fresh, "seq":action_seq}
 
 
 func _act_discover_clue(action: Dictionary) -> Dictionary:
@@ -183,7 +211,11 @@ func _act_record_photo(action: Dictionary) -> Dictionary:
 	board_cards[card_id] = _free_board_cell()
 
 	var clue_result: Dictionary = {}
-	if not cid.is_empty() and (case_data == null or case_data.has_clue(cid)):
+	if case_data != null and case_data.get_clue(cid).has("verify") and not discovered_clues.has(cid):
+		# A photo of an unverified source belongs in the archive, not in the report.
+		photo_record.caption_key = ""
+		photo_record.clue_id = ""
+	elif not cid.is_empty() and (case_data == null or case_data.has_clue(cid)):
 		clue_result = _act_discover_clue({"clue_id": cid, "badge": "photo"})
 		var entry: Dictionary = discovered_clues[cid]
 		var cl_photos: Array = entry["photos"] as Array
@@ -515,6 +547,7 @@ func serialize() -> Dictionary:
 		"version": SERIALIZATION_VERSION,
 		"case_id": case_id,
 		"discovered_clues": clues_copy,
+		"observations": observations.duplicate(),
 		"photo_session": photo_session,
 		"photos": photos.duplicate(true),
 		"mechanisms": mechanisms.duplicate(true),
@@ -587,6 +620,13 @@ func deserialize(data: Dictionary) -> bool:
 				return false
 			if field != "board_links" and str(entry.get("id", "")).is_empty():
 				return false
+	var restored: Variant = data.get("observations", {})
+	if not restored is Dictionary:
+		return false
+	for key in restored:
+		if not EvidenceRules.SOURCES.has(key) or restored[key] != true:
+			return false
+	observations = restored.duplicate()
 	case_id = str(data.get("case_id", case_id))
 	discovered_clues = (data.get("discovered_clues", {}) as Dictionary).duplicate(true)
 	photo_session = _validated_session(data.get("photo_session", ""))

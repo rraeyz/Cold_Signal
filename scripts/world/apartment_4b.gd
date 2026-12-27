@@ -849,6 +849,8 @@ func _build_ten_clues_and_anomalies() -> void:
 	# 2. clue_stopped_clocks (Living Room grandfather clock + Bedroom alarm clock)
 	_add_clue_trigger(_socket("living_room.clock"), "clue_stopped_clocks", Vector3(0.03, 1.50, 0.07), Vector3(0.55, 0.70, 0.45), false, "clue")
 	_add_clue_trigger(_socket("bedroom.nightstand.alarm"), "clue_stopped_clocks", Vector3(0, 0.10, 0), Vector3(0.28, 0.28, 0.28), false, "clue", "clue_stopped_clocks_alarm")
+	interactables.clue_stopped_clocks.source_id = "living_dial"
+	interactables.clue_stopped_clocks_alarm.source_id = "bedside_dial"
 	# 3. clue_salt_line (Hallway entry threshold — UV surface + E)
 	_add_clue_trigger(clues_root, "clue_salt_line", Vector3(0.0, 0.08, 1.85), Vector3(1.15, 0.25, 0.45), false, "clue")
 	var uv_salt := UVRevealSurface.new()

@@ -173,6 +173,8 @@ func dispatch(action: Dictionary) -> Dictionary:
 		return res
 
 	var act_type := str(action.get("type", ""))
+	if act_type in ["observe_source", "finish_tuning"]:
+		act_type = str(res.type)
 	state_changed.emit(act_type, res)
 
 	match act_type:

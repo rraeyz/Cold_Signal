@@ -226,7 +226,7 @@ func _test_deduction_engine_rejection_and_ranks() -> void:
 
 	# Discover minimal 6 supporting clues (no bonus badges) -> B-Rank.
 	for cid in ["clue_stopped_clocks", "clue_radio_tape", "clue_cursed_candle", "clue_burnt_clipping", "clue_police_file", "clue_receipt"]:
-		st.apply_action({"type": "discover_clue", "clue_id": cid})
+		_collect_for_report(st, cid)
 
 	# Wrong answer on Q3 (accusing Selin Aksoy) rejected with Q3 contradiction hint.
 	st.apply_action({"type": "set_answer", "question_id": "q_what_happened", "option": "echo_0314", "evidence": ["clue_stopped_clocks", "clue_radio_tape"]})
@@ -244,7 +244,7 @@ func _test_deduction_engine_rejection_and_ranks() -> void:
 
 	# Discover 3 more clues + 3 badges -> A-Rank.
 	for cid in ["clue_notebook", "clue_salt_line", "clue_mirror_uv"]:
-		st.apply_action({"type": "discover_clue", "clue_id": cid})
+		_collect_for_report(st, cid)
 	st.apply_action({"type": "discover_clue", "clue_id": "clue_salt_line", "badge": "uv"})
 	st.apply_action({"type": "discover_clue", "clue_id": "clue_mirror_uv", "badge": "uv"})
 	st.apply_action({"type": "discover_clue", "clue_id": "clue_cursed_candle", "badge": "emf"})
@@ -532,10 +532,18 @@ func _test_m5_full_case_playthrough_e2e() -> void:
 	# 3. Collect all 10 clues + all 6 bonus badges via real world Interactables + Camera PNG captures!
 	(game.apartment.interactables["clue_police_file"] as Interactable).interact()
 	(game.apartment.interactables["clue_stopped_clocks"] as Interactable).interact()
+	(game.apartment.interactables["clue_stopped_clocks"] as Interactable).interact()
+	_assert(not gs.case_state.is_clue_discovered("clue_stopped_clocks"), "A repeated clock does not verify a second clock")
+	(game.apartment.interactables["clue_stopped_clocks_alarm"] as Interactable).interact()
+	_assert(gs.case_state.is_clue_discovered("clue_stopped_clocks"), "Both clock sources verified")
 	(game.apartment.interactables["clue_salt_line"] as Interactable).interact({"uv_active": true})
 	var radio_res := (game.apartment.interactables["clue_radio_tape"] as Interactable).interact()
 	if bool(radio_res.get("play_radio", false)):
-		game.hud.start_radio_transcript()
+		_assert(not gs.case_state.is_clue_discovered("clue_radio_tape"), "Radio interaction alone is not evidence")
+		game._open_radio_tuner()
+		game.radio_tuner.tune_to(104.7)
+		game.radio_tuner._process(0.81)
+		game.radio_tuner._on_play_tape()
 	_assert(game.hud._radio_playing, "E2E: 104.7 MHz radio timed subtitle transcript started")
 	(game.apartment.interactables["clue_receipt"] as Interactable).interact()
 	(game.apartment.interactables["clue_notebook"] as Interactable).interact()
@@ -618,9 +626,12 @@ func _test_m7_radio_tuner_notes_and_lightbox() -> void:
 	game.radio_tuner.tune_to(98.2)
 	_assert(game.radio_tuner._ghost_lbl.text.find("98.2") >= 0, "RadioTuner intercepts 98.2 MHz ghost numbers station")
 	game.radio_tuner.tune_to(104.7)
-	_assert(game.radio_tuner.is_locked and gs.case_state.is_clue_discovered("clue_radio_tape"), "Locking 104.7 MHz unlocks signal & discovers clue_radio_tape")
+	game.radio_tuner._process(0.79)
+	_assert(not game.radio_tuner.is_locked, "Carrier requires 800 ms")
+	game.radio_tuner._process(0.02)
+	_assert(game.radio_tuner.is_locked and not gs.case_state.is_clue_discovered("clue_radio_tape"), "Lock awaits playback or transcript")
 	game.radio_tuner._on_play_tape()
-	_assert(not game.radio_tuner.is_open and game.hud._radio_playing, "Playing tape closes tuner and starts timed HUD subtitles")
+	_assert(gs.case_state.is_clue_discovered("clue_radio_tape") and not game.radio_tuner.is_open and game.hud._radio_playing, "Playing tape closes tuner and starts timed HUD subtitles")
 
 	# Sticky Notes + Auto-Arrange + Photo Lightbox + Bureau Field Tip.
 	var add_n: Dictionary = gs.dispatch({"type": "add_note", "text": "Verify KS-78 receipt"})
@@ -952,6 +963,7 @@ func _test_m14_interactive_forensics_and_polaroid() -> void:
 	await process_frame
 	rt.open_tuner("clue_radio_tape")
 	rt.tune_to(104.7)
+	rt._process(0.81)
 	_assert(rt.set_subcarrier_filters(true, true), "Band-Pass + Noise-Gate decrypts 104.7 MHz sub-carrier cipher")
 	root.remove_child(rt)
 	rt.free()
@@ -1006,7 +1018,7 @@ func _test_m15_board_profiling_map_notebook_and_dossier() -> void:
 	var cd := CaseData.load_from_file()
 	var st := CaseState.new(cd)
 	for cid in ["clue_stopped_clocks", "clue_radio_tape", "clue_mirror_uv", "clue_police_file", "clue_receipt", "clue_notebook"]:
-		st.apply_action({"type": "discover_clue", "clue_id": cid})
+		_collect_for_report(st, cid)
 
 	# 1. Obra Dinn / Golden Idol Partial Lock-In (1/3 verified before all 3 answered)
 	var q1_id := str(cd.final_questions[0]["id"])
@@ -1492,7 +1504,7 @@ func _test_m22_five_map_physics_qa_and_regression() -> void:
 
 		var st := CaseState.new(cdata)
 		for c in cdata.clues:
-			st.apply_action({"type": "discover_clue", "clue_id": str(c["id"])})
+			_collect_for_report(st, str(c["id"]))
 			for b in c.get("bonus_badges", []):
 				st.apply_action({"type": "discover_clue", "clue_id": str(c["id"]), "badge": str(b)})
 		st.apply_action({"type": "record_photo", "photo_id": "qa_%s" % cid, "path": "user://photos/qa_%s.png" % cid, "clue_id": str(cdata.clues[0]["id"]), "has_silhouette": true})
@@ -1654,7 +1666,7 @@ func _test_m25_interrogation_docs_timeline_storm_and_hints() -> void:
 	var h2 := DispatchHintService.get_next_hint(gs.case_data, gs.case_state, Vector3(0.0, 0.0, 1.4))
 	_assert(str(h2.get("key", "")) == "hint.search_room" or str(h2.get("key", "")) == "hint.flip_breaker", "DispatchHintService adapts hint inside apartment (%s)" % str(h2.get("key", "")))
 	for c in gs.case_data.clues:
-		gs.dispatch({"type": "discover_clue", "clue_id": str(c["id"])})
+		_collect_for_report(gs.case_state, str(c["id"]))
 	var h_done := DispatchHintService.get_next_hint(gs.case_data, gs.case_state, Vector3(0.0, 0.0, 1.4))
 	_assert(str(h_done.get("key", "")) == "hint.ready_for_board", "DispatchHintService recommends Interrogation/Board once all clues found")
 
@@ -1675,3 +1687,14 @@ func _test_m25_interrogation_docs_timeline_storm_and_hints() -> void:
 
 
 
+
+
+func _collect_for_report(state: CaseState, cid: String) -> void:
+	var rule: Dictionary = state.case_data.get_clue(cid).get("verify", {})
+	if rule.is_empty():
+		state.apply_action({"type":"discover_clue", "clue_id":cid})
+		return
+	for source in rule.get("all_of", []):
+		state.apply_action({"type":"observe_source", "clue_id":cid, "source":source})
+	if cid == "clue_radio_tape":
+		state.apply_action({"type":"finish_tuning", "clue_id":cid, "source":"radio_played", "tenths":1047, "held_ms":800})

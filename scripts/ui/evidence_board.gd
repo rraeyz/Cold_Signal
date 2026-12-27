@@ -1298,7 +1298,7 @@ func _on_replay_radio_transcript() -> void:
 		return
 	var lines: PackedStringArray = []
 	for c in gs.case_data.clues:
-		if c.has("transcript_lines"):
+		if c.has("transcript_lines") and gs.case_state.is_clue_discovered(c.id):
 			for tl in c["transcript_lines"]:
 				lines.append(i18n.t(str(tl.get("text_key", ""))))
 	_radio_log_lbl.text = "\n".join(lines)

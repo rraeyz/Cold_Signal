@@ -11,7 +11,13 @@ signal tape_playback_requested(clue_id: String)
 const MIN_FREQ := 88.0
 const MAX_FREQ := 108.0
 const TARGET_FREQ := 104.7
-const LOCK_TOLERANCE := 0.22
+var _tenths := 924
+var _stable_time := 0.0
+var _held_key := 0
+var _held_time := 0.0
+var _assist := CheckBox.new()
+var _transcript := Button.new()
+var _lock_progress := ProgressBar.new()
 
 var is_open: bool = false
 var current_clue_id: String = "clue_radio_tape"
@@ -31,7 +37,7 @@ var _close_btn: Button = null
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
 	_build_ui()
 	if has_node("/root/I18n"):
@@ -129,6 +135,23 @@ func _build_ui() -> void:
 	_ghost_lbl.modulate = Color(0.76, 0.88, 0.98)
 	v.add_child(_ghost_lbl)
 
+	_lock_progress.max_value = EvidenceRules.LOCK_MS
+	_lock_progress.show_percentage = false
+	_lock_progress.custom_minimum_size.y = 6
+	v.add_child(_lock_progress)
+	var access := HBoxContainer.new()
+	access.alignment = BoxContainer.ALIGNMENT_CENTER
+	access.add_theme_constant_override("separation", 18)
+	_assist.toggled.connect(func(_on: bool) -> void:
+		_reset_lock()
+		_evaluate_signal()
+		_refresh_ui()
+	)
+	access.add_child(_assist)
+	_transcript.pressed.connect(_read_transcript)
+	access.add_child(_transcript)
+	v.add_child(access)
+
 	var btn_row := HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	btn_row.add_theme_constant_override("separation", 12)
@@ -152,10 +175,13 @@ func _build_ui() -> void:
 
 
 func open_tuner(clue_id: String = "clue_radio_tape") -> void:
+	_reset_lock()
 	current_clue_id = clue_id
 	is_open = true
 	visible = true
 	var gs := get_node_or_null("/root/GameSession")
+	if gs != null and gs.case_data != null and gs.case_data.rules_version == 2:
+		gs.dispatch({"type":"observe_source", "clue_id":clue_id, "source":"radio_carrier"})
 	if gs != null and gs.case_state != null and gs.case_state.is_clue_discovered(clue_id):
 		tune_to(TARGET_FREQ)
 	else:
@@ -167,22 +193,34 @@ func close_tuner() -> void:
 	if not is_open:
 		return
 	is_open = false
+	_reset_lock()
 	visible = false
 	closed.emit()
 
 
+func _reset_lock() -> void:
+	is_locked = false
+	_stable_time = 0.0
+	_lock_progress.value = 0
+	_held_time = 0.0
+	_held_key = 0
+
+
 func tune_to(freq: float) -> void:
-	current_freq = snappedf(clampf(freq, MIN_FREQ, MAX_FREQ), 0.1)
-	if _freq_slider != null and not is_equal_approx(_freq_slider.value, current_freq):
-		_freq_slider.value = current_freq
+	var next := clampi(roundi(freq * 10.0), 880, 1080)
+	if next != _tenths:
+		is_locked = false
+		_stable_time = 0.0
+		_lock_progress.value = 0
+	_tenths = next
+	current_freq = _tenths / 10.0
+	_freq_slider.set_value_no_signal(current_freq)
 	_evaluate_signal()
 	_refresh_ui()
 
 
 func _on_freq_changed(val: float) -> void:
-	current_freq = snappedf(val, 0.1)
-	_evaluate_signal()
-	_refresh_ui()
+	tune_to(val)
 
 
 var band_pass_on: bool = false
@@ -221,19 +259,24 @@ func _process(delta: float) -> void:
 	if not is_open:
 		return
 	_wave_t += delta * 5.0
+	if _held_key != 0:
+		_held_time += delta
+	if not is_locked and EvidenceRules.in_band(_tenths, _assist.button_pressed):
+		_stable_time += delta
+		_lock_progress.value = _stable_time * 1000.0
+		if _stable_time + 0.000001 >= EvidenceRules.LOCK_MS / 1000.0:
+			is_locked = true
+			_evaluate_signal()
+			_refresh_ui()
 	if _dial_canvas != null:
 		_dial_canvas.queue_redraw()
 
 
 func _evaluate_signal() -> void:
 	var dist := absf(current_freq - TARGET_FREQ)
-	is_locked = dist <= LOCK_TOLERANCE
 	var strength := 12.0
 	if is_locked:
 		strength = 98.0
-		var gs := get_node_or_null("/root/GameSession")
-		if gs != null:
-			gs.dispatch({"type": "discover_clue", "clue_id": current_clue_id})
 	elif dist < 2.2:
 		strength = lerpf(28.0, 82.0, 1.0 - dist / 2.2)
 	elif absf(current_freq - 91.4) < 0.35 or absf(current_freq - 98.2) < 0.35 or absf(current_freq - 101.9) < 0.35:
@@ -242,21 +285,47 @@ func _evaluate_signal() -> void:
 		_vu_bar.value = strength
 	if _play_btn != null:
 		_play_btn.disabled = not is_locked
+	_transcript.disabled = not is_locked
 	if _dial_canvas != null:
 		_dial_canvas.queue_redraw()
 
 
+func _confirm_signal(source: String) -> bool:
+	if not is_open or not is_locked:
+		return false
+	var gs := get_node("/root/GameSession")
+	if gs.case_data.rules_version == 2:
+		var result: Dictionary = gs.dispatch({"type":"finish_tuning", "clue_id":current_clue_id,
+			"source":source, "tenths":_tenths, "held_ms":roundi(_stable_time * 1000),
+			"assisted":_assist.button_pressed})
+		return result.ok
+	if not gs.case_state.is_clue_discovered(current_clue_id):
+		gs.dispatch({"type":"discover_clue", "clue_id":current_clue_id})
+	return true
+
+
 func _on_play_tape() -> void:
-	if not is_locked:
+	if _confirm_signal("radio_played"):
+		tape_playback_requested.emit(current_clue_id)
+		close_tuner()
+
+
+func _read_transcript() -> void:
+	if not _confirm_signal("radio_transcript"):
 		return
-	tape_playback_requested.emit(current_clue_id)
-	close_tuner()
+	var clue: Dictionary = get_node("/root/GameSession").case_data.get_clue(current_clue_id)
+	var lines := PackedStringArray()
+	for line in clue.get("transcript_lines", []):
+		lines.append(get_node("/root/I18n").t(line.text_key))
+	_ghost_lbl.text = "\n".join(lines)
 
 
 func _refresh_ui() -> void:
 	var i18n := get_node_or_null("/root/I18n")
 	if i18n == null:
 		return
+	_assist.text = i18n.t("tuner.assist")
+	_transcript.text = i18n.t("tuner.transcript")
 	_title_lbl.text = i18n.t("tuner.title")
 	_freq_lbl.text = i18n.t("tuner.freq_label", {"freq": "%.1f" % current_freq})
 	_quick_btn.text = i18n.t("tuner.lock_btn")
@@ -268,9 +337,13 @@ func _refresh_ui() -> void:
 		_signal_lbl.text = i18n.t("tuner.signal_locked")
 		_signal_lbl.modulate = Color(0.45, 0.96, 0.58)
 		if is_subcarrier_decrypted():
-			_ghost_lbl.text = "%s [SUB-CARRIER: CODE %s]" % [i18n.t("radio.line_1"), get_active_numbers_station_code()]
+			_ghost_lbl.text = "%s [SUB-CARRIER: CODE %s]" % [i18n.t("tuner.choose"), get_active_numbers_station_code()]
 		else:
-			_ghost_lbl.text = i18n.t("radio.line_1")
+			_ghost_lbl.text = i18n.t("tuner.choose")
+	elif EvidenceRules.in_band(_tenths, _assist.button_pressed):
+		_signal_lbl.text = i18n.t("tuner.hold")
+		_signal_lbl.modulate = Color(0.98, 0.82, 0.38)
+		_ghost_lbl.text = ""
 	elif dist < 2.2:
 		_signal_lbl.text = i18n.t("tuner.signal_near")
 		_signal_lbl.modulate = Color(0.98, 0.82, 0.38)
@@ -327,7 +400,19 @@ func _on_draw_dial() -> void:
 func _input(event: InputEvent) -> void:
 	if not is_open:
 		return
-	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
-		if event.is_action_pressed("pause_menu"):
-			get_viewport().set_input_as_handled()
-			close_tuner()
+	if event.is_action_pressed("pause_menu"):
+		close_tuner()
+	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		tune_to(current_freq + (0.1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -0.1))
+	elif event is InputEventKey and event.keycode in [KEY_LEFT, KEY_RIGHT]:
+		if event.pressed:
+			if _held_key != event.keycode:
+				_held_time = 0.0
+			_held_key = event.keycode
+			var step := 0.5 if event.echo and _held_time > 0.7 else 0.1
+			tune_to(current_freq + (step if event.keycode == KEY_RIGHT else -step))
+		else:
+			_held_key = 0
+	else:
+		return
+	get_viewport().set_input_as_handled()

@@ -411,6 +411,8 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 
 ### [ ] E2 — Kanıtı görmek ile doğrulamayı ayır
 
+- [x] 4B v2 kural motoru, kalıcı gözlemler ve iki farklı kadran. Doğrulanmamış kurallı kanıta doğrudan keşif, EMF ve fotoğrafla erişim kapalı. Reddedilen eylem eşli oyun sıra numarasını tüketmez. Tek kadran + çağrı seçeneği bekliyor.
+
 **Mevcut açıklar** Interactable.interact radyo için hemen discover_clue çağırıyor, RadioTunerOverlay tekrar çağırıyor. Normal clue dalı da yöntemi tamamlamadan keşif verebiliyor. FPSController UV, EMF ve fotoğraf yollarının her biri ayrı ilerleme üretebiliyor. JSON method yalnız ekranda yazan açıklama kalmamalı.
 
 1. Yeni scripts/core/evidence_rules.gd saf veriyle çalışsın. UI veya kamera nesnesi almasın. Ham eylemler observe_source, inspect_hotspot, record_measurement, verify_document, finish_tuning. Yalnız geçerli önkoşullar oluşunca bir kez discover_clue sonucu üret. Eski doğrudan yolu uyumluluk ve kontrollü test dışında oyuncu girişinden kapat. GameSession.dispatch, CaseState.apply_action ve CoopSync için aynı kural kullanılsın.
@@ -448,6 +450,8 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 ### [ ] E3 — Dört fiziksel dedektiflik etkileşimi
 
 **Radyo ve enerji deneyi**
+
+- [x] 104,7 MHz ayarı, 800 ms kararlılık, geniş tolerans, tekerlek/ok/sürgü ve oynatma veya dökümle doğrulama. tests/tuner_probe.gd TR/EN, kayıt ve eşli oyun denetimi. Fiziksel besleme ve yankı deneyi açık.
 
 - scripts/ui/radio_tuner_overlay.gd frekansını ve scripts/world/interactable.gd radyo dalını bağla. Masada kadran, tuning ibresi, hoparlör, priz ve çıkarılabilir fiş için marker ekle. Teker veya ok tuşu 0,1 MHz, basılı tutmada hızlanma. Fare sürüklemesi ve klavye aynı setter'a gider. Hedef 104,7 çevresinde ±0,10 MHz ve 0,8 sn kararlılık. Geniş tolerans yardımı ±0,3 MHz. Ondalık karşılaştırmayı tam sayı onda birimle yap.
 - İlk doğru kilitte kayıt dinlenebilir. Şebeke ve pil yoksa merkez kopyasını saha cihazından oynat. Cihazın “pilsiz deney” konumunda pil yuvasının boş olduğu görülsün. Gücü kapama deneyi için ses kaynağının koşulunu açıkça belirle. Şalter ve fiş bağımsız. Prizi çıkarmak şalter durumunu değiştirmez.

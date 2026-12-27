@@ -6,6 +6,7 @@ extends RefCounted
 
 const DEFAULT_CASE_PATH := "res://data/cases/case_01_4b.json"
 
+var rules_version := 1
 var schema_version: int = 0
 var case_id: String = ""
 var title_key: String = ""
@@ -51,6 +52,9 @@ func load_from_dict(data: Dictionary) -> bool:
 	_suspects_by_id.clear()
 	_questions_by_id.clear()
 
+	rules_version = int(data.get("rules_version", 1))
+	if rules_version not in [1, 2]:
+		validation_errors.append("Unsupported rules_version")
 	schema_version = int(data.get("schema_version", 0))
 	case_id = str(data.get("case_id", ""))
 	title_key = str(data.get("title_key", ""))
@@ -93,6 +97,10 @@ func load_from_dict(data: Dictionary) -> bool:
 			validation_errors.append("Invalid clue entry")
 			continue
 		var cid := str(c["id"])
+		if rules_version == 2 and cid in EvidenceRules.SOURCES.values() and not c.has("verify"):
+			validation_errors.append("Missing verification rule for " + cid)
+		if c.has("verify") and (rules_version != 2 or not EvidenceRules.valid_rule(cid, c.verify)):
+			validation_errors.append("Invalid evidence rule for " + cid)
 		if _clues_by_id.has(cid):
 			validation_errors.append("Duplicate clue id: %s" % cid)
 		var room_id := str(c.get("room", ""))

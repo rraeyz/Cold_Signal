@@ -288,6 +288,7 @@ func _connect_signals() -> void:
 		get_node("/root/I18n").locale_changed.connect(func(_l: String) -> void: refresh_all())
 	if has_node("/root/GameSession"):
 		var gs := get_node("/root/GameSession")
+		gs.toast_requested.connect(show_toast)
 		gs.clue_discovered.connect(_on_clue_discovered)
 		gs.photo_recorded.connect(_on_photo_recorded)
 		gs.power_changed.connect(func(_p: bool) -> void: refresh_all())

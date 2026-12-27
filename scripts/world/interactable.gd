@@ -7,6 +7,7 @@ extends StaticBody3D
 signal interacted(interactable: Interactable, result: Dictionary)
 
 @export_enum("clue", "door", "drawer", "breaker", "radio", "faucet", "light_switch", "keypad_safe", "cassette", "command_hub") var kind: String = "clue"
+@export var source_id := ""
 @export var target_id: String = ""
 @export var inspect_3d: bool = false
 @export var pivot_node_path: NodePath
@@ -127,7 +128,9 @@ func get_prompt_text() -> String:
 			var title := target_id
 			if gs != null and gs.case_data != null:
 				var cdef: Dictionary = gs.case_data.get_clue(target_id)
-				if cdef.has("title_key"):
+				if not source_id.is_empty() and gs.case_state != null and not gs.case_state.is_clue_discovered(target_id):
+					title = i18n.t("observe.dial")
+				elif cdef.has("title_key"):
 					title = i18n.t(str(cdef["title_key"]))
 			return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.interact_examine", {"title": title})})
 
@@ -172,7 +175,10 @@ func interact(context: Dictionary = {}) -> Dictionary:
 				var cur_on: bool = gs.case_state != null and bool(gs.case_state.power_on)
 				res = gs.dispatch({"type": "set_power_on", "on": not cur_on})
 		"radio":
-			res = gs.dispatch({"type": "discover_clue", "clue_id": target_id})
+			if gs.case_data.rules_version == 2:
+				res = {"ok":true, "clue_id":target_id}
+			else:
+				res = gs.dispatch({"type":"discover_clue", "clue_id":target_id})
 			res["play_radio"] = true
 		"faucet":
 			_is_open = not _is_open
@@ -187,6 +193,12 @@ func interact(context: Dictionary = {}) -> Dictionary:
 		"command_hub":
 			res = {"ok": true, "open_command_hub": true}
 		"clue":
+			if not source_id.is_empty():
+				res = gs.dispatch({"type":"observe_source", "source":source_id, "clue_id":target_id})
+				if res.get("fresh", false) and not gs.case_state.is_clue_discovered(target_id):
+					gs.toast_requested.emit(get_node("/root/I18n").t("observe." + source_id), false)
+				interacted.emit(self, res)
+				return res
 			var badge := ""
 			if bool(context.get("uv_active", false)):
 				badge = "uv"

@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "rules_version": 2,
   "case_id": "case_01_4b",
   "title_key": "case.4b.title",
   "subtitle_key": "case.4b.subtitle",
@@ -71,6 +72,7 @@
     },
     {
       "id": "clue_stopped_clocks",
+      "verify": {"all_of": ["living_dial", "bedside_dial"]},
       "room": "living_room",
       "title_key": "clue.stopped_clocks.title",
       "summary_key": "clue.stopped_clocks.summary",
@@ -97,6 +99,7 @@
     },
     {
       "id": "clue_radio_tape",
+      "verify": {"all_of": ["radio_carrier"], "any_of": ["radio_played", "radio_transcript"]},
       "room": "study",
       "title_key": "clue.radio_tape.title",
       "summary_key": "clue.radio_tape.summary",

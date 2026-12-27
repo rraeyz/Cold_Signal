@@ -44,7 +44,7 @@ func _run() -> void:
 		var board := game.evidence_board as EvidenceBoardUI
 		var state := gs.case_state as CaseState
 		for cid in gs.case_data.get_all_clue_ids():
-			state.apply_action({"type":"discover_clue", "clue_id":cid})
+			state._act_discover_clue({"clue_id":cid})
 		for locale in ["tr", "en"]:
 			lang.set_locale(locale)
 			key(KEY_TAB)
