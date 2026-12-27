@@ -2,8 +2,8 @@ shader_type canvas_item;
 
 // Subtle film grain + vignette + tension-scaled chromatic aberration + SLR viewfinder overlay.
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear_mipmap;
-uniform float grain_strength : hint_range(0.0, 0.12) = 0.028;
-uniform float vignette_strength : hint_range(0.0, 1.2) = 0.42;
+uniform float grain_strength : hint_range(0.0, 0.12) = 0.012;
+uniform float vignette_strength : hint_range(0.0, 1.2) = 0.33;
 uniform float tension_factor : hint_range(0.0, 1.0) = 0.0;
 uniform float surge_factor : hint_range(0.0, 1.0) = 0.0;
 uniform float cold_factor : hint_range(0.0, 1.0) = 0.0;
@@ -45,7 +45,7 @@ void fragment() {
 
 	// Soft vignette (tightens subtly during tension/viewfinder).
 	float vig_power = vignette_strength + tension_factor * 0.25 + camera_viewfinder * 0.22;
-	float vig = smoothstep(0.88, 0.25, dist * (1.0 + vig_power * 0.55));
+	float vig = 1.0 - smoothstep(0.25, 0.88, dist * (1.0 + vig_power * 0.55));
 	col *= mix(1.0 - vig_power * 0.65, 1.0, vig);
 
 	// Paranormal cold-spot frost rim tint near cursed objects (< 6C).

@@ -156,7 +156,8 @@ func _setup_environment_and_gi() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.16
+	env.ambient_light_color = Color("728499")
+	env.ambient_light_energy = .24
 	env.ambient_light_sky_contribution = 0.65
 
 	# AgX Tonemapping + SSAO + SSIL + SSR + Volumetric Fog.
@@ -210,6 +211,7 @@ func _build_five_rooms_architecture() -> void:
 	var mat_hall_wall := PBRMaterialLoader.get_pbr_material("cracked_concrete_wall", Vector2(0.55, 0.55), Color(0.24, 0.24, 0.25), 0.85, true, Color("#c1cbbd"), 0.6, true)
 	var mat_living_wall := PBRMaterialLoader.get_pbr_material("decrepit_wallpaper", Vector2(0.72, 0.72), Color(0.29, 0.27, 0.24), 0.85, true, Color("#dfc99b"), 0.6, true)
 	var mat_study_wall := PBRMaterialLoader.get_pbr_material("blue_plaster_weathered", Vector2(0.52, 0.52), Color(0.20, 0.25, 0.30), 0.85, true, Color("#b5d6cc"), 0.6, true)
+	var mat_bed_wall := PBRMaterialLoader.get_pbr_material("decrepit_wallpaper", Vector2(.49,.49), Color("#73544c"), .88, true, Color("#cfa29b"), .48, true)
 	var mat_bath_wall := PBRMaterialLoader.get_pbr_material("dirty_tiles", Vector2(0.68, 0.68), Color(0.32, 0.35, 0.36), 0.45, true, Color("#c7d7df"), 0.6, true)
 	var mat_trim := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(0.85, 0.85), Color(0.16, 0.12, 0.09), 0.72, true, Color("#b7997a"), 0.6, true)
 
@@ -234,6 +236,7 @@ func _build_five_rooms_architecture() -> void:
 		_add_trim_box(arch, Vector3(1.52, 0.48, rz), Vector3(0.04, 0.96, 0.04), rail_mat)
 	# Overhead concrete lintel beam & crime-scene yellow police tape across Door 4B threshold!
 	_add_trim_box(arch, Vector3(0.0, 2.68, 3.65), Vector3(3.9, 0.18, 0.20), mat_landing_wall)
+	arch.add_child(preload("res://scripts/world/karasu_portal.gd").new())
 	# Weathered welcome doormat outside Door 4B & apartment directory board on West landing wall
 	var mat_doormat := PBRMaterialLoader.get_pbr_material("dirty_carpet", Vector2(1.2, 0.8), Color(0.22, 0.16, 0.12), 0.96)
 	_add_trim_box(arch, Vector3(0.0, 0.012, 2.72), Vector3(0.84, 0.02, 0.48), mat_doormat)
@@ -241,7 +244,7 @@ func _build_five_rooms_architecture() -> void:
 	var bfbm := BoxMesh.new()
 	bfbm.size = Vector3(0.56, 0.44, 0.04)
 	board_frame.mesh = bfbm
-	board_frame.position = Vector3(1.12, 1.56, 2.34)
+	board_frame.position = Vector3(1.12, 1.74, 2.35)
 	board_frame.material_override = mat_trim
 	arch.add_child(board_frame)
 	var bronze := StandardMaterial3D.new()
@@ -297,8 +300,8 @@ func _build_five_rooms_architecture() -> void:
 	_add_wall_x_with_door(arch, "Wall_Living_Bed", -2.25, 2.0, 6.25, 3.75, mat_living_wall, mat_trim)
 
 	# Bedroom East exterior wall (x = 6.0, z[-6.25, -2.25]) & North exterior wall (z = -6.25, x[2.0, 6.0]) with window.
-	_add_wall_z(arch, "Wall_Bed_E", 6.0, -6.25, -2.25, mat_study_wall, mat_trim)
-	_add_wall_x_with_window(arch, "Wall_Bed_N", -6.25, 2.0, 6.0, 3.25, 4.75, 0.9, 2.25, mat_study_wall, mat_trim)
+	_add_wall_z(arch, "Wall_Bed_E", 6.0, -6.25, -2.25, mat_bed_wall, mat_trim)
+	_add_wall_x_with_window(arch, "Wall_Bed_N", -6.25, 2.0, 6.0, 3.25, 4.75, 0.9, 2.25, mat_bed_wall, mat_trim)
 
 	# Architectural bathroom sink counter & vanity backsplash (structural tiled counter, not furniture).
 	_add_slab(arch, "Bath_SinkCounter", Vector3(-3.35, 0.42, -0.75), Vector3(0.56, 0.84, 1.15), mat_bath_wall)
@@ -420,7 +423,11 @@ func _build_doors_and_casings() -> void:
 	var mat_casing := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(0.85, 0.85), Color(0.15, 0.11, 0.08), 0.72, true, Color("#a38362"))
 	var mat_leaf := PBRMaterialLoader.get_pbr_material("old_wood_floor", Vector2(0.75, 0.55), Color(0.22, 0.16, 0.11), 0.68, true, Color("#ab8058"))
 
-	_create_hinged_door(doors_root, "door_entry_4b", Vector3(0.0, 0.0, 2.25), false, -88.0, mat_casing, mat_leaf)
+	var petrol := mat_leaf.duplicate() as StandardMaterial3D
+	petrol.albedo_color = Color("408183")
+	var ebony := mat_casing.duplicate() as StandardMaterial3D
+	ebony.albedo_color = Color("485149")
+	_create_hinged_door(doors_root, "door_entry_4b", Vector3(0.0, 0.0, 2.25), false, -88.0, ebony, petrol)
 	if interactables.has("door_entry_4b"):
 		var entry_leaf := interactables["door_entry_4b"] as Interactable
 		var plaque := MeshInstance3D.new()
@@ -671,6 +678,34 @@ func _create_window_unit(parent: Node3D, win_name: String, pos: Vector3, rot_deg
 	mullion.mesh = mbm
 	mullion.material_override = mat_frame
 	unit.add_child(mullion)
+	for side in [-1,1]:
+		_add_trim_box(unit, Vector3(side*sz.x*.5,0,.064), Vector3(.08,sz.y+.12,.15),mat_frame)
+		_add_trim_box(unit, Vector3(0,side*sz.y*.5,.067), Vector3(sz.x,.068,.14),mat_frame)
+	_add_trim_box(unit, Vector3(0,.335,.056), Vector3(sz.x,.036,.062),mat_frame)
+	if win_name == "Window_Study_N":
+		# A slatted blind left crooked, the last few blades buckled.
+		var blind := MultiMesh.new()
+		blind.transform_format = MultiMesh.TRANSFORM_3D
+		var slat := BoxMesh.new()
+		slat.size = Vector3(1.5,.005,.062)
+		blind.mesh = slat
+		blind.instance_count = 21
+		for i in blind.instance_count:
+			var rot := Vector3(.54+.07*sin(i)+(.56 if i==18 else 0.),0,-.003*i)
+			blind.set_instance_transform(i, Transform3D(Basis.from_euler(rot),Vector3(0,.68-.041*i,.18)))
+		var rack := MultiMeshInstance3D.new()
+		rack.multimesh = blind
+		rack.material_override = mat_frame
+		unit.add_child(rack)
+		for side in [-1,1]:
+			_add_trim_box(unit,Vector3(side*.55,.27-side*.016,.212),Vector3(.013,.84+side*.032,.005),mat_frame)
+	elif win_name != "Window_Landing_W":
+		_add_trim_box(unit,Vector3(0,.86,.21),Vector3(2.25,.038,.043),mat_frame)
+		for side in [-1,1]:
+			var curtain := preload("res://scripts/world/window_textiles.gd").panel(side,win_name=="Window_Bed_N")
+			unit.add_child(curtain)
+			animator.register_draft_sway(curtain,.32)
+
 
 
 # ==============================================================================
@@ -823,10 +858,6 @@ func _build_furniture_and_props_asset_slots() -> void:
 func _build_architectural_depth_trim(parent: Node3D) -> void:
 	# Breaks "box wall" monotony: dark wood ceiling beams, wainscoting chair-rails & animated window drapes!
 	var beam_mat := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(2.0, 1.0), Color(0.15, 0.11, 0.08))
-	var drape_mat := StandardMaterial3D.new()
-	drape_mat.albedo_color = Color(0.11, 0.12, 0.15)
-	drape_mat.roughness = 0.94
-
 	# Exposed ceiling wood beams across Living Room, Study, Hallway & Bedroom
 	for bx in [2.35, 3.75, 5.15]:
 		_add_trim_box(parent, Vector3(bx, 2.70, 0.0), Vector3(0.14, 0.14, 4.35), beam_mat)
@@ -850,25 +881,6 @@ func _build_architectural_depth_trim(parent: Node3D) -> void:
 	_add_trim_box(parent, Vector3(6.16, 2.74, 0.0), Vector3(0.07, 0.08, 4.35), beam_mat)
 	_add_trim_box(parent, Vector3(5.90, 2.74, -4.25), Vector3(0.07, 0.08, 3.85), beam_mat)
 
-	# Dark heavy window drapes flanking Living Room, Study & Bedroom rainy windows (subtle draft sway!)
-	var drape_specs := [
-		{"pos": Vector3(6.12, 1.62, -0.96), "sz": Vector3(0.10, 1.68, 0.28)},
-		{"pos": Vector3(6.12, 1.62, 0.96), "sz": Vector3(0.10, 1.68, 0.28)},
-		{"pos": Vector3(-0.96, 1.62, -5.66), "sz": Vector3(0.28, 1.68, 0.10)},
-		{"pos": Vector3(0.96, 1.62, -5.66), "sz": Vector3(0.28, 1.68, 0.10)},
-		{"pos": Vector3(3.04, 1.62, -6.16), "sz": Vector3(0.28, 1.68, 0.10)},
-		{"pos": Vector3(4.96, 1.62, -6.16), "sz": Vector3(0.28, 1.68, 0.10)},
-	]
-	for ds in drape_specs:
-		var dmi := MeshInstance3D.new()
-		var dbm := BoxMesh.new()
-		dbm.size = ds["sz"] as Vector3
-		dmi.mesh = dbm
-		dmi.position = ds["pos"] as Vector3
-		dmi.material_override = drape_mat
-		parent.add_child(dmi)
-		if animator != null:
-			animator.register_draft_sway(dmi, 0.85)
 
 
 func _add_trim_box(parent: Node3D, pos: Vector3, sz: Vector3, mat: Material) -> void:
@@ -1054,21 +1066,31 @@ func _build_lighting_shadow_budgeted() -> void:
 	var landing_light := OmniLight3D.new()
 	landing_light.name = "LandingStairwellLight"
 	landing_light.position = Vector3(0.0, 2.38, 3.65)
-	landing_light.light_color = Color("#ffbe78")
-	landing_light.light_energy = 1.15
+	landing_light.light_color = Color("#9fc5df")
+	landing_light.light_energy = 1.55
 	landing_light.omni_range = 5.6
 	landing_light.omni_attenuation = 1.85
 	landing_light.set_meta("shadow_candidate", true)
 	landing_light.shadow_enabled = false
 	lights_root.add_child(landing_light)
+	var sconce := SpotLight3D.new()
+	sconce.position = Vector3(-.78,2.03,2.56)
+	sconce.light_color = Color("ffb96b")
+	sconce.spot_angle = 61
+	sconce.spot_range = 1.94
+	sconce.light_energy = 1.5
+	sconce.rotation_degrees.x = -82
+	lights_root.add_child(sconce)
 
 
 func _add_moon_spot(parent: Node3D, l_name: String, pos: Vector3, look_target: Vector3, shadows: bool) -> void:
 	var spot := SpotLight3D.new()
 	spot.name = l_name
 	spot.position = pos
-	spot.light_color = Color("#5d9dff")
-	spot.light_energy = 3.2
+	spot.light_color = Color("#82b0cd")
+	spot.light_energy = 4.2
+	spot.light_size = .23
+	spot.shadow_blur = 2.8
 	spot.spot_range = 10.5
 	spot.spot_angle = 44.0
 	spot.set_meta("source_room", get_room_id_at(look_target))

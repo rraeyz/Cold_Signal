@@ -287,6 +287,10 @@ Bunlar birbirinden bağımsız kutu üretim koordinatları değildir. Ortak yüz
 
 ### [ ] C4 — Oda başına sanat ve hikâye düzeltmeleri
 
+- [x] İlk mekân yenilemesi. Karasu girişinde yeşil seramik, pirinç yelpaze ve kademeli söve. Salonun toplanmış perdeleri, yatak odasının uzun açık kumaşı ve çalışma odasının eğri jaluzi kanatları ayrı geometriler. Negatif sinüs üzerinde pow kaynaklı siyah cam bandı giderildi. Sabit kamera karşılaştırmaları [docs/4b](docs/4b/README.md).
+- [x] Banyo tezgâhına projeye özgü porselen lavabo, iki vanalı pirinç batarya ve süzgeç eklendi. Kaynak tools/model_karasu_basin.py, GLB depoda.
+- [ ] Pencereden görülen çevre, odaların büyük mobilya dağılımı, ışık sızıntıları, temas gölgeleri ve malzeme yaşlandırması üzerinde çalış. RTX üzerinde görüntü ve hız karşılaştırması henüz yok.
+
 | Sahne | Çıkar veya düzelt | Yerine kur | Görsel kabul |
 |---|---|---|---|
 | Sahanlık | Kapının üzerinde yüzen İngilizce bant, altın gibi ışık saçan tabela, steril kasa | Türkçe olay yeri şeridi bir ucu kopmuş, çıtada levyeyle açılma izi, kararmış 4B plakası, komşu kapısının altından ince sıcak ışık | Polis kapıyı kırdığı hâlde kapı niye tekrar kapalı anlaşılır. Kilit dili bozuk, geçici bant tutuyor. |

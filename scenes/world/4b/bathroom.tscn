@@ -1,5 +1,6 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
+[ext_resource type="PackedScene" path="res://assets/original/karasu_basin.glb" id="4_basin"]
 [ext_resource type="Script" path="res://scripts/world/room_shell.gd" id="3_shell"]
 [ext_resource type="Resource" path="res://scenes/world/4b/bathroom.tres" id="2_room"]
 [ext_resource type="Script" path="res://scripts/world/asset_slot.gd" id="1_slot"]
@@ -56,10 +57,12 @@ expected_size_m = Vector3(0.14, 0.20, 0.14)
 generate_collision = false
 
 [node name="medical_box" type="Node3D" parent="FixedProps"]
-position = Vector3(-3.3, 0.84, -0.35)
+position = Vector3(-3.36, 0.84, -0.34)
 rotation = Vector3(0.0, 1.5707963, 0.0)
 script = ExtResource("1_slot")
 placement_id = "bathroom.medical_box"
+fit_scale_to_expected = true
+fit_footprint = true
 asset_id = "medical_box"
 expected_size_m = Vector3(0.28, 0.18, 0.16)
 generate_collision = false
@@ -123,3 +126,7 @@ placement_id = "bathroom.modern_ceiling_lamp_01"
 asset_id = "modern_ceiling_lamp_01"
 expected_size_m = Vector3(0.38, 0.22, 0.38)
 generate_collision = false
+
+[node name="Basin" parent="FixedProps" instance=ExtResource("4_basin")]
+position = Vector3(-3.35, 0.84, -0.75)
+rotation = Vector3(0, 1.5707963, 0)
