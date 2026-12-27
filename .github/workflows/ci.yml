@@ -51,6 +51,9 @@ jobs:
       - name: Verify linen parcel collision, resume and reveal
         run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/parcel_probe.gd
 
+      - name: Check shower collision and glazing
+        run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/shower_probe.gd
+
       - name: Check kitchen power, counter collision and television emitter
         run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/kitchen_probe.gd
 

@@ -46,3 +46,9 @@ Aynı konumdan kapalı ekran ve olay sırasında kavisli cam. Mesa Compatibility
 Üstte önceki oda, ortada yeni giriş görüşü, altta doğu duvarına çevrilen yatak ve simüle edilmiş yün örtü. İlk görüntü 960 × 540'tan küçültüldü. Diğerleri tests/parcel_probe.gd ile Mesa Compatibility üzerinde 800 × 450.
 
 ![Yatak odası](yatak.webp)
+
+## Banyo
+
+Üstte eski raf, ortada aynı konumdan yeni duş ve altta lavabo yönüne bakış. tests/shower_probe.gd, Mesa Compatibility, 800 × 450. Kabin sabit dekor.
+
+![Banyo](dus.webp)

@@ -290,6 +290,9 @@ Bunlar birbirinden bağımsız kutu üretim koordinatları değildir. Ortak yüz
 
 ### [ ] C4 — Oda başına sanat ve hikâye düzeltmeleri
 
+- [x] Banyoda raf ile iç içe geçen eşyaları ve sandığı kaldır. 108 × 84 cm emaye tekne, gider, çift vana, yükselen boru, pirinç duş başlığı ve askıda havlu Blender üretimi. Dört oluklu cam yüzeyinde damla ve kireç shaderı var. Sabit kabinin ön sınırı üç Jolt ışınıyla doğrulanır. Görsel docs/4b/dus.webp.
+- [ ] Yeni kadrajda yanık kupürün görünür bir modeli yok. Etkileşim merkezi lavabonun içinde kalıyor.
+
 - [x] Yatak doğu duvarına döndü. Yeni komodin, çalar saat ve lambanın ışığı aynı yerleşimi izliyor. Yün örtü tools/drape_karasu_blanket.py ile Blender’da yatak ve zemin üzerinde çevrimdışı hesaplanıyor. Eski kanat yatağa giden yolu kestiği için kapı salona doğru 88° açılır. Paket yerel +Z boyunca batıya çıkar. tests/routes_4b.gd iki kanıt sırasıyla hem indirilen varlıkları hem yedek sahneyi geçti. Görüntüler docs/4b/yatak.webp ve paket.webp.
 
 - [x] Television_01 modelinin 100 köşeli kavisli cam parçasını komşu üçgenlerden ayır, yalnız bu örneğe parazit malzemesi uygula. Öndeki bağımsız düzlem kalktı. Dört saniye sonunda sönme ve TV ses kaynağı tests/kitchen_probe.gd ile doğrulandı. Görüntüler docs/4b/crt.webp.

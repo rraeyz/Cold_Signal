@@ -1,9 +1,26 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/original/karasu_basin.glb" id="4_basin"]
 [ext_resource type="Script" path="res://scripts/world/room_shell.gd" id="3_shell"]
 [ext_resource type="Resource" path="res://scenes/world/4b/bathroom.tres" id="2_room"]
 [ext_resource type="Script" path="res://scripts/world/asset_slot.gd" id="1_slot"]
+
+[ext_resource type="PackedScene" path="res://assets/original/karasu_shower.glb" id="5_shower"]
+[ext_resource type="Shader" path="res://shaders/karasu_reeded.gdshader" id="6_glass"]
+
+[sub_resource type="ShaderMaterial" id="Etched"]
+shader = ExtResource("6_glass")
+
+[sub_resource type="QuadMesh" id="Door"]
+material = SubResource("Etched")
+size = Vector2(0.492, 1.855)
+
+[sub_resource type="QuadMesh" id="Return"]
+material = SubResource("Etched")
+size = Vector2(0.786, 1.855)
+
+[sub_resource type="BoxShape3D" id="Cabin"]
+size = Vector3(1.08, 2.05, 0.84)
 
 [node name="bathroom" type="Node3D"]
 
@@ -67,40 +84,6 @@ asset_id = "medical_box"
 expected_size_m = Vector3(0.28, 0.18, 0.16)
 generate_collision = false
 
-[node name="shelf_01" type="Node3D" parent="FixedProps"]
-position = Vector3(-2.55, 0.0, 0.48)
-rotation = Vector3(0.0, 3.1415927, 0.0)
-script = ExtResource("1_slot")
-placement_id = "bathroom.shelf_01"
-asset_id = "Shelf_01"
-expected_size_m = Vector3(0.95, 1.70, 0.38)
-
-[node name="medical_box" type="Node3D" parent="FixedProps/shelf_01"]
-position = Vector3(0.0, 1.08, 0.03)
-script = ExtResource("1_slot")
-placement_id = "bathroom.shelf_01.medical_box"
-asset_id = "medical_box"
-expected_size_m = Vector3(0.32, 0.22, 0.18)
-generate_collision = false
-
-[node name="brass_vase_01" type="Node3D" parent="FixedProps/shelf_01"]
-position = Vector3(-0.27, 1.44, 0.03)
-rotation = Vector3(0.0, -3.1415927, 0.0)
-script = ExtResource("1_slot")
-placement_id = "bathroom.shelf_01.brass_vase_01"
-asset_id = "brass_vase_01"
-expected_size_m = Vector3(0.16, 0.24, 0.16)
-generate_collision = false
-
-[node name="wooden_crate_01" type="Node3D" parent="FixedProps"]
-position = Vector3(-2.65, 0.0, -1.92)
-rotation = Vector3(0.0, 0.2094395, 0.0)
-script = ExtResource("1_slot")
-placement_id = "bathroom.wooden_crate_01"
-asset_id = "wooden_crate_01"
-expected_size_m = Vector3(0.42, 0.32, 0.36)
-fit_scale_to_expected = true
-
 [node name="modular_pipes" type="Node3D" parent="FixedProps"]
 position = Vector3(-3.6, 2.52, -0.75)
 rotation = Vector3(0.0, 1.5707963, 0.0)
@@ -130,3 +113,37 @@ generate_collision = false
 [node name="Basin" parent="FixedProps" instance=ExtResource("4_basin")]
 position = Vector3(-3.35, 0.84, -0.75)
 rotation = Vector3(0, 1.5707963, 0)
+
+[node name="Shower" type="StaticBody3D" parent="FixedProps"]
+position = Vector3(-2.465, 0, 0.22)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Fittings" parent="FixedProps/Shower" instance=ExtResource("5_shower")]
+
+[node name="Shell" type="CollisionShape3D" parent="FixedProps/Shower"]
+position = Vector3(0, 1.025, 0)
+shape = SubResource("Cabin")
+
+[node name="Left" type="MeshInstance3D" parent="FixedProps/Shower"]
+position = Vector3(-0.266, 1.093, 0.395)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Door")
+cast_shadow = 0
+
+[node name="Right" type="MeshInstance3D" parent="FixedProps/Shower"]
+position = Vector3(0.266, 1.093, 0.395)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Door")
+cast_shadow = 0
+
+[node name="West" type="MeshInstance3D" parent="FixedProps/Shower"]
+position = Vector3(0.515, 1.093, 0)
+rotation = Vector3(0, 1.5707963, 0)
+mesh = SubResource("Return")
+cast_shadow = 0
+
+[node name="East" type="MeshInstance3D" parent="FixedProps/Shower"]
+position = Vector3(-0.515, 1.093, 0)
+rotation = Vector3(0, -1.5707963, 0)
+mesh = SubResource("Return")
+cast_shadow = 0
