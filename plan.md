@@ -290,7 +290,7 @@ Bunlar birbirinden bağımsız kutu üretim koordinatları değildir. Ortak yüz
 
 ### [ ] C4 — Oda başına sanat ve hikâye düzeltmeleri
 
-- [x] Çalışma odası kuzey duvarında 3,52 m tamir tezgâhı, kablo askıları, parçalık, ölçüm cihazları, makaralı kayıt cihazı ve arşiv. Blender kaynağı tools/model_karasu_lab.py. Elektrik ve fiş osiloskopu besler. Frekans sapması eğriyi değiştirir. Kayıt sırasında iki makara, 19 cm/sn bant hızından ve sarım yarıçaplarından hesaplanan açısal hızla döner. tests/bench_probe.gd ve docs/4b/atolye.webp. Şifonyere giren dizüstü kaldırıldı. Masa ışığı açıkken evrak pozlaması hâlâ yüksek.
+- [x] Çalışma odası kuzey duvarında 3,52 m tamir tezgâhı, kablo askıları, parçalık, ölçüm cihazları, makaralı kayıt cihazı ve arşiv. Blender kaynağı tools/model_karasu_lab.py. Elektrik ve fiş osiloskopu besler. Frekans sapması eğriyi değiştirir. Kayıt sırasında iki makara, 19 cm/sn bant hızından ve sarım yarıçaplarından hesaplanan açısal hızla döner. tests/bench_probe.gd ve docs/4b/atolye.webp. Şifonyere giren dizüstü kaldırıldı. Evrak pozlaması D2 masa lambası adımında düzeltildi.
 
 - [x] 4B ornate_mirror_01 modelinin ön camındaki 80 üçgen çerçeveden ayrıldı. Canlı yansıma bu kemere kaplanır. Silüet yalnız fotoğraf katmanında cam düzlemine sabitlendi. UV izi Türkçe ve İngilizce çizgi yazı. Tüm LiveMirror örneklerinde sanal gözden cam sınırlarına asimetrik izdüşüm, arka duvarı kesen yakın düzlem ve görüş dışında render durdurma var. tests/mirror_probe.gd üç ayrı göz konumunda köşe hatasını 1 piksel altında doğruluyor. Görüntüler docs/4b/ayna.webp. Diğer bölüm aynalarında görsel kontrol açık.
 
@@ -350,6 +350,8 @@ Yeni tools/audit_room_layout.gd ile hem JSON raporu hem editörde açılıp kapa
 **Kabul** aynı doku ile iki tint farklı kalır. Güç kapalı ve UV kapalıyken boş kare görünmez. Sıva, kumaş, metal ve kâğıt aynı ışıkta malzeme olarak ayırt edilir. Ayna ve saydam cam arkasında ters yüz veya titreşim yok.
 
 ### [ ] D2 — Fener, güç ve gölge sürekliliği
+
+- [x] Çalışma masası ışığı glTF ampulünün ekseninden ve boyutundan hesaplanan 51° koniye taşındı. Elektrik kesilince yalnız bu örneğin ampul malzemesi söner. Mat dosya kapağı tools/print_case_folder.py ile üretilir. tests/desk_light_probe.gd ve docs/4b/dosya.webp içinde dört ışık durumu ve pozlama kontrolü var.
 
 - [x] Üç dünya gölgesi + bir fener, sahne üst limiti grafik profilinden bağımsız. 4B geçerli oda, fiziksel olarak %25 üzerinde açık kapı komşusu, uzaklık sırası. 35 cm avantaj ve 0,5 sn kararlılık eşiği. Altı kamera × 3 dünya gölgesi, fener açık. Profil sonrası duvar parlaklığı 0,622, kırpılma %0.
 - [x] Beş sahnenin kalite efektlerini ilk yüklemede GraphicsManager uygular. Forward+ seçenekleri uyumluluk modunda kapalı. fps_cap anahtarı, ortam çarpanı ve tekrar uygulama testi `tests/shadow_probe.gd`.

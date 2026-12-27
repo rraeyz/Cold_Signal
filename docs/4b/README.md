@@ -70,3 +70,9 @@ Tuz tanelerinin kapıya doğru sürüklendiği yer ayakta, eğilerek ve UV altı
 Önceki çalışma odası, yeni tezgâhın elektriksiz ve elektrikli hâlleri, altta 104.7 MHz’e kilitlenen osiloskop. İlk kare 960 × 540'tan küçültüldü. Son üçü tests/bench_probe.gd ile Mesa Compatibility, 800 × 450.
 
 ![Radyo atölyesi](atolye.webp)
+
+## Masa lambası ve olay dosyası
+
+Üstten aşağı iki ışık açıkken eski ve yeni masa, ardından yalnız masa lambası ve yalnız el feneri. Odanın diğer ışıkları açık kalıyor. 800 × 450 Mesa Compatibility, tests/desk_light_probe.gd. Dosya kapağında x=355…404 ve y=258…306 aralığında üç kanalı da en az 240 olan piksel oranı %82,5’ten %0’a indi.
+
+![Dosya ve masa ışığı](dosya.webp)

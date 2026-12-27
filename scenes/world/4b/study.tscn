@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/room_shell.gd" id="3_shell"]
 [ext_resource type="Resource" path="res://scenes/world/4b/study.tres" id="2_room"]
@@ -7,6 +7,19 @@
 [ext_resource type="PackedScene" path="res://assets/original/karasu_lab.glb" id="4_lab"]
 [ext_resource type="Shader" path="res://shaders/karasu_scope.gdshader" id="5_scope"]
 [ext_resource type="Script" path="res://scripts/world/receiver_bench.gd" id="6_bench"]
+
+[ext_resource type="Texture2D" path="res://assets/original/karasu_file.png" id="7_ink"]
+[ext_resource type="Shader" path="res://shaders/karasu_file.gdshader" id="8_paper"]
+
+[sub_resource type="ShaderMaterial" id="Kraft"]
+shader = ExtResource("8_paper")
+shader_parameter/cover = ExtResource("7_ink")
+
+[sub_resource type="QuadMesh" id="FileCover"]
+size = Vector2(0.215, 0.295)
+subdivide_width = 36
+subdivide_depth = 18
+material = SubResource("Kraft")
 
 [sub_resource type="ShaderMaterial" id="Display"]
 resource_local_to_scene = true
@@ -118,7 +131,7 @@ generate_collision = false
 
 [node name="lamp" type="Node3D" parent="FixedProps/desk"]
 position = Vector3(-0.49, 0.76, -0.13)
-rotation = Vector3(0.0, 0.6108652, 0.0)
+rotation = Vector3(0.0, -2.99, 0.0)
 script = ExtResource("1_slot")
 placement_id = "study.desk.lamp"
 asset_id = "desk_lamp_arm_01"
@@ -170,6 +183,11 @@ expected_size_m = Vector3(0.21, 0.01, 0.29)
 generate_collision = false
 
 [node name="Socket" type="Marker3D" parent="FixedProps/desk/police_file"]
+
+[node name="FileCover" type="MeshInstance3D" parent="FixedProps/desk/police_file/Socket"]
+mesh = SubResource("FileCover")
+position = Vector3(0,0.0106,0)
+rotation = Vector3(-1.5707963,0,0)
 
 [node name="camera_01" type="Node3D" parent="Mechanisms/commode"]
 position = Vector3(0.25, 0.88, 0.04)

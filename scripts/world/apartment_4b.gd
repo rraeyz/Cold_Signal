@@ -915,17 +915,6 @@ func _build_ten_clues_and_anomalies() -> void:
 	clues_root.name = "CluesAndAnomalies"
 	_world_root.add_child(clues_root)
 
-	var record := Label3D.new()
-	record.name = "FileStamp"
-	record.text = "4B  /  1114"
-	record.font_size = 46
-	record.outline_size = 0
-	record.pixel_size = .00052
-	record.modulate = Color("742b24")
-	record.shaded = true
-	record.rotation.x = -PI / 2.0
-	record.position = Vector3(0,.0115,-.096)
-	_socket("study.desk.police_file").add_child(record)
 	# 1. clue_police_file (Study desk left — readable dossier)
 	_add_clue_trigger(_socket("study.desk.police_file"), "clue_police_file", Vector3(0, 0.022, 0), Vector3(0.22, 0.044, 0.30), true, "clue")
 	# 2. clue_stopped_clocks (Living Room grandfather clock + Bedroom alarm clock)
@@ -1090,7 +1079,7 @@ func _build_lighting_shadow_budgeted() -> void:
 	_add_tungsten_light(lights_root, "TableLamp_Living", Vector3(4.87, 1.05, 1.73), 1.35, 3.2, false)
 	_add_tungsten_light(lights_root, "CeilingLight_Hallway", Vector3(0.0, 2.45, 0.0), 0.65, 4.4, false)
 	_add_tungsten_light(lights_root, "CeilingLight_Study", Vector3(0.0, 2.45, -4.0), 0.55, 4.6, false)
-	_add_tungsten_light(_socket("study.desk.lamp"), "DeskLamp_Study", Vector3(-0.018, 0.46, 0.061), 1.65, 3.4, false)
+	_powered_lights.append(preload("res://scripts/world/desk_optics.gd").mount(placements["study.desk.lamp"]))
 	_add_tungsten_light(lights_root, "CeilingLight_Bedroom", Vector3(4.0, 2.45, -4.25), 0.68, 5.0, false)
 	_add_tungsten_light(placements["bedroom.nightstand.vintage_oil_lamp"], "BedsideLamp_Bedroom", Vector3(0, .32, 0), 1.05, 3.0, false)
 	_add_tungsten_light(lights_root, "CeilingLight_Bathroom", Vector3(-2.5, 2.45, -0.75), 0.78, 4.4, false)
