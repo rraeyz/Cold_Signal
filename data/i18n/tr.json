@@ -173,6 +173,8 @@
   "board.photo_zoom_hint": "Yakınlaştırmak için fotoğrafa çift tıkla",
   "board.photo_enhance": "Adli Kontrast Filtresi: KAPALI",
   "board.photo_enhance_on": "Adli Kontrast Filtresi: AÇIK",
+  "board.photo_failed": "Fotoğraf kaydedilemedi. Tekrar dene.",
+  "board.photo_missing": "Fotoğraf eksik. Yeniden çek.",
   "board.photo_meta": "Fotoğraf {id}  |  Oda: {room}  |  Anomali: {anomaly}",
   "board.yes": "EVET",
   "board.no": "HAYIR",

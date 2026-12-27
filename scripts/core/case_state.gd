@@ -13,6 +13,7 @@ var tension_director: TensionDirector = null
 
 var case_id: String = ""
 var discovered_clues: Dictionary = {}   # clue_id -> {discovered_at: float, badges: Array[String], photos: Array[String]}
+var photo_session := ""
 var photos: Array = []                  # [{id, path, clue_id, timestamp, has_silhouette, caption_key}]
 var mechanisms: Dictionary = {} # stable id -> kind, progress, target, revision, quiet
 var power_on: bool = false
@@ -145,7 +146,16 @@ func _act_discover_clue(action: Dictionary) -> Dictionary:
 	}
 
 
+static func _validated_session(value: Variant) -> String:
+	var token := str(value)
+	if token.length() != 24 or token.begins_with("-") or token.begins_with("+"):
+		return ""
+	return token if token.is_valid_hex_number(false) else ""
+
+
 func _act_record_photo(action: Dictionary) -> Dictionary:
+	if photo_session.is_empty():
+		photo_session = _validated_session(action.get("photo_session", ""))
 	var photo_id := str(action.get("photo_id", "photo_%03d" % (photos.size() + 1)))
 	var path := str(action.get("path", ""))
 	var cid := str(action.get("clue_id", ""))
@@ -154,9 +164,14 @@ func _act_record_photo(action: Dictionary) -> Dictionary:
 
 	var photo_record := {
 		"id": photo_id,
+		"label": "%03d" % (photos.size() + 1),
 		"path": path,
 		"clue_id": cid,
-		"timestamp": elapsed_seconds,
+		"timestamp": action.get("timestamp", elapsed_seconds),
+		"framing_quality": action.get("framing_quality", ""),
+		"fov": action.get("fov", 0.0),
+		"pose": action.get("pose", ""),
+		"layers": action.get("layers", 0),
 		"has_silhouette": has_sil,
 		"caption_key": caption_key,
 	}
@@ -498,6 +513,7 @@ func serialize() -> Dictionary:
 		"version": SERIALIZATION_VERSION,
 		"case_id": case_id,
 		"discovered_clues": clues_copy,
+		"photo_session": photo_session,
 		"photos": photos.duplicate(true),
 		"mechanisms": mechanisms.duplicate(true),
 		"power_on": power_on,
@@ -567,7 +583,11 @@ func deserialize(data: Dictionary) -> bool:
 				return false
 	case_id = str(data.get("case_id", case_id))
 	discovered_clues = (data.get("discovered_clues", {}) as Dictionary).duplicate(true)
+	photo_session = _validated_session(data.get("photo_session", ""))
 	photos = (data.get("photos", []) as Array).duplicate(true)
+	for photo in photos:
+		if photo is Dictionary and photo.has("layers"):
+			photo.layers = int(photo.layers)
 	mechanisms = data.mechanisms.duplicate(true)
 	for record in mechanisms.values():
 		record.revision = int(record.revision)

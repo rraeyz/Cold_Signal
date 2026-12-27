@@ -173,6 +173,8 @@
   "board.photo_zoom_hint": "Double-click photo to inspect",
   "board.photo_enhance": "Forensic High-Contrast: OFF",
   "board.photo_enhance_on": "Forensic High-Contrast: ON",
+  "board.photo_failed": "Photo could not be saved. Try again.",
+  "board.photo_missing": "Photo missing. Retake it.",
   "board.photo_meta": "Photo {id}  |  Room: {room}  |  Anomaly: {anomaly}",
   "board.yes": "YES",
   "board.no": "NO",

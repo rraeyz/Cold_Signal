@@ -11,6 +11,7 @@ signal emf_updated(level: int)
 signal hover_prompt_changed(prompt: String, has_target: bool)
 signal inspect_3d_requested(clue_id: String)
 signal radio_transcript_requested()
+signal photo_failed(reason: String)
 signal photo_captured(photo_record: Dictionary)
 signal flash_fired()
 signal blackout_triggered()
@@ -69,6 +70,7 @@ var _was_on_floor: bool = true
 var _last_air_vy: float = 0.0
 var _footstep_timer: float = 0.0
 var _emf_beep_timer: float = 0.0
+var _pending_exposure := false
 var _camera_cooldown: float = 0.0
 var _flash_light_timer: float = 0.0
 var _uv_scan_timer: float = 0.0
@@ -169,7 +171,7 @@ func _build_rig() -> void:
 	photo_viewport = SubViewport.new()
 	photo_viewport.name = "PhotoCaptureViewport"
 	photo_viewport.size = Vector2i(640, 360)
-	photo_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	photo_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	photo_viewport.world_3d = get_world_3d()
 	add_child(photo_viewport)
 
@@ -591,8 +593,8 @@ func _update_uv_surfaces(delta: float) -> void:
 	var uv_active := flashlight_on and uv_mode
 	var light_pos := flashlight.global_position if flashlight != null else global_position
 	var light_dir := -flashlight.global_transform.basis.z.normalized() if flashlight != null else Vector3.FORWARD
-	var cone_cos := cos(deg_to_rad(30.0))
-	var light_range := 7.5
+	var cone_cos := cos(deg_to_rad(UV_PROFILE.half_angle))
+	var light_range: float = UV_PROFILE.reach
 
 	_uv_scan_timer -= delta
 	var check_discover := uv_active and _uv_scan_timer <= 0.0
@@ -603,33 +605,39 @@ func _update_uv_surfaces(delta: float) -> void:
 	for node in get_tree().get_nodes_in_group("uv_reveal_surfaces"):
 		if node is UVRevealSurface:
 			var surf := node as UVRevealSurface
-			surf.update_uv_light(light_pos, light_dir, uv_active, cone_cos, light_range)
-			if check_discover and not surf.clue_id.is_empty() and gs != null:
+			var illuminated := uv_active and light_pos.distance_squared_to(surf.global_position) <= light_range * light_range
+			if illuminated:
+				var path := PhysicsRayQueryParameters3D.create(light_pos, surf.global_position, 1)
+				path.hit_from_inside = true
+				illuminated = get_world_3d().direct_space_state.intersect_ray(path).is_empty()
+			surf.update_uv_light(light_pos, light_dir, illuminated, cone_cos, light_range)
+			if illuminated and check_discover and not surf.clue_id.is_empty() and gs != null:
 				if surf.is_hit_by_uv(light_pos, light_dir, true, cone_cos, 4.2):
 					var badges: Array = gs.case_state.get_clue_badges(surf.clue_id) if gs.case_state != null else []
 					if not badges.has("uv"):
 						gs.dispatch({"type": "discover_clue", "clue_id": surf.clue_id, "badge": "uv"})
 
 
-func _pick_contact() -> Interactable:
+func _pick_contact(for_photo := false) -> Interactable:
 	if ui_locked or not is_inside_tree():
 		return null
 	var origin := camera.global_position
 	var basis := camera.global_basis
 	var space := get_world_3d().direct_space_state
-	var query := PhysicsRayQueryParameters3D.create(origin, origin - basis.z * 2.15, 3, [get_rid()])
+	var reach := 5.5 if for_photo else 2.15
+	var query := PhysicsRayQueryParameters3D.create(origin, origin - basis.z * reach, 3, [get_rid()])
 	query.hit_from_inside = true
 	var candidate: Interactable
 	for offset: Vector2 in [Vector2.ZERO, Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 		var ray := -basis.z + (basis.x * offset.x + basis.y * offset.y) * 0.034
-		query.to = origin + ray.normalized() * 2.15
+		query.to = origin + ray.normalized() * reach
 		var hit := space.intersect_ray(query)
 		if hit.is_empty():
 			continue
 		var target := hit.collider as Interactable
 		if target == null or (target.collision_layer & 2) == 0:
 			continue
-		if origin.distance_to(hit.position) > target.contact_distance():
+		if not for_photo and origin.distance_to(hit.position) > target.contact_distance():
 			continue
 		# Each cast already returns its first surface. Never follow a ray past a blocker.
 		if target.target_id == "clue_receipt" and (candidate == null or candidate.kind == "drawer"):
@@ -712,82 +720,98 @@ func _update_emf_meter(delta: float) -> void:
 
 
 func capture_photo(forced_clue_id: String = "") -> Dictionary:
-	if _camera_cooldown > 0.0 and forced_clue_id.is_empty():
+	var offline := DisplayServer.get_name() == "headless"
+	if _pending_exposure or (_camera_cooldown > 0.0 and (not offline or forced_clue_id.is_empty())):
 		return {"ok": false, "error": "cooldown"}
+	var gs := get_node_or_null("/root/GameSession")
+	if gs == null or gs.case_state == null:
+		return {"ok": false, "error": "no_case"}
 	_camera_cooldown = 0.85
 	_flash_light_timer = 0.14
-	if camera_flash_light != null:
-		camera_flash_light.visible = true
-		camera_flash_light.light_energy = 5.5
+	camera_flash_light.visible = true
+	camera_flash_light.light_energy = 5.5
 	flash_fired.emit()
-
-	var gs := get_node_or_null("/root/GameSession")
-	if gs != null:
-		gs.play_ui_sound("sfx_camera_shutter")
-
-	# Position SubViewport photo camera at player eye (with Layer 2 PhotoOnly enabled!).
-	if photo_camera != null and camera != null:
-		photo_camera.global_transform = camera.global_transform
-	if photo_viewport != null:
-		photo_viewport.world_3d = get_world_3d()
-		photo_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
-
-	# Detect PhotoOnly anomalies in frame & compute Framing Quality (CLEAR / PARTIAL / DISTANT).
-	var detected_clue := forced_clue_id
-	var has_silhouette := false
-	var framing_quality := "DISTANT"
+	gs.play_ui_sound("sfx_camera_shutter")
+	photo_camera.global_transform = camera.global_transform
+	photo_camera.fov = camera.fov
+	photo_viewport.world_3d = get_world_3d()
+	var shot := {"state":gs.case_state, "case":gs.active_case_id, "timestamp":gs.case_state.elapsed_seconds,
+		"clue_id":"", "has_silhouette":false, "framing_quality":"DISTANT",
+		"fov":photo_camera.fov, "layers":photo_camera.cull_mask, "pose":str(photo_camera.global_transform)}
+	var best := 0.0
 	for node in get_tree().get_nodes_in_group("photo_anomalies"):
 		if node is PhotoAnomalySilhouette:
-			var anom := node as PhotoAnomalySilhouette
-			if (camera != null and anom.is_in_camera_frame(camera)) or (not forced_clue_id.is_empty() and anom.clue_id == forced_clue_id):
-				detected_clue = anom.clue_id
-				has_silhouette = true
-				var d := global_position.distance_to(anom.global_position)
-				framing_quality = "CLEAR" if d <= 4.2 or not forced_clue_id.is_empty() else "PARTIAL"
-				break
+			var score: float = node.frame_score(photo_camera)
+			if offline and not forced_clue_id.is_empty():
+				score = 1.0 if forced_clue_id == node.clue_id else 0.0
+			if score > best:
+				best = score
+				shot.clue_id = node.clue_id
+				shot.has_silhouette = true
+				shot.framing_quality = "CLEAR" if score >= 0.5 else "PARTIAL"
+	if offline and not forced_clue_id.is_empty():
+		shot.clue_id = forced_clue_id
+	if shot.clue_id.is_empty():
+		var subject := _pick_contact(true)
+		if subject != null and subject.kind == "clue":
+			shot.clue_id = subject.target_id
+			shot.framing_quality = "CLEAR"
+	if offline:
+		return _store_photo(shot, _generate_headless_evidence_png(shot.clue_id, shot.has_silhouette))
+	_pending_exposure = true
+	_expose(shot)
+	return {"ok":true, "pending":true}
 
-	if detected_clue.is_empty() and current_interactable != null and current_interactable.kind == "clue":
-		detected_clue = current_interactable.target_id
-		framing_quality = "CLEAR"
 
-	# Save real PNG to user://photos/ with forensic film watermark border.
-	var save_mgr := get_node_or_null("/root/SaveManager")
-	var photos_dir: String = str(save_mgr.ensure_photos_dir()) if save_mgr != null else "user://photos"
-	var idx: int = (int(gs.case_state.photos.size()) + 1) if (gs != null and gs.case_state != null) else 1
-	var photo_id := "photo_%03d" % idx
-	var file_path := "%s/%s.png" % [photos_dir, photo_id]
+func _expose(shot: Dictionary) -> void:
+	for attempt in 2:
+		photo_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await RenderingServer.frame_post_draw
+		if not is_inside_tree():
+			return
+		var image := photo_viewport.get_texture().get_image()
+		if image != null and not image.is_empty() and not image.is_invisible():
+			_pending_exposure = false
+			var result := _store_photo(shot, image)
+			if not result.ok:
+				photo_failed.emit(result.error)
+			return
+	_pending_exposure = false
+	photo_failed.emit("empty_frame")
 
-	var img: Image = null
-	var is_headless := DisplayServer.get_name().to_lower().contains("headless")
-	if not is_headless and photo_viewport != null and photo_viewport.get_texture() != null:
-		img = photo_viewport.get_texture().get_image()
-	if img == null or img.is_empty():
-		img = _generate_headless_evidence_png(detected_clue, has_silhouette)
-	_stamp_forensic_watermark(img, framing_quality)
-	img.save_png(ProjectSettings.globalize_path(file_path))
 
-	var res: Dictionary = {
-		"ok": true,
-		"path": file_path,
-		"clue_id": detected_clue,
-		"has_silhouette": has_silhouette,
-		"framing_quality": framing_quality,
-	}
-	if gs != null:
-		res = gs.dispatch({
-			"type": "record_photo",
-			"photo_id": photo_id,
-			"path": file_path,
-			"clue_id": detected_clue,
-			"has_silhouette": has_silhouette,
-			"framing_quality": framing_quality,
-			"caption_key": ("clue.%s.title" % detected_clue.replace("clue_", "")) if not detected_clue.is_empty() else "",
-		})
-		res["framing_quality"] = framing_quality
-		if bool(res.get("ok", false)):
-			var prec: Dictionary = (res.get("photo", {}) as Dictionary).duplicate()
-			prec["framing_quality"] = framing_quality
-			photo_captured.emit(prec)
+func _store_photo(shot: Dictionary, img: Image) -> Dictionary:
+	var gs := get_node("/root/GameSession")
+	if gs.case_state != shot.state or gs.active_case_id != shot.case:
+		return {"ok":false, "error":"case_changed"}
+	var session: String = shot.state.photo_session
+	if session.is_empty():
+		session = Crypto.new().generate_random_bytes(12).hex_encode()
+	var directory := "user://photos/%s/%s" % [String(shot.case).validate_filename(), session]
+	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory)) != OK:
+		return {"ok":false, "error":"write_failed"}
+	var id := "photo_" + Crypto.new().generate_random_bytes(12).hex_encode()
+	var path := directory.path_join(id + ".png")
+	_stamp_forensic_watermark(img, shot.framing_quality)
+	if img.save_png(path) != OK:
+		return {"ok":false, "error":"write_failed"}
+	var thumb := path.get_basename() + ".thumb.png"
+	img.resize(192, 108, Image.INTERPOLATE_BILINEAR)
+	if img.save_png(thumb) != OK:
+		push_warning("No thumbnail for " + id)
+	var cid: String = shot.clue_id
+	var res: Dictionary = gs.dispatch({
+		"type":"record_photo", "photo_id":id, "photo_session":session, "path":path, "clue_id":cid,
+		"has_silhouette":shot.has_silhouette, "framing_quality":shot.framing_quality,
+		"timestamp":shot.timestamp, "pose":shot.pose, "fov":shot.fov, "layers":shot.layers,
+		"caption_key":("clue.%s.title" % cid.trim_prefix("clue_")) if not cid.is_empty() else "",
+	})
+	res["framing_quality"] = shot.framing_quality
+	if res.ok:
+		photo_captured.emit(res.photo)
+	else:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(thumb))
 	return res
 
 

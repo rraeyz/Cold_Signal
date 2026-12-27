@@ -460,6 +460,10 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 
 **Ayna ve fotoğraf**
 
+- [x] Tek bekleyen pozlama, fotoğraf kamerası kadrajı, 5 görüş noktasıyla en iyi silüet, gerçek frame_post_draw ve bir boş kare tekrarı. Normal oyunda sentetik kare yok. `tests/photo_probe.gd` hem headless hem Mesa X11 geçti. Deklanşör sonrası dönünce ilk PNG kırmızı, ikinci mavi. UV görüşü de dünya engelini denetler.
+- [x] İlk başarılı çekimde oturum kimliğini eylemle taşı. Rastgele kimlik boş CaseState kurulurken oluşturulursa co-op durumları ayrışır. Vaka/oturum klasörü, benzersiz ad, 192×108 önizleme, eksik fotoğraf uyarısı ve yüklemede sayısal katman türü korunuyor. PNG başarısızsa kart yok. 398 test ve iki dilli pano geçti.
+- [ ] GPU ile gerçek ayna kadrajını, yazılamayan dizin durumunu ve uzaktaki eşin görsel dosya aktarımını ayrıca doğrula.
+
 - FPSController fotoğraf yolunda UPDATE_ONCE sonrasında görüntü hemen okunuyor. Çekim isteğini sırala, kamera pozu/FOV/layer maskesi ile zamanı sabitle, rendering tamamlanınca RenderingServer.frame_post_draw sonrasında get_image al. Önceki karenin gelmediğini ardışık iki farklı duvarla ölç. Boş karede tekrar dene. Sentetik headless görüntüsünü normal oyunda delil sayma.
 - Fotoğrafta ilk bulunan anomaly ile break yerine fotoğraf kamerası üzerinden kadraj kaplama oranı, merkez mesafesi ve çok noktalı görünürlük puanı hesapla. Oda duvarı, kapalı kapı ve yatak görüşü kesebilsin. Silüet yalnız kanıt katmanında. Normal kamera, HUD, pano ve canlı ayna içinde belirmesin.
 - user://photos altında photos.size()+1 biçiminde ortak ad farklı vakalarda çakışabilir. Vaka ve oyun oturumu kimliğini dizine kat, kalıcı benzersiz photo_id üret. PNG yazım sonucu OK değilse kart ekleme. Eski dosya eksikse yer tutucu ve tekrar çekme öner. Galeride küçük önizlemeler, yalnız seçilende tam doku. Silinmiş görüntü başka vakadaki aynı adlı fotoğrafla eşleşmesin.

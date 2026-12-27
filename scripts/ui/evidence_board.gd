@@ -874,13 +874,18 @@ func _create_photo_card(card_id: String, photo_rec: Dictionary, i18n: Node) -> P
 	var abs_p := ProjectSettings.globalize_path(str(photo_rec.get("path", "")))
 	if FileAccess.file_exists(abs_p):
 		var img := Image.new()
-		if img.load(abs_p) == OK:
+		var thumb := abs_p.get_basename() + ".thumb.png"
+		if (FileAccess.file_exists(thumb) and img.load(thumb) == OK) or img.load(abs_p) == OK:
+			if img.get_width() > 192:
+				img.resize(192, 108, Image.INTERPOLATE_BILINEAR)
 			tr.texture = ImageTexture.create_from_image(img)
 	v.add_child(tr)
 
 	var cap := Label.new()
 	var cap_key := str(photo_rec.get("caption_key", ""))
-	cap.text = i18n.t(cap_key) if (not cap_key.is_empty() and i18n.has_key(cap_key)) else str(photo_rec.get("id", ""))
+	cap.text = i18n.t(cap_key) if (not cap_key.is_empty() and i18n.has_key(cap_key)) else str(photo_rec.get("label", photo_rec.get("id", "")))
+	if tr.texture == null:
+		cap.text = i18n.t("board.photo_missing")
 	cap.add_theme_font_size_override("font_size", 11)
 	cap.modulate = Color(0.12, 0.12, 0.12)
 	cap.size.x = 164
@@ -941,6 +946,7 @@ func open_photo_lightbox(photo_rec: Dictionary) -> void:
 		return
 	var i18n := get_node_or_null("/root/I18n")
 	var gs := get_node_or_null("/root/GameSession")
+	_lightbox_tex.texture = null
 	var abs_p := ProjectSettings.globalize_path(str(photo_rec.get("path", "")))
 	if FileAccess.file_exists(abs_p):
 		var img := Image.new()
@@ -957,10 +963,12 @@ func open_photo_lightbox(photo_rec: Dictionary) -> void:
 	if i18n != null:
 		anom_txt = i18n.t("board.yes" if bool(photo_rec.get("has_silhouette", false)) else "board.no")
 		_lightbox_meta_lbl.text = i18n.t("board.photo_meta", {
-			"id": str(photo_rec.get("id", "")),
+			"id": str(photo_rec.get("label", photo_rec.get("id", ""))),
 			"room": room_txt,
 			"anomaly": anom_txt,
 		})
+		if _lightbox_tex.texture == null:
+			_lightbox_meta_lbl.text = i18n.t("board.photo_missing")
 	_lightbox_enhanced = false
 	_lightbox_shader.set_shader_parameter("enhance_strength", 0.0)
 	_refresh_static_labels()

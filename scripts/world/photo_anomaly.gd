@@ -30,14 +30,35 @@ func _ready() -> void:
 
 
 func is_in_camera_frame(cam: Camera3D) -> bool:
-	if cam == null:
-		return false
-	var dist := cam.global_position.distance_to(global_position)
-	if dist > max_capture_distance or dist < 0.25:
-		return false
-	var forward := -cam.global_transform.basis.z.normalized()
-	var to_target := (global_position - cam.global_position).normalized()
-	return forward.dot(to_target) >= 0.72
+	return frame_score(cam) > 0.0
+
+
+func frame_score(cam: Camera3D) -> float:
+	if cam == null or not is_visible_in_tree() or not (cam.cull_mask & layers):
+		return 0.0
+	var origin := cam.global_position
+	var distance := origin.distance_to(global_position)
+	if distance > max_capture_distance or distance < 0.25:
+		return 0.0
+	var view := cam.get_viewport().get_visible_rect().size
+	if view.x <= 0 or view.y <= 0 or cam.is_position_behind(global_position):
+		return 0.0
+	var right := Vector3.UP.cross(origin - global_position).normalized()
+	var visible_samples := 0
+	for offset: Vector2 in [Vector2.ZERO, Vector2(0, 0.31), Vector2(0, -0.31), Vector2(-0.18, 0), Vector2(0.18, 0)]:
+		var point := global_position + right * silhouette_size.x * offset.x + Vector3.UP * silhouette_size.y * offset.y
+		if not cam.is_position_in_frustum(point):
+			continue
+		var ray := PhysicsRayQueryParameters3D.create(origin, point, 1)
+		ray.hit_from_inside = true
+		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			visible_samples += 1
+	if visible_samples < 2:
+		return 0.0
+	var center := cam.unproject_position(global_position) / view - Vector2.ONE * 0.5
+	var centrality := clampf(1.0 - center.length() * 1.6, 0.0, 1.0)
+	var height := silhouette_size.y / (2.0 * distance * tan(deg_to_rad(cam.fov * 0.5)))
+	return visible_samples * 0.2 * (centrality * 0.45 + minf(height, 1.0) * 0.55)
 
 
 static func _generate_silhouette_texture() -> ImageTexture:

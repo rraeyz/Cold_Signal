@@ -136,6 +136,9 @@ func _ready() -> void:
 		tension_fx.set_camera_viewfinder(tid == FPSController.TOOL_CAMERA)
 	)
 	player.flash_fired.connect(tension_fx.trigger_flash)
+	player.photo_failed.connect(func(_reason: String) -> void:
+		hud.show_toast(get_node("/root/I18n").t("board.photo_failed"), true)
+	)
 	player.blackout_triggered.connect(tension_fx.trigger_blackout)
 	player.inspect_3d_requested.connect(_open_inspect_3d)
 	player.radio_transcript_requested.connect(_open_radio_tuner)
