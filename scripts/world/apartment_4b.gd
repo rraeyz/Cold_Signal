@@ -854,18 +854,7 @@ func _build_furniture_and_props_asset_slots() -> void:
 	animator.register_haunted_clock(placements["living_room.clock"])
 	animator.register_swaying_lamp(placements["living_room.chandelier"], 1.4)
 
-	# Small CRT static overlay quad on TV front face (driven by tension event `tv_static_4s`).
-	var tv_quad := MeshInstance3D.new()
-	tv_quad.name = "TVStaticOverlay"
-	var tqm := QuadMesh.new()
-	tqm.size = Vector2(0.44, 0.34)
-	tv_quad.mesh = tqm
-	tv_quad.position = Vector3(-0.0053, 0.27, 0.275)
-	_tv_screen_mat = ShaderMaterial.new()
-	_tv_screen_mat.shader = load("res://shaders/crt_static.gdshader") as Shader
-	_tv_screen_mat.set_shader_parameter("static_power", 0.0)
-	tv_quad.material_override = _tv_screen_mat
-	placements["living_room.vintage_cabinet_01.tv"].add_child(tv_quad)
+	_tv_screen_mat = preload("res://scripts/world/crt_face.gd").install(placements["living_room.vintage_cabinet_01.tv"])
 
 
 func _build_architectural_depth_trim(parent: Node3D) -> void:

@@ -290,6 +290,8 @@ Bunlar birbirinden bağımsız kutu üretim koordinatları değildir. Ortak yüz
 
 ### [ ] C4 — Oda başına sanat ve hikâye düzeltmeleri
 
+- [x] Television_01 modelinin 100 köşeli kavisli cam parçasını komşu üçgenlerden ayır, yalnız bu örneğe parazit malzemesi uygula. Öndeki bağımsız düzlem kalktı. Dört saniye sonunda sönme ve TV ses kaynağı tests/kitchen_probe.gd ile doğrulandı. Görüntüler docs/4b/crt.webp.
+
 - [x] Salonun doğu duvarında iki uzun pencere açıldı. 03.14 saati ortadaki duvar parçasının önünde, giriş ekseninde. Kitaplık batıya alındı, oturma alanı ve kilim geçişe yer açıyor. Sandalye yalnız surge darbesiyle salınıp altı saniyede duruyor. İki saatin aktarılan mesh uçları üzerinden akrep 97°, yelkovan 84° ayarlandı. Örnek bazlı cam kaplaması opak kadranı düzeltiyor. tests/dial_probe.gd kontrolü ve iki yürüyüş rotası geçer. İlk köşe yerleşiminde erişim başarısız olduğundan bu düzen seçildi.
 
 - [x] İlk mekân yenilemesi. Karasu girişinde yeşil seramik, pirinç yelpaze ve kademeli söve. Salonun toplanmış perdeleri, yatak odasının uzun açık kumaşı ve çalışma odasının eğri jaluzi kanatları ayrı geometriler. Negatif sinüs üzerinde pow kaynaklı siyah cam bandı giderildi. Sabit kamera karşılaştırmaları [docs/4b](docs/4b/README.md).

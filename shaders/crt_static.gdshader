@@ -26,7 +26,7 @@ void fragment() {
 		float t = floor(TIME * 30.0);
 		float grain = hash12(floor(uv * vec2(180.0, 130.0)) + vec2(t * 7.13, t * 3.71));
 		float scan = 0.78 + 0.22 * sin(uv.y * 280.0);
-		float roll_bar = smoothstep(0.18, 0.0, abs(fract(uv.y - TIME * 0.65) - 0.5));
+		float roll_bar = 1.0 - smoothstep(0.0, 0.18, abs(fract(uv.y - TIME * 0.65) - 0.5));
 		float snow = clamp(grain * scan + roll_bar * 0.35, 0.0, 1.0) * tube_vig;
 
 		ALBEDO = mix(vec3(0.04), phosphor_tint * snow, static_power);

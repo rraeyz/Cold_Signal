@@ -39,6 +39,25 @@ func _run() -> void:
 			await process_frame
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("user://counter_%s.png" % str(power))
+	if screen.loaded_real_asset:
+		ok = ok and apartment._tv_screen_mat != null
+		if apartment._tv_screen_mat:
+			player.position = Vector3(2.81,0,-.65)
+			player.rotation.y = .16
+			player.head.rotation.x = -.50
+			player.camera.fov = 49
+			player.flashlight.visible = false
+			for active in [false,true]:
+				if active:
+					apartment._on_tension_event("tv_static_4s")
+				apartment._process(.1)
+				ok = ok and (apartment._tv_screen_mat.get_shader_parameter("static_power") > 0) == active
+				if DisplayServer.get_name() != "headless":
+					await process_frame
+					await RenderingServer.frame_post_draw
+					root.get_texture().get_image().save_png("user://tv_%s.png" % str(active))
+			apartment._process(5.)
+			ok = ok and is_zero_approx(apartment._tv_screen_mat.get_shader_parameter("static_power"))
 	game.free()
 	await process_frame
 	print("Kitchen fixture, power and TV audio: ",ok)

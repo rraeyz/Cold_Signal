@@ -28,3 +28,9 @@ Aşağıdaki kareler sonraki salon düzenini ve iki kadranı gösteriyor. 800 ×
 İlk karede sigorta kapalı ve el feneri açık. İkinci karede sigorta açık ve el feneri kapalı. 800 × 450, Mesa Compatibility, tests/kitchen_probe.gd.
 
 ![Tezgâh aydınlatması](mutfak.webp)
+
+## TV paraziti
+
+Aynı konumdan kapalı ekran ve olay sırasında kavisli cam. Mesa Compatibility, 800 × 450.
+
+![TV](crt.webp)
