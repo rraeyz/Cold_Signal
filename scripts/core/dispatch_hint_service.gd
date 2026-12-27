@@ -6,18 +6,62 @@ extends RefCounted
 ## radio dispatch nudge without spoiling deductions.
 
 
-static func get_next_hint(case_data: CaseData, state: CaseState, player_pos: Vector3 = Vector3.ZERO) -> Dictionary:
+var _progress := ""
+var _tier := 0
+
+
+func request(data: CaseData, state: CaseState, position := Vector3.ZERO) -> Dictionary:
+	var snapshot := JSON.stringify([data.case_id,state.discovered_clues.keys(),state.observations.keys(),
+		state.is_door_open("door_entry_4b"),state.is_drawer_open("drawer_commode"),state.stamp_seen])
+	_tier = mini(3,_tier + 1) if snapshot == _progress else 1
+	_progress = snapshot
+	return get_next_hint(data,state,position,_tier)
+
+
+static func _priority(data: CaseData, state: CaseState) -> String:
+	for question in data.final_questions:
+		var missing: Array[String] = []
+		var count := 0
+		for clue in question.supporting_clues:
+			if state.is_clue_discovered(clue):
+				count += 1
+			elif not missing.has(clue):
+				missing.append(clue)
+		if count >= int(question.min_supporting):
+			continue
+		# Finish work already underway before directing the player to a new room.
+		for key in state.observations:
+			var clue: String = EvidenceRules.SOURCES.get(key, "")
+			if missing.has(clue):
+				return clue
+		if not missing.is_empty():
+			return missing.front()
+	return ""
+
+
+static func get_next_hint(case_data: CaseData, state: CaseState, player_pos: Vector3 = Vector3.ZERO, tier := 1) -> Dictionary:
 	if case_data == null or state == null:
 		return {"key": "hint.ready_for_board", "params": {}}
 
+	if DeductionEngine.is_ready_to_deduce(case_data, state):
+		return {"key":"hint.ready_for_board","params":{}}
 	if case_data.case_id == "case_01_4b" and Apartment4B.ROOMS.landing.contains(player_pos) and not state.is_door_open("door_entry_4b"):
 		return {"key": "hint.cross_door_4b", "params": {}}
 
+	if case_data.case_id == "case_01_4b":
+		var target := _priority(case_data, state)
+		var topic := target.trim_prefix("clue_")
+		if topic == "stopped_clocks":
+			if state.observations.has("living_dial"):
+				topic = "bedside"
+			elif state.observations.has("bedside_dial"):
+				topic = "living"
+		if topic == "receipt" and state.is_drawer_open("drawer_commode"):
+			topic = "signature"
+		if not topic.is_empty():
+			return {"key":"dispatch.%s.%d" % [topic,clampi(tier,1,3)],"params":{"clue_id":target}}
 	if not state.power_on and state.get_discovered_clue_count() < 2:
 		return {"key": "hint.flip_breaker", "params": {}}
-
-	if case_data.case_id == "case_01_4b" and not state.discovered_clues.has("clue_receipt") and not state.is_drawer_open("drawer_commode"):
-		return {"key": "hint.check_drawer", "params": {}}
 
 	for c in case_data.clues:
 		var cid := str(c.get("id", ""))

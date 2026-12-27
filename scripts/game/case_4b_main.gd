@@ -10,6 +10,7 @@ var player: FPSController = null
 var tension_fx: TensionFX = null
 var hud: InvestigationHUD = null
 var inspect_overlay: Inspect3DOverlay = null
+var _hints := DispatchHintService.new()
 var radio_tuner: RadioTunerOverlay = null
 var evidence_board: Control = null
 var pause_menu: Control = null
@@ -315,7 +316,7 @@ func request_dispatch_hint() -> String:
 	if gs == null or i18n == null:
 		return ""
 	var ppos := player.global_position if player != null else Vector3.ZERO
-	var h := DispatchHintService.get_next_hint(gs.case_data, gs.case_state, ppos)
+	var h := _hints.request(gs.case_data, gs.case_state, ppos)
 	var params: Dictionary = h.get("params", {}) as Dictionary
 	var fmt: Dictionary = {}
 	if params.has("room_key"):

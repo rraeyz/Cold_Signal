@@ -35,6 +35,8 @@ var _detail_body: RichTextLabel = null
 var _open_doc_btn: Button = null
 var _selected_detail_clue: String = ""
 var _card_nodes: Dictionary = {} # card_id -> Control
+var _relation := OptionButton.new()
+var _last_failure := ""
 var _link_mode: bool = false
 var _link_first_card: String = ""
 var _dragging_card_id: String = ""
@@ -203,6 +205,7 @@ func _build_corkboard_tab() -> void:
 	_link_btn.custom_minimum_size = Vector2(205, 34)
 	_link_btn.pressed.connect(_on_toggle_link_mode)
 	toolbar.add_child(_link_btn)
+	toolbar.add_child(_relation)
 
 	_clear_links_btn = Button.new()
 	_clear_links_btn.custom_minimum_size = Vector2(118, 34)
@@ -210,6 +213,7 @@ func _build_corkboard_tab() -> void:
 		var gs := get_node_or_null("/root/GameSession")
 		if gs != null:
 			gs.dispatch({"type": "clear_links"})
+			_rebuild_report_form()
 			_cork_canvas.queue_redraw()
 	)
 	toolbar.add_child(_clear_links_btn)
@@ -688,7 +692,7 @@ func _refresh_static_labels() -> void:
 	_title_lbl.text = "%s — %s" % [i18n.t("board.tab_board").to_upper(), case_title]
 	if _interrog_btn != null:
 		_interrog_btn.visible = gs != null and gs.case_data != null and not gs.case_data.interviews.is_empty()
-		_interrog_btn.text = "" + str(i18n.t("interrog.open_btn"))
+		_interrog_btn.text = str(i18n.t("interrog.open_btn"))
 	_close_btn.text = i18n.t("board.close")
 	_tab_container.set_tab_title(0, i18n.t("board.tab_board"))
 	_tab_container.set_tab_title(1, i18n.t("board.tab_suspects"))
@@ -699,6 +703,9 @@ func _refresh_static_labels() -> void:
 		_tab_container.set_tab_title(4, i18n.t("board.tab_timeline"))
 	if _timeline_verify_btn != null:
 		_timeline_verify_btn.text = i18n.t("timeline.verify_btn")
+	_relation.visible = gs != null and gs.case_data != null and gs.case_data.rules_version == 2
+	if _relation.visible:
+		_fill_relations(_relation, str(_relation.get_selected_metadata()) if _relation.item_count > 0 else "", true)
 	_link_btn.text = i18n.t("board.link_mode_on" if _link_mode else "board.link_mode")
 	_clear_links_btn.text = i18n.t("board.clear_links")
 	_arrange_btn.text = i18n.t("board.auto_arrange")
@@ -1055,7 +1062,9 @@ func _handle_link_click(card_id: String) -> void:
 		return
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null:
-		gs.dispatch({"type": "toggle_link", "from": _link_first_card, "to": card_id})
+		var key := str(_relation.get_selected_metadata()) if _relation.visible else ""
+		gs.dispatch({"type":"toggle_link", "from":_link_first_card, "to":card_id, "relation":key})
+		_rebuild_report_form()
 		gs.play_ui_sound("ui_pin_card")
 	_link_first_card = ""
 	_cork_canvas.queue_redraw()
@@ -1079,7 +1088,8 @@ func _on_cork_draw() -> void:
 			var cb: Control = _card_nodes[b] as Control
 			var pa := ca.position + ca.size * 0.5
 			var pb := cb.position + cb.size * 0.5
-			_cork_canvas.draw_line(pa, pb, Color(0.82, 0.12, 0.14, 0.92), 2.5, true)
+			var tint: Color = {"signal":Color("74b5cd"),"mark":Color("eab96b"),"statement":Color("f16b5b")}.get(link.get("relation",""),Color("d12532"))
+			_cork_canvas.draw_line(pa, pb, tint, 2.5, true)
 			_cork_canvas.draw_circle(pa, 5.0, Color(0.95, 0.22, 0.20))
 			_cork_canvas.draw_circle(pb, 5.0, Color(0.95, 0.22, 0.20))
 
@@ -1183,7 +1193,7 @@ func _rebuild_report_form() -> void:
 		return
 
 	var title := Label.new()
-	title.text = "%s\n%s" % [i18n.t("report.title"), i18n.t("report.subtitle")]
+	title.text = "%s\n%s" % [i18n.t("report.title"), i18n.t("reason.subtitle" if gs.case_data.rules_version == 2 else "report.subtitle")]
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.add_theme_font_size_override("font_size", 16)
 	_report_scroll_box.add_child(title)
@@ -1237,6 +1247,31 @@ func _rebuild_report_form() -> void:
 		opt_btn.select(sel_idx)
 		opt_btn.item_selected.connect(func(_idx: int) -> void: _sync_question_to_state(qid))
 		qv.add_child(opt_btn)
+		var reasoning: OptionButton
+		if q.has("relation"):
+			reasoning = OptionButton.new()
+			_fill_relations(reasoning, saved_ans.get("relation",""), false)
+			reasoning.item_selected.connect(func(_idx: int) -> void: _sync_question_to_state(qid))
+			qv.add_child(reasoning)
+			var pairs := OptionButton.new()
+			pairs.add_item(i18n.t("reason.pair"))
+			for link in gs.case_state.board_links:
+				if not discovered_ids.has(link.from) or not discovered_ids.has(link.to):
+					continue
+				var a: String = i18n.t(gs.case_data.get_clue(link.from).title_key)
+				var b: String = i18n.t(gs.case_data.get_clue(link.to).title_key)
+				pairs.add_item(a + "   +   " + b)
+				pairs.set_item_metadata(pairs.item_count-1,link)
+			if pairs.item_count > 1:
+				pairs.fit_to_longest_item = false
+				pairs.item_selected.connect(func(idx: int) -> void:
+					if idx > 0:
+						_use_pair(qid, pairs.get_item_metadata(idx))
+						pairs.select(0)
+				)
+				qv.add_child(pairs)
+			else:
+				pairs.free()
 
 		var count_lbl := Label.new()
 		count_lbl.text = i18n.t("report.evidence_selected", {"count": saved_ev.size()})
@@ -1263,6 +1298,7 @@ func _rebuild_report_form() -> void:
 
 		_question_widgets[qid] = {
 			"option_btn": opt_btn,
+			"reason":reasoning,
 			"checks": checks,
 			"count_lbl": count_lbl,
 		}
@@ -1329,6 +1365,25 @@ func _on_replay_radio_transcript() -> void:
 	_radio_log_lbl.visible = not lines.is_empty()
 
 
+func _fill_relations(menu: OptionButton, current: String, untyped: bool) -> void:
+	var i18n := get_node("/root/I18n")
+	menu.clear()
+	for key in CaseState.RELATIONS:
+		var label := str(key) if key != "" else ("free" if untyped else "select")
+		menu.add_item(i18n.t("reason." + label))
+		menu.set_item_metadata(menu.item_count-1, key)
+		if key == current:
+			menu.select(menu.item_count-1)
+
+
+func _use_pair(qid: String, link: Dictionary) -> void:
+	var w: Dictionary = _question_widgets[qid]
+	for id in w.checks:
+		w.checks[id].set_pressed_no_signal(id == link.from or id == link.to)
+	w.reason.select(maxi(0,CaseState.RELATIONS.find(link.get("relation",""))))
+	_sync_question_to_state(qid)
+
+
 func _sync_question_to_state(qid: String) -> void:
 	var gs := get_node_or_null("/root/GameSession")
 	var i18n := get_node_or_null("/root/I18n")
@@ -1344,7 +1399,8 @@ func _sync_question_to_state(qid: String) -> void:
 			ev.append(str(cid))
 	if i18n != null:
 		(w["count_lbl"] as Label).text = i18n.t("report.evidence_selected", {"count": ev.size()})
-	gs.dispatch({"type": "set_answer", "question_id": qid, "option": opt_id, "evidence": ev})
+	var relation := str(w.reason.get_selected_metadata()) if w.reason != null else ""
+	gs.dispatch({"type":"set_answer", "question_id":qid, "option":opt_id, "evidence":ev, "relation":relation})
 
 
 func _on_submit_report() -> void:
@@ -1355,12 +1411,16 @@ func _on_submit_report() -> void:
 	for qid in _question_widgets.keys():
 		_sync_question_to_state(str(qid))
 
+	var fingerprint := JSON.stringify([gs.case_state.report_answers,gs.case_state.discovered_clues.keys(),i18n.get_locale()])
+	if _report_error_box.visible and _last_failure == fingerprint:
+		return
 	var res: Dictionary = gs.dispatch({"type": "submit_report"})
 	var eval: Dictionary = res.get("result", {}) as Dictionary
 	if bool(eval.get("accepted", false)):
 		gs.play_ui_sound("ui_report_success")
 		_report_error_box.visible = false
 	else:
+		_last_failure = fingerprint
 		gs.play_ui_sound("ui_report_error")
 		_report_error_box.visible = true
 		var lines: PackedStringArray = []
@@ -1374,7 +1434,7 @@ func _on_submit_report() -> void:
 		var locked_n: int = int(partial.get("locked_count", 0))
 		var total_q: int = int(partial.get("total_questions", 3))
 		if locked_n > 0:
-			_report_error_lbl.text += "\n\n[color=#68e890]VERIFIED THEORIES LOCKED: %d / %d[/color]" % [locked_n, total_q]
+			_report_error_lbl.text += "\n\n[color=#68e890]%s[/color]" % i18n.t("reason.valid",{"count":locked_n,"total":total_q})
 
 
 var board_zoom: float = 1.0

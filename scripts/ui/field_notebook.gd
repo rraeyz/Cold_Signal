@@ -118,7 +118,16 @@ func _on_add_note() -> void:
 	refresh_notes()
 
 
+var _dispatch := DispatchHintService.new()
+
+
 func request_next_hint() -> String:
+	var gs := get_node("/root/GameSession")
+	if gs.case_data != null and gs.case_data.rules_version == 2:
+		var hint := _dispatch.request(gs.case_data,gs.case_state)
+		var text: String = get_node("/root/I18n").t(hint.key)
+		_hint_lbl.text = text
+		return text
 	current_hint_tier = (current_hint_tier % 3) + 1
 	var hint_text := get_progressive_hint(current_hint_tier)
 	if _hint_lbl != null:
@@ -131,6 +140,8 @@ func get_progressive_hint(tier: int) -> String:
 	var i18n := get_node_or_null("/root/I18n")
 	if gs == null or gs.case_data == null or gs.case_state == null:
 		return "Explore rooms and inspect clues with [E]."
+	if gs.case_data.rules_version == 2:
+		return i18n.t(DispatchHintService.get_next_hint(gs.case_data,gs.case_state,Vector3.ZERO,tier).key)
 	var missing_clue: Dictionary = {}
 	for c in gs.case_data.clues:
 		if not gs.case_state.is_clue_discovered(str(c["id"])):

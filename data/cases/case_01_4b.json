@@ -204,6 +204,7 @@
   "final_questions": [
     {
       "id": "q_what_happened",
+      "relation": "signal",
       "prompt_key": "report.q1.prompt",
       "options": [
         { "id": "burglary_struggle", "label_key": "report.q1.opt_burglary" },
@@ -217,6 +218,7 @@
     },
     {
       "id": "q_cursed_object",
+      "relation": "mark",
       "prompt_key": "report.q2.prompt",
       "options": [
         { "id": "radio_unit", "label_key": "report.q2.opt_radio" },
@@ -230,6 +232,7 @@
     },
     {
       "id": "q_who_hid_truth",
+      "relation": "statement",
       "prompt_key": "report.q3.prompt",
       "options": [
         { "id": "landlord_selin", "label_key": "report.q3.opt_selin" },

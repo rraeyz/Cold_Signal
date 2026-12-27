@@ -101,11 +101,11 @@ static func _build_pattern_mask(kind: String, locale: String = "en") -> ImageTex
 						img.set_pixel(x, y, Color(1, 1, 1, 0.92))
 			_draw_bitmap_string(img, "KS-78", 104, 54, 3)
 		_:
-			# Exact Case 4B bathroom mirror inscription: "104.7 — O BURADA" / "104.7 — IT IS HERE"
-			var top_line := "104.7"
+			# The clock pair and radio can each be compared to this independent record.
+			var top_line := "03:14  104.7"
 			var bot_line := "O BURADA" if locale == "tr" else "IT IS HERE"
-			_draw_bitmap_string(img, top_line, 92, 18, 4)
-			_draw_bitmap_string(img, bot_line, 28 if locale != "tr" else 48, 68, 4)
+			_draw_bitmap_string(img, top_line, 34, 22, 4)
+			_draw_bitmap_string(img, bot_line, 50 if locale != "tr" else 66, 68, 4)
 
 	return ImageTexture.create_from_image(img)
 

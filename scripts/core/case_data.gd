@@ -148,6 +148,8 @@ func load_from_dict(data: Dictionary) -> bool:
 			validation_errors.append("Invalid final_question entry")
 			continue
 		var qid := str(q["id"])
+		if rules_version == 2 and q.get("relation","") not in ["signal","mark","statement"]:
+			validation_errors.append("Unsupported reasoning relation " + qid)
 		var opts: Array = q.get("options", []) as Array
 		var correct := str(q.get("correct_option", ""))
 		var found_correct := false

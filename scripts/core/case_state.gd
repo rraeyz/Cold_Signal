@@ -25,6 +25,7 @@ var mechanisms: Dictionary = {} # stable id -> kind, progress, target, revision,
 var power_on: bool = false
 var radio_test := RadioExperiment.new()
 var board_cards: Dictionary = {}        # card_id -> {x: float, y: float, pinned: bool}
+const RELATIONS := ["", "signal", "mark", "statement"]
 var board_links: Array = []             # [{from: String, to: String}]
 var board_notes: Array = []             # [{id: String, text: String}]
 var report_answers: Dictionary = {}     # question_id -> {option: String, evidence: Array[String]}
@@ -363,15 +364,23 @@ func _act_toggle_link(action: Dictionary) -> Dictionary:
 	var b := str(action.get("to", ""))
 	if a.is_empty() or b.is_empty() or a == b:
 		return {"ok": false, "error": "invalid_link_endpoints"}
+	var relation := str(action.get("relation", ""))
+	if relation not in RELATIONS:
+		return {"ok":false,"error":"unknown_relation"}
+	var note := str(action.get("note", "")).strip_edges().left(240)
 	# Canonical undirected ordering.
 	var first := a if a < b else b
 	var second := b if a < b else a
 	for i in range(board_links.size()):
 		var link: Dictionary = board_links[i]
 		if str(link.get("from", "")) == first and str(link.get("to", "")) == second:
+			if relation != "" and relation != link.get("relation", ""):
+				link.relation = relation
+				link.note = note
+				return {"ok":true,"type":"toggle_link","added":true,"from":first,"to":second,"seq":action_seq}
 			board_links.remove_at(i)
 			return {"ok": true, "type": "toggle_link", "added": false, "from": first, "to": second, "seq": action_seq}
-	board_links.append({"from": first, "to": second})
+	board_links.append({"from":first,"to":second,"relation":relation,"note":note})
 	return {"ok": true, "type": "toggle_link", "added": true, "from": first, "to": second, "seq": action_seq}
 
 
@@ -454,7 +463,10 @@ func _act_set_answer(action: Dictionary) -> Dictionary:
 		var s := str(item)
 		if not s.is_empty() and not clean_ev.has(s):
 			clean_ev.append(s)
-	report_answers[qid] = {"option": opt, "evidence": clean_ev}
+	var relation := str(action.get("relation", ""))
+	if relation not in RELATIONS:
+		return {"ok":false, "error":"unknown_relation"}
+	report_answers[qid] = {"option":opt, "evidence":clean_ev, "relation":relation}
 	return {"ok": true, "type": "set_answer", "question_id": qid, "option": opt, "evidence": clean_ev, "seq": action_seq}
 
 
@@ -599,7 +611,7 @@ func serialize() -> Dictionary:
 
 	var links_copy: Array = []
 	for link in board_links:
-		links_copy.append({"from": str(link.get("from", "")), "to": str(link.get("to", ""))})
+		links_copy.append({"from":str(link.from),"to":str(link.to),"relation":str(link.get("relation","")),"note":str(link.get("note",""))})
 
 	var answers_copy: Dictionary = {}
 	var ans_keys := report_answers.keys()
@@ -610,6 +622,7 @@ func serialize() -> Dictionary:
 		answers_copy[str(k)] = {
 			"option": str(a.get("option", "")),
 			"evidence": ev_copy,
+			"relation":str(a.get("relation","")),
 		}
 
 	var rr_copy: Dictionary = {}
@@ -769,6 +782,9 @@ func deserialize(data: Dictionary) -> bool:
 	power_on = bool(data.get("power_on", false))
 	board_cards = (data.get("board_cards", {}) as Dictionary).duplicate(true)
 	board_links = (data.get("board_links", []) as Array).duplicate(true)
+	for link in board_links:
+		link.relation = str(link.get("relation","")) if link.get("relation","") in RELATIONS else ""
+		link.note = str(link.get("note","")).left(240)
 	board_notes = (data.get("board_notes", []) as Array).duplicate(true)
 	report_answers = (data.get("report_answers", {}) as Dictionary).duplicate(true)
 	report_submitted = bool(data.get("report_submitted", false))

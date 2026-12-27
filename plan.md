@@ -491,6 +491,11 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 
 ### [ ] E4 — Rapor gerçekten akıl yürütme istesin
 
+- [x] 4B gerekçeli rapor, renkli ilişki türleri, panodaki çifti aktarma, eski serbest çizgiler, kayıt ve gönderim tekrarı kontrolü. Kısmi değerlendirme bulunmamış kanıtı kabul etmez. Ayna yazısında hem çağrı saati hem frekans, günlükte şamdan türü ve satıcının beyanı var.
+- [x] H ve J için eksik soru ve kısmi gözlem öncelikli üç aşamalı yardım, ilerlemeyle sıfırlama. Yeterli destek varsa tüm daireyi toplatmadan rapora yönlendirir.
+- [x] tests/reason_probe.gd 27 farklı geçerli destek kombinasyonu, her biri için beş olumsuz senaryo, eski çizgi ve TR/EN seçimleri. Bunlar veri ve arayüz denetimleri.
+- [ ] İki fiziksel rota, klavye ile ilişki notu düzenleme ve serbest notun bağlantıda gösterimi. Oyuncu deneyimiyle gerekçelerin zorluğunu ayrıca ölç.
+
 - [x] Zaman çizelgesinde yalnız doğrulanmış kaynağın metni ve tarihi açılır. Dört kaynak olmadan sıralama kabul edilmez. Sıra ve doğrulama kayıtta korunur. Pilot ifadeleri ve çizelgesi diğer vakalardan ayrıldı.
 
 Mevcut data/cases/case_01_4b.json üç soruda üçer destekten ikisini istiyor. scripts/core/deduction_engine.gd içindeki tekrar ayıklama ve keşfedilmiş kanıt kontrolünü koru. İlk oynanabilir sürümde cevap kimliklerini değiştirme.

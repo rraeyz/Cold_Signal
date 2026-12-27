@@ -229,16 +229,16 @@ func _test_deduction_engine_rejection_and_ranks() -> void:
 		_collect_for_report(st, cid)
 
 	# Wrong answer on Q3 (accusing Selin Aksoy) rejected with Q3 contradiction hint.
-	st.apply_action({"type": "set_answer", "question_id": "q_what_happened", "option": "echo_0314", "evidence": ["clue_stopped_clocks", "clue_radio_tape"]})
-	st.apply_action({"type": "set_answer", "question_id": "q_cursed_object", "option": "cursed_candle", "evidence": ["clue_cursed_candle", "clue_burnt_clipping"]})
-	st.apply_action({"type": "set_answer", "question_id": "q_who_hid_truth", "option": "landlord_selin", "evidence": ["clue_police_file", "clue_receipt"]})
+	st.apply_action({"type": "set_answer", "question_id": "q_what_happened", "relation":"signal", "option": "echo_0314", "evidence": ["clue_stopped_clocks", "clue_radio_tape"]})
+	st.apply_action({"type": "set_answer", "question_id": "q_cursed_object", "relation":"mark", "option": "cursed_candle", "evidence": ["clue_cursed_candle", "clue_burnt_clipping"]})
+	st.apply_action({"type": "set_answer", "question_id": "q_who_hid_truth", "relation":"statement", "option": "landlord_selin", "evidence": ["clue_police_file", "clue_receipt"]})
 
 	var r_wrong := st.apply_action({"type": "submit_report"})["result"] as Dictionary
 	_assert(not bool(r_wrong["accepted"]), "Wrong suspect report is rejected")
 	_assert((r_wrong["hints"] as Array).has("report.q3.hint"), "Wrong Q3 returns contradiction hint report.q3.hint")
 
 	# Fix Q3 -> Accepted B-Rank (6/10 clues, 0 badges).
-	st.apply_action({"type": "set_answer", "question_id": "q_who_hid_truth", "option": "antiquarian_kemal", "evidence": ["clue_police_file", "clue_receipt"]})
+	st.apply_action({"type": "set_answer", "question_id": "q_who_hid_truth", "relation":"statement", "option": "antiquarian_kemal", "evidence": ["clue_police_file", "clue_receipt"]})
 	var r_b := st.apply_action({"type": "submit_report"})["result"] as Dictionary
 	_assert(bool(r_b["accepted"]) and str(r_b["rank"]) == "B", "Valid core report with 6 clues / 0 badges earns B-Rank")
 
@@ -587,14 +587,14 @@ func _test_m5_full_case_playthrough_e2e() -> void:
 	gs.dispatch({"type": "toggle_link", "from": "clue_burnt_clipping", "to": "clue_cursed_candle"})
 
 	# Wrong answer on Q3 -> rejected!
-	gs.dispatch({"type": "set_answer", "question_id": "q_what_happened", "option": "echo_0314", "evidence": ["clue_stopped_clocks", "clue_radio_tape", "clue_mirror_uv"]})
-	gs.dispatch({"type": "set_answer", "question_id": "q_cursed_object", "option": "cursed_candle", "evidence": ["clue_cursed_candle", "clue_burnt_clipping", "clue_notebook"]})
-	gs.dispatch({"type": "set_answer", "question_id": "q_who_hid_truth", "option": "landlord_selin", "evidence": ["clue_police_file", "clue_receipt"]})
+	gs.dispatch({"type": "set_answer", "question_id": "q_what_happened", "relation":"signal", "option": "echo_0314", "evidence": ["clue_stopped_clocks", "clue_radio_tape", "clue_mirror_uv"]})
+	gs.dispatch({"type": "set_answer", "question_id": "q_cursed_object", "relation":"mark", "option": "cursed_candle", "evidence": ["clue_cursed_candle", "clue_burnt_clipping", "clue_notebook"]})
+	gs.dispatch({"type": "set_answer", "question_id": "q_who_hid_truth", "relation":"statement", "option": "landlord_selin", "evidence": ["clue_police_file", "clue_receipt"]})
 	var bad_res: Dictionary = gs.dispatch({"type": "submit_report"})["result"] as Dictionary
 	_assert(not bool(bad_res["accepted"]) and not game.closure_screen.visible, "E2E: Wrong Final Report rejected; CaseClosureScreen stays hidden")
 
 	# Correct answer on Q3 -> accepted S-Rank (100) + CaseClosureScreen visible!
-	gs.dispatch({"type": "set_answer", "question_id": "q_who_hid_truth", "option": "antiquarian_kemal", "evidence": ["clue_police_file", "clue_receipt", "clue_notebook"]})
+	gs.dispatch({"type": "set_answer", "question_id": "q_who_hid_truth", "relation":"statement", "option": "antiquarian_kemal", "evidence": ["clue_police_file", "clue_receipt", "clue_notebook"]})
 	var good_res: Dictionary = gs.dispatch({"type": "submit_report"})["result"] as Dictionary
 	_assert(bool(good_res["accepted"]) and str(good_res["rank"]) == "S" and int(good_res["score"]) == 100, "E2E: Accurate Final Report earns S-Rank (100)")
 	_assert(game.closure_screen.visible, "E2E: CaseClosureScreen automatically presented on case closure")
@@ -1028,7 +1028,7 @@ func _test_m15_board_profiling_map_notebook_and_dossier() -> void:
 
 	# 1. Obra Dinn / Golden Idol Partial Lock-In (1/3 verified before all 3 answered)
 	var q1_id := str(cd.final_questions[0]["id"])
-	st.apply_action({"type": "set_answer", "question_id": q1_id, "option": "echo_0314", "evidence": ["clue_stopped_clocks", "clue_radio_tape"]})
+	st.apply_action({"type": "set_answer", "question_id": q1_id, "relation":"signal", "option": "echo_0314", "evidence": ["clue_stopped_clocks", "clue_radio_tape"]})
 	var partial := DeductionEngine.evaluate_partial(cd, st)
 	_assert(int(partial.get("locked_count", 0)) == 1 and int(partial.get("total_questions", 0)) == 3, "Partial lock-in confirms 1/3 verified theory individually")
 	_assert(not bool(partial.get("ready_to_deduce", true)), "Ready-to-Deduce stays false until Q2 supporting clues are found")
@@ -1517,7 +1517,7 @@ func _test_m22_five_map_physics_qa_and_regression() -> void:
 		_assert(st.discovered_clues.size() == cdata.clues.size(), "[%s] All %d clues discoverable without soft-locks" % [cid, cdata.clues.size()])
 		for q in cdata.final_questions:
 			var sup: Array = q.get("supporting_clues", []) as Array
-			st.apply_action({"type": "set_answer", "question_id": str(q["id"]), "option": str(q["correct_option"]), "evidence": sup})
+			st.apply_action({"type": "set_answer", "question_id": str(q["id"]), "relation":q.get("relation",""), "option": str(q["correct_option"]), "evidence": sup})
 		var eval := DeductionEngine.evaluate(cdata, st)
 		_assert(bool(eval.get("accepted", false)) and str(eval.get("rank", "")) == "S", "[%s] Complete S-Rank deduction closure verified" % cid)
 
@@ -1678,7 +1678,7 @@ func _test_m25_interrogation_docs_timeline_storm_and_hints() -> void:
 	_assert(str(h1.get("key", "")) == "hint.cross_door_4b", "DispatchHintService guides player through Door 4B from landing")
 	gs.dispatch({"type": "set_door_open", "door_id": "door_entry_4b", "open": true})
 	var h2 := DispatchHintService.get_next_hint(gs.case_data, gs.case_state, Vector3(0.0, 0.0, 1.4))
-	_assert(str(h2.get("key", "")) == "hint.search_room" or str(h2.get("key", "")) == "hint.flip_breaker", "DispatchHintService adapts hint inside apartment (%s)" % str(h2.get("key", "")))
+	_assert(str(h2.get("key", "")) == "dispatch.stopped_clocks.1", "DispatchHintService adapts hint inside apartment (%s)" % str(h2.get("key", "")))
 	for c in gs.case_data.clues:
 		_collect_for_report(gs.case_state, str(c["id"]))
 	var h_done := DispatchHintService.get_next_hint(gs.case_data, gs.case_state, Vector3(0.0, 0.0, 1.4))

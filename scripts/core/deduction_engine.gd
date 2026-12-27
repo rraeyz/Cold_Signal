@@ -54,8 +54,16 @@ static func evaluate(case_data: CaseData, state: CaseState) -> Dictionary:
 
 		if unique_discovered.size() < min_sup:
 			errors.append({"question_id": qid, "reason": "insufficient_evidence"})
+			if not hints.has("reason.second"):
+				hints.append("reason.second")
 			if not hint_key.is_empty() and not hints.has(hint_key):
 				hints.append(hint_key)
+			continue
+
+		if q.has("relation") and ans.get("relation","") != q.relation:
+			errors.append({"question_id":qid,"reason":"missing_relation"})
+			if not hints.has("reason.mismatch"):
+				hints.append("reason.mismatch")
 			continue
 
 		if chosen_opt != correct_opt:
@@ -131,6 +139,10 @@ static func evaluate_partial(case_data: CaseData, state: CaseState) -> Dictionar
 			var valid_supporting: Array = q.get("supporting_clues", []) as Array
 			var ans: Dictionary = state.report_answers.get(qid, {})
 			if str(ans.get("option", "")) != correct_opt:
+				continue
+			if q.has("relation") and ans.get("relation","") != q.relation:
+				continue
+			if ans.get("evidence", []).any(func(item: Variant) -> bool: return not state.is_clue_discovered(str(item))):
 				continue
 			var matched := 0
 			var seen: Dictionary = {}
