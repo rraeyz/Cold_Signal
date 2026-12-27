@@ -37,6 +37,8 @@ var _radio_elapsed: float = 0.0
 var _radio_lines: Array = []
 
 var _objective_lbl: Label = null
+var _opening_mode := false
+var _status_widgets: Array[Control] = []
 var _polaroid_panel: PanelContainer = null
 var _polaroid_tex: TextureRect = null
 var _polaroid_lbl: Label = null
@@ -217,6 +219,7 @@ func _build_hud() -> void:
 	bl.anchor_bottom = 0.97
 	bl.add_theme_constant_override("separation", 5)
 	root_ctl.add_child(bl)
+	_status_widgets.append(bl)
 
 	_flashlight_lbl = Label.new()
 	_flashlight_lbl.add_theme_font_size_override("font_size", 15)
@@ -245,6 +248,7 @@ func _build_hud() -> void:
 	br.alignment = BoxContainer.ALIGNMENT_END
 	br.add_theme_constant_override("separation", 6)
 	root_ctl.add_child(br)
+	_status_widgets.append(br)
 
 	# 5-LED EMF Meter widget.
 	var emf_panel := HBoxContainer.new()
@@ -289,6 +293,10 @@ func _connect_signals() -> void:
 	if has_node("/root/GameSession"):
 		var gs := get_node("/root/GameSession")
 		gs.toast_requested.connect(show_toast)
+		gs.state_changed.connect(func(action: String, result: Dictionary) -> void:
+			if action == "observe_source" and result.get("fresh", false):
+				refresh_all()
+		)
 		gs.clue_discovered.connect(_on_clue_discovered)
 		gs.photo_recorded.connect(_on_photo_recorded)
 		gs.power_changed.connect(func(_p: bool) -> void: refresh_all())
@@ -387,6 +395,13 @@ func _refresh_room_watch() -> void:
 		_cold_spot_lbl.text = i18n.t("hud.cold_spot", {"temp": temp_str})
 
 
+func set_opening_mode(enabled: bool) -> void:
+	_opening_mode = enabled
+	for widget in _status_widgets:
+		widget.visible = not enabled
+	refresh_all()
+
+
 func refresh_all() -> void:
 	var i18n := get_node_or_null("/root/I18n")
 	var gs := get_node_or_null("/root/GameSession")
@@ -437,6 +452,17 @@ func _update_objective_tracker(i18n: Node, gs: Node, found: int, total: int) -> 
 	if not show_obj:
 		return
 	var p_on: bool = gs != null and gs.case_state != null and bool(gs.case_state.power_on)
+	if gs != null and gs.case_state != null and gs.active_case_id == "case_01_4b":
+		var state: CaseState = gs.case_state
+		var goal := "opening.goal"
+		if DeductionEngine.is_ready_to_deduce(gs.case_data, state):
+			goal = "opening.report"
+		elif state.observations.has("living_dial") or state.observations.has("bedside_dial"):
+			goal = "opening.compare" if not state.is_clue_discovered("clue_stopped_clocks") else "opening.trace"
+		elif not _opening_mode and found > 0:
+			goal = "opening.trace"
+		_objective_lbl.text = i18n.t(goal)
+		return
 	if not p_on and found < 2:
 		_objective_lbl.text = str(i18n.call("t", "hud.objective_breaker"))
 	elif found < maxi(4, int(total * 0.6)):

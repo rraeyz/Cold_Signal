@@ -1,0 +1,136 @@
+class_name OpeningCall
+extends Node
+## A single, interruptible dispatch on the field unit. The final knock comes
+## from the clock in the apartment and never goes through the field channel.
+
+const WINDOWS := [
+	[.35, 4.9, "opening.call"],
+	[5.1, 7.4, "opening.listen"],
+	[8.0, 11.9, "opening.record"],
+	[12.4, 14.4, "opening.knock"],
+	[14.8, 19.6, "opening.reply"],
+]
+var elapsed := 0.0
+var finished := false
+var _phase := -1
+var _hud: InvestigationHUD
+var _field := AudioStreamPlayer.new()
+var clock := OccludedAudioPlayer3D.new()
+var _player: FPSController
+var _session: Node
+var _caption := PanelContainer.new()
+var _source := Label.new()
+var _line := Label.new()
+var _skip := Label.new()
+
+
+func begin(hud: InvestigationHUD, player: FPSController, socket: Node3D) -> void:
+	_session = get_node("/root/GameSession")
+	_player = player
+	_hud = hud
+	_hud.set_opening_mode(true)
+	_field.stream = _session.load_audio_stream_safe("sfx_radio_1047")
+	_field.bus = &"Room_Dry"
+	_field.volume_db = -4
+	add_child(_field)
+	clock.name = "ClockStrike"
+	clock.audio_id = "sfx_wood_knock"
+	clock.position = Vector3(0,1.4,.16)
+	clock.pitch_scale = .74
+	clock.unit_size = 5.0
+	clock.base_volume_db = 0
+	socket.add_child(clock)
+	_build_caption()
+	get_node("/root/I18n").locale_changed.connect(func(_loc: String) -> void: _refresh())
+	_session.settings_changed.connect(func(_settings: Dictionary) -> void: _refresh())
+	_refresh()
+
+
+func _build_caption() -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("0a1016df")
+	style.content_margin_left = 21
+	style.content_margin_right = 21
+	style.content_margin_top = 12
+	style.content_margin_bottom = 14
+	style.border_width_left = 3
+	style.border_color = Color("82bbc3")
+	_caption.add_theme_stylebox_override("panel", style)
+	_caption.anchor_left = .22
+	_caption.anchor_right = .78
+	_caption.anchor_top = .89
+	_caption.anchor_bottom = .89
+	_caption.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_child(_caption)
+	var rows := VBoxContainer.new()
+	_caption.add_child(rows)
+	var top := HBoxContainer.new()
+	rows.add_child(top)
+	_source.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_source.add_theme_font_size_override("font_size", 14)
+	_skip.add_theme_font_size_override("font_size", 13)
+	_skip.modulate = Color("a0aab1")
+	top.add_child(_source)
+	top.add_child(_skip)
+	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rows.add_child(_line)
+	_caption.hide()
+
+
+func _refresh() -> void:
+	if finished:
+		return
+	var loc := get_node("/root/I18n")
+	_line.add_theme_font_size_override("font_size", 23 if _session.settings.get("large_subtitles", false) else 18)
+	_skip.text = loc.t("opening.skip")
+	if _phase < 0:
+		return
+	var from_clock := _phase == 3
+	_source.modulate = Color("f7bd80") if from_clock else Color("92d2dc")
+	_source.text = loc.t("opening.room" if from_clock else "opening.dispatch")
+	if from_clock:
+		_source.text += "   " + ClosedCaptionsOverlay.compute_direction_arrow(_player.camera, clock.global_position)
+	_line.text = loc.t(WINDOWS[_phase][2])
+
+
+func advance(delta: float) -> void:
+	if finished:
+		return
+	if _hud._radio_playing or _session.case_state.surge_active:
+		finish()
+		return
+	if _field.stream_paused != _player.ui_locked:
+		_field.stream_paused = _player.ui_locked
+	if _player.ui_locked:
+		_caption.hide()
+		return
+	var before := elapsed
+	elapsed += minf(.25, delta)
+	if elapsed >= 20:
+		finish()
+		return
+	for i in WINDOWS.size():
+		var cue: Array = WINDOWS[i]
+		if before < cue[0] and elapsed >= cue[0]:
+			_phase = i
+			_refresh()
+			if i == 2 and _field.stream != null:
+				_field.play()
+			elif i == 3:
+				_field.stop()
+				clock.play_safe()
+	if _phase >= 0:
+		_caption.visible = elapsed < WINDOWS[_phase][1]
+		if _phase == 3 and not _session.settings.get("closed_captions", true):
+			_caption.hide()
+
+
+func finish() -> void:
+	if finished:
+		return
+	finished = true
+	_field.stop()
+	clock.stop()
+	_caption.hide()
+	_hud.set_opening_mode(false)

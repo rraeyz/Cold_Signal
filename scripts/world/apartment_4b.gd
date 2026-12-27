@@ -234,30 +234,6 @@ func _build_five_rooms_architecture() -> void:
 		_add_trim_box(arch, Vector3(1.52, 0.48, rz), Vector3(0.04, 0.96, 0.04), rail_mat)
 	# Overhead concrete lintel beam & crime-scene yellow police tape across Door 4B threshold!
 	_add_trim_box(arch, Vector3(0.0, 2.68, 3.65), Vector3(3.9, 0.18, 0.20), mat_landing_wall)
-	var tape_pivot := Node3D.new()
-	tape_pivot.name = "PoliceTapePivot"
-	tape_pivot.position = Vector3(0.0, 1.28, 2.38)
-	arch.add_child(tape_pivot)
-	var tape_mi := MeshInstance3D.new()
-	var tape_bm := BoxMesh.new()
-	tape_bm.size = Vector3(1.12, 0.065, 0.008)
-	tape_mi.mesh = tape_bm
-	tape_mi.rotation_degrees = Vector3(0.0, 0.0, -5.5)
-	var tape_mat := StandardMaterial3D.new()
-	tape_mat.albedo_color = Color(0.96, 0.78, 0.08)
-	tape_mat.roughness = 0.55
-	tape_mi.material_override = tape_mat
-	tape_pivot.add_child(tape_mi)
-	var tape_lbl := Label3D.new()
-	tape_lbl.text = "POLICE LINE — DO NOT CROSS — 4B"
-	tape_lbl.pixel_size = 0.0022
-	tape_lbl.modulate = Color(0.06, 0.06, 0.06)
-	tape_lbl.position = Vector3(0.0, 0.0, 0.006)
-	tape_lbl.rotation_degrees = Vector3(0.0, 0.0, -5.5)
-	tape_pivot.add_child(tape_lbl)
-	if animator != null:
-		animator.register_draft_sway(tape_pivot, 1.8)
-
 	# Weathered welcome doormat outside Door 4B & apartment directory board on West landing wall
 	var mat_doormat := PBRMaterialLoader.get_pbr_material("dirty_carpet", Vector2(1.2, 0.8), Color(0.22, 0.16, 0.12), 0.96)
 	_add_trim_box(arch, Vector3(0.0, 0.012, 2.72), Vector3(0.84, 0.02, 0.48), mat_doormat)
@@ -268,13 +244,26 @@ func _build_five_rooms_architecture() -> void:
 	board_frame.position = Vector3(1.12, 1.56, 2.34)
 	board_frame.material_override = mat_trim
 	arch.add_child(board_frame)
-	var dir_lbl := Label3D.new()
-	dir_lbl.text = "KARASU APT. — 4. KAT\n4A: BOŞ / VACANT\n4B: M. KAYA"
-	dir_lbl.font_size = 24
-	dir_lbl.pixel_size = 0.0022
-	dir_lbl.modulate = Color(0.92, 0.88, 0.76)
-	dir_lbl.position = Vector3(1.12, 1.56, 2.365)
-	arch.add_child(dir_lbl)
+	var bronze := StandardMaterial3D.new()
+	bronze.albedo_color = Color("755940")
+	bronze.metallic = .56
+	bronze.roughness = .51
+	var enamel := StandardMaterial3D.new()
+	enamel.albedo_color = Color("1a2221")
+	enamel.roughness = .6
+	_add_trim_box(board_frame,Vector3(0,0,.022),Vector3(.516,.4,.009),bronze)
+	_add_trim_box(board_frame,Vector3(0,0,.028),Vector3(.499,.383,.008),enamel)
+	for h in [.06,-.046]:
+		_add_trim_box(board_frame,Vector3(0,h,.033),Vector3(.432,.003,.002),bronze)
+	for i in 3:
+		var line := Label3D.new()
+		line.text = ["KARASU    /    IV","4A      —","4B      M. KAYA"][i]
+		line.font_size = 46
+		line.outline_size = 0
+		line.pixel_size = .00122
+		line.modulate = Color("c9aa70") if i == 0 else Color("d8d1b6")
+		line.position = Vector3(0,.115-i*.113,.035)
+		board_frame.add_child(line)
 
 	# East Living Room exterior wall (x = 6.25, z[-2.25, 2.25]) with window opening z[-0.7, 0.7].
 	_add_wall_z_with_window(arch, "Wall_Living_E", 6.25, -2.25, 2.25, -0.75, 0.75, 0.9, 2.25, mat_living_wall, mat_trim)
@@ -448,14 +437,60 @@ func _build_doors_and_casings() -> void:
 		var pl_lbl := Label3D.new()
 		pl_lbl.text = "4B"
 		pl_lbl.font_size = 52
-		pl_lbl.pixel_size = 0.0022
+		pl_lbl.outline_size = 0
+		pl_lbl.pixel_size = 0.00175
 		pl_lbl.modulate = Color(0.10, 0.08, 0.04)
 		pl_lbl.position = Vector3(0.0, 0.66, 0.045)
 		entry_leaf.add_child(pl_lbl)
+		_mount_seal(entry_leaf)
 	_create_hinged_door(doors_root, "door_living", Vector3(1.25, 0.0, 0.0), true, 88.0, mat_casing, mat_leaf)
 	_create_hinged_door(doors_root, "door_bathroom", Vector3(-1.25, 0.0, -1.0), true, -88.0, mat_casing, mat_leaf)
 	_create_hinged_door(doors_root, "door_study", Vector3(0.0, 0.0, -2.25), false, 88.0, mat_casing, mat_leaf)
 	_create_hinged_door(doors_root, "door_bedroom", Vector3(3.75, 0.0, -2.25), false, 88.0, mat_casing, mat_leaf)
+
+
+func _mount_seal(leaf: Interactable) -> void:
+	# The seal is already cut at the jamb. Its uneven ends remain on the leaf.
+	var seal := Node3D.new()
+	seal.name = "EvidenceSeal"
+	seal.position = Vector3(0,.235,.030)
+	seal.rotation.z = deg_to_rad(-6.0)
+	leaf.add_child(seal)
+	var strip := ImmediateMesh.new()
+	var paper := StandardMaterial3D.new()
+	paper.albedo_color = Color("ca952b")
+	paper.roughness = .71
+	paper.cull_mode = BaseMaterial3D.CULL_DISABLED
+	paper.vertex_color_use_as_albedo = true
+	strip.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP,paper)
+	for i in 87:
+		var x := (i-43)*.01
+		var ridge := 1.0 - smoothstep(.014,.04,absf(absf(x)-.29))
+		var wear := 1.0 - .13*absf(sin(i*1.57)) - .04*absf(sin(i*.34))
+		for edge in [-1,1]:
+			var nick := .006 if (i+edge*3)%19 == 0 else .0
+			var lift := .0011*sin(i*.85+edge*.28) + .012*ridge
+			strip.surface_set_normal(Vector3.BACK)
+			strip.surface_set_color(Color(wear,wear,wear))
+			strip.surface_add_vertex(Vector3(x,edge*(.049-nick),lift))
+	strip.surface_end()
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = strip
+	seal.add_child(mesh)
+	for side in [-1,1]:
+		for j in 4:
+			var ink := StandardMaterial3D.new()
+			ink.albedo_color = Color("2c251d")
+			_add_trim_box(seal,Vector3(side*(.345+j*.02),0,.006),Vector3(.011,.075,.001),ink)
+			(seal.get_child(-1) as MeshInstance3D).rotation.z = -.36
+	var label := Label3D.new()
+	label.text = "POLİS     /     GİRİLMEZ"
+	label.font_size = 64
+	label.pixel_size = .00079
+	label.modulate = Color("231d14")
+	label.outline_size = 0
+	label.position.z = .004
+	seal.add_child(label)
 
 
 func _create_hinged_door(parent: Node3D, door_id: String, center: Vector3, aligned_z: bool, open_deg: float, mat_casing: Material, mat_leaf: Material) -> void:

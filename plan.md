@@ -391,6 +391,7 @@ Kaynak kontrolü için [Poly Haven lisansı](https://polyhaven.com/license) ve t
 
 ### [ ] E1 — Vakanın dramatik omurgası
 
+- [x] Yeni 4B girişinde 20 saniyelik TR/EN altyazılı merkez çağrısı, parazit, salon saatinden konumsal vuruş, atlama ve duraklatma. Kayıttan dönüşte tekrarlanmaz. Kapı mührü kanatla hareket eder. tests/opening_probe.gd iki dilde Mesa ile denendi. İnsan seslendirmesi henüz yok.
 **Temel soru** Mert Kaya 14 Kasım 03:14'te neden kayboldu? **Oyuncu fiilleri** gözle, karşılaştır, dene, kaydet, itiraz et, gerekçelendir. **İmza anı** radyonun gücünü oyuncu bizzat keser. Dokuz saniye sonra yayın bu kez başka bir odadan gelir. Kaynak ile alıcı arasındaki farkı oynayarak keşfeder.
 
 Mevcut vaka isimleri, 9 Kasım fişi, 12 Kasım ihtarı, 1978 Karasu yangını, 104.7 MHz ve üç rapor sorusu korunur. Yeni olayın açıklaması, şamdanın taşıdığı yankının çevredeki alıcıları taklit etmesi. Selin'in kira ihtarı insani bir yanlış iz. Kemal'in gizlediği şey nesnenin kaynağı. Kanıtlar cinayeti ispatlamıyorsa final cinayet isnadı yapmasın. Mert'in akıbetine dair belirsizlik açıkça ayrılsın.

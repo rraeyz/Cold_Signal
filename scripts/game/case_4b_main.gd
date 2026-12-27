@@ -5,6 +5,7 @@ extends Node3D
 ## TensionFX, InvestigationHUD, Inspect3DOverlay, and (plugged in M4)
 ## EvidenceBoardUI, PauseMenu, and CaseClosureScreen.
 
+var opening: OpeningCall
 var apartment: Node3D = null
 var player: FPSController = null
 var tension_fx: TensionFX = null
@@ -132,6 +133,8 @@ func _ready() -> void:
 
 	var cc := ClosedCaptionsOverlay.new()
 	cc.name = "ClosedCaptionsOverlay"
+	cc.apply_settings(session.settings)
+	session.settings_changed.connect(cc.apply_settings)
 	add_child(cc)
 	set_meta("closed_captions", cc)
 	set_meta("psych_director", PsychDirector.new())
@@ -155,6 +158,10 @@ func _ready() -> void:
 		gs.ui_force_close_requested.connect(_on_force_close_ui)
 		gs.report_evaluated.connect(_on_report_evaluated)
 
+	if apartment is Apartment4B and session.start_reason == session.StartReason.NEW and not session.free_roam:
+		opening = OpeningCall.new()
+		add_child(opening)
+		opening.begin(hud, player, apartment._socket("living_room.clock"))
 	_wire_coop_net()
 	_sync_input_lock()
 	if session.recovered_backup:
@@ -306,8 +313,8 @@ func _mount_optional_ui_screens() -> void:
 	if hud != null and has_node("/root/I18n") and not DisplayServer.get_name().to_lower().contains("headless"):
 		var gs := get_node_or_null("/root/GameSession")
 		var cid := str(gs.active_case_id) if gs != null else "case_01_4b"
-		var akey := "dispatch.arrival_4b" if cid == "case_01_4b" else "dispatch.arrival_generic"
-		hud.show_toast(str(get_node("/root/I18n").t(akey)), false)
+		if cid != "case_01_4b":
+			hud.show_toast(str(get_node("/root/I18n").t("dispatch.arrival_generic")), false)
 
 
 func request_dispatch_hint() -> String:
@@ -359,6 +366,11 @@ func _on_report_evaluated(result: Dictionary) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if opening != null and not opening.finished and not player.ui_locked and event is InputEventKey:
+		if event.keycode == KEY_SPACE and event.pressed and not event.echo:
+			opening.finish()
+			get_viewport().set_input_as_handled()
+			return
 	if has_meta("interrogation_overlay") and get_meta("interrogation_overlay").visible:
 		if event.is_action_pressed("pause_menu") or (event is InputEventKey and event.keycode == KEY_I and event.pressed and not event.echo):
 			get_meta("interrogation_overlay").close_interrogation()
@@ -449,6 +461,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if opening != null and not opening.finished:
+		opening.advance(delta)
 	if apartment != null and player != null and hud != null:
 		if apartment.has_method("get_room_id_at") and apartment.has_method("get_ambient_temperature_c"):
 			var rid: String = player.room_id if apartment is Apartment4B else str(apartment.call("get_room_id_at", player.global_position))
