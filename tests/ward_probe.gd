@@ -102,6 +102,40 @@ func _run() -> void:
 		if i==6:
 			check(trace.global_basis.y.dot(Vector3.LEFT)>.9,"Last step reversed")
 	check(gs.case_state.get_clue_badges("clue_k2_ritual_altar").is_empty(),"UV through door")
+	gs.settings.show_objectives = true
+	root.get_node("I18n").set_locale("tr")
+	var barrier := world.find_child("UV_K2Quarantine",true,false) as UVRevealSurface
+	var footprint := world.find_child("UVFootprint_06",true,false) as UVRevealSurface
+	var state: CaseState = gs.case_state
+	check(not state.ash_views.has("sole"),"Saw print through closed door")
+	check(not gs.dispatch({"type":"match_ash","toward":"intake"}).ok,"Premature inference")
+	var door: Interactable = world.interactables.door_hydro
+	for view in ["east","west","sole"]:
+		if view=="west":
+			door.set_open_visual(true,true,false)
+			await physics_frame
+			await physics_frame
+		actor.position = Vector3(.01,0,-.78) if view=="east" else Vector3(-2.05,0,-.7)
+		actor.camera.look_at(footprint.global_position if view=="sole" else barrier.global_position)
+		actor._sample_beam(1.)
+		actor._write_beam()
+		actor._update_uv_surfaces(1.)
+		await frame(view)
+		check(state.ash_views.has(view),"Trace missing "+view)
+	var notebook := game.get_meta("field_notebook") as FieldNotebookOverlay
+	notebook.open_notebook()
+	check(notebook._ash.visible,"No ash comparison")
+	await frame("diagram")
+	notebook._west.pressed.emit()
+	check(not state.ash_verified,"Wrong direction accepted")
+	notebook._east.pressed.emit()
+	check(state.ash_verified,"Correct direction rejected")
+	notebook.close_notebook()
+	var copy := CaseState.new(gs.case_data)
+	var snapshot := state.serialize()
+	check(copy.deserialize(snapshot) and copy.ash_verified,"Ash not restored")
+	snapshot.ash_views.erase("west")
+	check(not copy.deserialize(snapshot),"Missing view loaded")
 	var reader := game.get_meta("document_reader") as DocumentReaderOverlay
 	for id in DocumentReaderOverlay.WARD_DOCUMENTS:
 		var result: Dictionary = world.interactables[id].interact()

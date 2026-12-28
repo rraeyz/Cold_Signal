@@ -25,6 +25,12 @@
     ]
   },
   {
+    "id":"K03","title_key":"ash.scan","optional":true,
+    "show_if":{"any":["verified.clue_k2_quarantine_line","ward.both"]},
+    "resolve_if":{"all":["ward.ash"]},
+    "hints":[{"when":{"all":["ward.track"]},"key":"ash.mark"},{"when":{"all":["ward.both"]},"key":"ash.sole"}]
+  },
+  {
     "id":"K04","title_key":"carbon.goal","optional":true,
     "show_if":{"any":["verified.clue_k2_inventory_ledger","verified.clue_k2_doctor_notes"]},
     "resolve_if":{"any":["ward.carbon","ward.backup"]},

@@ -654,6 +654,14 @@ func _update_uv_surfaces(delta: float) -> void:
 				path.hit_from_inside = true
 				illuminated = get_world_3d().direct_space_state.intersect_ray(path).is_empty()
 			surf.update_uv_light(light_pos, light_dir, illuminated, cone_cos, light_range)
+			if illuminated and check_discover and not surf.trace_id.is_empty() and gs != null:
+				if surf.is_hit_by_uv(light_pos,light_dir,true,cone_cos,2.65):
+					var view := surf.trace_id
+					if view=="barrier":
+						var offset := light_pos.x-surf.global_position.x
+						view = "west" if offset<-.84 else ("east" if offset>.25 else "")
+					if not view.is_empty() and not gs.case_state.ash_views.has(view):
+						gs.dispatch({"type":"trace_ash","view":view})
 			if illuminated and check_discover and not surf.clue_id.is_empty() and gs != null:
 				if surf.is_hit_by_uv(light_pos, light_dir, true, cone_cos, 4.2):
 					var badges: Array = gs.case_state.get_clue_badges(surf.clue_id) if gs.case_state != null else []

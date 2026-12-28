@@ -860,7 +860,7 @@ Eşyayı görmeden raporu çözen oyuncuya “Odayı mühürle / Odadan kayıt a
 
 - [x] K02 çevre alt işi · Hidroterapi nişinde Blender basınç düzeneği, tavlanmış pirinç tabla, 15 cm seramik, izole is sütunu ve duman sınırı. tests/ward_probe.gd ile merkez, etkileşim ışını, soğuk nokta ve gölge sınırı. Önce ve sonra docs/ward4.
 - [x] K03 iz alt işi · Sağ ve sol ayakkabı tabanı, adım yönü ve UV görünürlüğü 4B, koğuş ve kuleye ortak. İzlerin uzak delil açması kaldırıldı. Koğuş ve kule izleri kapılardan geçer. Koğuş görüntüsü docs/ward4/iz.webp. 427 tam varlık ve 424 temiz kopya testi geçti.
-- [ ] K03 külü iki yönden okuma, yön doğrulaması ve erişilebilir kroki açık.
+- [x] K03 ve J5 kül · UV ile kapının iki tarafından inceleme, nişte son taban izi, saha defterinde büyütülmüş kroki ve yön karşılaştırması. Tek dağılım geometri, UV ve krokide kullanılır. Kapalı kapı, ters yön, eksik gözlemli yükleme tests/ward_probe.gd ile sınandı. 429 ana test geçti. docs/ward4/kul.webp.
 - [x] K02 · İki sayfalı ön rapor, gözlem camının kopyası, hekimin notları ve ölçekli kroki. Fare veya tuşlarla oda işaretle. Rapor + cam + niş veya not + yayın yolu kalıcı. tests/seal_probe.gd yanlış oda, eksik kaynak, beş seçim alanı ve yüklemeyi sınar. docs/ward4/yangin.webp.
 - [ ] K02 çevre · Gözlem camında fiziksel kabartma ve kazan dairesi kesiti. Kazanın sağlam olduğu bilgisi şimdilik hasar cetvelinde.
 

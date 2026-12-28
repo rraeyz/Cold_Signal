@@ -57,7 +57,7 @@ func _ready() -> void:
 	_world_root.add_child(atmo)
 	for source in ["Moon_Obs_E","Moon_Office_N"]:
 		atmo.storm.register_window(_world_root.get_node("Lighting/"+source))
-	AtmosphereFX.add_uv_footprint_trail(_world_root, [
+	var prints := AtmosphereFX.add_uv_footprint_trail(_world_root, [
 		Vector3(0, .008, 0.8),
 		Vector3(-0.09, .008, 0.24),
 		Vector3(-0.4, .008, -0.31),
@@ -66,6 +66,9 @@ func _ready() -> void:
 		Vector3(-2.12, .008, -0.8),
 		Vector3(-2.63, .008, -0.74),
 	])
+	prints[-1].trace_id = "sole"
+	prints[-1].glow_color = Color(.48,.92,.97)
+	prints[-1].material_override.set_shader_parameter("glow_color",prints[-1].glow_color)
 
 	if has_node("/root/GameSession"):
 		var gs := get_node("/root/GameSession")
@@ -658,8 +661,15 @@ func _build_ten_clues_and_anomalies() -> void:
 	var uv_salt := UVRevealSurface.new()
 	uv_salt.name = "UV_K2Quarantine"
 	uv_salt.clue_id = "clue_k2_quarantine_line"
-	uv_salt.pattern_kind = "salt_line"
-	uv_salt.surface_size = Vector2(1.05, 0.32)
+	uv_salt.pattern_kind = "ash"
+	uv_salt.trace_id = "barrier"
+	uv_salt.surface_size = preload("res://scripts/world/salt_trace.gd").SIZE
+	var spill := Node3D.new()
+	spill.name = "AshBarrier"
+	spill.rotation.y = PI*.5
+	spill.position = Vector3(-.75,.001,-.8)
+	clues_root.add_child(spill)
+	preload("res://scripts/world/salt_trace.gd").scatter(spill,true)
 	uv_salt.glow_color = Color(0.55, 0.82, 1.0, 0.95)
 	uv_salt.position = Vector3(-0.75, 0.015, -0.80)
 	uv_salt.rotation_degrees = Vector3(-90.0, 90.0, 0.0)

@@ -20,6 +20,9 @@ var ward_gap_verified := false
 var fire_origin_route := ""
 var shipment_proof := ""
 var carbon := CarbonSheet.new()
+const ASH_VIEWS := ["east","west","sole"]
+var ash_views := {}
+var ash_verified := false
 const SHIPPING_RECORDS := ["clue_k2_evac_order","clue_k2_inventory_ledger","clue_k2_salvage_manifest"]
 const SHIPPING_PROOFS := ["k2_signature","k2_carbon"]
 var stamp_seen := false
@@ -118,6 +121,17 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 			return _act_discover_clue(action)
 		"record_photo":
 			return _act_record_photo(action)
+		"trace_ash":
+			var view: Variant = action.get("view")
+			if case_id != "case_02_karasu" or not view in ASH_VIEWS or ash_views.has(view):
+				return {"ok":false,"error":"invalid_ash_trace"}
+			ash_views[view] = true
+			return {"ok":true,"type":"trace_ash","seq":action_seq}
+		"match_ash":
+			if case_id != "case_02_karasu" or ash_verified or not ash_views.has_all(ASH_VIEWS) or not is_clue_discovered("clue_k2_quarantine_line") or action.get("toward")!="intake":
+				return {"ok":false,"error":"unproven_direction"}
+			ash_verified = true
+			return {"ok":true,"type":"match_ash","seq":action_seq}
 		"align_carbon":
 			if case_id != "case_02_karasu" or not is_clue_discovered("clue_k2_inventory_ledger") or not carbon.change(str(action.get("command",""))):
 				return {"ok":false,"error":"invalid_carbon"}
@@ -778,6 +792,8 @@ func serialize() -> Dictionary:
 		"fire_origin_route":fire_origin_route,
 		"shipment_proof":shipment_proof,
 		"carbon":carbon.snapshot(),
+		"ash_views":ash_views.duplicate(),
+		"ash_verified":ash_verified,
 		"stamp_seen":stamp_seen,
 		"photo_session": photo_session,
 		"photos": photos.duplicate(true),
@@ -876,6 +892,17 @@ func deserialize(data: Dictionary) -> bool:
 		return false
 	if not proof.is_empty() and (case_id != "case_02_karasu" or not proof in SHIPPING_PROOFS or not inventory.has_all(SHIPPING_RECORDS)):
 		return false
+	var views: Variant = data.get("ash_views",{})
+	var confirmed: Variant = data.get("ash_verified",false)
+	if not views is Dictionary or not confirmed is bool:
+		return false
+	for direction in views:
+		if case_id!="case_02_karasu" or not direction in ASH_VIEWS or views[direction]!=true:
+			return false
+	if confirmed and (not views.has_all(ASH_VIEWS) or not inventory.has("clue_k2_quarantine_line")):
+		return false
+	ash_views = views.duplicate()
+	ash_verified = confirmed
 	if not carbon.restore(data.get("carbon",{}),case_id=="case_02_karasu" and inventory.has("clue_k2_inventory_ledger")):
 		return false
 	shipment_proof = proof

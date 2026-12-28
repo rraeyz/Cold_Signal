@@ -39,3 +39,7 @@ Kırmızı dosya 1978 yangınını, yeşil dosya 1984 çıkışını konu alıyo
 ![Ters ve hizalanmış karbon nüsha](karbon.webp)
 
 ![Fiziksel rayda hareket eden envanter](cekmece.webp)
+
+## Karantina bariyeri
+
+![Karşılıklı UV taramaları ve aynı tanelerden üretilen kroki](kul.webp)

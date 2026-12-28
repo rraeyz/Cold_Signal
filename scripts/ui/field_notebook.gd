@@ -14,6 +14,11 @@ var current_hint_tier: int = 0
 var _title_lbl: Label = null
 var _note_input: LineEdit = null
 var _add_btn: Button = null
+var _ash := VBoxContainer.new()
+var _diagram := preload("res://scripts/ui/ash_diagram.gd").new()
+var _ash_label := Label.new()
+var _west := Button.new()
+var _east := Button.new()
 var _goals: ObjectiveRules
 var _comparison := VBoxContainer.new()
 var _question := Label.new()
@@ -83,6 +88,18 @@ func _build_ui() -> void:
 	answer.add_child(_verify)
 	_minutes.text_submitted.connect(func(_value: String) -> void: _compare_interval())
 	_verify.pressed.connect(_compare_interval)
+	v.add_child(_ash)
+	_ash_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ash.add_child(_ash_label)
+	var map_row := HBoxContainer.new()
+	_ash.add_child(map_row)
+	_diagram.custom_minimum_size = Vector2(78,144)
+	_diagram.size_flags_horizontal = SIZE_EXPAND_FILL
+	map_row.add_child(_west)
+	map_row.add_child(_diagram)
+	map_row.add_child(_east)
+	_west.pressed.connect(_mark_direction.bind("hydro"))
+	_east.pressed.connect(_mark_direction.bind("intake"))
 	_notes_log = RichTextLabel.new()
 	_notes_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_notes_log.bbcode_enabled = true
@@ -192,6 +209,33 @@ func _compare_interval() -> void:
 	_close_btn.grab_focus()
 
 
+func _mark_direction(toward: String) -> void:
+	if not is_open or not _ash.visible:
+		return
+	var gs := get_node("/root/GameSession")
+	if gs.dispatch({"type":"match_ash","toward":toward}).ok:
+		refresh_notes()
+		_close_btn.grab_focus()
+	else:
+		_ash_label.text = get_node("/root/I18n").t("ash.wrong")
+
+
+func _show_trace(state: CaseState, i18n: Node) -> void:
+	_ash.visible = state.case_id=="case_02_karasu" and not state.ash_verified and state.is_clue_discovered("clue_k2_quarantine_line")
+	if not _ash.visible:
+		return
+	var ready := state.ash_views.has_all(CaseState.ASH_VIEWS)
+	_diagram.get_parent().visible = ready
+	_east.text = i18n.t("ash.intake")
+	_west.text = i18n.t("ash.hydro")
+	_ash_label.text = i18n.t("ash.toward")
+	if not ready:
+		var labels: Array[String] = []
+		for key in CaseState.ASH_VIEWS:
+			labels.append(("✓ " if state.ash_views.has(key) else "□ ")+i18n.t("ash.foot" if key=="sole" else "ash."+key))
+		_ash_label.text = "   ".join(labels)
+
+
 func refresh_notes() -> void:
 	var i18n := get_node_or_null("/root/I18n")
 	_title_lbl.text = str(i18n.call("t", "notebook.title")) if i18n != null else "FIELD NOTEBOOK [J]"
@@ -202,6 +246,7 @@ func refresh_notes() -> void:
 	var lines: Array[String] = []
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null and gs.case_state != null:
+		_show_trace(gs.case_state,i18n)
 		_comparison.visible = gs.case_state.can_time_seal()
 		_question.text = i18n.t("ward.interval")
 		_minutes.placeholder_text = i18n.t("ward.minutes")
@@ -211,13 +256,15 @@ func refresh_notes() -> void:
 				_goals = ObjectiveRules.new()
 				_goals.load_rules(gs.case_state,i18n)
 			for key in _goals.evaluate(gs.case_state).leads:
-				if key == "goal.interval" and _comparison.visible:
+				if (key == "goal.interval" and _comparison.visible) or (key == "ash.mark" and _ash.visible):
 					continue
 				var lead: String = i18n.t(key).replace("[","[lb]")
 				lines.append("[b]◆  " + lead + "[/b]" if lines.is_empty() else "  ◇  " + lead)
 			if not lines.is_empty() and not gs.case_state.board_notes.is_empty():
 				lines.append("")
 		if gs.active_case_id=="case_02_karasu":
+			if gs.case_state.ash_verified:
+				lines.append(i18n.t("ash.done"))
 			if gs.case_state.carbon.verified:
 				lines.append(i18n.t("carbon.done"))
 			elif gs.case_state.is_clue_discovered("clue_k2_melted_clock") and gs.case_state.is_clue_discovered("clue_k2_ward_broadcast"):

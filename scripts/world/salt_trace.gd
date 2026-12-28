@@ -23,7 +23,31 @@ static func grains() -> PackedVector2Array:
 	return points
 
 
-static func scatter(parent: Node3D) -> void:
+# Parallel caster grooves. Local +Z is east, towards intake.
+static func ash_grains() -> PackedVector2Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 19781114
+	var points := PackedVector2Array()
+	for i in 2450:
+		var x := rng.randf_range(-.51,.51)
+		var z := rng.randfn(.009*sin(x*43.),.021 if i%9 else .054)
+		if absf(absf(x)-.208)<.039:
+			continue
+		points.append(Vector2(x,z))
+	for side in [-1.,1.]:
+		for i in 610:
+			var t := rng.randf()
+			var edge := -1 if i%2 else 1
+			var x: float = .208*side+.039*edge+rng.randfn(0,.006)
+			var z := lerpf(-.04,.182,t)
+			if i<310:
+				x += rng.randf_range(-.044,.044)
+				z = rng.randfn(.175,.019)-absf(absf(x)-.208)*.53
+			points.append(Vector2(x,z))
+	return points
+
+
+static func scatter(parent: Node3D, ash := false) -> void:
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.use_colors = true
@@ -33,18 +57,21 @@ static func scatter(parent: Node3D) -> void:
 	mineral.roughness = .43
 	crystal.material = mineral
 	batch.mesh = crystal
-	batch.instance_count = COUNT
+	var points := ash_grains() if ash else grains()
+	batch.instance_count = points.size()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 19781114
-	var points := grains()
-	for i in COUNT:
+	for i in points.size():
 		var p := points[i]
 		var r := rng.randf_range(.002,.007)
 		var basis := Basis.from_euler(Vector3(rng.randf(),rng.randf()*TAU,rng.randf()))
 		basis = basis.scaled(Vector3(r,r*.72,r*.88))
 		var y := (absf(basis.x.y)+absf(basis.y.y)+absf(basis.z.y))*.5
 		batch.set_instance_transform(i,Transform3D(basis,Vector3(p.x,y,p.y)))
-		batch.set_instance_color(i,Color(.89,.83,.71)*rng.randf_range(.63,1.))
+		var color := Color(.89,.83,.71)
+		if ash and i%3:
+			color = Color(.126,.106,.097) if i%2 else Color(.35,.324,.29)
+		batch.set_instance_color(i,color*rng.randf_range(.63,1.))
 	var line := MultiMeshInstance3D.new()
 	line.name = "Halite"
 	line.multimesh = batch
@@ -53,10 +80,10 @@ static func scatter(parent: Node3D) -> void:
 	parent.add_child(line)
 
 
-static func mask() -> ImageTexture:
+static func mask(ash := false) -> ImageTexture:
 	var img := Image.create(530,270,false,Image.FORMAT_RGBA8)
 	img.fill(Color(1,1,1,0))
-	for p in grains():
+	for p in (ash_grains() if ash else grains()):
 		var pixel := Vector2i((p+SIZE*.5)*500.)
 		for y in range(-2,3):
 			for x in range(-2,3):
