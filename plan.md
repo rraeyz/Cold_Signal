@@ -756,6 +756,8 @@ Dairede bir odanın çıkardığı sesle kayıt cihazının tekrarını ayırmay
 
 **Mevcut dayanaklar** Üç hikâye vakasının dokuz soru kimliği, 1978 yangını, 1984 ihalesi, Mert'in 03:13 görüşmesi, 03:14 yayını, 03:42 polis girişi, 104.7 MHz, Cemil'in Mert'in amcası olması ve iki ana final kimliği korunur. Erimiş saatin metnindeki 48 yıllık farkla günümüzü 2026 olarak sabitle.
 
+- [x] data/story/canon.json ilk sürüm eklendi. Belgelerin ve seslerin zaman çizelgesine uyarlanması sürüyor.
+
 **Yeni yazar kararları** Mert'in asıl rotası, servis hattı, 02:58 deneyi, kurtarma, ritim testi ve Nermin'in hedefi aşağıdaki tasarımla eklenir. Önce data/story/canon.json oluştur. Olay, tarih, tanık iddiası, gerçek, oyuncuya açıklanma koşulu ve kaynağı ayrı alanlarda tut. Sonra iki dildeki belgeleri, ses dökümlerini ve soruları değiştir. Bu bölüm final dahil sürprizleri açıklar.
 
 | Zaman | Gerçek olay | Oyuncu bunu nerede öğrenir? |
@@ -854,6 +856,8 @@ Eşyayı görmeden raporu çözen oyuncuya “Odayı mühürle / Odadan kayıt a
 
 - [x] K01 · Mühürleme emri ve koğuş saatini iki sırada bul. J defterinde 03.14 ile 04.10 arasındaki 56 dakikayı hesapla. Yanlış cevapta ipucu, doğru cevapta kalıcı not. Saatin ibreleri sahnede ve incelemede aynı, yamulmuş gövde yalnız B4 örneğinde. tests/seal_probe.gd, tests/ward_probe.gd, 427 test ve beş vaka erişilebilirlik analizi geçti. docs/ward4/saat.webp.
 - [x] K05 · 1978 emri, envanter ve 1984 çıkışını bulunca karşılaştırma açılır. 71 numaralı mobilya satırı reddedilir. 17 numaralı imza veya 017 karbon nüshası ayrı kaydedilir. tests/seal_probe.gd ve docs/ward4/sevk.webp.
+- [x] K06 · Vardiya fişi, saat ve karbon veya bant ile 03.13 uyarısı doğrulanır. Düzeltme kayıt, defter, kapanış ve yerel HTML/MD dosyasında korunur. tests/seal_probe.gd, docs/ward4/vardiya.webp.
+- [ ] K06 kampanya epiloğu ve nihai karar bağlantısı açık. Yerel dosya karar alınana dek pending kullanır.
 - [ ] K07 takip kuralı mevcut raporu gösterir. İki tarih, K01 sonucu, kule izni ve A08 mühür yardımı açık.
 
 - [x] Gözlem odası · 04 numaralı tekerlekli karyola, serum şişesi, yastık, çizgili örtü ve çarpışmaları. Havada duran çerçeve kaldırıldı. İki B4 penceresine parmaklıklı kanat ve tek fırtına denetleyicisi. tests/ward_probe.gd koridor açıklığını ve yatak çarpışmasını denetler. docs/ward4/gozlem.webp ve pencere.webp Mesa görüntüleri. 427 test geçti.

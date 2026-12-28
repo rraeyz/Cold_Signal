@@ -1,0 +1,18 @@
+{
+  "revision":1,
+  "events":[
+    {"id":"experiment","at":"1978-11-10","claim":"Routine ward calibration","fact":"Alkan records local cooling and repeated speech. Cemil asks to isolate the return line.","reveal":["doctor_notes","technician_note"],"source":"B4 experiment book, 10–13 November"},
+    {"id":"warning","at":"1978-11-14T03:13","claim":"The unsigned night shift did not report a fault.","fact":"The attendant logged the drop to four degrees before the fire.","reveal":["ward_clock","shift_form","sensor_or_tape"],"source":"B4 shift carbon, entry 09"},
+    {"id":"fire","at":"1978-11-14T03:14","claim":"Boiler failure","fact":"Ward and tower feed back. A heat fracture at the recess precedes the fire and the first nine-second loop.","reveal":["fire_origin_route"],"source":"Fire survey and ward transmission"},
+    {"id":"seal","at":"1978-11-14T04:10","claim":"Immediate containment","fact":"The order follows the event by 56 minutes.","reveal":["ward_gap_verified"],"source":"B4 emergency order"},
+    {"id":"shutdown","at":"1979","claim":"The entire station was disconnected.","fact":"Only the public transmitter was shut down. The monitoring line remained live.","reveal":["relay_schematic"],"source":"Dual circuit drawing"},
+    {"id":"shipment","at":"1984-05-19","claim":"Lot 12 contained office furniture.","fact":"Hakan Demir also took sealed KS-78 outside the auction.","reveal":["shipment_proof"],"source":"B4 release addendum and restricted inventory"},
+    {"id":"sale","at":"2026-11-09","claim":"Kemal sold a replica.","fact":"Nermin sent the artifact to Mert to locate the service endpoint left open by Cemil. Kemal hid its provenance.","reveal":["receipt","dispatch_404"],"source":"Receipt and order 404 routing slip"},
+    {"id":"rehearsal","at":"2026-11-11","claim":"Random knocks","fact":"Mert tests his uncle’s rule against repeating questions.","reveal":["notebook"],"source":"Unfinished two-knock sketch, 11–13 November"},
+    {"id":"recording","at":"2026-11-14T02:58","claim":"Live call from 4B","fact":"Mert leaves a test recording, locks the door from outside and goes to the rooftop service room.","reveal":["tape_header","service_ticket"],"source":"Tape leader and missing key"},
+    {"id":"live_call","at":"2026-11-14T03:13","claim":"The tower slip places Mert there.","fact":"The rooftop call originates at B-17 and is routed through R-09.","reveal":["transfer_slip"],"source":"Call routing ticket"},
+    {"id":"echo","at":"2026-11-14T03:14","claim":"First request for help","fact":"KS-78 repeats the final nine seconds of the test. Noise masks the earlier live call.","reveal":["matched_recording"],"source":"Repeated breath and tape rub"},
+    {"id":"entry","at":"2026-11-14T03:42","claim":"The roof was searched.","fact":"Police checked the tank but missed the service recess reached by the adjoining stair.","reveal":["search_map","selin_correction"],"source":"First search record"},
+    {"id":"rescue","at":"2026-11-14","claim":"A live voice confirms identity.","fact":"Only the dispatched team can confirm the missing person.","reveal":["team_confirmation"],"source":"Operator response"}
+  ]
+}

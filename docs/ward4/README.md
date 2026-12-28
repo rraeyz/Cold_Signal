@@ -43,3 +43,7 @@ Kırmızı dosya 1978 yangınını, yeşil dosya 1984 çıkışını konu alıyo
 ## Karantina bariyeri
 
 ![Karşılıklı UV taramaları ve aynı tanelerden üretilen kroki](kul.webp)
+
+## Vardiya düzeltmesi
+
+![Uyarının tarihlenmesi ve vaka dosyası](vardiya.webp)

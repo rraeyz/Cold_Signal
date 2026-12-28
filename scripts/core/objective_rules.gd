@@ -39,6 +39,8 @@ static func facts(state: CaseState) -> Dictionary:
 		result["ward.backup"] = state.is_clue_discovered("clue_k2_melted_clock") and state.is_clue_discovered("clue_k2_ward_broadcast")
 		result["ward.shipment"] = not state.shipment_proof.is_empty()
 		result["ward.matchable"] = state.can_match_shipment()
+		result["ward.warning"] = state.can_date_warning()
+		result["ward.cleared"] = state.attendant_cleared
 		result["ward.gap"] = state.ward_gap_verified
 		result["ward.proven"] = not state.fire_origin_route.is_empty()
 		result["ward.crosscheck"] = not CaseState.fire_route(state.discovered_clues).is_empty()

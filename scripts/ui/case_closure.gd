@@ -8,12 +8,13 @@ var _rank_lbl: Label = null
 var _summary_lbl: Label = null
 var _stats_lbl: Label = null
 var _again_btn: Button = null
+var _export_btn: Button
 var _menu_btn: Button = null
 var _last_result: Dictionary = {}
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
 	_build_ui()
 	if has_node("/root/I18n"):
@@ -25,12 +26,12 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.02, 0.03, 0.05, 0.96)
 	add_child(bg)
 
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
 	var panel := PanelContainer.new()
@@ -76,6 +77,10 @@ func _build_ui() -> void:
 	_stats_lbl.modulate = Color(0.76, 0.86, 0.95)
 	v.add_child(_stats_lbl)
 
+	_export_btn = Button.new()
+	_export_btn.pressed.connect(_export_report)
+	v.add_child(_export_btn)
+
 	var btn_row := HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	btn_row.add_theme_constant_override("separation", 16)
@@ -97,6 +102,14 @@ func _build_ui() -> void:
 		get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
 	)
 	btn_row.add_child(_menu_btn)
+
+
+func _export_report() -> void:
+	var gs := get_node("/root/GameSession")
+	var result := DossierExporter.export_case_dossier(gs.case_state, gs.case_data)
+	_export_btn.text = get_node("/root/I18n").t("closure.exported" if result.ok else "closure.write_error")
+	if result.ok:
+		_export_btn.tooltip_text = ProjectSettings.globalize_path("user://exports/")
 
 
 func show_result(result: Dictionary) -> void:
@@ -129,6 +142,8 @@ func show_result(result: Dictionary) -> void:
 	if gs != null and gs.case_state != null and gs.case_data.statements.has("k_s2"):
 		if gs.case_data.statements.k_s2.routes.has(gs.case_state.testimony.get("k_s2", [])):
 			_summary_lbl.text += "\n" + i18n.t("closure.statement")
+	if gs != null and gs.case_state != null and gs.case_state.attendant_cleared:
+		_summary_lbl.text += "\n"+i18n.t("shift.correct")
 	_stats_lbl.text = i18n.t("closure.stats", {
 		"clues": int(result.get("clues_found", 0)),
 		"total_clues": int(result.get("total_clues", 10)),
@@ -137,5 +152,6 @@ func show_result(result: Dictionary) -> void:
 		"photos": int(result.get("photos_taken", 0)),
 		"surges": int(result.get("surges_survived", 0)),
 	})
+	_export_btn.text = i18n.t("closure.export_btn")
 	_again_btn.text = i18n.t("closure.play_again")
 	_menu_btn.text = i18n.t("closure.main_menu")

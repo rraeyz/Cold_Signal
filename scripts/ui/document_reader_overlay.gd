@@ -24,6 +24,7 @@ var _start := Vector2.ZERO
 var _origin := Vector2.ZERO
 var _hover := ""
 var _buttons := {}
+var _shift := HBoxContainer.new()
 var _compare := Button.new()
 var _turn := Button.new()
 var _rooms := VBoxContainer.new()
@@ -66,6 +67,7 @@ func open_document(cid: String) -> bool:
 	if visible and cid != active_clue_id:
 		return false
 	active_clue_id = cid
+	_shift.hide()
 	_turn.visible = cid in SURVEYS or cid==LEDGER
 	_set_survey(false)
 	_compare.set_pressed_no_signal(false)
@@ -146,6 +148,15 @@ func click_hotspot(key: String) -> bool:
 		_note.text = _t("doc.matched")
 		_close.grab_focus()
 		return true
+	_shift.hide()
+	if key=="k2_shift":
+		verified_hotspots[key] = true
+		_update_marks()
+		_shift.visible = gs.case_state.can_date_warning()
+		_note.text = _t("shift.correct" if gs.case_state.attendant_cleared else ("shift.ask" if _shift.visible else "shift.note"))
+		if _shift.visible:
+			_shift.get_child(1).grab_focus()
+		return true
 	if EvidenceRules.DOCUMENTS.has(active_clue_id) and not gs.case_state.is_clue_discovered(active_clue_id):
 		var res: Dictionary = gs.dispatch({"type":"inspect_hotspot","source":key,"clue_id":active_clue_id})
 		if not res.ok:
@@ -160,6 +171,18 @@ func click_hotspot(key: String) -> bool:
 			_update_marks()
 			return true
 	return false
+
+
+func _date_warning(time: String) -> void:
+	if not visible or not _shift.visible:
+		return
+	var gs := get_node("/root/GameSession")
+	if not gs.dispatch({"type":"date_warning","time":time}).ok:
+		_note.text = _t("shift.retry")
+		return
+	_shift.hide()
+	_note.text = _t("shift.correct")
+	_close.grab_focus()
 
 
 func _update_marks() -> void:
@@ -235,13 +258,20 @@ func _build_ui() -> void:
 		choice.focus_entered.connect(_focus_line.bind(id))
 		choice.mouse_entered.connect(_focus_line.bind(id))
 		_rooms.add_child(choice)
+	for time in ["03:13","03:14","04:10"]:
+		var choice := Button.new()
+		choice.text = time
+		choice.size_flags_horizontal = SIZE_EXPAND_FILL
+		choice.custom_minimum_size.y = 42
+		choice.pressed.connect(_date_warning.bind(time))
+		_shift.add_child(choice)
 	_compare.toggle_mode = true
 	_compare.toggled.connect(func(on: bool) -> void:
 		_note.text = _t("cargo.pick" if active_clue_id==MANIFEST else "doc.pick_time") if on else ""
 		if on:
 			_buttons.values()[0].grab_focus()
 	)
-	for item in [_header, _progress, _actions, _compare, _turn, _rooms, _carbon, _note, _light, _help, _close]:
+	for item in [_header, _progress, _actions, _compare, _turn, _rooms, _carbon, _note, _shift, _light, _help, _close]:
 		side.add_child(item)
 	_light.toggled.connect(func(_v: bool) -> void: _paper.queue_redraw())
 	_close.pressed.connect(close_document)

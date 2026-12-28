@@ -17,6 +17,7 @@ var testimony := {}
 var timeline_ids: Array = []
 var timeline_verified := false
 var ward_gap_verified := false
+var attendant_cleared := false
 var fire_origin_route := ""
 var shipment_proof := ""
 var carbon := CarbonSheet.new()
@@ -121,6 +122,11 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 			return _act_discover_clue(action)
 		"record_photo":
 			return _act_record_photo(action)
+		"date_warning":
+			if not can_date_warning() or action.get("time")!="03:13":
+				return {"ok":false,"error":"unverified_warning"}
+			attendant_cleared = true
+			return {"ok":true,"type":"date_warning","seq":action_seq}
 		"trace_ash":
 			var view: Variant = action.get("view")
 			if case_id != "case_02_karasu" or not view in ASH_VIEWS or ash_views.has(view):
@@ -266,6 +272,14 @@ static func fire_route(inventory: Dictionary, requested := "") -> String:
 		if inventory.has_all(ORIGIN_ROUTES[name]):
 			return name
 	return ""
+
+
+static func has_shift_evidence(inventory: Dictionary, chart: bool) -> bool:
+	return inventory.has_all(["clue_k2_evac_order","clue_k2_melted_clock"]) and (chart or inventory.has("clue_k2_ward_broadcast"))
+
+
+func can_date_warning() -> bool:
+	return case_id=="case_02_karasu" and not attendant_cleared and not report_submitted and has_shift_evidence(discovered_clues,carbon.verified)
 
 
 func can_match_shipment() -> bool:
@@ -789,6 +803,7 @@ func serialize() -> Dictionary:
 		"timeline_ids":timeline_ids.duplicate(),
 		"timeline_verified":timeline_verified,
 		"ward_gap_verified":ward_gap_verified,
+		"attendant_cleared":attendant_cleared,
 		"fire_origin_route":fire_origin_route,
 		"shipment_proof":shipment_proof,
 		"carbon":carbon.snapshot(),
@@ -905,6 +920,10 @@ func deserialize(data: Dictionary) -> bool:
 	ash_verified = confirmed
 	if not carbon.restore(data.get("carbon",{}),case_id=="case_02_karasu" and inventory.has("clue_k2_inventory_ledger")):
 		return false
+	var cleared: Variant = data.get("attendant_cleared",false)
+	if not cleared is bool or (cleared and (case_id!="case_02_karasu" or not has_shift_evidence(inventory,carbon.verified))):
+		return false
+	attendant_cleared = cleared
 	shipment_proof = proof
 	fire_origin_route = fire
 	ward_gap_verified = gap

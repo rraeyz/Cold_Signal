@@ -104,6 +104,12 @@
             0.84,
             0.14
           ]
+        },
+        {
+          "id":"k2_shift",
+          "label_key":"shift.slip",
+          "note_key":"shift.note",
+          "rect":[0.08,0.696,0.84,0.14]
         }
       ]
     },

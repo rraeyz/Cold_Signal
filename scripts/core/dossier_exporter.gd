@@ -6,7 +6,7 @@ extends RefCounted
 ## red-string links, field notes, captured photo list, rank, score, and Bureau decision.
 
 
-static func export_case_dossier(state: CaseState, case_data: CaseData, decision: String = "seal_file") -> Dictionary:
+static func export_case_dossier(state: CaseState, case_data: CaseData, decision: String = "pending") -> Dictionary:
 	if state == null or case_data == null:
 		return {"ok": false, "error": "missing_state"}
 
@@ -18,6 +18,20 @@ static func export_case_dossier(state: CaseState, case_data: CaseData, decision:
 	var mins := int(state.elapsed_seconds) / 60
 	var secs := int(state.elapsed_seconds) % 60
 	var time_str := "%02d:%02d" % [mins, secs]
+
+	var findings: Array[String] = []
+	if state.ward_gap_verified:
+		findings.append("56 minutes elapsed between the outage and the sealing order.")
+	if not state.fire_origin_route.is_empty():
+		findings.append("Fire origin traced to hydrotherapy.")
+	if state.ash_verified:
+		findings.append("Wheel tracks through ash indicate a heavy load.")
+	if state.carbon.verified:
+		findings.append("Carbon copy confirms a 14 °C temperature drop.")
+	if not state.shipment_proof.is_empty():
+		findings.append("Seal 17 linked to the 1984 shipment by " + ("signature." if state.shipment_proof == "k2_signature" else "carbon copy."))
+	if state.attendant_cleared:
+		findings.append("Correction: the attendant requested isolation at 03:13, before the fire. Negligence allegation withdrawn.")
 
 	# 1. Markdown Dossier
 	var md: Array[String] = [
@@ -37,6 +51,10 @@ static func export_case_dossier(state: CaseState, case_data: CaseData, decision:
 	for cid in state.discovered_clues.keys():
 		var badges: Array = state.get_clue_badges(str(cid))
 		md.append("- `%s` — badges: `%s`" % [str(cid), ",".join(badges) if not badges.is_empty() else "core"])
+	if not findings.is_empty():
+		md.append("\n## Verified findings")
+		for finding in findings:
+			md.append("- " + finding)
 	if not state.board_notes.is_empty():
 		md.append("")
 		md.append("## Detective Field Notes & EVP Logs")
@@ -45,17 +63,22 @@ static func export_case_dossier(state: CaseState, case_data: CaseData, decision:
 
 	var md_path := "user://exports/case_report_%s.md" % case_data.case_id
 	var mf := FileAccess.open(md_path, FileAccess.WRITE)
-	if mf != null:
-		mf.store_string("\n".join(md) + "\n")
-		mf.close()
+	if not _write(mf, "\n".join(md) + "\n"):
+		return {"ok":false,"error":"markdown_write"}
 
 	# 2. Styled Self-Contained HTML Dossier
 	var clue_rows := ""
 	for cid in state.discovered_clues.keys():
 		var badges: Array = state.get_clue_badges(str(cid))
 		clue_rows += "<li><code>%s</code> — <span class='badge'>%s</span></li>" % [
-			str(cid), ", ".join(badges) if not badges.is_empty() else "CORE"
+			str(cid).xml_escape(), ", ".join(badges).xml_escape() if not badges.is_empty() else "CORE"
 		]
+	var appendix := ""
+	if not findings.is_empty():
+		appendix = "<h2>Verified findings</h2><ul>"
+		for finding in findings:
+			appendix += "<li>" + finding.xml_escape() + "</li>"
+		appendix += "</ul>"
 	var html := """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Cold Signal Dossier — %s</title>
 <style>
@@ -68,14 +91,23 @@ h1{color:#f2c265;letter-spacing:1px;} .meta{display:grid;grid-template-columns:r
   <div><b>Case:</b> %s</div><div><b>Rank:</b> %s (%d/100)</div><div><b>Time:</b> %s</div>
   <div><b>Decision:</b> %s</div><div><b>Clues:</b> %d/%d</div><div><b>Photos:</b> %d</div>
 </div>
-<h2>Verified Evidence</h2><ul>%s</ul>
+<h2>Discovered evidence</h2><ul>%s</ul>%s
 </body></html>
-""" % [case_data.case_id, case_data.case_id, rank, score, time_str, decision, state.discovered_clues.size(), case_data.clues.size(), state.photos.size(), clue_rows]
+""" % [case_data.case_id.xml_escape(), case_data.case_id.xml_escape(), rank.xml_escape(), score, time_str, decision.xml_escape(), state.discovered_clues.size(), case_data.clues.size(), state.photos.size(), clue_rows, appendix]
 
 	var html_path := "user://exports/case_report_%s.html" % case_data.case_id
 	var hf := FileAccess.open(html_path, FileAccess.WRITE)
-	if hf != null:
-		hf.store_string(html)
-		hf.close()
+	if not _write(hf, html):
+		return {"ok":false,"error":"html_write"}
 
 	return {"ok": true, "md_path": md_path, "html_path": html_path, "rank": rank, "score": score}
+
+
+static func _write(file: FileAccess, content: String) -> bool:
+	if file == null:
+		return false
+	var ok := file.store_string(content)
+	file.flush()
+	ok = ok and file.get_error() == OK
+	file.close()
+	return ok
