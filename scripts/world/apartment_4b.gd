@@ -1193,7 +1193,8 @@ func _build_bathroom_reverb_zone_and_audio() -> void:
 	audio_root.add_child(_echo)
 	_field_copy = AudioStreamPlayer.new()
 	_field_copy.bus = &"Room_Dry"
-	_field_copy.stream = occluded_players["sfx_radio_1047"].stream
+	var speaker: AudioStreamPlayer3D = occluded_players["sfx_radio_1047"]
+	speaker.finished.connect(_reset_tape)
 	audio_root.add_child(_field_copy)
 
 	# 2D Ambience beds (rain on window + dark apartment room tone).
@@ -1256,7 +1257,7 @@ func _on_tension_event(event_name: String) -> void:
 			if occluded_players.has("sfx_wood_creak"):
 				(occluded_players["sfx_wood_creak"] as OccludedAudioPlayer3D).play_safe()
 		"radio_static":
-			if _powered() and occluded_players.has("sfx_radio_1047"):
+			if _powered() and not _local_playing and not _field_copy.playing and occluded_players.has("sfx_radio_1047"):
 				(occluded_players["sfx_radio_1047"] as OccludedAudioPlayer3D).play_safe()
 		"lamp_flicker":
 			_circuit.disturb(2.2)
@@ -1309,11 +1310,7 @@ func _sync_supply(power: bool) -> void:
 		speaker.stop()
 		if _local_playing:
 			receiver_silenced.emit()
-			_local_playing = false
-		for child in speaker.get_children():
-			if child is AudioStreamPlayer3D:
-				child.stop()
-				child.queue_free()
+			_reset_tape()
 
 
 func _supply_changed(action: String, result: Dictionary) -> void:
@@ -1342,28 +1339,26 @@ func advance_experiment(delta: float, room: String, suspended: bool) -> void:
 			gs.toast_requested.emit(i18n.t("supply.echo", {"room":i18n.t("room." + cue)}),true)
 
 
+func _reset_tape() -> void:
+	if _local_playing:
+		_local_playing = false
+		occluded_players["sfx_radio_1047"].stream = get_node("/root/GameSession").load_audio_stream_safe("sfx_radio_1047")
+
+
 func play_radio_tape_audio() -> void:
+	var speaker: AudioStreamPlayer3D = occluded_players["sfx_radio_1047"]
+	speaker.stop()
+	_field_copy.stop()
+	_reset_tape()
+	var tape := ExperimentTape.stream(get_node("/root/GameSession"),get_node("/root/I18n").get_locale())
 	_local_playing = _powered()
 	bench.play()
-	_field_copy.stop()
-	if not _powered():
-		if _field_copy.stream != null:
-			_field_copy.play()
-		return
-	if occluded_players.has("sfx_radio_1047"):
-		(occluded_players["sfx_radio_1047"] as OccludedAudioPlayer3D).play_safe()
-	# Optional localized voiceover (`assets/audio/vo/{en,tr}/radio_1047.ogg`) if placed in Phase 2.
-	if has_node("/root/GameSession") and has_node("/root/I18n"):
-		var loc: String = get_node("/root/I18n").get_locale()
-		var vo_id := "vo_radio_1047_%s" % loc
-		var vo_stream: AudioStream = get_node("/root/GameSession").load_audio_stream_safe(vo_id)
-		if vo_stream != null and occluded_players.has("sfx_radio_1047"):
-			var p := AudioStreamPlayer3D.new()
-			p.stream = vo_stream
-			p.bus = &"Room_Dry"
-			(occluded_players["sfx_radio_1047"] as Node3D).add_child(p)
-			p.finished.connect(p.queue_free)
-			p.play()
+	if _local_playing:
+		speaker.stream = tape
+		speaker.play()
+	else:
+		_field_copy.stream = tape
+		_field_copy.play()
 
 
 func _build_commode() -> void:

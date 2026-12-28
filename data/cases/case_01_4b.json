@@ -113,10 +113,12 @@
       "inspect_model": "vintage_radio_transceiver",
       "board_default_pos": [780, 60],
       "transcript_lines": [
-        { "t": 0.0, "text_key": "radio.line_1" },
-        { "t": 2.4, "text_key": "radio.line_2" },
-        { "t": 5.2, "text_key": "radio.line_3" },
-        { "t": 7.6, "text_key": "radio.line_4" }
+        {"t": 0.0, "text_key": "radio.line_1", "kind": "effect"},
+        {"t": 0.7, "text_key": "radio.line_2", "kind": "speech"},
+        {"t": 2.4, "text_key": "radio.line_3", "kind": "speech"},
+        {"t": 4.7, "text_key": "radio.line_4", "kind": "effect"},
+        {"t": 5.7, "text_key": "radio.line_5", "kind": "speech"},
+        {"t": 7.8, "text_key": "radio.line_6", "kind": "effect"}
       ]
     },
     {

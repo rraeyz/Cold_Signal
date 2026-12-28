@@ -34,6 +34,7 @@ var _toast_timer: float = 0.0
 
 var _radio_playing: bool = false
 var _radio_elapsed: float = 0.0
+var _radio_duration := 10.2
 var _radio_lines: Array = []
 
 var _goals: ObjectiveRules
@@ -345,6 +346,7 @@ func start_radio_transcript(clue_id: String = "clue_radio_tape") -> void:
 		return
 	var cdef: Dictionary = gs.case_data.get_clue(clue_id)
 	_radio_lines = cdef.get("transcript_lines", []) as Array
+	_radio_duration = ExperimentTape.LENGTH if clue_id == "clue_radio_tape" else 10.2
 	_radio_elapsed = 0.0
 	_radio_playing = not _radio_lines.is_empty()
 	_subtitle_panel.visible = _radio_playing
@@ -573,6 +575,6 @@ func _process(delta: float) -> void:
 				active_key = str(line.get("text_key", ""))
 		if i18n != null and not active_key.is_empty():
 			_subtitle_lbl.text = i18n.t(active_key)
-		if _radio_elapsed >= 10.2:
+		if _radio_elapsed >= _radio_duration:
 			_radio_playing = false
 			_subtitle_panel.visible = false

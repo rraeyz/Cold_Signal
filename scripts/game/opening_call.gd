@@ -4,9 +4,8 @@ extends Node
 ## from the clock in the apartment and never goes through the field channel.
 
 const WINDOWS := [
-	[.35, 4.9, "opening.call"],
-	[5.1, 7.4, "opening.listen"],
-	[8.0, 11.9, "opening.record"],
+	[.20, 2.95, "opening.call"],
+	[3.0, 12.0, "opening.record"],
 	[12.4, 14.4, "opening.knock"],
 	[14.8, 19.6, "opening.reply"],
 ]
@@ -29,7 +28,7 @@ func begin(hud: InvestigationHUD, player: FPSController, socket: Node3D) -> void
 	_player = player
 	_hud = hud
 	_hud.set_opening_mode(true)
-	_field.stream = _session.load_audio_stream_safe("sfx_radio_1047")
+	_field.stream = ExperimentTape.stream(_session,get_node("/root/I18n").get_locale())
 	_field.bus = &"Room_Dry"
 	_field.volume_db = -4
 	add_child(_field)
@@ -86,7 +85,7 @@ func _refresh() -> void:
 	_skip.text = loc.t("opening.skip")
 	if _phase < 0:
 		return
-	var from_clock := _phase == 3
+	var from_clock := _phase == 2
 	_source.modulate = Color("f7bd80") if from_clock else Color("92d2dc")
 	_source.text = loc.t("opening.room" if from_clock else "opening.dispatch")
 	if from_clock:
@@ -102,6 +101,7 @@ func advance(delta: float) -> void:
 		return
 	if _field.stream_paused != _player.ui_locked:
 		_field.stream_paused = _player.ui_locked
+	clock.stream_paused = _player.ui_locked
 	if _player.ui_locked:
 		_caption.hide()
 		return
@@ -115,14 +115,19 @@ func advance(delta: float) -> void:
 		if before < cue[0] and elapsed >= cue[0]:
 			_phase = i
 			_refresh()
-			if i == 2 and _field.stream != null:
+			if i == 1 and _field.stream != null:
 				_field.play()
-			elif i == 3:
+			elif i == 2:
 				_field.stop()
 				clock.play_safe()
 	if _phase >= 0:
 		_caption.visible = elapsed < WINDOWS[_phase][1]
-		if _phase == 3 and not _session.settings.get("closed_captions", true):
+		if _phase == 1 and _caption.visible:
+			var lines: Array = _session.case_data.get_clue("clue_radio_tape").transcript_lines
+			var key := ExperimentTape.cue(lines,elapsed-3.0)
+			if not key.is_empty():
+				_line.text = get_node("/root/I18n").t(key)
+		if _phase == 2 and not _session.settings.get("closed_captions", true):
 			_caption.hide()
 
 

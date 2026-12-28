@@ -281,7 +281,7 @@
     { "id": "ui_pin_card", "path": "assets/audio/ui/pin_card.ogg", "bus": "UI", "loop": false, "source_hint": "Kenney / Audio/drop_002.ogg", "license": "CC0 1.0" },
     { "id": "ui_report_error", "path": "assets/audio/ui/report_error.ogg", "bus": "UI", "loop": false, "source_hint": "Kenney / Audio/error_004.ogg", "license": "CC0 1.0" },
     { "id": "ui_report_success", "path": "assets/audio/ui/report_success.ogg", "bus": "UI", "loop": false, "source_hint": "Kenney / Audio/confirmation_002.ogg", "license": "CC0 1.0" },
-    { "id": "vo_radio_1047_en", "path": "assets/audio/vo/en/radio_1047.ogg", "bus": "Room_Dry", "loop": false, "optional": true, "source_hint": "Optional Phase 2 English voiceover recording for 03:14 emergency radio transcript", "license": "Project Original" },
-    { "id": "vo_radio_1047_tr", "path": "assets/audio/vo/tr/radio_1047.ogg", "bus": "Room_Dry", "loop": false, "optional": true, "source_hint": "Optional Phase 2 Turkish voiceover recording for 03:14 emergency radio transcript", "license": "Project Original" }
+    { "id": "vo_radio_1047_en", "path": "assets/audio/vo/en/radio_1047.ogg", "bus": "Room_Dry", "loop": false, "optional": true, "source_hint": "Optional Phase 2 English voiceover recording for 02:58 experiment, one nine-second vocal stem", "license": "Project Original" },
+    { "id": "vo_radio_1047_tr", "path": "assets/audio/vo/tr/radio_1047.ogg", "bus": "Room_Dry", "loop": false, "optional": true, "source_hint": "Optional Phase 2 Turkish voiceover recording for 02:58 experiment, one nine-second vocal stem", "license": "Project Original" }
   ]
 }

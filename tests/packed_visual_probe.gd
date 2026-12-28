@@ -25,6 +25,8 @@ func _run() -> void:
 	var required := ["story/canon", "story/case_01_4b", "story/case_02_karasu", "asset_calibration", "audio_manifest", "interrogations", "i18n/en", "i18n/tr", "cases/cases_index"]
 	for name in required:
 		check(FileAccess.file_exists("res://data/%s.json" % name), "Missing JSON: " + name)
+	var tape := load("res://assets/story/experiment_0258.ogg") as AudioStream
+	check(tape != null and absf(tape.get_length()-9.0)<.01, "Missing 02:58 tape")
 	var audio: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/audio_manifest.json"))
 	var sounds := 0
 	for source in audio.locked_sources:

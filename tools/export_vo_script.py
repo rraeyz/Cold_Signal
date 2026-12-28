@@ -58,6 +58,18 @@ def main() -> int:
 
         # Radio / Cassette Transcript Lines
         for c in cdata.get("clues", []):
+            if c["id"] == "clue_radio_tape":
+                lines = c["transcript_lines"]
+                def vocal_sheet(locale):
+                    return " / ".join(f'{line["t"]:.2f}s {locale[line["text_key"]]}' for line in lines if line["kind"] == "speech")
+                rows.append({
+                    "case_id": cid, "cue_id": "radio_1047", "speaker": "Mert",
+                    "tone": "02:58 test. One 9 s dry stem. Leave gaps silent. Knocks already mixed.",
+                    "en_path": "assets/audio/vo/en/radio_1047.ogg",
+                    "tr_path": "assets/audio/vo/tr/radio_1047.ogg",
+                    "en_text": vocal_sheet(en), "tr_text": vocal_sheet(tr),
+                })
+                continue
             for i, line in enumerate(c.get("transcript_lines", []), start=1):
                 tkey = line.get("text_key", "")
                 if tkey and tkey in en:
@@ -75,7 +87,7 @@ def main() -> int:
     # Include any extra radio.* keys from i18n not already listed
     seen_en = {r["en_text"] for r in rows}
     for k in sorted(en.keys()):
-        if k.startswith("radio.") and en[k] not in seen_en:
+        if k.startswith("radio.") and not k.startswith("radio.line_") and en[k] not in seen_en:
             safe = k.replace(".", "_")
             rows.append({
                 "case_id": "global_radio",
@@ -95,6 +107,7 @@ def main() -> int:
     with csv_path.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(
             f,
+            lineterminator="\n",
             fieldnames=["case_id", "cue_id", "speaker", "tone", "en_path", "tr_path", "en_text", "tr_text"],
         )
         w.writeheader()
