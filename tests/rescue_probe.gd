@@ -62,6 +62,40 @@ func _run() -> void:
 	gs.dispatch({"type":"dispatch_team","entrance":"adjacent"})
 	check(st.rescue=="confirmed" and not st.report_submitted,"Rescue requires report or regressed")
 	await shot("found")
+	reader.close_document()
+	var board := EvidenceBoardUI.new()
+	root.add_child(board)
+	board.document_requested.connect(reader.open_document)
+	for stage in ["unresolved","team_sent","confirmed"]:
+		gs.start_case_by_id("case_03_relay")
+		for clue in gs.case_data.get_all_clue_ids():
+			gs.dispatch({"type":"discover_clue","clue_id":clue})
+		for q in gs.case_data.final_questions:
+			gs.dispatch({"type":"set_answer","question_id":q.id,"option":q.correct_option,"evidence":q.supporting_clues})
+		if stage!="unresolved":
+			gs.dispatch({"type":"trace_call","origin":"B-17"})
+			gs.dispatch({"type":"dispatch_team","entrance":"adjacent"})
+		if stage=="confirmed":
+			gs.dispatch({"type":"operator_reply","request_id":gs.case_state.dispatch_request_id})
+		board.open_board()
+		board._tab_container.current_tab = 2
+		await process_frame
+		board._submit_btn.pressed.emit()
+		if stage!="confirmed":
+			check(board._rescue_review.visible and not gs.case_state.report_submitted,"Silent closure "+stage)
+			if stage=="team_sent":
+				await shot("review")
+			board._review_route.pressed.emit()
+			check(reader.visible and not board.visible,"Return to search failed")
+			reader.close_document()
+			board.open_board()
+			board._submit_btn.pressed.emit()
+			board._review_finish.pressed.emit()
+		check(gs.case_state.report_submitted and gs.case_state.rescue==stage,"Unexpected result "+stage)
+		board.close_board()
+		check(gs.continue_case_by_id("case_03_relay") and not gs.case_state.report_submitted and gs.case_state.rescue==stage,"Checkpoint broken "+stage)
+	await create_timer(.8).timeout
+	board.free()
 	reader.free()
 	await process_frame
 	print("Rescue failures: ",errors)

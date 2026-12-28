@@ -59,6 +59,10 @@ var _suspects_box: VBoxContainer = null
 var _report_scroll_box: VBoxContainer = null
 var _report_error_box: PanelContainer = null
 var _report_error_lbl: RichTextLabel = null
+var _rescue_review := VBoxContainer.new()
+var _review_text := Label.new()
+var _review_route := Button.new()
+var _review_finish := Button.new()
 var _submit_btn: Button = null
 var _question_widgets: Dictionary = {}
 
@@ -382,6 +386,16 @@ func _build_report_tab() -> void:
 	_report_error_lbl.add_theme_font_size_override("normal_font_size", 15)
 	_report_error_box.add_child(_report_error_lbl)
 
+	_rescue_review.hide()
+	_review_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_review_text.modulate = Color("e4c28c")
+	_rescue_review.add_child(_review_text)
+	for button in [_review_route,_review_finish]:
+		button.custom_minimum_size.y = 42
+		_rescue_review.add_child(button)
+	_review_route.pressed.connect(_return_to_search)
+	_review_finish.pressed.connect(_on_submit_report.bind(true))
+	outer.add_child(_rescue_review)
 	_submit_btn = Button.new()
 	_submit_btn.name = "SubmitReportBtn"
 	_submit_btn.custom_minimum_size = Vector2(0, 44)
@@ -1212,6 +1226,8 @@ func _rebuild_report_form() -> void:
 	for ch in _report_scroll_box.get_children():
 		ch.queue_free()
 	_question_widgets.clear()
+	_rescue_review.hide()
+	_submit_btn.show()
 	_report_error_box.visible = false
 
 	var gs := get_node_or_null("/root/GameSession")
@@ -1432,7 +1448,14 @@ func _sync_question_to_state(qid: String) -> void:
 	gs.dispatch({"type":"set_answer", "question_id":qid, "option":opt_id, "evidence":ev, "relation":relation})
 
 
-func _on_submit_report() -> void:
+func _return_to_search() -> void:
+	var state: CaseState = get_node("/root/GameSession").case_state
+	close_board()
+	if state.is_clue_discovered(CaseState.SLIP):
+		document_requested.emit(CaseState.SLIP)
+
+
+func _on_submit_report(close_unconfirmed := false) -> void:
 	var gs := get_node_or_null("/root/GameSession")
 	var i18n := get_node_or_null("/root/I18n")
 	if gs == null:
@@ -1443,6 +1466,32 @@ func _on_submit_report() -> void:
 	var fingerprint := JSON.stringify([gs.case_state.ward_dates,gs.case_state.ward_gap_verified,gs.case_state.report_answers,gs.case_state.discovered_clues.keys(),i18n.get_locale()])
 	if _report_error_box.visible and _last_failure == fingerprint:
 		return
+	if gs.active_case_id=="case_03_relay" and not gs.case_state.report_submitted:
+		var st: CaseState = gs.case_state
+		var needs_review := st.rescue!="confirmed"
+		var reviewed := close_unconfirmed and _rescue_review.visible
+		_rescue_review.hide()
+		_submit_btn.show()
+		if DeductionEngine.evaluate(gs.case_data,st).accepted:
+			_report_error_box.hide()
+			# Write a playable checkpoint with the current evidence and rescue status,
+			# before the immutable closure. Never replace a manual slot.
+			if not gs.save_current_case():
+				_report_error_lbl.text = i18n.t("save.fail")
+				_report_error_box.show()
+				_last_failure = ""
+				return
+			if needs_review and not reviewed:
+				_submit_btn.hide()
+				_review_text.text = i18n.t("relay."+st.rescue)+"  "+i18n.t("relay.saved")
+				var route := "relay.seek"
+				if st.is_clue_discovered(CaseState.SLIP):
+					route = "relay.listen" if st.rescue=="team_sent" else "relay.route"
+				_review_route.text = i18n.t(route)
+				_review_finish.text = i18n.t("relay.early")
+				_rescue_review.show()
+				_review_route.grab_focus()
+				return
 	var res: Dictionary = gs.dispatch({"type": "submit_report"})
 	var eval: Dictionary = res.get("result", {}) as Dictionary
 	if bool(eval.get("accepted", false)):

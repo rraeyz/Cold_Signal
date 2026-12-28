@@ -15,3 +15,7 @@ Her çiftte üstte önceki sürüm, altta yeni sürüm var. Kamera ve görüş a
 ## Arama ve kurtarma
 
 ![Aktarma hatası, ekip gönderimi ve kimlik teyidi](arama.webp)
+
+## Kapanış kontrolü
+
+![Gönderilen ekibi bekle veya dosyayı kapat](teyit.webp)
