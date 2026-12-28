@@ -33,6 +33,9 @@ static func facts(state: CaseState) -> Dictionary:
 		result["verified."+clue] = state.is_clue_discovered(clue)
 	if state.case_id == "case_02_karasu":
 		result["ward.gap"] = state.ward_gap_verified
+		result["ward.proven"] = not state.fire_origin_route.is_empty()
+		result["ward.crosscheck"] = not CaseState.fire_route(state.discovered_clues).is_empty()
+		result["ward.glass_missing"] = not state.is_clue_discovered("clue_k2_obs_mirror")
 		return result
 	result.merge({
 		"entry.used": state.mechanisms.has("door_entry_4b"),

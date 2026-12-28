@@ -616,10 +616,10 @@ func _build_asset_slots() -> void:
 	_spawn_slot(props, "GothicCabinet_01", Vector3(5.65, 0.0, -3.55), -90.0, Vector3(1.15, 1.95, 0.55), true)
 	_spawn_slot(props, "cardboard_box_01", Vector3(3.85, 0.0, -5.55), 14.0, Vector3(0.48, 0.38, 0.42), true)
 	_spawn_slot(props, "old_military_crate", Vector3(4.65, 0.0, -5.45), -20.0, Vector3(0.62, 0.40, 0.42), true)
-	_spawn_slot(props, "WoodenTable_01", Vector3(4.25, 0.0, -3.75), 0.0, Vector3(1.45, 0.76, 0.80), true)
+	_spawn_slot(props, "WoodenTable_01", Vector3(4.25, 0.0, -3.75), 0.0, Vector3(1.60, 0.76, 0.82), true)
 	_spawn_slot(props, "WoodenChair_01", Vector3(3.25, 0.0, -3.75), 80.0, Vector3(0.50, 0.88, 0.52), true)
-	_spawn_slot(props, "filmstrip_projector_8mm", Vector3(3.95, 0.76, -3.75), 18.0, Vector3(0.34, 0.36, 0.22), false)
-	_spawn_slot(props, "portable_cassette_player", Vector3(4.55, 0.76, -3.72), -15.0, Vector3(0.24, 0.14, 0.18), false)
+	_spawn_slot(props, "filmstrip_projector_8mm", Vector3(3.88, 0.76, -3.95), 18.0, Vector3(0.34, 0.36, 0.22), false)
+	_spawn_slot(props, "portable_cassette_player", Vector3(4.63, 0.76, -3.95), -15.0, Vector3(0.24, 0.14, 0.18), false)
 	_spawn_slot(props, "modern_ceiling_lamp_01", Vector3(4.25, 2.86, -4.25), 0.0, Vector3(0.38, 0.22, 0.38), false)
 
 	# Hydrotherapy Room
@@ -636,6 +636,9 @@ func _spawn_slot(parent: Node3D, aid: String, pos: Vector3, yaw_deg: float, sz: 
 	slot.name = "Slot_%s_%d" % [aid, asset_slots.size()]
 	slot.asset_id = aid
 	slot.expected_size_m = sz
+	if aid == "WoodenTable_01" and pos.x > 3.:
+		slot.fit_scale_to_expected = true
+		slot.fit_footprint = true
 	slot.generate_collision = collide
 	slot.position = pos
 	slot.rotation_degrees = Vector3(0.0, yaw_deg, 0.0)
@@ -712,8 +715,8 @@ func _build_ten_clues_and_anomalies() -> void:
 	_add_clue_trigger(drawer_pivot, "clue_k2_inventory_ledger", Vector3(0.06, 0.04, 0.0), Vector3(0.28, 0.14, 0.30), true, "clue")
 
 	# 8. Fire Report & 9. Salvage Manifest (Archive Storage table)
-	_add_clue_trigger(clues_root, "clue_k2_fire_report", Vector3(3.92, 0.82, -3.75), Vector3(0.34, 0.14, 0.34), true, "clue")
-	_add_clue_trigger(clues_root, "clue_k2_salvage_manifest", Vector3(4.58, 0.82, -3.75), Vector3(0.34, 0.14, 0.34), true, "clue")
+	_archive_file(clues_root,"clue_k2_fire_report",3.92,-.08,preload("res://assets/original/ward_fire.png"))
+	_archive_file(clues_root,"clue_k2_salvage_manifest",4.58,.10,preload("res://assets/original/ward_sale.png"))
 
 	# 10. Hydrotherapy Scorch Alcove (EMF 5 + UV sigil + PhotoOnly silhouette!)
 	_add_clue_trigger(clues_root, "clue_k2_ritual_altar", Vector3(-3.35, 0.88, -0.65), Vector3(0.55, 0.45, 0.55), true, "clue")
@@ -741,6 +744,24 @@ func _build_ten_clues_and_anomalies() -> void:
 	sil_altar.clue_id = "clue_k2_ritual_altar"
 	sil_altar.position = Vector3(-3.10, 1.15, -0.65)
 	clues_root.add_child(sil_altar)
+
+
+func _archive_file(parent: Node3D, id: String, x: float, yaw: float, print_texture: Texture2D) -> void:
+	var file := _add_clue_trigger(parent,id,Vector3(x,.79,-3.585),Vector3(.245,.06,.315),false,"clue")
+	file.rotation.y = yaw
+	var jacket := ShaderMaterial.new()
+	jacket.shader = preload("res://shaders/karasu_file.gdshader")
+	jacket.set_shader_parameter("cover",print_texture)
+	var surface := QuadMesh.new()
+	surface.size = Vector2(.228,.304)
+	surface.subdivide_width = 36
+	surface.subdivide_depth = 18
+	surface.material = jacket
+	var cover := MeshInstance3D.new()
+	cover.mesh = surface
+	cover.rotation.x = -PI*.5
+	cover.position.y = -.027
+	file.add_child(cover)
 
 
 func _add_clue_trigger(parent: Node3D, clue_id: String, pos: Vector3, sz: Vector3, is_3d_inspect: bool, kind_name: String) -> Interactable:

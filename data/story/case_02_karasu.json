@@ -16,8 +16,13 @@
   {
     "id":"K02","title_key":"goal.ward_fire","optional":true,
     "show_if":{"any":["ward.gap","verified.clue_k2_fire_report","verified.clue_k2_doctor_notes","verified.clue_k2_ritual_altar"]},
-    "resolve_if":{"all":["verified.clue_k2_ritual_altar"],"any":["verified.clue_k2_fire_report","verified.clue_k2_doctor_notes"]},
-    "hints":[{"when":{"all":["verified.clue_k2_ritual_altar"]},"key":"goal.ward_archive"}]
+    "resolve_if":{"all":["ward.proven"]},
+    "hints":[
+      {"when":{"all":["ward.crosscheck"]},"key":"fire.compare"},
+      {"when":{"all":["verified.clue_k2_fire_report","ward.glass_missing"]},"key":"fire.glass_hint"},
+      {"when":{"all":["verified.clue_k2_doctor_notes"]},"key":"fire.tune"},
+      {"when":{"all":["verified.clue_k2_ritual_altar"]},"key":"goal.ward_archive"}
+    ]
   },
   {
     "id":"K05","title_key":"goal.ward_ledger","optional":true,

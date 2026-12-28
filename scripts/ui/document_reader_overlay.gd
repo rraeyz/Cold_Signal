@@ -25,6 +25,17 @@ var _origin := Vector2.ZERO
 var _hover := ""
 var _buttons := {}
 var _compare := Button.new()
+var _turn := Button.new()
+var _rooms := VBoxContainer.new()
+var _survey := false
+const PLAN := {
+	"physician_office":Rect2(-2.25,-6.25,4.5,4),
+	"archive_storage":Rect2(2.25,-6.25,4,4),
+	"hydrotherapy":Rect2(-4,-2.25,2.5,3.2),
+	"intake_corridor":Rect2(-1.5,-2.25,3,4.5),
+	"observation_ward":Rect2(1.5,-2.25,4.5,4.5)
+}
+const REPORT := "clue_k2_fire_report"
 
 
 func _ready() -> void:
@@ -49,9 +60,11 @@ func open_document(cid: String) -> bool:
 		return false
 	if visible and cid != active_clue_id:
 		return false
+	active_clue_id = cid
+	_turn.visible = cid in [REPORT,"clue_k2_doctor_notes","clue_k2_obs_mirror"]
+	_set_survey(false)
 	_compare.set_pressed_no_signal(false)
 	_compare.text = _t("doc.clock")
-	active_clue_id = cid
 	verified_hotspots.clear()
 	_note.text = ""
 	_zoom = 1.0
@@ -69,7 +82,7 @@ func open_document(cid: String) -> bool:
 	_buttons.clear()
 	for hs in doc.hotspots:
 		var key := str(hs.id)
-		if st.observations.has(key) or st.is_clue_discovered(cid):
+		if st.observations.has(key) or (not _turn.visible and st.is_clue_discovered(cid)):
 			verified_hotspots[key] = true
 		var btn := Button.new()
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -101,6 +114,8 @@ func close_document() -> void:
 
 
 func click_hotspot(key: String) -> bool:
+	if visible and _survey:
+		return _pin_room(key)
 	if not visible or not _buttons.has(key):
 		return false
 	var gs := get_node("/root/GameSession")
@@ -186,13 +201,21 @@ func _build_ui() -> void:
 	_help.modulate = Color("a2b0b7")
 	_help.add_theme_font_size_override("font_size", 14)
 	_actions.add_theme_constant_override("separation", 8)
+	_turn.pressed.connect(func() -> void: _set_survey(not _survey))
+	for id in PLAN:
+		var choice := Button.new()
+		choice.name = id
+		choice.pressed.connect(_pin_room.bind(id))
+		choice.focus_entered.connect(_focus_line.bind(id))
+		choice.mouse_entered.connect(_focus_line.bind(id))
+		_rooms.add_child(choice)
 	_compare.toggle_mode = true
 	_compare.toggled.connect(func(on: bool) -> void:
 		_note.text = _t("doc.pick_time") if on else ""
 		if on:
 			_buttons.values()[0].grab_focus()
 	)
-	for item in [_header, _progress, _actions, _compare, _note, _light, _help, _close]:
+	for item in [_header, _progress, _actions, _compare, _turn, _rooms, _note, _light, _help, _close]:
 		side.add_child(item)
 	_light.toggled.connect(func(_v: bool) -> void: _paper.queue_redraw())
 	_close.pressed.connect(close_document)
@@ -222,6 +245,11 @@ func _line_rect(hs: Dictionary) -> Rect2:
 func _at(point: Vector2) -> String:
 	var page := _page_rect()
 	if not page.has_point(point) or not _paper.get_rect().has_area():
+		return ""
+	if _survey:
+		for id in PLAN:
+			if _room_box(id,page).has_point(point):
+				return id
 		return ""
 	var uv := (point - page.position) / page.size
 	for hs in _docs_data[active_clue_id].hotspots:
@@ -265,7 +293,7 @@ func _input(event: InputEvent) -> void:
 
 func _ink(text: String, box: Rect2, size_px: int, color: Color) -> void:
 	var font := get_theme_default_font()
-	var px := size_px
+	var px := maxi(1,size_px)
 	while px > 10 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > box.size.x:
 		px -= 1
 	_paper.draw_string(font, Vector2(box.position.x, box.get_center().y + px * 0.34), text, HORIZONTAL_ALIGNMENT_LEFT, box.size.x, px, color)
@@ -276,6 +304,8 @@ func _draw_page() -> void:
 		return
 	var doc: Dictionary = _docs_data[active_clue_id]
 	var page := _page_rect()
+	if page.size.y < 64.0:
+		return
 	var paper := Color("e1d7bc")
 	var ink := Color("292724")
 	var red := Color("883b2a")
@@ -311,6 +341,9 @@ func _draw_page() -> void:
 		for i in 64:
 			_paper.draw_rect(Rect2(x+i*w/64,y,w/64+1,h),Color(0.23,0.13,0.06,0.35*i/64))
 	_paper.draw_rect(page.grow(-w*.035), Color("6c574b"), false, _zoom)
+	if _survey:
+		_draw_plan(page)
+		return
 	_ink(doc.get("code", "4B   /   12 XI"),Rect2(x+w*.08,y+h*.058,w*.84,h*.05),int(h*.027),red)
 	_ink(_t(doc.header_key),Rect2(x+w*.08,y+h*.12,w*.84,h*.06),int(h*.038),ink)
 	_ink(_t(doc.body_key),Rect2(x+w*.08,y+h*.20,w*.84,h*.07),int(h*.028),ink)
@@ -324,3 +357,97 @@ func _draw_page() -> void:
 		var faded: bool = hs.id == "hs_ks78" and not _light.button_pressed and not marked
 		_ink(_t(hs.label_key),box.grow(-w*.016),int(h*.031), Color("878379") if faded else Color("293f59"))
 		_paper.draw_line(Vector2(box.position.x,box.end.y),box.end,red if marked else Color("795d4d77"),(3 if marked else 1)*_zoom)
+
+func _set_survey(enabled: bool) -> void:
+	_survey = enabled
+	_hover = ""
+	_drag = false
+	_zoom = 1.
+	_pan = Vector2.ZERO
+	_actions.visible = not enabled
+	_rooms.visible = enabled
+	_progress.visible = not enabled
+	_turn.text = _t("fire.back" if enabled else "fire.flip")
+	_header.text = _t("fire.survey" if enabled else _docs_data[active_clue_id].header_key)
+	_note.text = ""
+	if enabled:
+		var gs := get_node("/root/GameSession")
+		var route: String = gs.case_state.fire_origin_route
+		_note.text = _t("fire.pick" if route.is_empty() else "fire.finding."+route)
+		var index := 0
+		for id in PLAN:
+			index += 1
+			var choice := _rooms.get_node(id) as Button
+			choice.text = "%02d    %s" % [index,_t(gs.case_data.get_room(id).name_key)]
+			choice.disabled = not route.is_empty()
+		if route.is_empty():
+			_rooms.get_child(0).grab_focus()
+	_paper.queue_redraw()
+
+
+func _pin_room(id: String) -> bool:
+	if not visible or not _survey or not PLAN.has(id):
+		return false
+	var gs := get_node("/root/GameSession")
+	var st: CaseState = gs.case_state
+	if not st.fire_origin_route.is_empty():
+		return false
+	if CaseState.fire_route(st.discovered_clues).is_empty():
+		_note.text = _t("fire.missing")
+		return false
+	var result: Dictionary = gs.dispatch({"type":"locate_fire","room":id})
+	if not result.ok:
+		_note.text = _t("fire.wrong")
+		return false
+	_set_survey(true)
+	_turn.grab_focus()
+	return true
+
+
+func _room_box(id: String, page: Rect2) -> Rect2:
+	var room: Rect2 = PLAN[id]
+	var scale_m := page.size.x*.82/10.25
+	var start := page.position + page.size*Vector2(.09,.3)
+	return Rect2(start+(room.position+Vector2(4,6.25))*scale_m,room.size*scale_m)
+
+
+func _draw_plan(page: Rect2) -> void:
+	var blue := Color("264253")
+	var mark := Color("943728")
+	var w := page.size.x
+	var h := page.size.y
+	var x := page.position.x
+	var y := page.position.y
+	var state: CaseState = get_node("/root/GameSession").case_state
+	_ink("B4      /      14 XI 1978                                      02 / 02",Rect2(x+w*.08,y+h*.065,w*.84,h*.04),int(h*.025),mark)
+	_ink(_t("fire.survey"),Rect2(x+w*.08,y+h*.12,w*.84,h*.05),int(h*.035),blue)
+	var sub := "fire.second" if active_clue_id==REPORT else _docs_data[active_clue_id].body_key as String
+	_ink(_t(sub),Rect2(x+w*.08,y+h*.185,w*.84,h*.07),int(h*.026),blue)
+	for i in 21:
+		var at := Vector2(x+w*.09,y+h*.27)
+		_paper.draw_line(at+Vector2.RIGHT*w*.041*i,at+Vector2(w*.041*i,h*.62),Color("33567422"),_zoom)
+		_paper.draw_line(at+Vector2.DOWN*h*.031*i,at+Vector2(w*.82,h*.031*i),Color("33567422"),_zoom)
+	var index := 0
+	for id in PLAN:
+		index += 1
+		var box := _room_box(id,page)
+		if id == _hover:
+			_paper.draw_rect(box,Color("cf9b4466"))
+		_paper.draw_rect(box,blue,false,2.5*_zoom)
+		_ink("%02d"%index,Rect2(box.get_center()-Vector2(w*.038,h*.028),Vector2(w*.09,h*.056)),int(h*.045),blue)
+		if id=="hydrotherapy" and not state.fire_origin_route.is_empty():
+			_paper.draw_arc(box.get_center(),w*.085,0.,TAU,48,mark,3.*_zoom,true)
+	# Intake threshold, office, hydrotherapy, observation and archive doors.
+	var start := _room_box("hydrotherapy",page).position
+	var unit := w*.82/10.25
+	for door: Vector3 in [Vector3(2.5,1.45,1),Vector3(5.5,2.25,1),Vector3(4.,0.,0),Vector3(8.,0.,0)]:
+		var center := start+Vector2(door.x,door.y)*unit
+		var axis := Vector2.DOWN if door.z>0 else Vector2.RIGHT
+		_paper.draw_line(center-axis*.5*unit,center+axis*.5*unit,Color("e1d7bc"),4.*_zoom)
+		_paper.draw_line(center-axis*.5*unit,center-axis*.5*unit+axis.rotated(PI/2.)*unit,blue,_zoom)
+	var origin := Vector2(x+w*.11,y+h*.91)
+	_paper.draw_line(origin,origin+Vector2.RIGHT*unit*2.,blue,2.*_zoom)
+	for i in 3:
+		var tick := origin+Vector2.RIGHT*unit*i
+		_paper.draw_line(tick-Vector2.DOWN*4.*_zoom,tick+Vector2.DOWN*4.*_zoom,blue,_zoom)
+	_ink("2 m",Rect2(origin+Vector2(unit*2.2,-.02*h),Vector2(w*.2,h*.04)),int(h*.022),blue)

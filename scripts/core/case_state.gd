@@ -17,6 +17,7 @@ var testimony := {}
 var timeline_ids: Array = []
 var timeline_verified := false
 var ward_gap_verified := false
+var fire_origin_route := ""
 var stamp_seen := false
 var reading_document := "" # UI session only. Reopen after loading a save.
 var discovered_clues: Dictionary = {}   # clue_id -> {discovered_at: float, badges: Array[String], photos: Array[String]}
@@ -113,6 +114,12 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 			return _act_discover_clue(action)
 		"record_photo":
 			return _act_record_photo(action)
+		"locate_fire":
+			var route := fire_route(discovered_clues)
+			if case_id != "case_02_karasu" or not fire_origin_route.is_empty() or route.is_empty() or action.get("room") != "hydrotherapy":
+				return {"ok":false,"error":"unproven_origin"}
+			fire_origin_route = route
+			return {"ok":true,"type":"locate_fire","route":route,"seq":action_seq}
 		"verify_ward_gap":
 			var answer: Variant = action.get("minutes")
 			if not can_time_seal() or not answer is int or answer != (4*60+10)-(3*60+14):
@@ -216,6 +223,21 @@ func _challenge(action: Dictionary) -> Dictionary:
 	elif cid == "clue_eviction_note" and line in ["k_s2","k_s3"]:
 		result.message = "interrog.date"
 	return result
+
+
+const ORIGIN_ROUTES := {
+	"report":["clue_k2_fire_report","clue_k2_obs_mirror","clue_k2_ritual_altar"],
+	"recording":["clue_k2_doctor_notes","clue_k2_ward_broadcast"],
+}
+
+
+static func fire_route(inventory: Dictionary, requested := "") -> String:
+	for name in ORIGIN_ROUTES:
+		if not requested.is_empty() and name != requested:
+			continue
+		if inventory.has_all(ORIGIN_ROUTES[name]):
+			return name
+	return ""
 
 
 func can_time_seal() -> bool:
@@ -735,6 +757,7 @@ func serialize() -> Dictionary:
 		"timeline_ids":timeline_ids.duplicate(),
 		"timeline_verified":timeline_verified,
 		"ward_gap_verified":ward_gap_verified,
+		"fire_origin_route":fire_origin_route,
 		"stamp_seen":stamp_seen,
 		"photo_session": photo_session,
 		"photos": photos.duplicate(true),
@@ -825,6 +848,10 @@ func deserialize(data: Dictionary) -> bool:
 	var gap: Variant = data.get("ward_gap_verified",false)
 	if not gap is bool or (gap and (case_id != "case_02_karasu" or not inventory.has("clue_k2_evac_order") or not inventory.has("clue_k2_melted_clock"))):
 		return false
+	var fire: Variant = data.get("fire_origin_route","")
+	if not fire is String or (not fire.is_empty() and (case_id != "case_02_karasu" or fire_route(inventory,fire) != fire)):
+		return false
+	fire_origin_route = fire
 	ward_gap_verified = gap
 	if restored.has("call_match"):
 		if case_id != "case_01_4b" or not inventory.has("clue_police_file") or not inventory.has("clue_stopped_clocks"):

@@ -78,6 +78,93 @@
     }
   },
   "documents": {
+    "clue_k2_fire_report": {
+      "header_key": "fire.dispatch",
+      "body_key": "fire.dispatch.sub",
+      "code": "B4    /    14 XI 1978     ·     01 / 02",
+      "hotspots": [
+        {
+          "id": "k2_boiler",
+          "label_key": "fire.boiler",
+          "note_key": "fire.boiler.note",
+          "rect": [
+            0.08,
+            0.36,
+            0.84,
+            0.15
+          ]
+        },
+        {
+          "id": "k2_seal",
+          "label_key": "fire.seal",
+          "note_key": "fire.seal.note",
+          "rect": [
+            0.08,
+            0.57,
+            0.84,
+            0.15
+          ]
+        }
+      ]
+    },
+    "clue_k2_doctor_notes": {
+      "header_key": "fire.doctor",
+      "body_key": "fire.doctor.sub",
+      "code": "O. ALKAN    /    13 XI 1978",
+      "hotspots": [
+        {
+          "id": "k2_frequency",
+          "label_key": "fire.frequency",
+          "note_key": "fire.frequency.note",
+          "rect": [
+            0.08,
+            0.36,
+            0.84,
+            0.15
+          ]
+        },
+        {
+          "id": "k2_drop",
+          "label_key": "fire.drop",
+          "note_key": "fire.drop.note",
+          "rect": [
+            0.08,
+            0.57,
+            0.84,
+            0.15
+          ]
+        }
+      ]
+    },
+    "clue_k2_obs_mirror": {
+      "header_key": "fire.glass",
+      "body_key": "fire.glass.sub",
+      "code": "B4    /    04",
+      "hotspots": [
+        {
+          "id": "k2_etch",
+          "label_key": "fire.etch",
+          "note_key": "fire.etch.note",
+          "rect": [
+            0.08,
+            0.36,
+            0.84,
+            0.15
+          ]
+        },
+        {
+          "id": "k2_return",
+          "label_key": "fire.return",
+          "note_key": "fire.return.note",
+          "rect": [
+            0.08,
+            0.57,
+            0.84,
+            0.15
+          ]
+        }
+      ]
+    },
     "clue_police_file": {
       "header_key": "doc.police.header",
       "body_key": "doc.police.body",

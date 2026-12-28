@@ -23,3 +23,9 @@ Blender 4.3 kaynakları `tools/model_karasu_cot.py` ve `tools/model_karasu_sash.
 ![Koğuş saati ve saha defterinde zaman karşılaştırması](saat.webp)
 
 `tests/seal_probe.gd` iki belge sırasını, yanlış cevabı, kayıt yüklemeyi ve inceleme modelinin gerçek ibre açılarını sınar.
+
+## Arşivdeki iki tarih
+
+![Dosya kapakları, rapor ve kroki](yangin.webp)
+
+Kırmızı dosya 1978 yangınını, yeşil dosya 1984 çıkışını konu alıyor. Kroki, sahnedeki beş odayı ve iç kapıları metre cinsinden gösterir. Çözüm rota bilgisiyle birlikte kaydedilir. Kapakları üretmek için `python3 tools/print_ward_archive.py` çalıştır.

@@ -52,6 +52,11 @@ func _run() -> void:
 	check(space.intersect_ray(bed_ray).get("collider")==cot,"Missing mattress collision")
 	var aisle := PhysicsRayQueryParameters3D.create(Vector3(1.82,.52,0),Vector3(5.29,.52,0),1)
 	check(space.intersect_ray(aisle).is_empty(),"Aisle obstructed")
+	for id in ["clue_k2_fire_report","clue_k2_salvage_manifest"]:
+		var target: Interactable = world.interactables[id]
+		var ray := PhysicsRayQueryParameters3D.create(Vector3(4.13,1.55,-2.84),target.global_position,3)
+		ray.collide_with_areas = true
+		check(space.intersect_ray(ray).get("collider")==target,"Cannot pick "+id)
 	var origin := Vector3(-3.35,.85,-.65)
 	var station := world.find_child("HydroStation",true,false) as Node3D
 	check(station != null and (station.to_global(Vector3(0,.728,.56))-Vector3(-3.35,.728,-.65)).length()<.001,"Dish alignment")
@@ -62,6 +67,7 @@ func _run() -> void:
 	var hit := world.get_world_3d().direct_space_state.intersect_ray(query)
 	check(hit.get("collider") == world.interactables["clue_k2_ritual_altar"],"Cannot reach tray")
 	for view in [
+		["archive",Vector3(4.13,0,-2.84),Vector3(4.23,.76,-3.69)],
 		["hydro",Vector3(-1.92,0,-.38),Vector3(-3.5,1.27,-.67)],
 		["origin",Vector3(-2.46,0,-1.18),Vector3(-3.35,.82,-.65)],
 		["obs",Vector3(2.20,0,.21),Vector3(4.65,1.,-.75)],
@@ -96,6 +102,11 @@ func _run() -> void:
 		if i==6:
 			check(trace.global_basis.y.dot(Vector3.LEFT)>.9,"Last step reversed")
 	check(gs.case_state.get_clue_badges("clue_k2_ritual_altar").is_empty(),"UV through door")
+	var reader := game.get_meta("document_reader") as DocumentReaderOverlay
+	for id in ["clue_k2_fire_report","clue_k2_obs_mirror","clue_k2_doctor_notes"]:
+		var result: Dictionary = world.interactables[id].interact()
+		check(reader.visible and reader.active_clue_id==id and not result.open_inspect_3d,"World document "+id)
+		reader.close_document()
 	for player in world.ambient_players:
 		player.stop()
 	await create_timer(.15).timeout

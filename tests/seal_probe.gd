@@ -15,6 +15,8 @@ func _initialize() -> void:
 
 func frame(tag: String) -> void:
 	if DisplayServer.get_name() == "headless":
+		await process_frame
+		await process_frame
 		return
 	for i in 3:
 		await process_frame
@@ -69,6 +71,36 @@ func _run() -> void:
 			check(absf(rad_to_deg(dial.direction(slot,hand))-dial.READING[i])<.1,"Wrong clock hand")
 	await frame("clock")
 	preview.free()
+	var reader := DocumentReaderOverlay.new()
+	root.add_child(reader)
+	await process_frame
+	await process_frame
+	for route in ["report","recording"]:
+		gs.start_case_by_id("case_02_karasu")
+		var st: CaseState = gs.case_state
+		var ids: Array = CaseState.ORIGIN_ROUTES[route]
+		gs.dispatch({"type":"discover_clue","clue_id":ids[0]})
+		check(reader.open_document(ids[0]),"Fire origin source")
+		await frame(route)
+		reader._turn.pressed.emit()
+		check(not reader.click_hotspot("hydrotherapy"),"One source solves fire")
+		for id in ids.slice(1):
+			gs.dispatch({"type":"discover_clue","clue_id":id})
+		check(not reader.click_hotspot("observation_ward"),"False location")
+		await frame(route+"_plan")
+		for room in reader.PLAN:
+			var center := reader._room_box(room,reader._page_rect()).get_center()
+			check(reader._at(center)==room,"Map hit: "+room)
+		check(reader.click_hotspot("hydrotherapy"),"Correct location")
+		check(st.fire_origin_route == route and goals.evaluate(st).status.K02=="resolved","Fire verification")
+		await frame(route+"_solved")
+		var save := st.serialize()
+		var copy := CaseState.new(gs.case_data)
+		check(copy.deserialize(save) and copy.fire_origin_route==route,"Fire restore")
+		save.discovered_clues.erase(ids[0])
+		check(not copy.deserialize(save),"Orphaned fire verification")
+		reader.close_document()
+	reader.free()
 	await process_frame
 	print("Seal failures: ",errors)
 	quit(int(errors>0))
