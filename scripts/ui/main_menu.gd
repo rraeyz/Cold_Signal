@@ -20,6 +20,8 @@ var _case_01_btn: Button = null
 var _case_02_btn: Button = null
 var _case_03_btn: Button = null
 var _new_btn: Button = null
+var _archive := MetaBoardOverlay.new()
+var _archive_btn := Button.new()
 var _slots := SaveSlotPicker.new()
 var _continue_btn: Button = null
 var _cases_toggle_btn: Button = null
@@ -251,6 +253,12 @@ func _build_ui() -> void:
 	var cx_btn := _make_case_btn(dv, "case_complex_karasu")
 	cx_btn.name = "CaseComplexBtn"
 	set_meta("case_cx_btn", cx_btn)
+	_archive_btn.custom_minimum_size.y = 40
+	_archive_btn.pressed.connect(func() -> void:
+		_show_panel("archive")
+		_archive.open_meta()
+	)
+	dv.add_child(_archive_btn)
 
 	# Centered Modal Subpanels (First-Run Wizard, Settings, Co-op Lobby, Credits, Controls)
 	var center := CenterContainer.new()
@@ -258,6 +266,8 @@ func _build_ui() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	_slots.load_only = true
+	center.add_child(_archive)
+	_archive.closed.connect(func() -> void: _show_panel("menu"))
 	center.add_child(_slots)
 	_slots.closed.connect(func() -> void: _show_panel("menu"))
 	_slots.slot_loaded.connect(func(_idx: int) -> void:
@@ -442,6 +452,7 @@ func refresh_text() -> void:
 			has_case_save = has_case_save or sm.has_save(sm.get_slot_path(_selected_case_id, idx))
 
 	_rank_lbl.text = i18n.t("menu.case_rank_badge", {"rank": best_rank}) if not best_rank.is_empty() else i18n.t("menu.case_unsolved")
+	_archive_btn.text = i18n.t("story.archive")
 	_new_btn.text = "▸  " + i18n.t("menu.new_case")
 	_continue_btn.text = "   " + i18n.t("menu.continue_case")
 	_continue_btn.disabled = not has_case_save

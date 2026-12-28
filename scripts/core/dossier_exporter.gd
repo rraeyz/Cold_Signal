@@ -42,7 +42,9 @@ static func export_case_dossier(state: CaseState, case_data: CaseData, decision:
 		findings.append("Carbon copy confirms a 14 °C temperature drop.")
 	if not state.shipment_proof.is_empty():
 		findings.append("Seal 17 linked to the 1984 shipment by " + ("signature." if state.shipment_proof == "k2_signature" else "carbon copy."))
-	if state.attendant_cleared:
+	if not state.story.get("custody","").is_empty():
+		findings.append("4B custody: " + str(state.story.custody))
+	if state.attendant_cleared or state.story.get("attendant_cleared",false):
 		findings.append("Correction: the attendant requested isolation at 03:13, before the fire. Negligence allegation withdrawn.")
 
 	# 1. Markdown Dossier

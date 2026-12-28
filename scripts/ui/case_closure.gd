@@ -9,6 +9,7 @@ var _summary_lbl: Label = null
 var _stats_lbl: Label = null
 var _again_btn: Button = null
 var _ticket: Control
+var _choices := VBoxContainer.new()
 var _next: Button
 var _lift := 0.0
 var _export_btn: Button
@@ -85,6 +86,13 @@ func _build_ui() -> void:
 	_ticket.draw.connect(_draw_return)
 	v.add_child(_ticket)
 
+	v.add_child(_choices)
+	for id in ["sealed","sampled","go_public","seal_file"]:
+		var button := Button.new()
+		button.name = id
+		button.custom_minimum_size.y = 42
+		button.pressed.connect(_choose.bind(id))
+		_choices.add_child(button)
 	_next = Button.new()
 	_next.custom_minimum_size.y = 42
 	_next.pressed.connect(_enter_tower)
@@ -147,13 +155,24 @@ func _enter_tower() -> void:
 	var gs := get_node("/root/GameSession")
 	if gs.active_case_id != "case_02_karasu" or not gs.case_state.report_submitted:
 		return
-	if gs.start_case_by_id("case_03_relay"):
+	if gs.advance_story():
 		get_tree().change_scene_to_file("res://scenes/game/case_4b_main.tscn")
+
+
+func _choose(id: String) -> void:
+	var gs := get_node("/root/GameSession")
+	if gs.active_case_id=="case_01_4b" and gs.advance_story(id):
+		get_tree().change_scene_to_file("res://scenes/game/case_4b_main.tscn")
+	elif gs.active_case_id=="case_03_relay" and gs.finalize_story(id):
+		show_result(_last_result)
+	else:
+		_summary_lbl.text = get_node("/root/I18n").t("save.fail")
 
 
 func _export_report() -> void:
 	var gs := get_node("/root/GameSession")
-	var result := DossierExporter.export_case_dossier(gs.case_state, gs.case_data)
+	var choice: String = gs.case_state.story.get("final_choice","")
+	var result := DossierExporter.export_case_dossier(gs.case_state,gs.case_data,choice if not choice.is_empty() else "pending")
 	_export_btn.text = get_node("/root/I18n").t("closure.exported" if result.ok else "closure.write_error")
 	if result.ok:
 		_export_btn.tooltip_text = ProjectSettings.globalize_path("user://exports/")
@@ -202,6 +221,19 @@ func show_result(result: Dictionary) -> void:
 		"surges": int(result.get("surges_survived", 0)),
 	})
 	var reveal: bool = gs != null and gs.active_case_id == "case_02_karasu" and gs.case_state.report_submitted
+	_choices.hide()
+	if gs != null and gs.case_state != null and gs.case_state.report_submitted:
+		var run: Dictionary = gs.case_state.story
+		var custody: bool = gs.active_case_id=="case_01_4b" and StoryRun.valid(run)
+		var final := StoryRun.complete(run)
+		_choices.visible = custody or (final and run.final_choice.is_empty())
+		if _choices.visible:
+			_summary_lbl.text += "\n"+i18n.t("story.custody" if custody else "story.review")
+			for button in _choices.get_children():
+				button.visible = (str(button.name) in StoryRun.CHOICES) != custody
+				button.text = i18n.t("story."+str(button.name))
+		elif final:
+			_summary_lbl.text = StoryRun.epilogue(run,i18n)
 	_next.visible = reveal
 	_ticket.visible = reveal
 	if reveal:

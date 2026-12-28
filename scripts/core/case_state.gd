@@ -11,6 +11,7 @@ const SERIALIZATION_VERSION := 2
 var case_data: CaseData = null
 var tension_director: TensionDirector = null
 
+var story := {}
 var case_id: String = ""
 var observations := {}
 var testimony := {}
@@ -827,6 +828,7 @@ func serialize() -> Dictionary:
 	return {
 		"version": SERIALIZATION_VERSION,
 		"case_id": case_id,
+		"story":story.duplicate(true),
 		"discovered_clues": clues_copy,
 		"observations": observations.duplicate(),
 		"radio_test": radio_test.snapshot(),
@@ -931,6 +933,22 @@ func deserialize(data: Dictionary) -> bool:
 	var saved: Variant = data.get("testimony", {})
 	var stamp: Variant = data.get("stamp_seen", false)
 	var inventory: Dictionary = data.get("discovered_clues", {})
+	var history: Variant = data.get("story",{})
+	if not history is Dictionary:
+		return false
+	if not history.is_empty():
+		if not StoryRun.valid(history) or not case_id in StoryRun.CASES:
+			return false
+		var chapter := StoryRun.CASES.find(case_id)
+		if history.solved_cases.size()!=chapter+int(bool(data.get("report_submitted",false))):
+			return false
+		if chapter>0 and history.custody.is_empty():
+			return false
+		if StoryRun.complete(history) and (history.rescue!=data.get("rescue") or history.dispatch_request_id!=data.get("dispatch_request_id")):
+			return false
+	story = history.duplicate(true)
+	if not story.is_empty():
+		story.canon_revision = int(story.canon_revision)
 	var traced: Variant = data.get("traced_call",false)
 	var status: Variant = data.get("rescue","unresolved")
 	var request: Variant = data.get("dispatch_request_id","")

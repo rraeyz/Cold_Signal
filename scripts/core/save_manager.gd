@@ -76,6 +76,23 @@ func save_profile(profile: Dictionary, path: String = DEFAULT_PROFILE_PATH) -> b
 	return _write_atomic_text(path, JSON.stringify(profile, "  "))
 
 
+func store_story(run: Dictionary, path := DEFAULT_PROFILE_PATH) -> bool:
+	if not StoryRun.valid(run):
+		return false
+	var profile := load_profile(path)
+	var histories: Dictionary = profile.get("campaigns",{})
+	var old: Dictionary = histories.get(run.campaign_id,{})
+	if StoryRun.valid(old):
+		if not old.final_choice.is_empty() and old != run:
+			return false
+		if old.solved_cases.size()>run.solved_cases.size():
+			return false
+	histories[run.campaign_id] = run.duplicate(true)
+	profile["campaigns"] = histories
+	profile["active_campaign"] = run.campaign_id
+	return save_profile(profile,path)
+
+
 func record_case_rank(case_id: String, rank: String, path: String = DEFAULT_PROFILE_PATH) -> bool:
 	if case_id.is_empty() or rank.is_empty():
 		return false

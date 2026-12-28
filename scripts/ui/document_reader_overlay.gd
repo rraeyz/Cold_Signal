@@ -77,7 +77,7 @@ func open_document(cid: String) -> bool:
 	_compare.set_pressed_no_signal(false)
 	_compare.text = _t("cargo.match" if cid==MANIFEST else "doc.clock")
 	verified_hotspots.clear()
-	_note.text = ""
+	_note.text = _t("story.hint") if cid==MANIFEST and st.story.get("custody")=="sealed" else ""
 	_zoom = 1.0
 	_pan = Vector2.ZERO
 	_hover = ""

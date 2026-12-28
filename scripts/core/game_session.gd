@@ -100,7 +100,40 @@ func _load_audio_manifest() -> void:
 				_audio_entries_by_id[str(entry["id"])] = entry
 
 
-func start_new_case(case_path: String = CaseData.DEFAULT_CASE_PATH) -> bool:
+func advance_story(custody := "") -> bool:
+	if case_state==null or not case_state.report_submitted:
+		return false
+	var next_id := ""
+	var history := case_state.story.duplicate(true)
+	if active_case_id=="case_01_4b":
+		if custody not in ["sealed","sampled"] or not StoryRun.valid(history):
+			return false
+		history.custody = custody
+		next_id = "case_02_karasu"
+	elif active_case_id=="case_02_karasu":
+		next_id = "case_03_relay"
+	else:
+		return false
+	if not history.is_empty() and not get_node("/root/SaveManager").store_story(history):
+		return false
+	return start_new_case(get_case_entry(next_id).data_path,history)
+
+
+func finalize_story(choice: String) -> bool:
+	if case_state==null or not case_state.report_submitted or choice not in StoryRun.CHOICES:
+		return false
+	var history := case_state.story.duplicate(true)
+	if not StoryRun.complete(history) or not history.final_choice.is_empty():
+		return false
+	history.final_choice = choice
+	history.epilogue_seen = true
+	if not get_node("/root/SaveManager").store_story(history):
+		return false
+	case_state.story = history
+	return true
+
+
+func start_new_case(case_path: String = CaseData.DEFAULT_CASE_PATH, history := {}) -> bool:
 	case_data = CaseData.load_from_file(case_path)
 	if not case_data.is_valid():
 		return false
@@ -109,6 +142,7 @@ func start_new_case(case_path: String = CaseData.DEFAULT_CASE_PATH) -> bool:
 	load_error = ""
 	recovered_backup = false
 	case_state = CaseState.new(case_data)
+	case_state.story = history.duplicate(true)
 	state_changed.emit("new_case", {"ok": true})
 	return true
 
@@ -204,7 +238,16 @@ func dispatch(action: Dictionary) -> Dictionary:
 		"submit_report":
 			var eval_res: Dictionary = res.get("result", {}) as Dictionary
 			if bool(eval_res.get("accepted", false)) and has_node("/root/SaveManager"):
-				get_node("/root/SaveManager").record_case_rank(active_case_id, str(eval_res.get("rank", "B")))
+				var sm := get_node("/root/SaveManager")
+				sm.record_case_rank(active_case_id,str(eval_res.get("rank","B")))
+				StoryRun.record(case_state)
+				if not case_state.story.is_empty() and not sm.store_story(case_state.story):
+					# Continuing a checkpoint must not overwrite a completed ending.
+					var histories: Dictionary = sm.load_profile().get("campaigns",{})
+					var old: Dictionary = histories.get(case_state.story.campaign_id,{})
+					if StoryRun.complete(old) and not old.final_choice.is_empty():
+						case_state.story.campaign_id = StoryRun.begin().campaign_id
+						sm.store_story(case_state.story)
 			report_evaluated.emit(eval_res)
 		"trigger_surge":
 			if prev_power != case_state.power_on:

@@ -857,9 +857,10 @@ Eşyayı görmeden raporu çözen oyuncuya “Odayı mühürle / Odadan kayıt a
 - [x] K01 · Mühürleme emri ve koğuş saatini iki sırada bul. J defterinde 03.14 ile 04.10 arasındaki 56 dakikayı hesapla. Yanlış cevapta ipucu, doğru cevapta kalıcı not. Saatin ibreleri sahnede ve incelemede aynı, yamulmuş gövde yalnız B4 örneğinde. tests/seal_probe.gd, tests/ward_probe.gd, 427 test ve beş vaka erişilebilirlik analizi geçti. docs/ward4/saat.webp.
 - [x] K05 · 1978 emri, envanter ve 1984 çıkışını bulunca karşılaştırma açılır. 71 numaralı mobilya satırı reddedilir. 17 numaralı imza veya 017 karbon nüshası ayrı kaydedilir. tests/seal_probe.gd ve docs/ward4/sevk.webp.
 - [x] K06 · Vardiya fişi, saat ve karbon veya bant ile 03.13 uyarısı doğrulanır. Düzeltme kayıt, defter, kapanış ve yerel HTML/MD dosyasında korunur. tests/seal_probe.gd, docs/ward4/vardiya.webp.
-- [ ] K06 kampanya epiloğu ve nihai karar bağlantısı açık. Yerel dosya karar alınana dek pending kullanır.
+- [x] K06 düzeltmesi, aynı kampanyanın epiloğunda ve kule dosyasında korunur. Yerel dosya karar alınana dek pending kullanır.
 - [x] K07 · K01 karşılaştırması, raporda 1978 ve 1984 tarihleri ve Hakan yanıtında sevk belgesi kontrol edilir. Yanlış taslak korunur. Kapanışta 1,2 sn karbon animasyonu ve kule geçişi açılır. Hat numarası dosyaya ve kule defterine de geçer. docs/ward4/kule.webp, 432 test geçti.
-- [ ] A08 mühür yardımını kampanya yuvasından K05’e taşı. Kule sahnesine geçişi tam kampanya kaydıyla denetle.
+- [x] A08 · Mühür veya izole kayıt seçerek Koğuş’a geç. Mühür 17, K05 sevk belgesi açıldığında görünür. Seçim kule kaydına taşınır.
+- [ ] İzole kayıt yardımı R03 ile bağlanacak. Üç sahneyi ardışık tam FPS oynanışında sınamak açık.
 
 - [x] Gözlem odası · 04 numaralı tekerlekli karyola, serum şişesi, yastık, çizgili örtü ve çarpışmaları. Havada duran çerçeve kaldırıldı. İki B4 penceresine parmaklıklı kanat ve tek fırtına denetleyicisi. tests/ward_probe.gd koridor açıklığını ve yatak çarpışmasını denetler. docs/ward4/gozlem.webp ve pencere.webp Mesa görüntüleri. 427 test geçti.
 
@@ -1042,6 +1043,9 @@ Kabloyu Curve3D ile iki uç ve masa kenarı kılavuzuna bağla. Orta noktayı bo
 ## 14. L — Finaller, ortak oyun ve tekrar değeri
 
 ### [ ] L1 — Üç kararı birbirinden ayır
+
+- [x] Sıralı kampanya geçmişi StoryRun ve SaveManager.campaigns altında campaign_id ile saklanır. Rütbe ve eski oylar karar vermez. Vaka seçimi → Karasu dosya arşivi, eksik son kararı tamamlama, bitmiş sonuçları açma ve eski kontrol noktasından ayrı sonuç üretme. K06, kurtarma, yayın kararı ve yerel çıktı bağlandı. tests/campaign_probe.gd dört metin sonunu sınar. docs/relay/arsiv.webp.
+- [ ] Sahne içi final kamera ve sesleri, bağlantı kesilmesi ve ortak oyun, kimliksiz eski profillerde tamamlanmış üç raporu güvenilir biçimde taşıma. Eski ending_id korunur.
 
 **Eşya** A08 için custody = sealed veya sampled. Mühür numarası K05'te sevk satırını kolaylaştırır. Kayıt R03'te ilk çentiği otomatik işaretler. Eksik yardım elle tamamlanır. Yerel mühür uzak kuleyi kapatmaz.
 

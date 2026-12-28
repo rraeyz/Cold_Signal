@@ -19,3 +19,7 @@ Her çiftte üstte önceki sürüm, altta yeni sürüm var. Kamera ve görüş a
 ## Kapanış kontrolü
 
 ![Gönderilen ekibi bekle veya dosyayı kapat](teyit.webp)
+
+## Kampanya arşivi · Final ayrıntıları içerir
+
+![4B teslimi, karar ve arşiv](arsiv.webp)
