@@ -41,6 +41,8 @@ var reading_document := "" # UI session only. Reopen after loading a save.
 var discovered_clues: Dictionary = {}   # clue_id -> {discovered_at: float, badges: Array[String], photos: Array[String]}
 var photo_session := ""
 var photos: Array = []                  # [{id, path, clue_id, timestamp, has_silhouette, caption_key}]
+const RELAY_CLEARANCE := .9
+const RELAY_CODE := "1709"
 var mechanisms: Dictionary = {} # stable id -> kind, progress, target, revision, quiet
 var power_on: bool = false
 var radio_test := RadioExperiment.new()
@@ -210,6 +212,11 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 			return _act_discover_clue({"clue_id":"clue_stopped_clocks"})
 		"set_door_open":
 			return _act_set_door_open(action)
+		"unlock_relay":
+			if case_id != "case_03_relay" or action.get("code") != RELAY_CODE:
+				return {"ok":false, "error":"invalid_code"}
+			request_motion("drawer_relay", "drawer", 1.0)
+			return {"ok":true, "type":"unlock_relay", "drawer_id":"drawer_relay", "open":true, "seq":action_seq}
 		"set_drawer_open":
 			return _act_set_drawer_open(action)
 		"set_radio_plug":
@@ -397,6 +404,9 @@ func _act_discover_clue(action: Dictionary) -> Dictionary:
 	if case_data != null and not case_data.has_clue(cid):
 		return {"ok": false, "error": "unknown_clue_id:%s" % cid}
 
+	if cid == "clue_k3_safe_manifest" and not discovered_clues.has(cid):
+		if float(mechanisms.get("drawer_relay", {}).get("progress",0.0)) < RELAY_CLEARANCE:
+			return {"ok":false, "error":"hatch_closed"}
 	var is_new := not discovered_clues.has(cid)
 	if is_new:
 		if cid in [RelayTest.REEL,RelayTest.TAPE] and case_id=="case_03_relay" and (is_clue_discovered(RelayTest.REEL) or is_clue_discovered(RelayTest.TAPE)):
@@ -523,8 +533,15 @@ func _act_set_door_open(action: Dictionary) -> Dictionary:
 	return {"ok": true, "type": "set_door_open", "door_id": did, "open": is_open, "seq": action_seq}
 
 
+func relay_unlocked() -> bool:
+	# Motion records persist when reclosed, including legacy saves with an open drawer.
+	return case_id == "case_03_relay" and (mechanisms.has("drawer_relay") or is_clue_discovered("clue_k3_safe_manifest"))
+
+
 func _act_set_drawer_open(action: Dictionary) -> Dictionary:
 	var did := str(action.get("drawer_id", ""))
+	if did == "drawer_relay" and not relay_unlocked():
+		return {"ok":false, "error":"locked"}
 	if did.is_empty():
 		return {"ok": false, "error": "missing_drawer_id"}
 	var is_open := bool(action.get("open", false))

@@ -2,6 +2,9 @@ extends RefCounted
 
 
 static func collect(state: CaseState, cid: String) -> void:
+	if cid == "clue_k3_safe_manifest":
+		state.apply_action({"type":"unlock_relay","code":"1709"})
+		state.record_travel("drawer_relay",1.0)
 	if cid == EvidenceRules.SALT:
 		state.apply_action({"type":"trace_salt","clue_id":cid})
 		return

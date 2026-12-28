@@ -21,7 +21,9 @@ var _close_btn: Button = null
 
 func _ready() -> void:
 	BureauTheme.apply_to(self)
-	set_anchors_preset(Control.PRESET_CENTER)
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	grow_horizontal = GROW_DIRECTION_BOTH
+	grow_vertical = GROW_DIRECTION_BOTH
 	custom_minimum_size = Vector2(360, 420)
 	visible = false
 	_build_ui()
@@ -95,12 +97,30 @@ func close_keypad() -> void:
 	closed.emit()
 
 
+func _input(event: InputEvent) -> void:
+	if not is_open or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	get_viewport().set_input_as_handled()
+	var key: int = event.keycode
+	if key == KEY_ESCAPE:
+		close_keypad()
+	elif key == KEY_BACKSPACE:
+		entered_code = entered_code.left(maxi(0,entered_code.length()-1))
+		_refresh_display()
+	elif key in [KEY_ENTER, KEY_KP_ENTER]:
+		_on_key("OK")
+	elif key >= KEY_0 and key <= KEY_9:
+		_on_key(str(key - KEY_0))
+	elif key >= KEY_KP_0 and key <= KEY_KP_9:
+		_on_key(str(key - KEY_KP_0))
+
+
 func press_digit(d: String) -> void:
 	_on_key(d)
 
 
 func submit_code(code: String) -> bool:
-	entered_code = code.substr(0, 4)
+	entered_code = code if code.length() == 4 else ""
 	return _check_code()
 
 
@@ -151,6 +171,9 @@ func _refresh_display(show_error: bool = false) -> void:
 	else:
 		_hint_lbl.text = str(i18n.call("t", "keypad.hint")) if i18n != null else "Enter 4-digit cipher (Radio / Archive)"
 		_hint_lbl.modulate = Color(0.70, 0.78, 0.88)
+	if target_id == "drawer_relay" and i18n != null:
+		_hint_lbl.text = i18n.t("keypad.relay_wrong" if show_error else "keypad.relay_hint")
+	reset_size()
 
 
 static func derive_seed_code(seed_val: int, default_code: String = "0314") -> String:

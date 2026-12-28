@@ -233,7 +233,7 @@ func dispatch(action: Dictionary) -> Dictionary:
 			power_changed.emit(case_state.power_on)
 		"set_door_open":
 			door_changed.emit(str(res.get("door_id", "")), bool(res.get("open", false)))
-		"set_drawer_open":
+		"set_drawer_open", "unlock_relay":
 			drawer_changed.emit(str(res.get("drawer_id", "")), bool(res.get("open", false)))
 		"submit_report":
 			var eval_res: Dictionary = res.get("result", {}) as Dictionary

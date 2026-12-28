@@ -56,12 +56,9 @@ func _ready() -> void:
 		var gs := get_node("/root/GameSession")
 		gs.ensure_active_case()
 		gs.power_changed.connect(_on_power_changed)
-		gs.drawer_changed.connect(_on_drawer_changed)
 		_on_power_changed(bool(gs.case_state.power_on))
-		_on_drawer_changed("drawer_relay", gs.case_state.is_drawer_open("drawer_relay"))
 	else:
 		_on_power_changed(false)
-		_on_drawer_changed("drawer_relay", false)
 
 
 func _setup_env_and_gi() -> void:
@@ -257,7 +254,6 @@ func _build_doors_and_breaker() -> void:
 		interactables[cfg["id"]] = inter
 
 	interactables["breaker_main"] = _add_inter("breaker", "breaker_main", Vector3(-1.45, 1.45, 1.8), Vector3(0.45, 0.60, 0.30))
-	interactables["drawer_relay"] = _add_inter("drawer", "drawer_relay", Vector3(3.8, 0.65, 1.5), Vector3(0.85, 0.45, 0.55))
 
 
 func _build_probes_and_decals() -> void:
@@ -414,7 +410,7 @@ func _build_ten_clues_and_anomalies() -> void:
 	interactables["clue_k3_generator_log"] = _add_inter("clue", "clue_k3_generator_log", Vector3(0.4, 0.85, 1.4), Vector3(0.55, 0.45, 0.55))
 	interactables["clue_k3_payphone_slip"] = _add_inter("clue", "clue_k3_payphone_slip", Vector3(-4.0, 1.35, 0.4), Vector3(0.45, 0.55, 0.45))
 	interactables["clue_k3_relay_tape"] = _add_inter("radio", "clue_k3_relay_tape", Vector3(4.1, 0.95, 1.5), Vector3(0.55, 0.35, 0.45))
-	interactables["clue_k3_safe_manifest"] = _add_inter("clue", "clue_k3_safe_manifest", Vector3(3.8, 0.75, 1.85), Vector3(0.45, 0.35, 0.45))
+	_install_safe()
 	interactables["clue_k3_projector_reel"] = _add_inter("clue", "clue_k3_projector_reel", Vector3(-.11,.96,-4.51),Vector3(.56,.38,.35), true)
 	interactables["clue_k3_false_transfer"] = _add_inter("clue", "clue_k3_false_transfer", Vector3(-.65,.85,-4.51),Vector3(.26,.16,.32))
 	interactables["clue_k3_mirror_cctv"] = _add_inter("clue", "clue_k3_mirror_cctv", Vector3(5.6, 1.65, -4.4), Vector3(0.65, 0.65, 0.35))
@@ -527,10 +523,6 @@ func _on_power_changed(on: bool) -> void:
 		l.visible = on
 
 
-func _on_drawer_changed(drawer_id: String, is_open: bool) -> void:
-	if drawer_id == "drawer_relay" and interactables.has("clue_k3_safe_manifest"):
-		(interactables["clue_k3_safe_manifest"] as Interactable).collision_layer = 2 if is_open else 0
-
 
 func get_room_id_at(pos: Vector3) -> String:
 	if pos.z < -1.9:
@@ -557,3 +549,57 @@ func get_blueprint_rooms() -> Array[Dictionary]:
 		{"id": "archive_vault", "label": "ARCHIVE", "rect": Rect2(-2.3, -6.7, 4.2, 4.8)},
 		{"id": "transmitter_deck", "label": "TRANSMIT", "rect": Rect2(1.9, -6.7, 4.1, 4.8)},
 	]
+
+
+func _engrave(parent: Node3D, pos: Vector3, caption: String, scale_px: float) -> void:
+	var label := Label3D.new()
+	label.text = caption
+	label.position = pos
+	label.font_size = 48
+	label.pixel_size = scale_px
+	label.outline_size = 0
+	label.modulate = Color("191610")
+	parent.add_child(label)
+
+
+func _install_safe() -> void:
+	var origin := Vector3(5.14,1.26,-1.807)
+	var safe := _mount_machine(preload("res://assets/original/relay_safe.glb"),"Archive09",origin,Vector3(.88,1.08,.26))
+	(safe.get_child(1) as CollisionShape3D).position = Vector3(0,-.25,.13)
+	var pivot := Node3D.new()
+	safe.add_child(pivot)
+	var hatch := Interactable.new()
+	hatch.kind = "drawer"
+	hatch.name = "SecurityHatch"
+	hatch.target_id = "drawer_relay"
+	hatch.slide_offset = Vector3.DOWN*.48
+	hatch.is_locked = not get_node("/root/GameSession").case_state.relay_unlocked()
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(.765,.454,.174)
+	cs.shape = shape
+	cs.position.z = .493
+	hatch.add_child(cs)
+	pivot.add_child(hatch)
+	hatch.collision_layer = 3
+	hatch.guard_motion(cs)
+	safe.find_child("Shutter",true,false).reparent(hatch,false)
+	_engrave(safe,Vector3(0,.25,.426),"K A R A S U     •     R – 09",.00074)
+	_engrave(hatch,Vector3(-.143,.093,.489),"GİRİŞ / AKTARMA\nYALNIZ NUMARALAR",.00055)
+	for i in 12:
+		_engrave(hatch,Vector3(.102+.072*(i%3),.116-.077*floori(i/3.0),.527),"123456789×0✓"[i],.0008)
+	_engrave(safe,Vector3(0,.034,.274),"09.XI.2026\nKS–78 / 01    GÖVDE\nKS–78 / 02    BOBİN\nN. ARSLAN",.00048)
+	interactables[hatch.target_id] = hatch
+	var id := "clue_k3_safe_manifest"
+	var sheet := _add_inter("clue",id,origin+Vector3(0,0,.31),Vector3(.30,.382,.084))
+	interactables[id] = sheet
+	hatch.travel_changed.connect(func(fraction: float) -> void:
+		sheet.collision_layer = 2 if fraction >= CaseState.RELAY_CLEARANCE else 0
+	)
+	hatch.bind_pivot(pivot)
+	var lamp := OmniLight3D.new()
+	lamp.position = Vector3(0,.47,.86)
+	lamp.light_color = Color("ffdfa8")
+	lamp.light_energy = 1.25
+	lamp.omni_range = 1.68
+	safe.add_child(lamp)

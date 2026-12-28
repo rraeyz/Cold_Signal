@@ -47,3 +47,11 @@ Her çiftte üstte önceki sürüm, altta yeni sürüm var. Kamera ve görüş a
 ### Anten bağlantısı
 
 ![Ankesör ve evrak tezgâhı](phone.webp)
+
+### Kontrol odası kasası
+
+Oyuncu kamerasından Linux Mesa görüntüleri. Ankesör fişindeki iki sütun kasa üzerindeki sırayla okunur.
+
+![Kapalı sürgü](safe.webp)
+![Hatalı girişte ipucu](keypad.webp)
+![Sürgü altında sevk belgesi](manifest.webp)

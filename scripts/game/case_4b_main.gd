@@ -111,6 +111,16 @@ func _ready() -> void:
 	_ui_layer.add_child(keypad)
 	keypad.closed.connect(_sync_input_lock)
 	set_meta("keypad_overlay", keypad)
+	if apartment is KarasuRelay:
+		var hatch: Interactable = apartment.interactables.drawer_relay
+		hatch.interacted.connect(func(_source: Interactable, result: Dictionary) -> void:
+			if result.get("open_keypad", false):
+				keypad.open_keypad(hatch.target_id, CaseState.RELAY_CODE)
+				_sync_input_lock()
+		)
+		keypad.unlocked.connect(func(_id: String, code: String) -> void:
+			session.dispatch({"type":"unlock_relay", "code":code})
+		)
 
 	var bmap := BlueprintMapOverlay.new()
 	bmap.name = "BlueprintMapOverlay"
@@ -361,6 +371,8 @@ func _open_inspect_3d(clue_id: String) -> void:
 
 
 func _on_force_close_ui(_reason: String) -> void:
+	if has_meta("keypad_overlay"):
+		(get_meta("keypad_overlay") as KeypadOverlay).close_keypad()
 	if inspect_overlay != null and inspect_overlay.is_open:
 		inspect_overlay.close_overlay()
 	if radio_tuner != null and radio_tuner.is_open:
@@ -534,6 +546,6 @@ func _sync_input_lock() -> void:
 	var dev_open := has_meta("dev_console") and (get_meta("dev_console") as DevConsoleOverlay).is_open
 	var any_ui := inspect_open or tuner_open or board_open or pause_open or closure_open or interrog_open or doc_open or map_open or nb_open or bp_open or kp_open or hub_open or dev_open
 	if player != null:
-		player.set_ui_locked(any_ui, inspect_open or tuner_open or board_open or interrog_open or doc_open or map_open or nb_open or hub_open or dev_open)
+		player.set_ui_locked(any_ui, kp_open or inspect_open or tuner_open or board_open or interrog_open or doc_open or map_open or nb_open or hub_open or dev_open)
 	if hud != null:
-		hud.visible = not (board_open or pause_open or closure_open or interrog_open or doc_open)
+		hud.visible = not (kp_open or board_open or pause_open or closure_open or interrog_open or doc_open)

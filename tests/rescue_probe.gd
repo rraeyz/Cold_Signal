@@ -69,7 +69,7 @@ func _run() -> void:
 	for stage in ["unresolved","team_sent","confirmed"]:
 		gs.start_case_by_id("case_03_relay")
 		for clue in gs.case_data.get_all_clue_ids():
-			gs.dispatch({"type":"discover_clue","clue_id":clue})
+			preload("res://tests/report_fixture.gd").collect(gs.case_state,clue)
 		for q in gs.case_data.final_questions:
 			gs.dispatch({"type":"set_answer","question_id":q.id,"option":q.correct_option,"evidence":q.supporting_clues})
 		if stage!="unresolved":

@@ -44,7 +44,7 @@ func _run() -> void:
 	if gs.dispatch(action).ok:
 		failures += 1
 	for id in ["clue_k3_burned_badge","clue_k3_safe_manifest"]:
-		gs.dispatch({"type":"discover_clue","clue_id":id})
+		preload("res://tests/report_fixture.gd").collect(gs.case_state,id)
 	if gs.dispatch({"type":"date_order","date":"14.11.2026"}).ok or not gs.dispatch(action).ok:
 		failures += 1
 	var restored := CaseState.new(gs.case_data)

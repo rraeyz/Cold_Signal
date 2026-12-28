@@ -967,7 +967,8 @@ Niş sütununda 03:12'de 18°C, 03:13'te 4°C, 03:14'te sensör hasarlı. Kazan 
 ### [ ] J6 — İki hat, üç kayıt
 
 - [x] R03 · Panodan veya alıcıdan aç. Makara ve bant ile üç şeritte ±0,1 sn, iki referans, sürükleme ve basılı tutma. Ortak dalga gerçek CC0 kaydının 450 tepe değerinden çizilir. İşaretler 2/6 sn. 03.13 dönüş kanalında ayrı 4,2 sn darbe ve altyazı. tests/console_probe.gd ve docs/relay/kanallar.webp.
-- [ ] Oyuncu seslendirmesi, bağımsız koğuş ve kule ortam katmanları, kasa ve sıfırlama denetimi açık.
+- [x] Kule kasası · Kontrol odasının kuzey duvarında bağımsız sürgülü Blender modeli. Kod 1709, yanlış kod ankesör fişine yönlendirir. Erken açmak çıkarım vermez. Kapak yolunun %90’ını almadan manifesto seçilemez ve eylemle alınamaz. drawer_relay hareket kaydı kilit açıldığını saklar. Eski kayıtlar korunur. tests/safe_probe.gd ve docs/relay/{safe,keypad,manifest}.webp (Linux Mesa yazılımsal çizim).
+- [ ] Oyuncu seslendirmesi, bağımsız koğuş ve kule ortam katmanları ve sıfırlama denetimi açık.
 
 1. Terminalde merkez, koğuş ve kule şeritleri. Örnek çentikler sırasıyla 2,0 / 3,5 / 1,0 sn. Merkez sabit, koğuş −1,5 sn, kule +1,0 sn kaymalı. İkinci referans her birinde 4 sn sonra. Her iki eşleşme toleransı ±0,1 sn. Gerçek ses geldiğinde işaretleri cue verisinden oku.
 2. Adım 0,1 sn, uzun basış 0,5 sn. Düğme ve sürükleme aynı yöntemi kullanır. Çentik, nefes ve vurma ayrı simgeler. Doğru hizalamada “Tekrarlanan kısmı sustur” açılır. Ayrı kaydedilmiş ses katmanlarını kıs. Altta 03:13 hattından “...yan merdiven...” duyulur.

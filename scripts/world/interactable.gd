@@ -131,6 +131,8 @@ func get_prompt_text() -> String:
 			var key := "hud.interact_close_door" if _is_open else "hud.interact_open_door"
 			return i18n.t("hud.interact_prompt", {"action": i18n.t(key)})
 		"drawer":
+			if is_locked:
+				return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.interact_keypad")})
 			var key := "hud.interact_close_drawer" if _is_open else "hud.interact_open_drawer"
 			return i18n.t("hud.interact_prompt", {"action": i18n.t(key)})
 		"breaker":
@@ -201,6 +203,10 @@ func interact(context: Dictionary = {}) -> Dictionary:
 				res = gs.dispatch({"type": "set_door_open", "door_id": target_id, "open": next_open})
 				res["loud"] = true
 		"drawer":
+			if is_locked:
+				res = {"ok":true, "open_keypad":true, "target_id":target_id}
+				interacted.emit(self, res)
+				return res
 			var next_open := not _is_open
 			res = gs.dispatch({"type": "set_drawer_open", "drawer_id": target_id, "open": next_open})
 		"breaker":
@@ -283,6 +289,7 @@ func _on_door_changed(door_id: String, is_open: bool) -> void:
 
 func _on_drawer_changed(drawer_id: String, is_open: bool) -> void:
 	if kind == "drawer" and drawer_id == target_id:
+		is_locked = false
 		set_open_visual(is_open, false, false)
 
 
