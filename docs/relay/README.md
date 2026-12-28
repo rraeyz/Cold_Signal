@@ -27,3 +27,23 @@ Her çiftte üstte önceki sürüm, altta yeni sürüm var. Kamera ve görüş a
 ## Ses masası
 
 ![Kayıt hizalama ve iki sorulu dönüş testi](kanallar.webp)
+
+## Oda karşılaştırmaları
+
+Üst kare önceki düzeni, alt kare yeni düzeni gösterir. Görüntüler aynı konum ve bakış açısında alındı.
+
+### Verici
+
+![KS-78 bakır rezonatör ve servis tezgâhı](transmitter.webp)
+
+### Kumanda
+
+![Kumanda masası ve raf yüksekliği](control.webp)
+
+### Projektör arşivi
+
+![Projektör, tezgâh, taşıma arabası ve yatak](archive.webp)
+
+### Anten bağlantısı
+
+![Ankesör ve evrak tezgâhı](phone.webp)

@@ -30,6 +30,7 @@ func _ready() -> void:
 	_build_doors_and_breaker()
 	_build_probes_and_decals()
 	_build_industrial_asset_slots()
+	_install_station()
 	_build_ten_clues_and_anomalies()
 	_build_lights_and_audio()
 	WorldOptHelper.ensure_shadow_manager(_world_root, 4)
@@ -302,28 +303,26 @@ func _build_industrial_asset_slots() -> void:
 	_place_slot("modular_pipes", Vector3(1.4, 2.6, -1.0), Vector3(1.60, 0.30, 0.30), false)
 	_place_slot("korean_fire_extinguisher_01", Vector3(-1.35, 0.0, 0.7), Vector3(0.20, 0.56, 0.20), false)
 	_place_slot("fire_alarm", Vector3(-1.55, 1.65, -1.1), Vector3(0.22, 0.28, 0.10), false, 90.0)
-	_place_slot("metal_office_desk", Vector3(3.8, 0.0, 1.5), Vector3(1.50, 0.78, 0.78))
-	_place_slot("metal_stool_01", Vector3(3.8, 0.0, 0.6), Vector3(0.42, 0.64, 0.42))
-	_place_slot("cassette_player", Vector3(3.5, 0.78, 1.5), Vector3(0.32, 0.14, 0.20), false)
-	_place_slot("vintage_radio_transceiver", Vector3(4.1, 0.78, 1.5), Vector3(0.42, 0.24, 0.28), false)
+	_place_slot("metal_office_desk",Vector3(3.8,0,1.57),Vector3(2.0,.7875,.947),true,180)
+	_place_slot("metal_stool_01",Vector3(3.49,0,.62),Vector3(0.42, 0.64, 0.42),true,0)
+	_place_slot("cassette_player",Vector3(4.582,.7875,1.49),Vector3(0.32, 0.14, 0.20),false,175)
+	_place_slot("vintage_radio_transceiver",Vector3(4.15,.7875,1.55),Vector3(0.42, 0.24, 0.28),false,180)
 	_place_slot("wall_clock", Vector3(5.85, 2.1, 0.5), Vector3(0.34, 0.34, 0.06), false, -90.0)
 	_place_slot("security_camera_01", Vector3(5.6, 2.75, 2.4), Vector3(0.18, 0.22, 0.36), false, -135.0)
-	_place_slot("industrial_caged_sconce", Vector3(5.85, 2.2, -4.4), Vector3(0.18, 0.32, 0.20), false, -90.0)
-	_place_slot("hanging_industrial_lamp", Vector3(3.8, 2.65, 0.5), Vector3(0.42, 0.48, 0.42), false)
+	_place_slot("hanging_industrial_lamp", Vector3(3.8, 2.59, 0.5), Vector3(0.42, 0.48, 0.42), false)
 	_place_slot("pull_chain_light_socket", Vector3(0.0, 2.95, 0.5), Vector3(0.12, 0.22, 0.12), false)
-	_place_slot("ceiling_fan", Vector3(-0.2, 2.80, -4.4), Vector3(1.10, 0.36, 1.10), false)
-	_place_slot("korean_public_payphone_01", Vector3(-4.15, 1.25, 0.4), Vector3(0.44, 0.82, 0.34), false, 90.0)
-	_place_slot("clipboard", Vector3(-3.0, 0.85, -1.2), Vector3(0.24, 0.03, 0.32), false)
-	_place_slot("office_notepads", Vector3(-0.6, 0.92, -4.6), Vector3(0.28, 0.06, 0.22), false)
-	_place_slot("industrial_storage_cart", Vector3(-0.4, 0.0, -4.6), Vector3(0.95, 0.92, 0.56))
-	_place_slot("filmstrip_projector_8mm", Vector3(-0.2, 0.92, -4.6), Vector3(0.34, 0.36, 0.22), false)
-	_place_slot("mantel_clock_01", Vector3(0.9, 0.92, -5.8), Vector3(0.36, 0.24, 0.14), false)
-	_place_slot("wheelchair_01", Vector3(-1.4, 0.0, -5.4), Vector3(0.68, 0.94, 1.02))
-	_place_slot("old_bed_frame", Vector3(0.6, 0.0, -5.4), Vector3(1.02, 0.96, 2.05))
-	_place_slot("vintage_microscope", Vector3(4.8, 0.78, -3.2), Vector3(0.22, 0.38, 0.24), false)
-	_place_slot("medical_tape", Vector3(4.4, 0.78, -3.2), Vector3(0.10, 0.06, 0.10), false)
-	_place_slot("vintage_oil_lamp", Vector3(3.1, 0.0, -5.5), Vector3(0.18, 0.34, 0.18), false)
-	_place_slot("brass_candleholders", Vector3(3.8, 0.0, -5.0), Vector3(0.28, 0.30, 0.14), false)
+	_place_slot("ceiling_fan",Vector3(-.15,2.61,-5.865),Vector3(1.10, 0.36, 1.10),false,0)
+	_place_slot("korean_public_payphone_01",Vector3(-4.15,1.04,.4),Vector3(0.44, 0.82, 0.34),false,90)
+	_place_slot("clipboard",Vector3(-2.61,.78,-1.26),Vector3(0.24, 0.03, 0.32),false,0)
+	_place_slot("office_notepads",Vector3(-.653,.78,-4.51),Vector3(0.28, 0.06, 0.22),false,0)
+	_place_slot("industrial_storage_cart",Vector3(-1.72,0,-3.2),Vector3(0.95, 0.92, 0.56),true,90)
+	_place_slot("filmstrip_projector_8mm",Vector3(-.11,.78,-4.51),Vector3(0.34, 0.36, 0.22),false,90)
+	_place_slot("mantel_clock_01",Vector3(.453,.78,-4.59),Vector3(0.36, 0.24, 0.14),false,0)
+	_place_slot("wheelchair_01",Vector3(-1.5,0,-5.48),Vector3(0.68, 0.94, 1.02),true,15)
+	_place_slot("old_bed_frame",Vector3(1.163,0,-5.38),Vector3(1.02, 0.96, 2.05),true,0)
+	_place_slot("vintage_microscope",Vector3(4.725,.78,-3.38),Vector3(0.22, 0.38, 0.24),false,12)
+	_place_slot("medical_tape",Vector3(4.941,.78,-3.39),Vector3(0.10, 0.06, 0.10),false,0)
+	_place_slot("vintage_oil_lamp",Vector3(5.39,.78,-3.36),Vector3(0.18, 0.34, 0.18),false,0)
 	_place_slot("street_lamp_01", Vector3(3.9, 0.0, -9.2), Vector3(0.65, 3.80, 0.65), false)
 	# Extra M24 industrial density & steel ceiling trusses across Relay Station 09
 	var r_anim := WorldAnimator.new()
@@ -338,21 +337,60 @@ func _build_industrial_asset_slots() -> void:
 		b.position = Vector3(0.8, 3.05, bz)
 		b.material_override = steel_mat
 		_world_root.add_child(b)
-	_place_slot("steel_frame_shelves_01", Vector3(5.2, 0.0, 1.8), Vector3(0.95, 1.75, 0.42), true, -90.0)
-	_place_slot("steel_frame_shelves_02", Vector3(-3.8, 0.0, -1.25), Vector3(0.95, 1.75, 0.42), true, 90.0)
-	_place_slot("classic_laptop", Vector3(3.8, 0.78, 1.25), Vector3(0.36, 0.24, 0.28), false, -18.0)
-	_place_slot("desk_lamp_arm_01", Vector3(3.2, 0.78, 1.75), Vector3(0.24, 0.52, 0.34), false, 35.0)
+	_place_slot("steel_frame_shelves_01",Vector3(5.55,0,1.74),Vector3(0.95, 1.75, 0.42),true,-90)
+	_place_slot("steel_frame_shelves_02",Vector3(-3.93,0,-1.28),Vector3(0.95, 1.75, 0.42),true,90)
+	_place_slot("classic_laptop",Vector3(3.49,.7875,1.48),Vector3(0.36, 0.24, 0.28),false,174)
+	_place_slot("desk_lamp_arm_01",Vector3(2.996,.7875,1.69),Vector3(0.24, 0.52, 0.34),false,130)
 	_place_slot("metal_tool_chest", Vector3(1.1, 0.0, -1.2), Vector3(0.65, 0.48, 0.36), true, 0.0)
 	var crate := _place_slot("old_military_crate",Vector3(-1.15,0,-1.31),Vector3(.62,.40,.42),true,6)
 	var top := _center_crate(crate,.74)
 	_center_crate(_place_slot("wooden_crate_01",Vector3(-1.15,top,-1.31),Vector3(.45,.34,.38),false,-4),.51)
 	_place_slot("industrial_wall_lamp", Vector3(-1.52, 2.25, 0.4), Vector3(0.18, 0.24, 0.20), false, 90.0)
 	_place_slot("industrial_wall_lamp", Vector3(5.85, 2.25, 1.6), Vector3(0.18, 0.24, 0.20), false, -90.0)
-	_place_slot("vintage_video_camera", Vector3(4.6, 0.78, -3.5), Vector3(0.24, 0.26, 0.34), false, -30.0)
-	var rl_lamp := _place_slot("hanging_industrial_lamp", Vector3(0.0, 2.75, -4.4), Vector3(0.40, 0.42, 0.40), false)
+	_place_slot("vintage_video_camera",Vector3(4.312,.78,-3.42),Vector3(0.24, 0.26, 0.34),false,174)
+	var rl_lamp := _place_slot("hanging_industrial_lamp", Vector3(0.0, 2.59, -4.4), Vector3(0.40, 0.42, 0.40), false)
 	r_anim.register_swaying_lamp(rl_lamp, 1.5)
-	var tc_r := _place_slot("metal_trash_can", Vector3(4.8, 0.0, 1.2), Vector3(0.30, 0.40, 0.30), false)
-	tc_r.scale = Vector3(0.42, 0.42, 0.42)
+	var tc_r := _place_slot("metal_trash_can",Vector3(4.79,0,2.37),Vector3(0.30, 0.40, 0.30),false,0)
+	tc_r.scale *= .42
+
+
+func _mount_machine(scene: PackedScene, id: String, anchor: Vector3, size: Vector3) -> StaticBody3D:
+	var mount := StaticBody3D.new()
+	mount.name = id
+	mount.position = anchor
+	mount.add_child(scene.instantiate())
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	collision.position.y = size.y*.5
+	mount.add_child(collision)
+	_world_root.add_child(mount)
+	return mount
+
+
+func _install_station() -> void:
+	var bench := preload("res://assets/original/relay_bench.glb")
+	_mount_machine(bench,"ReelBench",Vector3(-.13,0,-4.5),Vector3(1.65,.78,.72))
+	_mount_machine(bench,"Bench09",Vector3(4.83,0,-3.4),Vector3(1.65,.78,.72))
+	_mount_machine(bench,"PhoneBench",Vector3(-2.708,0,-1.31),Vector3(1.65,.78,.72))
+	var receiver := _mount_machine(preload("res://assets/original/relay_resonator.glb"),"KS78",Vector3(3.8,0,-5.12),Vector3(1.30,1.83,.72))
+	var label := Label3D.new()
+	label.text = "KS – 78   /   02"
+	label.font_size = 45
+	label.pixel_size = .0012
+	label.outline_size = 0
+	label.position = Vector3(0,1.816,.06)
+	label.modulate = Color("f4df9e")
+	receiver.add_child(label)
+	for spot in [Vector3(3.8,2.13,-4.36), Vector3(-.17,1.86,-3.99),Vector3(-3.65,2.23,.39),Vector3(3.03,1.43,1.38)]:
+		var lamp := OmniLight3D.new()
+		lamp.position = spot
+		lamp.light_color = Color("ffb875") if spot.x>0 else Color("a0d7dd")
+		lamp.light_energy = 1.12
+		lamp.omni_range = 1.94
+		lamp.omni_attenuation = 1.22
+		_world_root.add_child(lamp)
 
 
 func _center_crate(slot: AssetSlot, width: float) -> float:
@@ -377,16 +415,16 @@ func _build_ten_clues_and_anomalies() -> void:
 	interactables["clue_k3_payphone_slip"] = _add_inter("clue", "clue_k3_payphone_slip", Vector3(-4.0, 1.35, 0.4), Vector3(0.45, 0.55, 0.45))
 	interactables["clue_k3_relay_tape"] = _add_inter("radio", "clue_k3_relay_tape", Vector3(4.1, 0.95, 1.5), Vector3(0.55, 0.35, 0.45))
 	interactables["clue_k3_safe_manifest"] = _add_inter("clue", "clue_k3_safe_manifest", Vector3(3.8, 0.75, 1.85), Vector3(0.45, 0.35, 0.45))
-	interactables["clue_k3_projector_reel"] = _add_inter("clue", "clue_k3_projector_reel", Vector3(-0.2, 1.05, -4.6), Vector3(0.45, 0.45, 0.45), true)
-	interactables["clue_k3_false_transfer"] = _add_inter("clue", "clue_k3_false_transfer", Vector3(-0.6, 1.0, -4.6), Vector3(0.45, 0.35, 0.45))
+	interactables["clue_k3_projector_reel"] = _add_inter("clue", "clue_k3_projector_reel", Vector3(-.11,.96,-4.51),Vector3(.56,.38,.35), true)
+	interactables["clue_k3_false_transfer"] = _add_inter("clue", "clue_k3_false_transfer", Vector3(-.65,.85,-4.51),Vector3(.26,.16,.32))
 	interactables["clue_k3_mirror_cctv"] = _add_inter("clue", "clue_k3_mirror_cctv", Vector3(5.6, 1.65, -4.4), Vector3(0.65, 0.65, 0.35))
-	interactables["clue_k3_burned_badge"] = _add_inter("clue", "clue_k3_burned_badge", Vector3(-3.0, 0.95, -1.2), Vector3(0.45, 0.35, 0.45), true)
-	interactables["clue_k3_copper_coil"] = _add_inter("clue", "clue_k3_copper_coil", Vector3(3.8, 0.25, -5.0), Vector3(0.55, 0.55, 0.55), true)
+	interactables["clue_k3_burned_badge"] = _add_inter("clue", "clue_k3_burned_badge", Vector3(-2.61,.87,-1.26), Vector3(0.45, 0.35, 0.45), true)
+	interactables["clue_k3_copper_coil"] = _add_inter("clue", "clue_k3_copper_coil", Vector3(3.8,1.21,-4.74),Vector3(.91,1.05,.19), true)
 
 	for ucfg in [
 		{"cid": "clue_k3_generator_log", "pos": Vector3(0.4, 0.88, 1.1), "kind": "ward_warning"},
 		{"cid": "clue_k3_mirror_cctv", "pos": Vector3(5.82, 1.65, -4.4), "kind": "mirror_text"},
-		{"cid": "clue_k3_copper_coil", "pos": Vector3(3.8, 0.32, -4.82), "kind": "ks78_stamp"},
+		{"cid": "clue_k3_copper_coil", "pos": Vector3(3.8, .38, -4.714), "kind": "ks78_stamp"},
 	]:
 		var uv := UVRevealSurface.new()
 		uv.clue_id = ucfg["cid"]
@@ -396,7 +434,7 @@ func _build_ten_clues_and_anomalies() -> void:
 
 	for pcfg in [
 		{"cid": "clue_k3_mirror_cctv", "pos": Vector3(5.4, 1.6, -4.4)},
-		{"cid": "clue_k3_copper_coil", "pos": Vector3(3.8, 0.9, -5.0)},
+		{"cid": "clue_k3_copper_coil", "pos": Vector3(3.8,1.24,-4.68)},
 	]:
 		var sil := PhotoAnomalySilhouette.new()
 		sil.clue_id = pcfg["cid"]
@@ -405,7 +443,7 @@ func _build_ten_clues_and_anomalies() -> void:
 
 	var emf := EMFSource.new()
 	emf.clue_id = "clue_k3_copper_coil"
-	emf.position = Vector3(3.8, 0.25, -5.0)
+	emf.position = Vector3(3.8,1.05,-4.72)
 	_world_root.add_child(emf)
 
 
@@ -453,6 +491,17 @@ func _place_slot(aid: String, pos: Vector3, sz: Vector3, col: bool = true, yaw_d
 	s.position = pos
 	s.rotation_degrees = Vector3(0.0, yaw_deg, 0.0)
 	_world_root.add_child(s,true)
+	# Preserve proportions, but cap the oversize source collections and
+	# attach tabletop assets to their measured centre, not the artist pivot.
+	var caps := {"steel_frame_shelves_01":1.96,"hanging_industrial_lamp":.53,"industrial_storage_cart":.86,
+		"classic_laptop":.33,"vintage_radio_transceiver":.325,"desk_lamp_arm_01":.53,
+		"vintage_oil_lamp":.49,"metal_stool_01":.65,"ceiling_fan":.41}
+	if aid in caps or aid in ["cassette_player","filmstrip_projector_8mm","vintage_video_camera","korean_public_payphone_01","metal_trash_can","metal_office_desk"]:
+		var box := AssetSlot.model_bounds(s)
+		var scale_factor := minf(1.,float(caps.get(aid,box.size.y))/maxf(.001,box.size.y))
+		var off := box.get_center()-pos
+		s.scale *= scale_factor
+		s.position -= Vector3(off.x,0,off.z)*scale_factor
 	asset_slots.append(s)
 	return s
 

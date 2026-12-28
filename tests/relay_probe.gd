@@ -37,7 +37,34 @@ func _run() -> void:
 		world._on_power_changed(power)
 		await shot(camera,Vector3(0,1.63,2.42),Vector3(0,1.14,-1.9),"door"+str(int(power)))
 		await shot(camera,Vector3(.35,1.55,-1.31),Vector3(-.41,1,1.9),"bay"+str(int(power)))
+	for view in [
+		["control",Vector3(3.05,1.59,-1.36),Vector3(4,1,1.54)],
+		["transmitter",Vector3(3,1.62,-2.29),Vector3(4.38,1,-4.74)],
+		["phone",Vector3(-2,1.6,1.45),Vector3(-3.86,1.35,.1)],
+		["archive",Vector3(0,1.64,-2.3),Vector3(-.1,1,-5.36)]
+	]:
+		await shot(camera,view[1],view[2],view[0])
 	var space := world.get_world_3d().direct_space_state
+	for item in world.asset_slots:
+		if item.asset_id in ["steel_frame_shelves_01","hanging_industrial_lamp","ceiling_fan"]:
+			check(AssetSlot.model_bounds(item).end.y<=3.201,"Through ceiling "+item.asset_id)
+		if item.asset_id in ["filmstrip_projector_8mm","mantel_clock_01","vintage_video_camera","vintage_microscope","medical_tape","office_notepads","clipboard","vintage_oil_lamp","cassette_player","classic_laptop","vintage_radio_transceiver"]:
+			var box := AssetSlot.model_bounds(item)
+			var foot := Vector3(box.get_center().x,box.position.y+.015,box.get_center().z)
+			var support := space.intersect_ray(PhysicsRayQueryParameters3D.create(foot,foot-Vector3.UP*.035,1))
+			check(not support.is_empty(),"Unsupported "+item.asset_id)
+	var views := {
+		"clue_k3_projector_reel":Vector3(-.12,1.58,-3.45),
+		"clue_k3_false_transfer":Vector3(-.62,1.58,-3.45),
+		"clue_k3_copper_coil":Vector3(3.5,1.58,-3.85),
+		"clue_k3_payphone_slip":Vector3(-3.24,1.58,.41),
+		"clue_k3_burned_badge":Vector3(-2.61,1.58,-.33),
+		"clue_k3_relay_tape":Vector3(4.1,1.58,.43)
+	}
+	for target in views:
+		var body: Interactable = world.interactables[target]
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(views[target],body.global_position,3))
+		check(hit.get("collider")==body,"Blocked evidence "+target)
 	for point in [Vector3(-3,0,2.52),Vector3(-4,0,-1.6),Vector3(0,0,-2),Vector3(3.8,0,-2)]:
 		var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(point+Vector3.UP*.1,point-Vector3.UP*.2,1))
 		check(not floor_hit.is_empty() and absf(floor_hit.position.y)<.002,"Floor gap at "+str(point))
