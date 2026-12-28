@@ -894,7 +894,8 @@ Kapanışta dosya kapanır, altta kalan karbon kopyada ters “DÖNÜŞ / 09” 
 - [x] Röle girişi · Blender çelik kanat, çift taraflı hareketli çark, ışıklı tabela, bağımsız acil ışık ve dünya ölçekli kaplamalar. Yan kanatlar açıklığa oturdu. Hazır olduktan sonra katman 3 atanır. Döşeme boşlukları, merdivenin açık kuzey cephesi ve arşivi kilitleyen sandık düzeltildi. tests/relay_probe.gd dört geçişin kapalı, açık ve tekrar kapalı hâlini sınar. docs/relay önce ve sonra.
 - [x] Kule gözlem camı · Üç gerçek duvar açıklığı, ıslak saydam cam, anten direği, yürüme platformu ve gölgeli iki pencere ışığı. Doğu camında iki dilli UV el yazısı. Yalnız fotoğraf katmanında görülen 3B figür için görüş ışını yalnız ilgili cam bariyerini atlar. tests/mast_probe.gd, docs/relay. Yazılımsal çizim kontrol edildi, RTX ölçümü açık.
 - [x] Röle · İç içe iki bakır sargı, porselen yalıtkanlar, analog göstergeler ve çelik gövdeli KS-78. Arşiv, verici ve ankesör servis tezgâhları, kumanda masası, raf ve tavan düzeltildi. Blender kaynakları tools/model_relay_*.py. tests/relay_probe.gd 11 nesnenin desteğini ve altı görüş hattını sınar. docs/relay dört karşılaştırma.
-- [ ] Merdiven mimarisi ve otomatik ışık sızıntısı kontrolleri açık.
+- [x] Anten merdiveni · 11 basamak, 1,87 m yükselti, iki kollu korkuluk, ışık kafesleri, mühürlü çatı kapısı. Jolt için kesintisiz eğim. Yanık kart sahanlıktaki okuyucuda. İnceleme ekranında gerçek kart ve KS-78 sahne modelleri. tests/stair_probe.gd çıkış ve inişi FPSController ile yürür. docs/relay.
+- [ ] Otomatik ışık sızıntısı kontrolleri açık.
 
 | ID | Oyuncu eylemi | Sonuç ve yanlış deneme |
 |---|---|---|

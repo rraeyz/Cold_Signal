@@ -131,7 +131,9 @@ func _build_five_industrial_rooms() -> void:
 	_add_slab(arch, "Ceiling_RelayTower", Vector3(0.8, CEILING_H + 0.08, -2.0), Vector3(11.6, 0.16, 10.2), mat_ceil)
 
 	# Perimeter & partition walls with BoxOccluder3D
-	_add_wall(arch, "Wall_S", Vector3(0.8, CEILING_H * 0.5, 2.8), Vector3(11.2, CEILING_H, WALL_T), mat_clad)
+	_add_wall(arch,"SouthWest",Vector3(-4.38,1.6,2.8),Vector3(.84,3.2,.18),mat_clad)
+	_add_wall(arch,"SouthEast",Vector3(2.18,1.6,2.8),Vector3(8.44,3.2,.18),mat_clad)
+	_build_access_stair(arch,mat_clad,mat_metal,mat_ceil)
 	# Leave real openings in the wall collision and occlusion meshes.
 	_add_wall(arch,"NorthLeft",Vector3(.02,1.6,-6.7),Vector3(5.04,3.2,.18),mat_clad)
 	_add_wall(arch,"NorthRight",Vector3(5.77,1.6,-6.7),Vector3(.66,3.2,.18),mat_clad)
@@ -423,14 +425,7 @@ func _install_station() -> void:
 	_mount_machine(bench,"Bench09",Vector3(4.83,0,-3.4),Vector3(1.65,.78,.72))
 	_mount_machine(bench,"PhoneBench",Vector3(-2.708,0,-1.31),Vector3(1.65,.78,.72))
 	var receiver := _mount_machine(preload("res://assets/original/relay_resonator.glb"),"KS78",Vector3(3.8,0,-5.12),Vector3(1.30,1.83,.72))
-	var label := Label3D.new()
-	label.text = "KS – 78   /   02"
-	label.font_size = 45
-	label.pixel_size = .0012
-	label.outline_size = 0
-	label.position = Vector3(0,1.816,.06)
-	label.modulate = Color("f4df9e")
-	receiver.add_child(label)
+	preload("res://scripts/world/relay_evidence.gd").mark_coil(receiver)
 	for spot in [Vector3(3.8,2.13,-4.36), Vector3(-.17,1.86,-3.99),Vector3(-3.65,2.23,.39),Vector3(3.03,1.43,1.38)]:
 		var lamp := OmniLight3D.new()
 		lamp.position = spot
@@ -479,7 +474,7 @@ func _build_ten_clues_and_anomalies() -> void:
 	interactables["clue_k3_projector_reel"] = _add_inter("clue", "clue_k3_projector_reel", Vector3(-.11,.96,-4.51),Vector3(.56,.38,.35), true)
 	interactables["clue_k3_false_transfer"] = _add_inter("clue", "clue_k3_false_transfer", Vector3(-.65,.85,-4.51),Vector3(.26,.16,.32))
 	interactables["clue_k3_mirror_cctv"] = _add_inter("clue", "clue_k3_mirror_cctv", Vector3(5.86,1.76,-4.97),Vector3(.10,1.25,1.42))
-	interactables["clue_k3_burned_badge"] = _add_inter("clue", "clue_k3_burned_badge", Vector3(-2.61,.87,-1.26), Vector3(0.45, 0.35, 0.45), true)
+	interactables["clue_k3_burned_badge"] = _add_inter("clue", "clue_k3_burned_badge", Vector3(-3.83,3.14,6.37), Vector3(.16,.31,.27), true)
 	interactables["clue_k3_copper_coil"] = _add_inter("clue", "clue_k3_copper_coil", Vector3(3.8,1.21,-4.74),Vector3(.91,1.05,.19), true)
 
 	for ucfg in [
@@ -629,7 +624,7 @@ func get_ambient_temperature_c(pos: Vector3) -> float:
 
 func get_blueprint_rooms() -> Array[Dictionary]:
 	return [
-		{"id": "antenna_stairwell", "label": "STAIRS", "rect": Rect2(-4.4, -1.9, 2.75, 4.7)},
+		{"id": "antenna_stairwell", "label": "STAIRS", "rect": Rect2(-4.4, -1.9, 2.75, 9.05)},
 		{"id": "generator_bay", "label": "GEN BAY", "rect": Rect2(-1.65, -1.9, 3.3, 4.7)},
 		{"id": "relay_control", "label": "CONTROL", "rect": Rect2(1.65, -1.9, 4.35, 4.7)},
 		{"id": "archive_vault", "label": "ARCHIVE", "rect": Rect2(-2.3, -6.7, 4.2, 4.8)},
@@ -733,3 +728,73 @@ func _install_dispatch() -> void:
 	lamp.light_energy = .21
 	lamp.omni_range = 1.46
 	board.add_child(lamp)
+
+
+func _build_access_stair(arch: Node3D, wall: Material, deck: Material, roof: Material) -> void:
+	const ART := preload("res://scripts/world/relay_evidence.gd")
+	var stairs := preload("res://assets/original/relay_stair.glb").instantiate() as Node3D
+	stairs.position = Vector3(-3,0,2.8)
+	arch.add_child(stairs)
+	for part: MeshInstance3D in stairs.find_children("*","MeshInstance3D",true,false):
+		for i in part.mesh.get_surface_count():
+			var surface := part.mesh.surface_get_material(i)
+			if surface.resource_name.begins_with("Frosted"):
+				var diffuser := surface.duplicate() as StandardMaterial3D
+				diffuser.emission_enabled = true
+				diffuser.emission = Color("ffeecb")
+				diffuser.emission_energy_multiplier = 3.
+				part.set_surface_override_material(i,diffuser)
+	# Continuous walk surface under eleven detailed nosings, flush at both ends.
+	var run := Vector3(0,1.87,2.97)
+	var ramp := StaticBody3D.new()
+	ramp.name = "SteelFlight"
+	ramp.rotation.x = -atan2(run.y,run.z)
+	ramp.position = stairs.position+run*.5-ramp.basis.y*.09
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.93,.18,run.length())
+	cs.shape = shape
+	ramp.add_child(cs)
+	arch.add_child(ramp)
+	WorldOptHelper.tag_surface(ramp,"metal")
+	var landing := _add_slab(arch,"Landing09",Vector3(-3,1.79,6.46),Vector3(1.94,.16,1.38),deck)
+	WorldOptHelper.tag_surface(landing,"metal")
+	_add_wall(arch,"FlightWest",Vector3(-4.05,2.41,4.98),Vector3(.18,4.82,4.54),wall)
+	_add_wall(arch,"FlightEast",Vector3(-1.95,2.41,4.98),Vector3(.18,4.82,4.54),wall)
+	_add_wall(arch,"RoofEnd",Vector3(-3,2.41,7.15),Vector3(1.94,4.82,.18),wall)
+	_add_wall(arch,"StairHead",Vector3(-3,4.01,2.8),Vector3(1.94,1.62,.18),wall)
+	_add_slab(arch,"RoofHood",Vector3(-3,4.89,4.98),Vector3(2.28,.16,4.54),roof)
+	for side in [-1,1]:
+		var guard := CollisionShape3D.new()
+		var rail := BoxShape3D.new()
+		rail.size = Vector3(.148,3.43,3.48)
+		guard.shape = rail
+		guard.position = Vector3(side*.893,-.1,-2.15)
+		landing.add_child(guard)
+	var door := preload("res://assets/original/relay_leaf.glb").instantiate() as Node3D
+	door.name = "SealedRoof"
+	door.position = Vector3(-3,2.99,7.015)
+	door.rotation.y = PI
+	arch.add_child(door)
+	ART.label(door,Vector3(0,.533,.05),"R–09   /   ÇATI",.00137,Color("f5d298"))
+	var seal := ART.label(door,Vector3(0,-.31,.232),"MÜHÜRLÜ",.00106,Color("ffe9c8"))
+	seal.name = "Seal"
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color("121616")
+	dark.roughness = .92
+	_add_slab(arch,"SealBar",Vector3(-3,2.68,6.91),Vector3(1.30,.122,.112),dark)
+
+	var reader := _add_slab(arch,"BadgeReader",Vector3(-3.925,3.25,6.37),Vector3(.085,.48,.24),dark)
+	var badge := ART.badge()
+	badge.rotation.y = PI*.5
+	badge.position = Vector3(.06,-.109,0)
+	reader.add_child(badge)
+	var scan := ART.label(reader,Vector3(.046,.096,0),"14 XI 2026\nN. ARSLAN",.00036,Color("f4cf73"))
+	scan.rotation.y = PI*.5
+	for position in [Vector3(-3.61,2.39,3.42),Vector3(-2.39,3.93,6.26)]:
+		var light := OmniLight3D.new()
+		light.position = position
+		light.light_color = Color("93cced") if position.z<5 else Color("ff7844")
+		light.light_energy = 1.58
+		light.omni_range = 3.6
+		arch.add_child(light)

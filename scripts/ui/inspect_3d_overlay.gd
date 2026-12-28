@@ -262,7 +262,12 @@ func open_for_clue(clue_id: String) -> void:
 		var cdef: Dictionary = gs.case_data.get_clue(clue_id)
 		model_id = str(cdef.get("inspect_model", ""))
 
-	if not model_id.is_empty():
+	if clue_id in ["clue_k3_burned_badge","clue_k3_copper_coil"]:
+		preload("res://scripts/world/relay_evidence.gd").mount_preview(_pivot,clue_id)
+		_pivot.rotation = Vector3(.025,-.16,0)
+		_zoom_z = .72
+		_inspect_cam.position = Vector3(0,0,_zoom_z)
+	elif not model_id.is_empty():
 		var slot := AssetSlot.new()
 		slot.asset_id = model_id
 		slot.expected_size_m = Vector3(0.32, 0.28, 0.24)

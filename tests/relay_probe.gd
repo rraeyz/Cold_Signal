@@ -58,7 +58,7 @@ func _run() -> void:
 		"clue_k3_false_transfer":Vector3(-.62,1.58,-3.45),
 		"clue_k3_copper_coil":Vector3(3.5,1.58,-3.85),
 		"clue_k3_payphone_slip":Vector3(-3.24,1.58,.41),
-		"clue_k3_burned_badge":Vector3(-2.61,1.58,-.33),
+		"clue_k3_burned_badge":Vector3(-2.96,3.46,6.29),
 		"clue_k3_relay_tape":Vector3(4.1,1.58,.43)
 	}
 	for target in views:

@@ -80,3 +80,11 @@ Aynı açıdan normal görüş, UV ve 640×360 delil kamerası. Şimşek ve penc
 
 ![Ankesörün yanındaki fiş](printer.webp)
 ![Kumanda odasından B-17’ye sevk](routes.webp)
+
+### Anten merdiveni
+
+![Mühürlü çatı girişi](flight.webp)
+![Sahanlıktan ankesöre](descent.webp)
+![Kart okuyucu](pass.webp)
+![Yanık kart](pass_detail.webp)
+![KS-78 sargısı](resonator.webp)
