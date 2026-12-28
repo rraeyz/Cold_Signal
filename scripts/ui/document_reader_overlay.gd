@@ -28,6 +28,8 @@ var _compare := Button.new()
 var _turn := Button.new()
 var _rooms := VBoxContainer.new()
 var _survey := false
+var _carbon := CarbonOverlay.new()
+const LEDGER := "clue_k2_inventory_ledger"
 const PLAN := {
 	"physician_office":Rect2(-2.25,-6.25,4.5,4),
 	"archive_storage":Rect2(2.25,-6.25,4,4),
@@ -64,7 +66,7 @@ func open_document(cid: String) -> bool:
 	if visible and cid != active_clue_id:
 		return false
 	active_clue_id = cid
-	_turn.visible = cid in SURVEYS
+	_turn.visible = cid in SURVEYS or cid==LEDGER
 	_set_survey(false)
 	_compare.set_pressed_no_signal(false)
 	_compare.text = _t("cargo.match" if cid==MANIFEST else "doc.clock")
@@ -118,7 +120,7 @@ func close_document() -> void:
 
 func click_hotspot(key: String) -> bool:
 	if visible and _survey:
-		return _pin_room(key)
+		return active_clue_id != LEDGER and _pin_room(key)
 	if not visible or not _buttons.has(key):
 		return false
 	var gs := get_node("/root/GameSession")
@@ -219,6 +221,12 @@ func _build_ui() -> void:
 	_help.modulate = Color("a2b0b7")
 	_help.add_theme_font_size_override("font_size", 14)
 	_actions.add_theme_constant_override("separation", 8)
+	_carbon.feedback.connect(func(key: String) -> void:
+		_note.text = _t(key)
+		_paper.queue_redraw()
+		if key=="carbon.done":
+			_turn.grab_focus()
+	)
 	_turn.pressed.connect(func() -> void: _set_survey(not _survey))
 	for id in PLAN:
 		var choice := Button.new()
@@ -233,7 +241,7 @@ func _build_ui() -> void:
 		if on:
 			_buttons.values()[0].grab_focus()
 	)
-	for item in [_header, _progress, _actions, _compare, _turn, _rooms, _note, _light, _help, _close]:
+	for item in [_header, _progress, _actions, _compare, _turn, _rooms, _carbon, _note, _light, _help, _close]:
 		side.add_child(item)
 	_light.toggled.connect(func(_v: bool) -> void: _paper.queue_redraw())
 	_close.pressed.connect(close_document)
@@ -265,6 +273,8 @@ func _at(point: Vector2) -> String:
 	if not page.has_point(point) or not _paper.get_rect().has_area():
 		return ""
 	if _survey:
+		if active_clue_id==LEDGER:
+			return ""
 		for id in PLAN:
 			if _room_box(id,page).has_point(point):
 				return id
@@ -360,6 +370,9 @@ func _draw_page() -> void:
 			_paper.draw_rect(Rect2(x+i*w/64,y,w/64+1,h),Color(0.23,0.13,0.06,0.35*i/64))
 	_paper.draw_rect(page.grow(-w*.035), Color("6c574b"), false, _zoom)
 	if _survey:
+		if active_clue_id==LEDGER:
+			_carbon.draw_sheet(_paper,page)
+			return
 		_draw_plan(page)
 		return
 	_ink(doc.get("code", "4B   /   12 XI"),Rect2(x+w*.08,y+h*.058,w*.84,h*.05),int(h*.027),red)
@@ -383,11 +396,21 @@ func _set_survey(enabled: bool) -> void:
 	_zoom = 1.
 	_pan = Vector2.ZERO
 	_actions.visible = not enabled
-	_rooms.visible = enabled
+	_rooms.visible = enabled and active_clue_id!=LEDGER
+	_carbon.visible = enabled and active_clue_id==LEDGER
 	_progress.visible = not enabled
 	_turn.text = _t("fire.back" if enabled else "fire.flip")
 	_header.text = _t("fire.survey" if enabled else _docs_data[active_clue_id].header_key)
 	_note.text = ""
+	if active_clue_id==LEDGER:
+		_turn.text = _t("fire.back" if enabled else "carbon.open")
+		if enabled:
+			_header.text = _t("carbon.title")
+			_carbon.refresh()
+			if not _carbon.buttons.rotate.disabled:
+				_carbon.buttons.rotate.grab_focus()
+		_paper.queue_redraw()
+		return
 	if enabled:
 		var gs := get_node("/root/GameSession")
 		var route: String = gs.case_state.fire_origin_route

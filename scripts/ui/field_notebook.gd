@@ -217,6 +217,11 @@ func refresh_notes() -> void:
 				lines.append("[b]◆  " + lead + "[/b]" if lines.is_empty() else "  ◇  " + lead)
 			if not lines.is_empty() and not gs.case_state.board_notes.is_empty():
 				lines.append("")
+		if gs.active_case_id=="case_02_karasu":
+			if gs.case_state.carbon.verified:
+				lines.append(i18n.t("carbon.done"))
+			elif gs.case_state.is_clue_discovered("clue_k2_melted_clock") and gs.case_state.is_clue_discovered("clue_k2_ward_broadcast"):
+				lines.append(i18n.t("carbon.backup"))
 		if not gs.case_state.shipment_proof.is_empty():
 			lines.append(i18n.t("cargo."+gs.case_state.shipment_proof))
 		if not gs.case_state.fire_origin_route.is_empty():

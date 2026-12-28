@@ -25,6 +25,12 @@
     ]
   },
   {
+    "id":"K04","title_key":"carbon.goal","optional":true,
+    "show_if":{"any":["verified.clue_k2_inventory_ledger","verified.clue_k2_doctor_notes"]},
+    "resolve_if":{"any":["ward.carbon","ward.backup"]},
+    "hints":[{"when":{"all":["verified.clue_k2_inventory_ledger"]},"key":"carbon.title"}]
+  },
+  {
     "id":"K05","title_key":"goal.ward_ledger","optional":true,
     "show_if":{"any":["ward.gap","verified.clue_k2_inventory_ledger","verified.clue_k2_salvage_manifest"]},
     "resolve_if":{"all":["ward.shipment"]},

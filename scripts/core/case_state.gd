@@ -19,6 +19,7 @@ var timeline_verified := false
 var ward_gap_verified := false
 var fire_origin_route := ""
 var shipment_proof := ""
+var carbon := CarbonSheet.new()
 const SHIPPING_RECORDS := ["clue_k2_evac_order","clue_k2_inventory_ledger","clue_k2_salvage_manifest"]
 const SHIPPING_PROOFS := ["k2_signature","k2_carbon"]
 var stamp_seen := false
@@ -117,6 +118,10 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 			return _act_discover_clue(action)
 		"record_photo":
 			return _act_record_photo(action)
+		"align_carbon":
+			if case_id != "case_02_karasu" or not is_clue_discovered("clue_k2_inventory_ledger") or not carbon.change(str(action.get("command",""))):
+				return {"ok":false,"error":"invalid_carbon"}
+			return {"ok":true,"type":"align_carbon","verified":carbon.verified,"seq":action_seq}
 		"match_shipment":
 			var proof: Variant = action.get("source")
 			if not can_match_shipment() or not proof in SHIPPING_PROOFS:
@@ -772,6 +777,7 @@ func serialize() -> Dictionary:
 		"ward_gap_verified":ward_gap_verified,
 		"fire_origin_route":fire_origin_route,
 		"shipment_proof":shipment_proof,
+		"carbon":carbon.snapshot(),
 		"stamp_seen":stamp_seen,
 		"photo_session": photo_session,
 		"photos": photos.duplicate(true),
@@ -869,6 +875,8 @@ func deserialize(data: Dictionary) -> bool:
 	if not proof is String:
 		return false
 	if not proof.is_empty() and (case_id != "case_02_karasu" or not proof in SHIPPING_PROOFS or not inventory.has_all(SHIPPING_RECORDS)):
+		return false
+	if not carbon.restore(data.get("carbon",{}),case_id=="case_02_karasu" and inventory.has("clue_k2_inventory_ledger")):
 		return false
 	shipment_proof = proof
 	fire_origin_route = fire

@@ -33,3 +33,7 @@ Kırmızı dosya 1978 yangınını, yeşil dosya 1984 çıkışını konu alıyo
 ## 1984 teslimi
 
 ![İmzalı satır ve teslim suretiyle aynı sandığa ulaşan iki inceleme](sevk.webp)
+
+## Isı kaydı
+
+![Ters ve hizalanmış karbon nüsha](karbon.webp)

@@ -32,6 +32,8 @@ static func facts(state: CaseState) -> Dictionary:
 	for clue in state.case_data.get_all_clue_ids():
 		result["verified."+clue] = state.is_clue_discovered(clue)
 	if state.case_id == "case_02_karasu":
+		result["ward.carbon"] = state.carbon.verified
+		result["ward.backup"] = state.is_clue_discovered("clue_k2_melted_clock") and state.is_clue_discovered("clue_k2_ward_broadcast")
 		result["ward.shipment"] = not state.shipment_proof.is_empty()
 		result["ward.matchable"] = state.can_match_shipment()
 		result["ward.gap"] = state.ward_gap_verified

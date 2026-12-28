@@ -934,6 +934,9 @@ Parmak izi UV altında önce 104, sonra çerçeve altındaki .7 parçasına yön
 
 ### [ ] J4 — Karbon kopya
 
+- [x] K04 / J4 · Envanterin ikinci yüzünde 90° adım, satır kaydırma, çift delik ve yırtık, 6 piksel toleranslı hizalama, sütun seçimi. Alternatif saat ve yayın. CarbonSheet durumunu JSON sayılarından geri yükle. tests/seal_probe.gd ara konum ve sonucu denetler. Önceki yükleme regresyonu giderildi. 427 test geçti. docs/ward4/karbon.webp.
+- [ ] Aşamalı yardımın üçüncü düzeyi ve fiziksel dokunmatik cihaz testi açık.
+
 Belge okuyucusunda altta plan, üstte dönebilen çizelge. Üç referans deliği, sol üst çift delik ve sağ alttaki yırtık yön verir. Başlangıç 180° ters ve bir satır kaymış. 90° adım ve satır kaydırma. İki referans 6 mantıksal piksel yakınken oturt. Dokunmatik veya klavye eşdeğeri döndür, satır değiştir, uygula. Oda adını kullanıcı işaretlesin.
 
 Niş sütununda 03:12'de 18°C, 03:13'te 4°C, 03:14'te sensör hasarlı. Kazan sabit. Belgede 14°C fark korunur. Yanlış hizalamada çizgiler ayrık. “Hangi sütun değişiyor?” → “Hekim odasında bir nüsha daha var” → “Çift deliği sol üste getir.” Açıyı, satırı ve doğrulanmayı ayrı sakla. Aynı belgenin iki yüzünü bağımsız kanıt sayma.
