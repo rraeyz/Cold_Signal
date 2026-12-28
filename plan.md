@@ -830,6 +830,9 @@ all koşullarının tamamı ve varsa any grubundan en az biri gerekir. Boş any,
 
 ### [ ] I2 — Daire 4B
 
+- [x] A02 · İki ayrı kadrana ek olarak bir kadran ve doğrulanmış polis dosyasını karşılaştırma. Belge okuyucusunda Kadranla karşılaştır → oyuncu doğru satırı seçer. 03.42 reddedilir, 03.14 tek delil verir. İki sıra, iki kadran, yeniden yükleme ve eksik gözlem testi tests/objective_probe.gd içinde. Karşılaştırma notu belgede gösterilir.
+- [ ] Karşılaştırma notunu her iki yolda da defterde kalıcı göster.
+
 A01, A07 ve A08 bölüm geçişini belirler. A02–A06 araştırma yolları. Tümünü tamamlamış olma şartı koyma. I5'teki geçerli delil kümelerini kullan.
 
 | ID ve amaç | Oyuncu eylemi | Sonuç ve alternatif |

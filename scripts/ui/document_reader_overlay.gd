@@ -24,6 +24,7 @@ var _start := Vector2.ZERO
 var _origin := Vector2.ZERO
 var _hover := ""
 var _buttons := {}
+var _compare := Button.new()
 
 
 func _ready() -> void:
@@ -48,6 +49,8 @@ func open_document(cid: String) -> bool:
 		return false
 	if visible and cid != active_clue_id:
 		return false
+	_compare.set_pressed_no_signal(false)
+	_compare.text = _t("doc.clock")
 	active_clue_id = cid
 	verified_hotspots.clear()
 	_note.text = ""
@@ -101,6 +104,16 @@ func click_hotspot(key: String) -> bool:
 	if not visible or not _buttons.has(key):
 		return false
 	var gs := get_node("/root/GameSession")
+	if active_clue_id == "clue_police_file" and _compare.button_pressed:
+		var match_result: Dictionary = gs.dispatch({"type":"compare_call","source":key})
+		if not match_result.ok:
+			_note.text = _t("doc.mismatch")
+			return false
+		_compare.set_pressed_no_signal(false)
+		_update_marks()
+		_note.text = _t("doc.matched")
+		_close.grab_focus()
+		return true
 	if EvidenceRules.DOCUMENTS.has(active_clue_id) and not gs.case_state.is_clue_discovered(active_clue_id):
 		var res: Dictionary = gs.dispatch({"type":"inspect_hotspot","source":key,"clue_id":active_clue_id})
 		if not res.ok:
@@ -118,6 +131,7 @@ func click_hotspot(key: String) -> bool:
 
 
 func _update_marks() -> void:
+	_compare.visible = active_clue_id == "clue_police_file" and get_node("/root/GameSession").case_state.can_compare_call()
 	for hs in _docs_data[active_clue_id].hotspots:
 		var marked := verified_hotspots.has(hs.id)
 		var caption: String = "doc.margin" if hs.id == "hs_ks78" and not marked else hs.label_key
@@ -172,7 +186,13 @@ func _build_ui() -> void:
 	_help.modulate = Color("a2b0b7")
 	_help.add_theme_font_size_override("font_size", 14)
 	_actions.add_theme_constant_override("separation", 8)
-	for item in [_header, _progress, _actions, _note, _light, _help, _close]:
+	_compare.toggle_mode = true
+	_compare.toggled.connect(func(on: bool) -> void:
+		_note.text = _t("doc.pick_time") if on else ""
+		if on:
+			_buttons.values()[0].grab_focus()
+	)
+	for item in [_header, _progress, _actions, _compare, _note, _light, _help, _close]:
 		side.add_child(item)
 	_light.toggled.connect(func(_v: bool) -> void: _paper.queue_redraw())
 	_close.pressed.connect(close_document)

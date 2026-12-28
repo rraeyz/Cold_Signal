@@ -112,6 +112,11 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 			return _act_discover_clue(action)
 		"record_photo":
 			return _act_record_photo(action)
+		"compare_call":
+			if not can_compare_call() or action.get("source") != "hs_0314":
+				return {"ok":false,"error":"no_clock_match"}
+			observations.call_match = true
+			return _act_discover_clue({"clue_id":"clue_stopped_clocks"})
 		"set_door_open":
 			return _act_set_door_open(action)
 		"set_drawer_open":
@@ -204,6 +209,12 @@ func _challenge(action: Dictionary) -> Dictionary:
 	elif cid == "clue_eviction_note" and line in ["k_s2","k_s3"]:
 		result.message = "interrog.date"
 	return result
+
+
+func can_compare_call() -> bool:
+	return case_id == "case_01_4b" and is_clue_discovered("clue_police_file") \
+		and observations.has("hs_0314") and not is_clue_discovered("clue_stopped_clocks") \
+		and (observations.has("living_dial") or observations.has("bedside_dial"))
 
 
 func _observe(action: Dictionary) -> Dictionary:
@@ -798,6 +809,11 @@ func deserialize(data: Dictionary) -> bool:
 	var saved: Variant = data.get("testimony", {})
 	var stamp: Variant = data.get("stamp_seen", false)
 	var inventory: Dictionary = data.get("discovered_clues", {})
+	if restored.has("call_match"):
+		if case_id != "case_01_4b" or not inventory.has("clue_police_file") or not inventory.has("clue_stopped_clocks"):
+			return false
+		if not restored.has("hs_0314") or not (restored.has("living_dial") or restored.has("bedside_dial")):
+			return false
 	if not saved is Dictionary or not stamp is bool or (stamp and not inventory.has(EvidenceRules.BRASS) and not (restored.has("brass_seen") and restored.has("brass_stamp"))):
 		return false
 	if restored.has("brass_stamp") and (not stamp or not restored.has("brass_seen")):

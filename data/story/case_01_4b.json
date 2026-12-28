@@ -17,7 +17,8 @@
   {
     "id":"A02", "title_key":"opening.compare", "optional":true,
     "show_if":{"any":["seen.living_dial","seen.bedside_dial"]},
-    "resolve_if":{"all":["verified.clue_stopped_clocks"]}
+    "resolve_if":{"all":["verified.clue_stopped_clocks"]},
+    "hints":[{"when":{"all":["call.available"]},"key":"goal.call"}]
   },
   {
     "id":"A05", "title_key":"goal.statement", "optional":true,

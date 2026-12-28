@@ -77,6 +77,40 @@ func _run() -> void:
 	hud.refresh_all()
 	notes.refresh_notes()
 	check(not hud._objective_lbl.visible and not notes._notes_log.text.contains(i18n.t("goal.listen")),"Hidden objectives")
+	var reader := DocumentReaderOverlay.new()
+	root.add_child(reader)
+	for dial in ["living_dial","bedside_dial"]:
+		gs.start_case_by_id("case_01_4b")
+		var st: CaseState = gs.case_state
+		var dial_action := {"type":"observe_source","clue_id":"clue_stopped_clocks","source":dial}
+		var compare := {"type":"compare_call","source":"hs_0314"}
+		if dial == "living_dial":
+			gs.dispatch(dial_action)
+		check(not gs.dispatch(compare).ok,"Unverified records")
+		gs.dispatch({"type":"observe_source","clue_id":"clue_police_file","source":"police_file_seen"})
+		check(reader.open_document("clue_police_file"),"Police file missing")
+		for key in ["hs_0314","hs_0342","hs_kemal"]:
+			check(reader.click_hotspot(key),"Missed file line")
+		if dial == "bedside_dial":
+			check(not reader._compare.visible and not gs.dispatch(compare).ok,"Missing dial")
+			reader.close_document()
+			gs.dispatch(dial_action)
+			check(reader.open_document("clue_police_file"),"Reopening file")
+		check(reader._compare.visible,"No comparison")
+		reader._compare.button_pressed = true
+		var before := st.action_seq
+		check(not reader.click_hotspot("hs_0342") and before==st.action_seq,"Wrong line changed state")
+		check(not st.is_clue_discovered("clue_stopped_clocks"),"False match")
+		check(reader.click_hotspot("hs_0314") and not reader._compare.visible,"Correct match")
+		check(st.is_clue_discovered("clue_stopped_clocks") and not gs.dispatch(compare).ok,"Credit once")
+		check(goals.evaluate(st).status.A02=="resolved","A02 not resolved")
+		reader.close_document()
+		var snapshot := st.serialize()
+		var copy := CaseState.new(data)
+		check(copy.deserialize(snapshot) and copy.observations.has("call_match"),"Match lost")
+		snapshot.observations.erase(dial)
+		check(not copy.deserialize(snapshot),"Orphaned match accepted")
+	reader.free()
 	notes.free()
 	hud.free()
 	await process_frame

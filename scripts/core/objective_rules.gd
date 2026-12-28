@@ -22,6 +22,7 @@ static func facts(state: CaseState) -> Dictionary:
 		"evidence.found": not state.discovered_clues.is_empty(),
 		"brass.pending": not state.is_clue_discovered(EvidenceRules.BRASS),
 		"radio.pending": not state.is_clue_discovered("clue_radio_tape"),
+		"call.available": state.can_compare_call(),
 		"report.ready": DeductionEngine.is_ready_to_deduce(state.case_data,state),
 		"report.accepted": state.report_submitted,
 		"supply.connected": state.radio_test.connected,

@@ -38,6 +38,7 @@ const SOURCES := {
 	"burnt_clipping_seen": "clue_burnt_clipping",
 	"hs_1978": "clue_burnt_clipping",
 	"hs_sanatorium": "clue_burnt_clipping",
+	"call_match": "clue_stopped_clocks",
 	"living_dial": "clue_stopped_clocks",
 	"bedside_dial": "clue_stopped_clocks",
 	"radio_carrier": "clue_radio_tape",
