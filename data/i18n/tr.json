@@ -656,6 +656,7 @@
   "relay.adjacent": "B   /   Komşu merdivene gönder",
   "relay.wrong": "Bu hat su deposuna gidiyor. B-17’ye ulaşan diğer girişi dene.",
   "relay.await": "Ekip yolda. Telefon fişinden operatöre bağlan.",
+  "relay.received": "Teyidi dinle",
   "relay.listen": "Operatörün yanıtını bekle",
   "relay.unresolved": "Arama sürüyor. Ekipten teyit alınmadı.",
   "relay.team_sent": "Ekip yolda. B-17 servis nişi, komşu merdiven. Kimlik henüz doğrulanmadı.",

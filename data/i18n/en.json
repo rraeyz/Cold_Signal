@@ -656,6 +656,7 @@
   "relay.adjacent": "B   /   Send to adjoining stair",
   "relay.wrong": "That leads to the water tank. Try the other entrance to B-17.",
   "relay.await": "Team en route. Contact dispatch from the phone slip.",
+  "relay.received": "Replay confirmation",
   "relay.listen": "Wait for the operator",
   "relay.unresolved": "Search unresolved. No confirmation from the team.",
   "relay.team_sent": "Team en route to B-17 via the adjoining stair. Identity unconfirmed.",

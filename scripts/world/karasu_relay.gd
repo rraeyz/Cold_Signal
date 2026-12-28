@@ -473,7 +473,7 @@ func _build_ten_clues_and_anomalies() -> void:
 	glow.light_energy = .75
 	glow.omni_range = 1.57
 	panel.add_child(glow)
-	interactables["clue_k3_payphone_slip"] = _add_inter("clue", "clue_k3_payphone_slip", Vector3(-4.0, 1.35, 0.4), Vector3(0.45, 0.55, 0.45))
+	_install_dispatch()
 	interactables["clue_k3_relay_tape"] = _add_inter("radio", "clue_k3_relay_tape", Vector3(4.1, 0.95, 1.5), Vector3(0.55, 0.35, 0.45))
 	_install_safe()
 	interactables["clue_k3_projector_reel"] = _add_inter("clue", "clue_k3_projector_reel", Vector3(-.11,.96,-4.51),Vector3(.56,.38,.35), true)
@@ -689,3 +689,47 @@ func _install_safe() -> void:
 	lamp.light_energy = 1.25
 	lamp.omni_range = 1.68
 	safe.add_child(lamp)
+
+
+func _install_dispatch() -> void:
+	var printer := _mount_machine(preload("res://assets/original/relay_printer.glb"),"Counterfoil",Vector3(-4.304,1.48,.87),Vector3(.263,.33,.13))
+	printer.rotation.y = PI*.5
+	(printer.get_child(1) as CollisionShape3D).position = Vector3(0,0,.065)
+	_engrave(printer,Vector3(0,.078,.146),"KARASU   /   PTT\n03.13",.00045)
+	_engrave(printer,Vector3(0,-.131,.17),"14 XI 26\n03.13\n\nGİRİŞ    B–17\nAKT.    R–09",.00033)
+	interactables[CaseState.SLIP] = _add_inter("clue",CaseState.SLIP,Vector3(-4.12,1.35,.87),Vector3(.074,.403,.26))
+	var board := _mount_machine(preload("res://assets/original/relay_dispatch.glb"),"RoofRoutes",Vector3(5.9,1.55,-.29),Vector3(1.11,.82,.11))
+	board.rotation.y = -PI*.5
+	(board.get_child(1) as CollisionShape3D).position = Vector3(0,0,.055)
+	_engrave(board,Vector3(0,.303,.108),"09    /    ÇATI    •    ACİL SEVK",.00122)
+	for side in [-1,1]:
+		var x: float = side*.254
+		_engrave(board,Vector3(x,-.114,.108),"A   /   SU DEPOSU" if side<0 else "B–17   /   SERVİS",.00092)
+		var key := preload("res://scripts/world/relay_call_key.gd").new()
+		key.kind = "dispatch"
+		key.entrance = "tank" if side<0 else "adjacent"
+		key.target_id = "dispatch_"+key.entrance
+		key.position = Vector3(x,-.254,.195)
+		var cs := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(.357,.248,.072)
+		cs.shape = shape
+		key.add_child(cs)
+		key.lamp = StandardMaterial3D.new()
+		key.lamp.emission_enabled = true
+		var lens := MeshInstance3D.new()
+		var bulb := SphereMesh.new()
+		bulb.radius = .019
+		bulb.height = .038
+		lens.mesh = bulb
+		lens.material_override = key.lamp
+		lens.position = Vector3(side*.419,-.285,.174)
+		board.add_child(lens)
+		board.add_child(key)
+		interactables[key.target_id] = key
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color("b8d6ff")
+	lamp.position = Vector3(0,.45,.69)
+	lamp.light_energy = .21
+	lamp.omni_range = 1.46
+	board.add_child(lamp)

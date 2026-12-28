@@ -6,7 +6,7 @@ extends StaticBody3D
 
 signal interacted(interactable: Interactable, result: Dictionary)
 
-@export_enum("clue", "door", "drawer", "breaker", "radio", "radio_plug", "faucet", "light_switch", "keypad_safe", "cassette", "command_hub") var kind: String = "clue"
+@export_enum("clue", "door", "drawer", "breaker", "radio", "radio_plug", "faucet", "light_switch", "keypad_safe", "cassette", "command_hub", "dispatch") var kind: String = "clue"
 @export var source_id := ""
 @export var target_id: String = ""
 @export var inspect_3d: bool = false

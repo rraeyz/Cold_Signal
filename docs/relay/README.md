@@ -75,3 +75,8 @@ Aynı açıdan normal görüş, UV ve 640×360 delil kamerası. Şimşek ve penc
 ![Delil kamerası](negative.webp)
 ![Verici odası](north.webp)
 ![Şimşek anı](lightning.webp)
+
+### Arama fişi ve sevk krokisi
+
+![Ankesörün yanındaki fiş](printer.webp)
+![Kumanda odasından B-17’ye sevk](routes.webp)

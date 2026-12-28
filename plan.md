@@ -889,11 +889,12 @@ Kapanışta dosya kapanır, altta kalan karbon kopyada ters “DÖNÜŞ / 09” 
 - [x] R08 kurtarma kontrolü · Geçerli raporun kabulünden önce otomatik kayıt oluştur. Teyit yokken aramaya dön veya bilinçli olarak erken kapat. Üç sonuçtan da kayıt yüklendi. tests/rescue_probe.gd ve docs/relay/teyit.webp.
 - [x] R08 üç kanıt savı I5 ortak doğrulayıcıya bağlı.
 - [x] R02 ve R07 · Ankesör fişinde giriş ve aktarımı ayır. Kroki üzerinde su deposu ile komşu merdiven ayrımı, raporsuz gönderim, kayıt sonrası aynı istek kimliğiyle devam ve operatörden teyit. Arama sonucu defter, kapanış ve yerel dosyaya geçer. tests/rescue_probe.gd ve docs/relay/arama.webp.
-- [ ] Kontrol odasına fiziksel kroki kopyası ve ankesöre fiş modeli. Kampanya geçişi ve ortak oyunda host doğrulaması ayrı.
+- [x] Ankesör fişi ve kontrol odası krokisi fiziksel. İki yaylı tuş, seçili rota lambası ve operatörü bekleme. Fiş olmadan gönderim yapılamaz. Defter ile pano aynı istek kimliğini paylaşır. tests/dispatch_probe.gd ve docs/relay.
+- [ ] Ortak oyunda sevk ve bekleme için host doğrulaması.
 - [x] Röle girişi · Blender çelik kanat, çift taraflı hareketli çark, ışıklı tabela, bağımsız acil ışık ve dünya ölçekli kaplamalar. Yan kanatlar açıklığa oturdu. Hazır olduktan sonra katman 3 atanır. Döşeme boşlukları, merdivenin açık kuzey cephesi ve arşivi kilitleyen sandık düzeltildi. tests/relay_probe.gd dört geçişin kapalı, açık ve tekrar kapalı hâlini sınar. docs/relay önce ve sonra.
 - [x] Kule gözlem camı · Üç gerçek duvar açıklığı, ıslak saydam cam, anten direği, yürüme platformu ve gölgeli iki pencere ışığı. Doğu camında iki dilli UV el yazısı. Yalnız fotoğraf katmanında görülen 3B figür için görüş ışını yalnız ilgili cam bariyerini atlar. tests/mast_probe.gd, docs/relay. Yazılımsal çizim kontrol edildi, RTX ölçümü açık.
 - [x] Röle · İç içe iki bakır sargı, porselen yalıtkanlar, analog göstergeler ve çelik gövdeli KS-78. Arşiv, verici ve ankesör servis tezgâhları, kumanda masası, raf ve tavan düzeltildi. Blender kaynakları tools/model_relay_*.py. tests/relay_probe.gd 11 nesnenin desteğini ve altı görüş hattını sınar. docs/relay dört karşılaştırma.
-- [ ] Merdiven mimarisi, fiziksel kasa, CCTV ve otomatik ışık sızıntısı kontrolleri açık.
+- [ ] Merdiven mimarisi ve otomatik ışık sızıntısı kontrolleri açık.
 
 | ID | Oyuncu eylemi | Sonuç ve yanlış deneme |
 |---|---|---|

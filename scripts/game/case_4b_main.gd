@@ -287,6 +287,13 @@ func _mount_optional_ui_screens() -> void:
 	_ui_layer.add_child(doc_reader)
 	doc_reader.closed.connect(_sync_input_lock)
 	set_meta("document_reader", doc_reader)
+	if apartment is KarasuRelay:
+		for route in ["tank","adjacent"]:
+			var button: Interactable = apartment.interactables["dispatch_"+route]
+			button.interacted.connect(func(_item: Interactable, result: Dictionary) -> void:
+				if result.get("read_document",false) and doc_reader.open_document(CaseState.SLIP):
+					_sync_input_lock()
+			)
 	if apartment is KarasuWard4 or apartment is KarasuRelay:
 		var documents := [CaseState.SLIP] + CaseState.TOWER_PAIRS.keys() if apartment is KarasuRelay else DocumentReaderOverlay.WARD_DOCUMENTS
 		for cid in documents:
