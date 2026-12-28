@@ -1181,6 +1181,33 @@ func _rebuild_suspects() -> void:
 		v.add_child(alibi)
 
 
+func _build_ward_timeline(gs: Node, i18n: Node) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",12)
+	_report_scroll_box.add_child(row)
+	for event in CaseState.WARD_EVENTS:
+		var label := Label.new()
+		label.text = i18n.t("timeline."+event)
+		row.add_child(label)
+		var picker := OptionButton.new()
+		picker.name = "Year_"+event
+		picker.add_item("—")
+		picker.set_item_disabled(0,true)
+		for year in CaseState.WARD_YEARS:
+			picker.add_item(year)
+		picker.select(1+CaseState.WARD_YEARS.find(gs.case_state.ward_dates.get(event,"")))
+		picker.item_selected.connect(func(index: int) -> void:
+			if index > 0:
+				gs.dispatch({"type":"date_ward_event","event":event,"year":CaseState.WARD_YEARS[index-1]})
+		)
+		row.add_child(picker)
+	var interval := Label.new()
+	interval.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	interval.text = i18n.t("ward.gap" if gs.case_state.ward_gap_verified else "goal.interval")
+	interval.modulate = Color(0.86,0.76,0.52)
+	_report_scroll_box.add_child(interval)
+
+
 func _rebuild_report_form() -> void:
 	for ch in _report_scroll_box.get_children():
 		ch.queue_free()
@@ -1197,6 +1224,8 @@ func _rebuild_report_form() -> void:
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.add_theme_font_size_override("font_size", 16)
 	_report_scroll_box.add_child(title)
+	if gs.case_data.case_id == "case_02_karasu":
+		_build_ward_timeline(gs,i18n)
 
 	var discovered_ids: Array = gs.case_state.discovered_clues.keys()
 	discovered_ids.sort()
@@ -1411,7 +1440,7 @@ func _on_submit_report() -> void:
 	for qid in _question_widgets.keys():
 		_sync_question_to_state(str(qid))
 
-	var fingerprint := JSON.stringify([gs.case_state.report_answers,gs.case_state.discovered_clues.keys(),i18n.get_locale()])
+	var fingerprint := JSON.stringify([gs.case_state.ward_dates,gs.case_state.ward_gap_verified,gs.case_state.report_answers,gs.case_state.discovered_clues.keys(),i18n.get_locale()])
 	if _report_error_box.visible and _last_failure == fingerprint:
 		return
 	var res: Dictionary = gs.dispatch({"type": "submit_report"})

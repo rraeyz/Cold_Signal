@@ -8,6 +8,9 @@ var _rank_lbl: Label = null
 var _summary_lbl: Label = null
 var _stats_lbl: Label = null
 var _again_btn: Button = null
+var _ticket: Control
+var _next: Button
+var _lift := 0.0
 var _export_btn: Button
 var _menu_btn: Button = null
 var _last_result: Dictionary = {}
@@ -77,6 +80,16 @@ func _build_ui() -> void:
 	_stats_lbl.modulate = Color(0.76, 0.86, 0.95)
 	v.add_child(_stats_lbl)
 
+	_ticket = Control.new()
+	_ticket.custom_minimum_size.y = 88
+	_ticket.draw.connect(_draw_return)
+	v.add_child(_ticket)
+
+	_next = Button.new()
+	_next.custom_minimum_size.y = 42
+	_next.pressed.connect(_enter_tower)
+	v.add_child(_next)
+
 	_export_btn = Button.new()
 	_export_btn.pressed.connect(_export_report)
 	v.add_child(_export_btn)
@@ -102,6 +115,40 @@ func _build_ui() -> void:
 		get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
 	)
 	btn_row.add_child(_menu_btn)
+
+
+func _draw_return() -> void:
+	var t := _ticket
+	var w := t.size.x
+	var font := get_theme_default_font()
+	var i18n := get_node("/root/I18n")
+	var ink := Color("263751")
+	t.draw_rect(Rect2(0,0,w,88),Color("c7c6ad"))
+	for x in range(10,int(w),16):
+		t.draw_circle(Vector2(x,6),2,Color("282d34"))
+	for y in [34,56,78]:
+		t.draw_line(Vector2(18,y),Vector2(w-18,y),Color(0.25,0.26,0.37,0.28))
+	t.draw_line(Vector2(200,12),Vector2(200,82),Color("9e6257"))
+	var code: String = i18n.t("timeline.return")
+	t.draw_set_transform(Vector2(185,0),-0.035,Vector2(-1,1))
+	t.draw_string(font,Vector2(0,55),code,HORIZONTAL_ALIGNMENT_CENTER,160,21,ink)
+	t.draw_set_transform(Vector2.ZERO)
+	t.draw_string(font,Vector2(205,33),i18n.t("timeline.operator"),HORIZONTAL_ALIGNMENT_CENTER,w-216,15,ink)
+	t.draw_string(font,Vector2(205,69),code,HORIZONTAL_ALIGNMENT_CENTER,w-216,23,ink)
+	var edge := w*(1.0-_lift)
+	if edge > 0:
+		t.draw_rect(Rect2(0,0,edge,88),Color("885539"))
+		t.draw_rect(Rect2(maxf(0,edge-8),0,minf(edge,8),88),Color("53372d"))
+		if edge > 160:
+			t.draw_string(font,Vector2(22,53),"B4    /    017",HORIZONTAL_ALIGNMENT_LEFT,135,20,Color("ebdfc2"))
+
+
+func _enter_tower() -> void:
+	var gs := get_node("/root/GameSession")
+	if gs.active_case_id != "case_02_karasu" or not gs.case_state.report_submitted:
+		return
+	if gs.start_case_by_id("case_03_relay"):
+		get_tree().change_scene_to_file("res://scenes/game/case_4b_main.tscn")
 
 
 func _export_report() -> void:
@@ -152,6 +199,18 @@ func show_result(result: Dictionary) -> void:
 		"photos": int(result.get("photos_taken", 0)),
 		"surges": int(result.get("surges_survived", 0)),
 	})
+	var reveal: bool = gs != null and gs.active_case_id == "case_02_karasu" and gs.case_state.report_submitted
+	_next.visible = reveal
+	_ticket.visible = reveal
+	if reveal:
+		_next.text = i18n.t("timeline.next")
+		_ticket.queue_redraw()
+		if _lift == 0.0:
+			var tween := create_tween()
+			tween.tween_method(func(progress: float) -> void:
+				_lift = progress
+				_ticket.queue_redraw()
+			, 0.0, 1.0, 1.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	_export_btn.text = i18n.t("closure.export_btn")
 	_again_btn.text = i18n.t("closure.play_again")
 	_menu_btn.text = i18n.t("closure.main_menu")

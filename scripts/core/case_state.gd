@@ -16,6 +16,9 @@ var observations := {}
 var testimony := {}
 var timeline_ids: Array = []
 var timeline_verified := false
+const WARD_EVENTS := ["fire","shipment"]
+const WARD_YEARS := ["1978","1984"]
+var ward_dates := {}
 var ward_gap_verified := false
 var attendant_cleared := false
 var fire_origin_route := ""
@@ -154,6 +157,13 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 				return {"ok":false,"error":"unproven_origin"}
 			fire_origin_route = route
 			return {"ok":true,"type":"locate_fire","route":route,"seq":action_seq}
+		"date_ward_event":
+			var event: Variant = action.get("event")
+			var year: Variant = action.get("year")
+			if case_id != "case_02_karasu" or report_submitted or not event in WARD_EVENTS or not year in WARD_YEARS:
+				return {"ok":false,"error":"invalid_ward_date"}
+			ward_dates[event] = year
+			return {"ok":true,"type":"date_ward_event","seq":action_seq}
 		"verify_ward_gap":
 			var answer: Variant = action.get("minutes")
 			if not can_time_seal() or not answer is int or answer != (4*60+10)-(3*60+14):
@@ -802,6 +812,7 @@ func serialize() -> Dictionary:
 		"testimony":testimony.duplicate(true),
 		"timeline_ids":timeline_ids.duplicate(),
 		"timeline_verified":timeline_verified,
+		"ward_dates":ward_dates.duplicate(),
 		"ward_gap_verified":ward_gap_verified,
 		"attendant_cleared":attendant_cleared,
 		"fire_origin_route":fire_origin_route,
@@ -896,6 +907,12 @@ func deserialize(data: Dictionary) -> bool:
 	var saved: Variant = data.get("testimony", {})
 	var stamp: Variant = data.get("stamp_seen", false)
 	var inventory: Dictionary = data.get("discovered_clues", {})
+	var dates: Variant = data.get("ward_dates",{})
+	if not dates is Dictionary or (not dates.is_empty() and case_id != "case_02_karasu"):
+		return false
+	for event in dates:
+		if not event in WARD_EVENTS or not dates[event] in WARD_YEARS:
+			return false
 	var gap: Variant = data.get("ward_gap_verified",false)
 	if not gap is bool or (gap and (case_id != "case_02_karasu" or not inventory.has("clue_k2_evac_order") or not inventory.has("clue_k2_melted_clock"))):
 		return false
@@ -926,6 +943,7 @@ func deserialize(data: Dictionary) -> bool:
 	attendant_cleared = cleared
 	shipment_proof = proof
 	fire_origin_route = fire
+	ward_dates = dates.duplicate()
 	ward_gap_verified = gap
 	if restored.has("call_match"):
 		if case_id != "case_01_4b" or not inventory.has("clue_police_file") or not inventory.has("clue_stopped_clocks"):

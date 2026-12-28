@@ -47,3 +47,7 @@ Kırmızı dosya 1978 yangınını, yeşil dosya 1984 çıkışını konu alıyo
 ## Vardiya düzeltmesi
 
 ![Uyarının tarihlenmesi ve vaka dosyası](vardiya.webp)
+
+## İki olay ve dönüş hattı
+
+![Rapor taslağı ve karbon kopya arayüz testi](kule.webp)

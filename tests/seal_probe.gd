@@ -180,6 +180,29 @@ func _run() -> void:
 	for path in [initial.html_path, initial.md_path]:
 		var content := FileAccess.get_file_as_string(path)
 		check(content.contains("Negligence allegation withdrawn") and content.contains("pending"),"Missing appendix")
+	check(not closure._next.visible,"Tower access before acceptance")
+	closure.hide()
+	var board := EvidenceBoardUI.new()
+	root.add_child(board)
+	board.open_board()
+	board._tab_container.current_tab = 2
+	await process_frame
+	var fire := board.find_child("Year_fire",true,false) as OptionButton
+	var freight := board.find_child("Year_shipment",true,false) as OptionButton
+	fire.select(1)
+	fire.item_selected.emit(1)
+	freight.select(2)
+	freight.item_selected.emit(2)
+	check(gs.case_state.ward_dates == {"fire":"1978","shipment":"1984"},"Report dates swapped")
+	await frame("dates")
+	board.free()
+	gs.case_state.report_submitted = true
+	closure.show_result({"rank":"A","clues_found":9})
+	check(closure._next.visible,"No tower link")
+	closure._export_btn.pressed.emit()
+	check(FileAccess.get_file_as_string(initial.md_path).contains("Return circuit 09"),"Return lost")
+	if DisplayServer.get_name() != "headless":
+		await create_timer(1.4).timeout
 	await frame("closure")
 	closure.free()
 	await process_frame

@@ -754,6 +754,14 @@ func _test_m9_case_02_karasu_full_e2e() -> void:
 	gs.dispatch({"type": "set_answer", "question_id": "q_k2_fire_cause", "option": "resonance_breach", "evidence": ["clue_k2_doctor_notes", "clue_k2_ward_broadcast", "clue_k2_melted_clock"]})
 	gs.dispatch({"type": "set_answer", "question_id": "q_k2_anchor_room", "option": "hydro_alcove", "evidence": ["clue_k2_ritual_altar", "clue_k2_obs_mirror", "clue_k2_quarantine_line"]})
 	gs.dispatch({"type": "set_answer", "question_id": "q_k2_smuggler", "option": "broker_hakan", "evidence": ["clue_k2_salvage_manifest", "clue_k2_inventory_ledger", "clue_k2_fire_report"]})
+	_assert(not gs.dispatch({"type":"submit_report"}).result.accepted,"B4 needs an interval and dates")
+	gs.dispatch({"type":"verify_ward_gap","minutes":56})
+	gs.dispatch({"type":"date_ward_event","event":"fire","year":"1978"})
+	gs.dispatch({"type":"date_ward_event","event":"shipment","year":"1978"})
+	_assert(not gs.dispatch({"type":"submit_report"}).result.accepted,"One year cannot explain both events")
+	var draft := CaseState.new(gs.case_data)
+	_assert(draft.deserialize(JSON.parse_string(JSON.stringify(gs.case_state.serialize()))) and draft.ward_dates.shipment=="1978","Preserve incorrect drafts")
+	gs.dispatch({"type":"date_ward_event","event":"shipment","year":"1984"})
 	var res: Dictionary = gs.dispatch({"type": "submit_report"})["result"] as Dictionary
 	_assert(bool(res["accepted"]) and str(res["rank"]) == "S" and int(res["score"]) == 100, "Case 02: Final Report accepted with S-Rank (100)")
 	var profile: Dictionary = sm.load_profile()
@@ -1540,6 +1548,10 @@ func _test_m22_five_map_physics_qa_and_regression() -> void:
 		for q in cdata.final_questions:
 			var sup: Array = q.get("supporting_clues", []) as Array
 			st.apply_action({"type": "set_answer", "question_id": str(q["id"]), "relation":q.get("relation",""), "option": str(q["correct_option"]), "evidence": sup})
+		if cid == "case_02_karasu":
+			st.apply_action({"type":"verify_ward_gap","minutes":56})
+			st.apply_action({"type":"date_ward_event","event":"fire","year":"1978"})
+			st.apply_action({"type":"date_ward_event","event":"shipment","year":"1984"})
 		var eval := DeductionEngine.evaluate(cdata, st)
 		_assert(bool(eval.get("accepted", false)) and str(eval.get("rank", "")) == "S", "[%s] Complete S-Rank deduction closure verified" % cid)
 

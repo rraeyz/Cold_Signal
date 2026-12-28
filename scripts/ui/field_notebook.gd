@@ -262,6 +262,8 @@ func refresh_notes() -> void:
 				lines.append("[b]◆  " + lead + "[/b]" if lines.is_empty() else "  ◇  " + lead)
 			if not lines.is_empty() and not gs.case_state.board_notes.is_empty():
 				lines.append("")
+		if gs.active_case_id=="case_03_relay" or (gs.active_case_id=="case_02_karasu" and gs.case_state.report_submitted):
+			lines.append(i18n.t("timeline.return"))
 		if gs.active_case_id=="case_02_karasu":
 			if gs.case_state.ash_verified:
 				lines.append(i18n.t("ash.done"))

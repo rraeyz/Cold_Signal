@@ -20,6 +20,10 @@ static func export_case_dossier(state: CaseState, case_data: CaseData, decision:
 	var time_str := "%02d:%02d" % [mins, secs]
 
 	var findings: Array[String] = []
+	if state.case_id == "case_02_karasu" and state.report_submitted:
+		findings.append("Tower access authorized. Return circuit 09.")
+		if state.ward_dates == {"fire":"1978","shipment":"1984"}:
+			findings.append("1978 ward fire / 1984 shipment.")
 	if state.ward_gap_verified:
 		findings.append("56 minutes elapsed between the outage and the sealing order.")
 	if not state.fire_origin_route.is_empty():

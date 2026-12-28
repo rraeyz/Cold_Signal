@@ -82,6 +82,17 @@ static func evaluate(case_data: CaseData, state: CaseState) -> Dictionary:
 			if not hint_key.is_empty() and not hints.has(hint_key):
 				hints.append(hint_key)
 
+	if case_data.case_id == "case_02_karasu" and not state.report_submitted:
+		if not state.ward_gap_verified:
+			errors.append({"question_id":"timeline","reason":"missing_interval"})
+			hints.append("goal.interval")
+		if state.ward_dates.get("fire") != "1978" or state.ward_dates.get("shipment") != "1984":
+			errors.append({"question_id":"timeline","reason":"check_dates"})
+			hints.append("timeline.check")
+		if not _manifest_cited(state):
+			errors.append({"question_id":"q_k2_smuggler","reason":"missing_manifest"})
+			hints.append("timeline.manifest")
+
 	if not errors.is_empty():
 		return {
 			"accepted": false,
@@ -124,6 +135,10 @@ static func evaluate(case_data: CaseData, state: CaseState) -> Dictionary:
 	}
 
 
+static func _manifest_cited(state: CaseState) -> bool:
+	return state.is_clue_discovered("clue_k2_salvage_manifest") and "clue_k2_salvage_manifest" in state.report_answers.get("q_k2_smuggler",{}).get("evidence",[])
+
+
 static func evaluate_partial(case_data: CaseData, state: CaseState) -> Dictionary:
 	## Obra Dinn / Golden Idol style step-by-step confirmation:
 	## Verifies each Final Report question individually so players get rewarding
@@ -138,6 +153,8 @@ static func evaluate_partial(case_data: CaseData, state: CaseState) -> Dictionar
 			var correct_opt := str(q.get("correct_option", ""))
 			var valid_supporting: Array = q.get("supporting_clues", []) as Array
 			var ans: Dictionary = state.report_answers.get(qid, {})
+			if qid == "q_k2_smuggler" and not _manifest_cited(state):
+				continue
 			if str(ans.get("option", "")) != correct_opt:
 				continue
 			if q.has("relation") and ans.get("relation","") != q.relation:
@@ -166,6 +183,9 @@ static func is_ready_to_deduce(case_data: CaseData, state: CaseState) -> bool:
 	## to solve EVERY final question (Obra Dinn 'Ready to Deduce' signal).
 	if case_data == null or not case_data.is_valid() or state == null:
 		return false
+	if case_data.case_id == "case_02_karasu" and not state.report_submitted:
+		if not state.ward_gap_verified or not state.is_clue_discovered("clue_k2_salvage_manifest"):
+			return false
 	for q in case_data.final_questions:
 		var min_sup := int(q.get("min_supporting", 2))
 		var valid_supporting: Array = q.get("supporting_clues", []) as Array
