@@ -18,6 +18,9 @@ var timeline_ids: Array = []
 var timeline_verified := false
 var ward_gap_verified := false
 var fire_origin_route := ""
+var shipment_proof := ""
+const SHIPPING_RECORDS := ["clue_k2_evac_order","clue_k2_inventory_ledger","clue_k2_salvage_manifest"]
+const SHIPPING_PROOFS := ["k2_signature","k2_carbon"]
 var stamp_seen := false
 var reading_document := "" # UI session only. Reopen after loading a save.
 var discovered_clues: Dictionary = {}   # clue_id -> {discovered_at: float, badges: Array[String], photos: Array[String]}
@@ -114,6 +117,12 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 			return _act_discover_clue(action)
 		"record_photo":
 			return _act_record_photo(action)
+		"match_shipment":
+			var proof: Variant = action.get("source")
+			if not can_match_shipment() or not proof in SHIPPING_PROOFS:
+				return {"ok":false,"error":"invalid_shipment"}
+			shipment_proof = proof
+			return {"ok":true,"type":"match_shipment","source":proof,"seq":action_seq}
 		"locate_fire":
 			var route := fire_route(discovered_clues)
 			if case_id != "case_02_karasu" or not fire_origin_route.is_empty() or route.is_empty() or action.get("room") != "hydrotherapy":
@@ -238,6 +247,10 @@ static func fire_route(inventory: Dictionary, requested := "") -> String:
 		if inventory.has_all(ORIGIN_ROUTES[name]):
 			return name
 	return ""
+
+
+func can_match_shipment() -> bool:
+	return case_id == "case_02_karasu" and shipment_proof.is_empty() and discovered_clues.has_all(SHIPPING_RECORDS)
 
 
 func can_time_seal() -> bool:
@@ -758,6 +771,7 @@ func serialize() -> Dictionary:
 		"timeline_verified":timeline_verified,
 		"ward_gap_verified":ward_gap_verified,
 		"fire_origin_route":fire_origin_route,
+		"shipment_proof":shipment_proof,
 		"stamp_seen":stamp_seen,
 		"photo_session": photo_session,
 		"photos": photos.duplicate(true),
@@ -851,6 +865,12 @@ func deserialize(data: Dictionary) -> bool:
 	var fire: Variant = data.get("fire_origin_route","")
 	if not fire is String or (not fire.is_empty() and (case_id != "case_02_karasu" or fire_route(inventory,fire) != fire)):
 		return false
+	var proof: Variant = data.get("shipment_proof","")
+	if not proof is String:
+		return false
+	if not proof.is_empty() and (case_id != "case_02_karasu" or not proof in SHIPPING_PROOFS or not inventory.has_all(SHIPPING_RECORDS)):
+		return false
+	shipment_proof = proof
 	fire_origin_route = fire
 	ward_gap_verified = gap
 	if restored.has("call_match"):

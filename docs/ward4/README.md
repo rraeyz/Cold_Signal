@@ -29,3 +29,7 @@ Blender 4.3 kaynakları `tools/model_karasu_cot.py` ve `tools/model_karasu_sash.
 ![Dosya kapakları, rapor ve kroki](yangin.webp)
 
 Kırmızı dosya 1978 yangınını, yeşil dosya 1984 çıkışını konu alıyor. Kroki, sahnedeki beş odayı ve iç kapıları metre cinsinden gösterir. Çözüm rota bilgisiyle birlikte kaydedilir. Kapakları üretmek için `python3 tools/print_ward_archive.py` çalıştır.
+
+## 1984 teslimi
+
+![İmzalı satır ve teslim suretiyle aynı sandığa ulaşan iki inceleme](sevk.webp)

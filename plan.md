@@ -851,7 +851,8 @@ Eşyayı görmeden raporu çözen oyuncuya “Odayı mühürle / Odadan kayıt a
 ### [ ] I3 — Koğuş 4
 
 - [x] K01 · Mühürleme emri ve koğuş saatini iki sırada bul. J defterinde 03.14 ile 04.10 arasındaki 56 dakikayı hesapla. Yanlış cevapta ipucu, doğru cevapta kalıcı not. Saatin ibreleri sahnede ve incelemede aynı, yamulmuş gövde yalnız B4 örneğinde. tests/seal_probe.gd, tests/ward_probe.gd, 427 test ve beş vaka erişilebilirlik analizi geçti. docs/ward4/saat.webp.
-- [ ] K05, K07 için takip kuralları yalnız mevcut delilleri ve raporu gösterir. Özel karşılaştırmalar ve K01 sonucu ile vaka geçişinin ilişkilendirilmesi açık.
+- [x] K05 · 1978 emri, envanter ve 1984 çıkışını bulunca karşılaştırma açılır. 71 numaralı mobilya satırı reddedilir. 17 numaralı imza veya 017 karbon nüshası ayrı kaydedilir. tests/seal_probe.gd ve docs/ward4/sevk.webp.
+- [ ] K07 takip kuralı mevcut raporu gösterir. İki tarih, K01 sonucu, kule izni ve A08 mühür yardımı açık.
 
 - [x] Gözlem odası · 04 numaralı tekerlekli karyola, serum şişesi, yastık, çizgili örtü ve çarpışmaları. Havada duran çerçeve kaldırıldı. İki B4 penceresine parmaklıklı kanat ve tek fırtına denetleyicisi. tests/ward_probe.gd koridor açıklığını ve yatak çarpışmasını denetler. docs/ward4/gozlem.webp ve pencere.webp Mesa görüntüleri. 427 test geçti.
 

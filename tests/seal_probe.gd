@@ -100,6 +100,29 @@ func _run() -> void:
 		save.discovered_clues.erase(ids[0])
 		check(not copy.deserialize(save),"Orphaned fire verification")
 		reader.close_document()
+	for method in CaseState.SHIPPING_PROOFS:
+		gs.start_case_by_id("case_02_karasu")
+		var st: CaseState = gs.case_state
+		var order := CaseState.SHIPPING_RECORDS.duplicate()
+		if method=="k2_carbon":
+			order.reverse()
+		for id in order:
+			check(not gs.dispatch({"type":"match_shipment","source":method}).ok,"Missing evidence accepted")
+			gs.dispatch({"type":"discover_clue","clue_id":id})
+			check(reader.open_document(id),"Missing record "+id)
+			reader.close_document()
+		check(reader.open_document(reader.MANIFEST),"Cannot reopen shipping record")
+		reader._compare.button_pressed = true
+		check(not reader.click_hotspot("k2_desk") and st.shipment_proof.is_empty(),"Wrong seal")
+		check(reader.click_hotspot(method),"Correct proof rejected")
+		check(not reader._compare.visible and goals.evaluate(st).status.K05=="resolved","K05 incomplete")
+		await frame(method)
+		var snapshot := st.serialize()
+		var copy := CaseState.new(gs.case_data)
+		check(copy.deserialize(snapshot) and copy.shipment_proof==method,"Shipping restore")
+		snapshot.discovered_clues.erase(order[0])
+		check(not copy.deserialize(snapshot),"Shipping proof without source")
+		reader.close_document()
 	reader.free()
 	await process_frame
 	print("Seal failures: ",errors)

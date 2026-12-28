@@ -1121,7 +1121,7 @@ func _show_card_detail(card_id: String, photo_rec: Dictionary = {}) -> void:
 		_detail_body.text = i18n.t(str(cdef.get("detail_key", "")))
 		_selected_detail_clue = card_id
 		if _open_doc_btn != null:
-			var doc_clues := ["clue_k2_fire_report", "clue_k2_doctor_notes", "clue_k2_obs_mirror", "clue_police_file", "clue_receipt", "clue_eviction_note", "clue_burnt_clipping", "clue_notebook"]
+			var doc_clues := DocumentReaderOverlay.WARD_DOCUMENTS + EvidenceRules.DOCUMENTS.keys()
 			if card_id == "clue_cursed_candle" and gs.case_state.stamp_seen:
 				_detail_body.text += "\n\n" + i18n.t("inspect.hotspot_found")
 			_open_doc_btn.visible = doc_clues.has(card_id)

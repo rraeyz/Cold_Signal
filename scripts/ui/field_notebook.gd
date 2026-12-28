@@ -217,6 +217,8 @@ func refresh_notes() -> void:
 				lines.append("[b]◆  " + lead + "[/b]" if lines.is_empty() else "  ◇  " + lead)
 			if not lines.is_empty() and not gs.case_state.board_notes.is_empty():
 				lines.append("")
+		if not gs.case_state.shipment_proof.is_empty():
+			lines.append(i18n.t("cargo."+gs.case_state.shipment_proof))
 		if not gs.case_state.fire_origin_route.is_empty():
 			lines.append(i18n.t("fire.finding."+gs.case_state.fire_origin_route))
 		if gs.case_state.ward_gap_verified:

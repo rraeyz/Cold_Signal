@@ -103,7 +103,7 @@ func _run() -> void:
 			check(trace.global_basis.y.dot(Vector3.LEFT)>.9,"Last step reversed")
 	check(gs.case_state.get_clue_badges("clue_k2_ritual_altar").is_empty(),"UV through door")
 	var reader := game.get_meta("document_reader") as DocumentReaderOverlay
-	for id in ["clue_k2_fire_report","clue_k2_obs_mirror","clue_k2_doctor_notes"]:
+	for id in DocumentReaderOverlay.WARD_DOCUMENTS:
 		var result: Dictionary = world.interactables[id].interact()
 		check(reader.visible and reader.active_clue_id==id and not result.open_inspect_3d,"World document "+id)
 		reader.close_document()

@@ -36,6 +36,9 @@ const PLAN := {
 	"observation_ward":Rect2(1.5,-2.25,4.5,4.5)
 }
 const REPORT := "clue_k2_fire_report"
+const MANIFEST := "clue_k2_salvage_manifest"
+const SURVEYS := [REPORT,"clue_k2_doctor_notes","clue_k2_obs_mirror"]
+const WARD_DOCUMENTS := SURVEYS + CaseState.SHIPPING_RECORDS
 
 
 func _ready() -> void:
@@ -61,10 +64,10 @@ func open_document(cid: String) -> bool:
 	if visible and cid != active_clue_id:
 		return false
 	active_clue_id = cid
-	_turn.visible = cid in [REPORT,"clue_k2_doctor_notes","clue_k2_obs_mirror"]
+	_turn.visible = cid in SURVEYS
 	_set_survey(false)
 	_compare.set_pressed_no_signal(false)
-	_compare.text = _t("doc.clock")
+	_compare.text = _t("cargo.match" if cid==MANIFEST else "doc.clock")
 	verified_hotspots.clear()
 	_note.text = ""
 	_zoom = 1.0
@@ -82,7 +85,7 @@ func open_document(cid: String) -> bool:
 	_buttons.clear()
 	for hs in doc.hotspots:
 		var key := str(hs.id)
-		if st.observations.has(key) or (not _turn.visible and st.is_clue_discovered(cid)):
+		if st.observations.has(key) or (cid not in WARD_DOCUMENTS and st.is_clue_discovered(cid)):
 			verified_hotspots[key] = true
 		var btn := Button.new()
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -119,6 +122,18 @@ func click_hotspot(key: String) -> bool:
 	if not visible or not _buttons.has(key):
 		return false
 	var gs := get_node("/root/GameSession")
+	if active_clue_id == MANIFEST and _compare.button_pressed:
+		var response: Dictionary = gs.dispatch({"type":"match_shipment","source":key})
+		if not response.ok:
+			_note.text = _t("cargo.mismatch")
+			return false
+		_compare.set_pressed_no_signal(false)
+		verified_hotspots[key] = true
+		_hover = key
+		_update_marks()
+		_note.text = _t("cargo."+key)
+		_close.grab_focus()
+		return true
 	if active_clue_id == "clue_police_file" and _compare.button_pressed:
 		var match_result: Dictionary = gs.dispatch({"type":"compare_call","source":key})
 		if not match_result.ok:
@@ -146,7 +161,10 @@ func click_hotspot(key: String) -> bool:
 
 
 func _update_marks() -> void:
-	_compare.visible = active_clue_id == "clue_police_file" and get_node("/root/GameSession").case_state.can_compare_call()
+	var st: CaseState = get_node("/root/GameSession").case_state
+	_compare.visible = (active_clue_id == "clue_police_file" and st.can_compare_call()) or (active_clue_id == MANIFEST and st.can_match_shipment())
+	if active_clue_id == MANIFEST and not st.shipment_proof.is_empty():
+		verified_hotspots[st.shipment_proof] = true
 	for hs in _docs_data[active_clue_id].hotspots:
 		var marked := verified_hotspots.has(hs.id)
 		var caption: String = "doc.margin" if hs.id == "hs_ks78" and not marked else hs.label_key
@@ -211,7 +229,7 @@ func _build_ui() -> void:
 		_rooms.add_child(choice)
 	_compare.toggle_mode = true
 	_compare.toggled.connect(func(on: bool) -> void:
-		_note.text = _t("doc.pick_time") if on else ""
+		_note.text = _t("cargo.pick" if active_clue_id==MANIFEST else "doc.pick_time") if on else ""
 		if on:
 			_buttons.values()[0].grab_focus()
 	)
