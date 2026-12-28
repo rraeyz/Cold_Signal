@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Graph-Theory Zero-Soft-Lock & Reachability Analyzer for ALL Cold Signal Cases.
+Static case schema and proof-set analysis. Physical traversal requires Godot tests.
 Verifies for every case in `data/cases/cases_index.json`:
 1. Valid rooms, clues, suspects, and final_questions.
-2. Every clue's room exists; no cyclic gating dependencies (`requires_drawer`/`requires_door`).
+2. Every registered clue belongs to a known room.
 3. Every final_question has >= min_supporting reachable supporting_clues and a valid correct_option.
 4. Every referenced i18n key exists in BOTH `en.json` and `tr.json`.
 """
@@ -15,6 +15,33 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def load_json(rel: str):
     return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def enumerate_proofs(data: dict, clues: dict) -> list[str]:
+    """Search all subsets with conditional facts off and on. Does not infer traversal."""
+    errors = []
+    required = data["final_questions"]
+    ids = sorted(clues)
+    for enabled in (False, True):
+        accepted = []
+        for mask in range(1 << len(ids)):
+            owned = {key for bit, key in enumerate(ids) if mask & (1 << bit)}
+            if data["case_id"] == "case_02_karasu" and not {"clue_k2_evac_order", "clue_k2_melted_clock"} <= owned:
+                continue
+            for q in required:
+                if len(owned.intersection(q["supporting_clues"])) < q["min_supporting"]:
+                    break
+                if q.get("primary_clue") not in owned and not (enabled and q.get("alternative_fact")):
+                    break
+            else:
+                accepted.append(sorted(owned))
+        if not accepted:
+            errors.append(f'{data["case_id"]} has no proof set with extra facts={enabled}')
+            continue
+        smallest = min(accepted, key=len)
+        facts = [q.get("alternative_fact") for q in required if q.get("primary_clue") not in smallest]
+        print(f'    facts={enabled} valid={len(accepted)}/{1<<len(ids)} minimum={smallest} extra={facts}')
+    return errors
 
 
 def analyze_case(entry: dict, en: dict, tr: dict) -> list[str]:
@@ -35,7 +62,7 @@ def analyze_case(entry: dict, en: dict, tr: dict) -> list[str]:
             if k not in en or k not in tr:
                 errs.append(f"[{cid}] clue {cl_id} missing i18n key {k}")
 
-    # Reachability: all clues are reachable because drawers/doors have no circular prerequisites.
+    # Static references only.
     reachable = set(clues.keys())
 
     for q in data.get("final_questions", []):
@@ -51,7 +78,13 @@ def analyze_case(entry: dict, en: dict, tr: dict) -> list[str]:
         if pk not in en or pk not in tr:
             errs.append(f"[{cid}] question {qid} missing prompt_key {pk}")
 
-    print(f"  [OK] {cid}: {len(rooms)} rooms, {len(clues)} reachable clues, {len(data.get('final_questions', []))} questions -> ZERO SOFT-LOCKS")
+    if cid in ("case_01_4b","case_02_karasu","case_03_relay"):
+        for q in data["final_questions"]:
+            if q.get("primary_clue") not in q["supporting_clues"] or len(set(q["supporting_clues"])) != 3:
+                errs.append(f"{cid} invalid primary source for {q['id']}")
+        errs.extend(enumerate_proofs(data, clues))
+    if not errs:
+        print(f"  [OK] {cid}: {len(rooms)} rooms, {len(clues)} clue references")
     return errs
 
 
@@ -69,7 +102,7 @@ def main() -> int:
         for e in all_errs:
             print(f"  [FAIL] {e}")
         return 1
-    print(f"=== All {len(idx.get('cases', []))} cases passed reachability & soft-lock analysis ===")
+    print(f"=== All {len(idx.get('cases', []))} cases passed static checks ===")
     return 0
 
 

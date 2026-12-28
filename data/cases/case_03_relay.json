@@ -142,6 +142,8 @@
         { "id": "pirate_station", "label_key": "report.k3.q1.opt_pirate" }
       ],
       "correct_option": "carrier_loop_1978",
+      "primary_clue": "clue_k3_relay_tape",
+      "alternative_fact": "",
       "supporting_clues": ["clue_k3_relay_tape", "clue_k3_projector_reel", "clue_k3_mirror_cctv"],
       "contradiction_hint_key": "report.k3.q1.hint"
     },
@@ -155,6 +157,8 @@
         { "id": "payphone_line", "label_key": "report.k3.q2.opt_phone" }
       ],
       "correct_option": "copper_resonator_ks78",
+      "primary_clue": "clue_k3_copper_coil",
+      "alternative_fact": "",
       "supporting_clues": ["clue_k3_copper_coil", "clue_k3_generator_log", "clue_k3_safe_manifest"],
       "contradiction_hint_key": "report.k3.q2.hint"
     },
@@ -167,6 +171,8 @@
         { "id": "engineer_cemil", "label_key": "report.k3.q3.opt_cemil" }
       ],
       "correct_option": "director_nermin",
+      "primary_clue": "clue_k3_dispatch_order",
+      "alternative_fact": "dates",
       "supporting_clues": ["clue_k3_dispatch_order", "clue_k3_safe_manifest", "clue_k3_burned_badge"],
       "contradiction_hint_key": "report.k3.q3.hint"
     }

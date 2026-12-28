@@ -21,14 +21,11 @@ func request(data: CaseData, state: CaseState, position := Vector3.ZERO) -> Dict
 static func _priority(data: CaseData, state: CaseState) -> String:
 	for question in data.final_questions:
 		var missing: Array[String] = []
-		var count := 0
-		for clue in question.supporting_clues:
-			if state.is_clue_discovered(clue):
-				count += 1
-			elif not missing.has(clue):
-				missing.append(clue)
-		if count >= int(question.min_supporting):
+		if DeductionEngine.supported(question,state.discovered_clues.keys(),DeductionEngine.extra_facts(state)):
 			continue
+		for clue in question.supporting_clues:
+			if not state.is_clue_discovered(clue) and not missing.has(clue):
+				missing.append(clue)
 		# Finish work already underway before directing the player to a new room.
 		for key in state.observations:
 			var clue: String = EvidenceRules.SOURCES.get(key, "")
@@ -60,6 +57,19 @@ static func get_next_hint(case_data: CaseData, state: CaseState, player_pos: Vec
 			topic = "signature"
 		if not topic.is_empty():
 			return {"key":"dispatch.%s.%d" % [topic,clampi(tier,1,3)],"params":{"clue_id":target}}
+	if state.case_id=="case_02_karasu" and state.can_time_seal():
+		return {"key":"goal.interval","params":{}}
+	if state.case_id in ["case_02_karasu","case_03_relay"]:
+		var missing := _priority(case_data,state)
+		if state.case_id=="case_02_karasu" and not state.ward_gap_verified:
+			for key in ["clue_k2_evac_order","clue_k2_melted_clock"]:
+				if not state.is_clue_discovered(key):
+					missing = key
+					break
+		if not missing.is_empty():
+			var clue := case_data.get_clue(missing)
+			var room := case_data.get_room(clue.room)
+			return {"key":"hint.search_room","params":{"room_key":room.name_key,"clue_id":missing}}
 	if not state.power_on and state.get_discovered_clue_count() < 2:
 		return {"key": "hint.flip_breaker", "params": {}}
 

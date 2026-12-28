@@ -35,6 +35,14 @@ func _run() -> void:
 				path._act_discover_clue({"clue_id":id})
 			path.apply_action({"type":"set_answer","question_id":question.id,"option":question.correct_option,
 				"evidence":pair,"relation":question.relation})
+		var direct := 0
+		for q in data.final_questions:
+			if q.primary_clue in path.report_answers[q.id].evidence:
+				direct += 1
+		check(DeductionEngine.evaluate_partial(data,path).locked_count==direct,"Unproven alternatives accepted")
+		path.observations.call_match = true
+		path.stamp_seen = true
+		path.testimony.k_s2 = ["clue_cursed_candle","clue_notebook"]
 		check(DeductionEngine.evaluate(data,path).accepted, "Pair combination %d failed" % n)
 		check(DeductionEngine.evaluate_partial(data,path).locked_count == 3, "Incorrect partial feedback")
 		check(hints.request(data,path).key == "hint.ready_for_board", "Optional clue required")

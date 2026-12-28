@@ -217,6 +217,8 @@
         { "id": "voluntary_flight", "label_key": "report.q1.opt_flight" }
       ],
       "correct_option": "echo_0314",
+      "primary_clue": "clue_radio_tape",
+      "alternative_fact": "call",
       "supporting_clues": ["clue_stopped_clocks", "clue_radio_tape", "clue_mirror_uv"],
       "min_supporting": 2,
       "contradiction_hint_key": "report.q1.hint"
@@ -231,6 +233,8 @@
         { "id": "cursed_candle", "label_key": "report.q2.opt_candle" }
       ],
       "correct_option": "cursed_candle",
+      "primary_clue": "clue_cursed_candle",
+      "alternative_fact": "stamp",
       "supporting_clues": ["clue_cursed_candle", "clue_burnt_clipping", "clue_notebook"],
       "min_supporting": 2,
       "contradiction_hint_key": "report.q2.hint"
@@ -245,6 +249,8 @@
         { "id": "mert_staged", "label_key": "report.q3.opt_mert" }
       ],
       "correct_option": "antiquarian_kemal",
+      "primary_clue": "clue_receipt",
+      "alternative_fact": "sale",
       "supporting_clues": ["clue_police_file", "clue_receipt", "clue_notebook"],
       "min_supporting": 2,
       "contradiction_hint_key": "report.q3.hint"

@@ -1195,6 +1195,27 @@ func _rebuild_suspects() -> void:
 		v.add_child(alibi)
 
 
+func _build_order_review(gs: Node, i18n: Node) -> void:
+	var note := Label.new()
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.text = i18n.t("proof.dated" if gs.case_state.order_dated else "proof.ask")
+	_report_scroll_box.add_child(note)
+	var row := HBoxContainer.new()
+	row.visible = not gs.case_state.order_dated
+	_report_scroll_box.add_child(row)
+	for date in ["14.11.1978","09.11.2026","14.11.2026"]:
+		var button := Button.new()
+		button.text = date
+		button.pressed.connect(func() -> void:
+			var ok: bool = gs.dispatch({"type":"date_order","date":date}).ok
+			note.text = i18n.t("proof.dated" if ok else "proof.wrong")
+			row.visible = not ok
+			if ok:
+				_report_error_box.hide()
+		)
+		row.add_child(button)
+
+
 func _build_ward_timeline(gs: Node, i18n: Node) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",12)
@@ -1242,6 +1263,8 @@ func _rebuild_report_form() -> void:
 	_report_scroll_box.add_child(title)
 	if gs.case_data.case_id == "case_02_karasu":
 		_build_ward_timeline(gs,i18n)
+	if gs.active_case_id=="case_03_relay" and gs.case_state.discovered_clues.has_all(["clue_k3_safe_manifest","clue_k3_burned_badge"]):
+		_build_order_review(gs,i18n)
 
 	var discovered_ids: Array = gs.case_state.discovered_clues.keys()
 	discovered_ids.sort()
@@ -1463,7 +1486,7 @@ func _on_submit_report(close_unconfirmed := false) -> void:
 	for qid in _question_widgets.keys():
 		_sync_question_to_state(str(qid))
 
-	var fingerprint := JSON.stringify([gs.case_state.ward_dates,gs.case_state.ward_gap_verified,gs.case_state.report_answers,gs.case_state.discovered_clues.keys(),i18n.get_locale()])
+	var fingerprint := JSON.stringify([DeductionEngine.extra_facts(gs.case_state),gs.case_state.ward_dates,gs.case_state.ward_gap_verified,gs.case_state.report_answers,gs.case_state.discovered_clues.keys(),i18n.get_locale()])
 	if _report_error_box.visible and _last_failure == fingerprint:
 		return
 	if gs.active_case_id=="case_03_relay" and not gs.case_state.report_submitted:

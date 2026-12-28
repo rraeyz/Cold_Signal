@@ -5,6 +5,31 @@ extends RefCounted
 ## Zero Node3D dependencies; 100% headless-testable.
 
 
+static func extra_facts(state: CaseState) -> Dictionary:
+	var routes: Array = state.case_data.statements.get("k_s2",{}).get("routes",[])
+	return {
+		"call":state.observations.has("call_match"),
+		"stamp":state.stamp_seen,
+		"sale":routes.has(state.testimony.get("k_s2",[])),
+		"heat":state.carbon.verified,
+		"origin":not state.fire_origin_route.is_empty(),
+		"dates":state.order_dated
+	}
+
+
+static func supported(q: Dictionary, evidence: Array, facts: Dictionary) -> bool:
+	# Count registered sources once. Two photographs of one clue are one source.
+	var matches := 0
+	for cid in q.supporting_clues:
+		if evidence.has(cid):
+			matches += 1
+	if matches < int(q.get("min_supporting",2)):
+		return false
+	if not q.has("primary_clue") or evidence.has(q.primary_clue):
+		return true
+	return facts.get(q.get("alternative_fact",""),false)
+
+
 static func evaluate(case_data: CaseData, state: CaseState) -> Dictionary:
 	var errors: Array[Dictionary] = []
 	var hints: Array[String] = []
@@ -22,7 +47,6 @@ static func evaluate(case_data: CaseData, state: CaseState) -> Dictionary:
 		var qid := str(q["id"])
 		var min_sup := int(q.get("min_supporting", 2))
 		var correct_opt := str(q.get("correct_option", ""))
-		var valid_supporting: Array = q.get("supporting_clues", []) as Array
 		var hint_key := str(q.get("contradiction_hint_key", ""))
 
 		var ans: Dictionary = state.report_answers.get(qid, {})
@@ -72,12 +96,10 @@ static func evaluate(case_data: CaseData, state: CaseState) -> Dictionary:
 				hints.append(hint_key)
 			continue
 
-		var matched_supporting := 0
-		for cid in unique_discovered:
-			if valid_supporting.has(cid):
-				matched_supporting += 1
-
-		if matched_supporting < min_sup:
+		if not supported(q,unique_discovered,extra_facts(state)):
+			var fact: String = q.get("alternative_fact","")
+			if not fact.is_empty() and q.primary_clue not in unique_discovered:
+				hints.append("proof."+fact)
 			errors.append({"question_id": qid, "reason": "weak_supporting_evidence"})
 			if not hint_key.is_empty() and not hints.has(hint_key):
 				hints.append(hint_key)
@@ -89,10 +111,6 @@ static func evaluate(case_data: CaseData, state: CaseState) -> Dictionary:
 		if state.ward_dates.get("fire") != "1978" or state.ward_dates.get("shipment") != "1984":
 			errors.append({"question_id":"timeline","reason":"check_dates"})
 			hints.append("timeline.check")
-		if not _manifest_cited(state):
-			errors.append({"question_id":"q_k2_smuggler","reason":"missing_manifest"})
-			hints.append("timeline.manifest")
-
 	if not errors.is_empty():
 		return {
 			"accepted": false,
@@ -135,41 +153,17 @@ static func evaluate(case_data: CaseData, state: CaseState) -> Dictionary:
 	}
 
 
-static func _manifest_cited(state: CaseState) -> bool:
-	return state.is_clue_discovered("clue_k2_salvage_manifest") and "clue_k2_salvage_manifest" in state.report_answers.get("q_k2_smuggler",{}).get("evidence",[])
-
-
 static func evaluate_partial(case_data: CaseData, state: CaseState) -> Dictionary:
-	## Obra Dinn / Golden Idol style step-by-step confirmation:
-	## Verifies each Final Report question individually so players get rewarding
-	## 1/3 -> 2/3 -> 3/3 lock-in confirmations instead of opaque all-or-nothing guessing.
 	var locked: Array[String] = []
 	var total := 0
 	if case_data != null and case_data.is_valid() and state != null:
 		total = case_data.final_questions.size()
+		var rejected := {}
+		for issue in evaluate(case_data,state).get("errors",[]):
+			rejected[issue.question_id] = true
 		for q in case_data.final_questions:
-			var qid := str(q["id"])
-			var min_sup := int(q.get("min_supporting", 2))
-			var correct_opt := str(q.get("correct_option", ""))
-			var valid_supporting: Array = q.get("supporting_clues", []) as Array
-			var ans: Dictionary = state.report_answers.get(qid, {})
-			if qid == "q_k2_smuggler" and not _manifest_cited(state):
-				continue
-			if str(ans.get("option", "")) != correct_opt:
-				continue
-			if q.has("relation") and ans.get("relation","") != q.relation:
-				continue
-			if ans.get("evidence", []).any(func(item: Variant) -> bool: return not state.is_clue_discovered(str(item))):
-				continue
-			var matched := 0
-			var seen: Dictionary = {}
-			for ev in ans.get("evidence", []):
-				var cid := str(ev)
-				if not seen.has(cid) and state.is_clue_discovered(cid) and valid_supporting.has(cid):
-					seen[cid] = true
-					matched += 1
-			if matched >= min_sup:
-				locked.append(qid)
+			if not rejected.has(q.id):
+				locked.append(q.id)
 	return {
 		"locked_questions": locked,
 		"locked_count": locked.size(),
@@ -186,14 +180,9 @@ static func is_ready_to_deduce(case_data: CaseData, state: CaseState) -> bool:
 	if case_data.case_id == "case_02_karasu" and not state.report_submitted:
 		if not state.ward_gap_verified or not state.is_clue_discovered("clue_k2_salvage_manifest"):
 			return false
+	var facts := extra_facts(state)
 	for q in case_data.final_questions:
-		var min_sup := int(q.get("min_supporting", 2))
-		var valid_supporting: Array = q.get("supporting_clues", []) as Array
-		var found_valid := 0
-		for cid_v in valid_supporting:
-			if state.is_clue_discovered(str(cid_v)):
-				found_valid += 1
-		if found_valid < min_sup:
+		if not supported(q,state.discovered_clues.keys(),facts):
 			return false
 	return true
 

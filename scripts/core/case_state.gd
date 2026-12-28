@@ -21,6 +21,7 @@ const WARD_EVENTS := ["fire","shipment"]
 const WARD_YEARS := ["1978","1984"]
 var ward_dates := {}
 const SLIP := "clue_k3_payphone_slip"
+var order_dated := false
 var traced_call := false
 var rescue := "unresolved"
 var dispatch_request_id := ""
@@ -162,6 +163,11 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 				return {"ok":false,"error":"unproven_origin"}
 			fire_origin_route = route
 			return {"ok":true,"type":"locate_fire","route":route,"seq":action_seq}
+		"date_order":
+			if case_id!="case_03_relay" or not discovered_clues.has_all(["clue_k3_safe_manifest","clue_k3_burned_badge"]) or action.get("date")!="09.11.2026":
+				return {"ok":false,"error":"unproven_date"}
+			order_dated = true
+			return {"ok":true,"type":action_type,"seq":action_seq}
 		"trace_call":
 			if case_id != "case_03_relay" or not is_clue_discovered(SLIP) or action.get("origin") != "B-17":
 				return {"ok":false,"error":"wrong_terminal"}
@@ -835,6 +841,7 @@ func serialize() -> Dictionary:
 		"testimony":testimony.duplicate(true),
 		"timeline_ids":timeline_ids.duplicate(),
 		"timeline_verified":timeline_verified,
+		"order_dated":order_dated,
 		"traced_call":traced_call,
 		"rescue":rescue,
 		"dispatch_request_id":dispatch_request_id,
@@ -933,6 +940,10 @@ func deserialize(data: Dictionary) -> bool:
 	var saved: Variant = data.get("testimony", {})
 	var stamp: Variant = data.get("stamp_seen", false)
 	var inventory: Dictionary = data.get("discovered_clues", {})
+	var dated: Variant = data.get("order_dated",false)
+	if not dated is bool or (dated and (case_id!="case_03_relay" or not inventory.has_all(["clue_k3_safe_manifest","clue_k3_burned_badge"]))):
+		return false
+	order_dated = dated
 	var history: Variant = data.get("story",{})
 	if not history is Dictionary:
 		return false

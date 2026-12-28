@@ -203,6 +203,8 @@
         { "id": "patient_arson", "label_key": "report.k2.q1.opt_arson" }
       ],
       "correct_option": "resonance_breach",
+      "primary_clue": "clue_k2_ward_broadcast",
+      "alternative_fact": "heat",
       "supporting_clues": ["clue_k2_doctor_notes", "clue_k2_ward_broadcast", "clue_k2_melted_clock"],
       "min_supporting": 2,
       "contradiction_hint_key": "report.k2.q1.hint"
@@ -216,6 +218,8 @@
         { "id": "intake_gate", "label_key": "report.k2.q2.opt_intake" }
       ],
       "correct_option": "hydro_alcove",
+      "primary_clue": "clue_k2_ritual_altar",
+      "alternative_fact": "origin",
       "supporting_clues": ["clue_k2_ritual_altar", "clue_k2_obs_mirror", "clue_k2_quarantine_line"],
       "min_supporting": 2,
       "contradiction_hint_key": "report.k2.q2.hint"
@@ -229,6 +233,8 @@
         { "id": "municipal_crew", "label_key": "report.k2.q3.opt_crew" }
       ],
       "correct_option": "broker_hakan",
+      "primary_clue": "clue_k2_salvage_manifest",
+      "alternative_fact": "",
       "supporting_clues": ["clue_k2_salvage_manifest", "clue_k2_inventory_ledger", "clue_k2_fire_report"],
       "min_supporting": 2,
       "contradiction_hint_key": "report.k2.q3.hint"

@@ -906,6 +906,9 @@ Kapanışta dosya kapanır, altta kalan karbon kopyada ters “DÖNÜŞ / 09” 
 Doğru kapıya önceden gidildiyse R07 zaten çözülmüştür. Yardım için önce rapor isteme. Doğrudan Röle'ye girişte kurtarma o vakaya yazılır. Üç hikâye raporu olmadan kampanya epilogu açılmaz.
 
 ### [ ] I5 — Dokuz savın kanıt koşulları
+- [x] Dokuz savda primary_clue ve alternative_fact. DeductionEngine.supported tam ve kısmi rapor, hazır olma ve ipucunda ortaktır. tests/proof_probe.gd 18.432 karşılaştırmayı sınar. tools/analyze_cases.py ek olguları varsayarak alt kümeleri sayar, fiziksel erişimi sınamaz.
+- [x] R05 tarih ayrımı · Kasa eki ile yanık kart varken 9 Kasım 2026 sevki, 14 Kasım girişinden ayrılır. Kartın kimin elinde olduğu ileri sürülmez.
+- [ ] Kayıtlı alternatiflerin saha rotaları, ortak oyunda sunucu doğrulaması ve R05 ifade itirazı eksik.
 
 E4'teki iki çözümü koru. Yalnız supporting_clues içinde iki kart seçilmesi bazı sonuçlara yetmiyor. 1978 yangın raporu ile envanter, 1984'te sandığı alanın adını ispatlayamaz. Aşağıdaki v2 kuralları yeni raporlarda geçerlidir. Kabul edilmiş eski raporları geri alma.
 

@@ -160,6 +160,11 @@ func load_from_dict(data: Dictionary) -> bool:
 			validation_errors.append("Question %s correct_option %s not in options" % [qid, correct])
 		var supporting: Array = q.get("supporting_clues", []) as Array
 		var min_sup := int(q.get("min_supporting", 2))
+		if q.has("primary_clue"):
+			if q.primary_clue not in supporting or q.get("alternative_fact") not in ["","call","stamp","sale","heat","origin","dates"]:
+				validation_errors.append("Invalid proof rule for "+qid)
+			if supporting.size()!=3 or supporting[0]==supporting[1] or supporting[0]==supporting[2] or supporting[1]==supporting[2]:
+				validation_errors.append("Expected three independent sources for "+qid)
 		if supporting.size() < min_sup:
 			validation_errors.append("Question %s has fewer supporting_clues than min_supporting" % qid)
 		for sc in supporting:
