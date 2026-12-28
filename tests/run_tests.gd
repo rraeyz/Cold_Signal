@@ -718,7 +718,15 @@ func _test_m9_case_02_karasu_full_e2e() -> void:
 	# Drawer gating & cold-spot thermometer at Hydrotherapy alcove.
 	var ledger_inter := ward.interactables["clue_k2_inventory_ledger"] as Interactable
 	_assert(ledger_inter.collision_layer == 0, "Case 02: clue_k2_inventory_ledger gated while drawer_desk closed")
-	(ward.interactables["drawer_desk"] as Interactable).interact()
+	var office_drawer := ward.interactables["drawer_desk"] as Interactable
+	var before_open := ledger_inter.global_position
+	office_drawer.interact()
+	_assert(ledger_inter.collision_layer == 0, "Ledger cannot be reached through a closed front")
+	for step in range(90):
+		if office_drawer.travel == 1.0:
+			break
+		await physics_frame
+	_assert(office_drawer.travel == 1.0 and ledger_inter.global_position.x < before_open.x-.2, "Carbon copy rides the physical top drawer")
 	_assert(ledger_inter.collision_layer == 2, "Case 02: clue_k2_inventory_ledger unlocked when drawer_desk opens")
 	_assert(ward.get_ambient_temperature_c(Vector3(-3.35, 0.85, -0.65)) < 0.0, "Case 02: Sub-zero cold spot (<0C) at Hydrotherapy scorch alcove")
 

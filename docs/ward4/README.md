@@ -37,3 +37,5 @@ Kırmızı dosya 1978 yangınını, yeşil dosya 1984 çıkışını konu alıyo
 ## Isı kaydı
 
 ![Ters ve hizalanmış karbon nüsha](karbon.webp)
+
+![Fiziksel rayda hareket eden envanter](cekmece.webp)

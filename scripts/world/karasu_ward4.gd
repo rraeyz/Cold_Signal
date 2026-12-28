@@ -17,6 +17,7 @@ const DOOR_H := 2.2
 const BASEBOARD_H := 0.12
 const BASEBOARD_T := 0.025
 
+var _office_cabinet: AssetSlot
 var _powered_lights: Array[Light3D] = []
 var _breaker_led_mat: StandardMaterial3D = null
 var _tv_screen_mat: ShaderMaterial = null
@@ -70,14 +71,11 @@ func _ready() -> void:
 		var gs := get_node("/root/GameSession")
 		gs.ensure_active_case()
 		gs.power_changed.connect(_on_power_changed)
-		gs.drawer_changed.connect(_on_drawer_changed)
 		gs.tension_event.connect(_on_tension_event)
 		gs.surge_started.connect(_on_surge_started)
 		_on_power_changed(gs.case_state.power_on)
-		_on_drawer_changed("drawer_desk", gs.case_state.is_drawer_open("drawer_desk"))
 	else:
 		_on_power_changed(false)
-		_on_drawer_changed("drawer_desk", false)
 
 
 func _process(delta: float) -> void:
@@ -596,7 +594,7 @@ func _build_asset_slots() -> void:
 	# Chief Physician's Office (Packed detective/clinical office)
 	_spawn_slot(props, "WoodenTable_01", Vector3(-0.35, 0.0, -4.85), 0.0, Vector3(1.45, 0.76, 0.80), true)
 	_spawn_slot(props, "dining_chair_02", Vector3(-0.35, 0.0, -4.02), 180.0, Vector3(0.50, 0.90, 0.52), true)
-	_spawn_slot(props, "GothicCommode_01", Vector3(1.75, 0.0, -4.35), -90.0, Vector3(1.05, 0.88, 0.52), true)
+	_office_cabinet = _spawn_slot(props, "GothicCommode_01", Vector3(1.83, 0.0, -4.35), -90.0, Vector3(1.05, 0.88, 0.52), false)
 	_spawn_slot(props, "vintage_microscope", Vector3(1.72, 0.88, -4.55), -90.0, Vector3(0.22, 0.38, 0.24), false)
 	_spawn_slot(props, "wooden_bookshelf_worn", Vector3(-1.90, 0.0, -4.20), 90.0, Vector3(1.05, 1.95, 0.38), true)
 	_spawn_slot(props, "book_encyclopedia_set_01", Vector3(-1.84, 0.68, -4.05), 90.0, Vector3(0.48, 0.28, 0.22), false)
@@ -636,7 +634,7 @@ func _spawn_slot(parent: Node3D, aid: String, pos: Vector3, yaw_deg: float, sz: 
 	slot.name = "Slot_%s_%d" % [aid, asset_slots.size()]
 	slot.asset_id = aid
 	slot.expected_size_m = sz
-	if aid == "WoodenTable_01" and pos.x > 3.:
+	if aid in ["WoodenTable_01","GothicCommode_01"]:
 		slot.fit_scale_to_expected = true
 		slot.fit_footprint = true
 	slot.generate_collision = collide
@@ -694,25 +692,8 @@ func _build_ten_clues_and_anomalies() -> void:
 	_add_clue_trigger(clues_root, "clue_k2_ward_broadcast", Vector3(0.15, 0.88, -4.95), Vector3(0.48, 0.32, 0.36), false, "radio")
 
 	# 7. Interactive Office Commode Drawer (`drawer_desk`) + gated `clue_k2_inventory_ledger`!
-	var drawer_pivot := Node3D.new()
-	drawer_pivot.name = "OfficeDrawerPivot"
-	drawer_pivot.position = Vector3(1.45, 0.62, -4.35)
-	clues_root.add_child(drawer_pivot)
-
-	var drawer_inter := Interactable.new()
-	drawer_inter.name = "Drawer_Desk"
-	drawer_inter.kind = "drawer"
-	drawer_inter.target_id = "drawer_desk"
-	drawer_inter.slide_offset = Vector3(-0.38, 0.0, 0.0)
-	drawer_pivot.add_child(drawer_inter)
-	drawer_inter.bind_pivot(drawer_pivot)
-	var d_cs := CollisionShape3D.new()
-	var d_bs := BoxShape3D.new()
-	d_bs.size = Vector3(0.18, 0.20, 0.65)
-	d_cs.shape = d_bs
-	drawer_inter.add_child(d_cs)
-	interactables["drawer_desk"] = drawer_inter
-	_add_clue_trigger(drawer_pivot, "clue_k2_inventory_ledger", Vector3(0.06, 0.04, 0.0), Vector3(0.28, 0.14, 0.30), true, "clue")
+	preload("res://scripts/world/drawer_rails.gd").install(_office_cabinet,
+		["drawer_desk","drawer_centre","drawer_base"],interactables,0,_mount_ledger)
 
 	# 8. Fire Report & 9. Salvage Manifest (Archive Storage table)
 	_archive_file(clues_root,"clue_k2_fire_report",3.92,-.08,preload("res://assets/original/ward_fire.png"))
@@ -873,9 +854,28 @@ func _on_power_changed(power_on: bool) -> void:
 		_breaker_led_mat.emission = col
 
 
-func _on_drawer_changed(drawer_id: String, is_open: bool) -> void:
-	if drawer_id == "drawer_desk" and interactables.has("clue_k2_inventory_ledger"):
-		(interactables["clue_k2_inventory_ledger"] as Interactable).collision_layer = 2 if is_open else 0
+func _mount_ledger(rail: Node3D, drawer: Interactable, bounds: AABB) -> void:
+	var socket := Marker3D.new()
+	socket.name = "CarbonCopy"
+	socket.position = Vector3(0,bounds.position.y+bounds.size.y*.18,bounds.end.z-bounds.size.z*.36)
+	rail.add_child(socket)
+	var cover := MeshInstance3D.new()
+	var page := QuadMesh.new()
+	page.size = Vector2(.242,.179)
+	page.subdivide_width = 18
+	page.subdivide_depth = 16
+	var paper := ShaderMaterial.new()
+	paper.shader = preload("res://shaders/karasu_file.gdshader")
+	paper.set_shader_parameter("cover",preload("res://assets/original/ward_carbon.png"))
+	page.material = paper
+	cover.mesh = page
+	cover.rotation.x = -PI*.5
+	socket.add_child(cover)
+	var target := _add_clue_trigger(socket,"clue_k2_inventory_ledger",Vector3.UP*.009,Vector3(.245,.022,.18),false,"clue")
+	target.collision_layer = 0
+	var rails := preload("res://scripts/world/drawer_rails.gd")
+	drawer.travel_changed.connect(rails.gate.bind(target))
+	rails.gate(drawer.travel,target)
 
 
 func _on_tension_event(event_name: String) -> void:

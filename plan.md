@@ -850,6 +850,8 @@ Eşyayı görmeden raporu çözen oyuncuya “Odayı mühürle / Odadan kayıt a
 
 ### [ ] I3 — Koğuş 4
 
+- [x] K04 fizik · 4B ve B4 aynı DrawerRails betiğini kullanır. Üç gerçek çekmece parçası bağımsız hareket eder. Üst gözdeki envanter 32,9 cm ilerler. Yeterince açılmadan delil seçilemez. tests/cabinet_probe.gd ile oyuncu ışını, açma, okuma, kapatma ve çevrimdışı alternatif geçti. 429 ana test geçti. docs/ward4/cekmece.webp.
+
 - [x] K01 · Mühürleme emri ve koğuş saatini iki sırada bul. J defterinde 03.14 ile 04.10 arasındaki 56 dakikayı hesapla. Yanlış cevapta ipucu, doğru cevapta kalıcı not. Saatin ibreleri sahnede ve incelemede aynı, yamulmuş gövde yalnız B4 örneğinde. tests/seal_probe.gd, tests/ward_probe.gd, 427 test ve beş vaka erişilebilirlik analizi geçti. docs/ward4/saat.webp.
 - [x] K05 · 1978 emri, envanter ve 1984 çıkışını bulunca karşılaştırma açılır. 71 numaralı mobilya satırı reddedilir. 17 numaralı imza veya 017 karbon nüshası ayrı kaydedilir. tests/seal_probe.gd ve docs/ward4/sevk.webp.
 - [ ] K07 takip kuralı mevcut raporu gösterir. İki tarih, K01 sonucu, kule izni ve A08 mühür yardımı açık.

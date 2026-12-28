@@ -34,3 +34,19 @@ for key,cover,agency,title,reference,date,detail in [
     draw.rectangle((552,914,711,976),outline="#b2a381",width=4)
     label(574,928,"B 4",44,"#c5b998")
     page.save(assets/"original"/("ward_"+key+".png"))
+
+page=Image.new("RGB",(960,700),"#c2b99a")
+draw=ImageDraw.Draw(page)
+label(130,65,"KARASU    /    B4",48)
+label(133,145,"ENVANTER    ·    14 XI 1978",32,red)
+for i in range(7):
+    draw.line((78,223+i*63,884,223+i*63),fill="#365976",width=4)
+for x in (78,262,683,884):
+    draw.line((x,223,x,601),fill="#365976",width=4)
+for y in (125,563):
+    draw.ellipse((29,y,64,y+35),fill="#231f1b")
+label(101,243,"16      TEKSTİL         12",36)
+label(101,303,"17      KS-78           01",36,red)
+draw.polygon([(250,385),(888,370),(904,638),(280,662)],fill="#3c5671")
+label(329,446,"KARBON    /    03",42,"#e6e1ce")
+page.save(assets/"original"/"ward_carbon.png")
