@@ -22,6 +22,13 @@ const WARD_YEARS := ["1978","1984"]
 var ward_dates := {}
 const SLIP := "clue_k3_payphone_slip"
 var relay_test := RelayTest.new()
+const ORDER := "clue_k3_dispatch_order"
+const TOWER_MANIFEST := "clue_k3_safe_manifest"
+const TOWER_PAIRS := {
+	ORDER: {"source":"clue_k3_generator_log", "answer":"line_a", "fact":"relay.circuit"},
+	TOWER_MANIFEST: {"source":"clue_k3_copper_coil", "answer":"ks02", "fact":"relay.parts"}
+}
+var tower_matches: Dictionary = {}
 var order_dated := false
 var traced_call := false
 var rescue := "unresolved"
@@ -170,6 +177,17 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 			if case_id!="case_03_relay" or not discovered_clues.has_all([RelayTest.TAPE,RelayTest.REEL]) or not relay_test.apply(action):
 				return {"ok":false,"error":"relay_mismatch"}
 			return {"ok":true,"type":"relay_test","seq":action_seq}
+		"match_tower":
+			var sheet := str(action.get("sheet",""))
+			if case_id != "case_03_relay" or not TOWER_PAIRS.has(sheet):
+				return {"ok":false,"error":"unknown_sheet"}
+			var pair: Dictionary = TOWER_PAIRS[sheet]
+			if not discovered_clues.has_all([sheet,pair.source]):
+				return {"ok":false,"error":"missing_source"}
+			if action.get("row") != pair.answer:
+				return {"ok":false,"error":"wrong_row"}
+			tower_matches[sheet] = pair.answer
+			return {"ok":true,"type":action_type,"seq":action_seq}
 		"date_order":
 			if case_id!="case_03_relay" or not discovered_clues.has_all(["clue_k3_safe_manifest","clue_k3_burned_badge"]) or action.get("date")!="09.11.2026":
 				return {"ok":false,"error":"unproven_date"}
@@ -866,6 +884,7 @@ func serialize() -> Dictionary:
 		"timeline_ids":timeline_ids.duplicate(),
 		"timeline_verified":timeline_verified,
 		"relay_test":relay_test.snapshot(),
+		"tower_matches":tower_matches.duplicate(),
 		"order_dated":order_dated,
 		"traced_call":traced_call,
 		"rescue":rescue,
@@ -967,6 +986,16 @@ func deserialize(data: Dictionary) -> bool:
 	var inventory: Dictionary = data.get("discovered_clues", {})
 	if not relay_test.restore(data.get("relay_test",{}),case_id=="case_03_relay" and inventory.has_all([RelayTest.TAPE,RelayTest.REEL])):
 		return false
+	var links: Variant = data.get("tower_matches",{})
+	if not links is Dictionary:
+		return false
+	for sheet in links:
+		if case_id != "case_03_relay" or not TOWER_PAIRS.has(sheet):
+			return false
+		var pair: Dictionary = TOWER_PAIRS[sheet]
+		if links[sheet] != pair.answer or not inventory.has_all([sheet,pair.source]):
+			return false
+	tower_matches = links.duplicate()
 	var dated: Variant = data.get("order_dated",false)
 	if not dated is bool or (dated and (case_id!="case_03_relay" or not inventory.has_all(["clue_k3_safe_manifest","clue_k3_burned_badge"]))):
 		return false

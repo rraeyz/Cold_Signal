@@ -78,6 +78,64 @@
     }
   },
   "documents": {
+    "clue_k3_dispatch_order": {
+      "header_key": "clue.k3_dispatch.title",
+      "body_key": "relay.circuit.question",
+      "code": "404   /   09 XI 2026    •    N. ARSLAN",
+      "hotspots": [
+        {
+          "id": "line_a",
+          "label_key": "relay.line_a",
+          "note_key": "relay.circuit.done",
+          "rect": [
+            0.08,
+            0.32,
+            0.84,
+            0.12
+          ]
+        },
+        {
+          "id": "line_b",
+          "label_key": "relay.line_b",
+          "note_key": "relay.circuit.done",
+          "rect": [
+            0.08,
+            0.46,
+            0.84,
+            0.12
+          ]
+        }
+      ]
+    },
+    "clue_k3_safe_manifest": {
+      "header_key": "clue.k3_manifest.title",
+      "body_key": "relay.parts.question",
+      "code": "KS–78   /   09 XI 2026    •    N. ARSLAN",
+      "hotspots": [
+        {
+          "id": "ks01",
+          "label_key": "relay.ks01",
+          "note_key": "relay.parts.done",
+          "rect": [
+            0.08,
+            0.32,
+            0.84,
+            0.12
+          ]
+        },
+        {
+          "id": "ks02",
+          "label_key": "relay.ks02",
+          "note_key": "relay.parts.done",
+          "rect": [
+            0.08,
+            0.46,
+            0.84,
+            0.12
+          ]
+        }
+      ]
+    },
     "clue_k3_payphone_slip": {
       "header_key":"clue.k3_payphone.title",
       "body_key":"relay.question",

@@ -12,6 +12,18 @@
     "hints":[{"when":{"all":["relay.dispatched"]},"key":"relay.await"}]
   },
   {
+    "id":"R01","title_key":"relay.circuit.need","optional":true,
+    "show_if":{"all":["verified.clue_k3_dispatch_order"]},
+    "resolve_if":{"all":["relay.circuit"]},
+    "hints":[{"when":{"all":["verified.clue_k3_generator_log"]},"key":"relay.circuit.question"}]
+  },
+  {
+    "id":"R04","title_key":"relay.parts.need","optional":true,
+    "show_if":{"all":["verified.clue_k3_safe_manifest"]},
+    "resolve_if":{"all":["relay.parts"]},
+    "hints":[{"when":{"all":["verified.clue_k3_copper_coil"]},"key":"relay.parts.question"}]
+  },
+  {
     "id":"R03","title_key":"deck.need","optional":true,
     "show_if":{"all":["verified.clue_k3_relay_tape"]},
     "resolve_if":{"all":["relay.isolated"]},

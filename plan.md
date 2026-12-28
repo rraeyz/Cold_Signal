@@ -909,6 +909,8 @@ Doğru kapıya önceden gidildiyse R07 zaten çözülmüştür. Yardım için ö
 
 ### [ ] I5 — Dokuz savın kanıt koşulları
 - [x] Dokuz savda primary_clue ve alternative_fact. DeductionEngine.supported tam ve kısmi rapor, hazır olma ve ipucunda ortaktır. tests/proof_probe.gd 18.432 karşılaştırmayı sınar. tools/analyze_cases.py ek olguları varsayarak alt kümeleri sayar, fiziksel erişimi sınamaz.
+- [x] R01 · Arşiv kapısının sağında 3B çift şalter, akım günlüğü ve 404 emri. Kayıtla devre krokisini karşılaştır. Kamu kolunu seçmek diğerini servis olarak işaretler.
+- [x] R04 · Kasa ekinde 01 şamdan ve 02 sargı çizimleri, yerinde incelenmiş bobinle karşılaştırma. İki bulmacada da kaynak yoksa hedef açık kalır. Panodan yeniden inceleme, kayıt denetimi ve iki dil. tests/feeder_probe.gd ve docs/relay.
 - [x] R05 tarih ayrımı · Kasa eki ile yanık kart varken 9 Kasım 2026 sevki, 14 Kasım girişinden ayrılır. Kartın kimin elinde olduğu ileri sürülmez.
 - [ ] Kayıtlı alternatiflerin saha rotaları, ortak oyunda sunucu doğrulaması ve R05 ifade itirazı eksik.
 

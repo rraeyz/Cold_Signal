@@ -406,8 +406,21 @@ func get_spawn_position() -> Vector3:
 
 
 func _build_ten_clues_and_anomalies() -> void:
-	interactables["clue_k3_dispatch_order"] = _add_inter("clue", "clue_k3_dispatch_order", Vector3(-0.8, 0.95, 2.1), Vector3(0.45, 0.35, 0.45))
-	interactables["clue_k3_generator_log"] = _add_inter("clue", "clue_k3_generator_log", Vector3(0.4, 0.85, 1.4), Vector3(0.55, 0.45, 0.55))
+	var origin := Vector3(1.04,1.56,-1.807)
+	var panel := _mount_machine(preload("res://assets/original/relay_panel.glb"),"Feeder",origin,Vector3(.84,1.20,.128))
+	(panel.get_child(1) as CollisionShape3D).position = Vector3(0,0,.064)
+	for side in [-1,1]:
+		var id: String = CaseState.ORDER if side<0 else "clue_k3_generator_log"
+		var x: float = side*.18
+		_engrave(panel,Vector3(x,.467,.171),"A   /   1979" if side<0 else "B   /   104.7",.00065)
+		_engrave(panel,Vector3(x,-.209,.138),"404    •    SEVK\n09.XI.26    N. ARSLAN" if side<0 else "B    /    03.14\nAKIM     •     2.7 A",.00043)
+		interactables[id] = _add_inter("clue",id,origin+Vector3(x,-.303,.155),Vector3(.295,.385,.046))
+	var glow := OmniLight3D.new()
+	glow.position = Vector3(-.11,.04,.78)
+	glow.light_color = Color("ffd49e")
+	glow.light_energy = .75
+	glow.omni_range = 1.57
+	panel.add_child(glow)
 	interactables["clue_k3_payphone_slip"] = _add_inter("clue", "clue_k3_payphone_slip", Vector3(-4.0, 1.35, 0.4), Vector3(0.45, 0.55, 0.45))
 	interactables["clue_k3_relay_tape"] = _add_inter("radio", "clue_k3_relay_tape", Vector3(4.1, 0.95, 1.5), Vector3(0.55, 0.35, 0.45))
 	_install_safe()
@@ -418,7 +431,7 @@ func _build_ten_clues_and_anomalies() -> void:
 	interactables["clue_k3_copper_coil"] = _add_inter("clue", "clue_k3_copper_coil", Vector3(3.8,1.21,-4.74),Vector3(.91,1.05,.19), true)
 
 	for ucfg in [
-		{"cid": "clue_k3_generator_log", "pos": Vector3(0.4, 0.88, 1.1), "kind": "ward_warning"},
+		{"cid": "clue_k3_generator_log", "pos": origin+Vector3(.18,-.31,.15), "kind": "ward_warning"},
 		{"cid": "clue_k3_mirror_cctv", "pos": Vector3(5.82, 1.65, -4.4), "kind": "mirror_text"},
 		{"cid": "clue_k3_copper_coil", "pos": Vector3(3.8, .38, -4.714), "kind": "ks78_stamp"},
 	]:

@@ -288,7 +288,7 @@ func _mount_optional_ui_screens() -> void:
 	doc_reader.closed.connect(_sync_input_lock)
 	set_meta("document_reader", doc_reader)
 	if apartment is KarasuWard4 or apartment is KarasuRelay:
-		var documents := [CaseState.SLIP] if apartment is KarasuRelay else DocumentReaderOverlay.WARD_DOCUMENTS
+		var documents := [CaseState.SLIP] + CaseState.TOWER_PAIRS.keys() if apartment is KarasuRelay else DocumentReaderOverlay.WARD_DOCUMENTS
 		for cid in documents:
 			var source: Interactable = apartment.interactables[cid]
 			source.interacted.connect(func(item: Interactable, result: Dictionary) -> void:

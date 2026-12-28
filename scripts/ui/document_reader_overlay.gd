@@ -93,7 +93,7 @@ func open_document(cid: String) -> bool:
 	_buttons.clear()
 	for hs in doc.hotspots:
 		var key := str(hs.id)
-		if st.observations.has(key) or (cid != CaseState.SLIP and cid not in WARD_DOCUMENTS and st.is_clue_discovered(cid)):
+		if st.observations.has(key) or (not CaseState.TOWER_PAIRS.has(cid) and cid != CaseState.SLIP and cid not in WARD_DOCUMENTS and st.is_clue_discovered(cid)):
 			verified_hotspots[key] = true
 		var btn := Button.new()
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -105,6 +105,8 @@ func open_document(cid: String) -> bool:
 	show()
 	_update_marks()
 	_buttons.values()[0].grab_focus()
+	if CaseState.TOWER_PAIRS.has(cid):
+		_show_pair(st)
 	if cid == CaseState.SLIP and st.traced_call:
 		_route_controls(st)
 	return true
@@ -133,6 +135,10 @@ func click_hotspot(key: String) -> bool:
 	if not visible or not _buttons.has(key):
 		return false
 	var gs := get_node("/root/GameSession")
+	if CaseState.TOWER_PAIRS.has(active_clue_id):
+		var response: Dictionary = gs.dispatch({"type":"match_tower","sheet":active_clue_id,"row":key})
+		_show_pair(gs.case_state, not response.ok)
+		return response.ok
 	if active_clue_id == CaseState.SLIP:
 		if not gs.dispatch({"type":"trace_call","origin":key}).ok:
 			_note.text = _t("relay.retry")
@@ -463,6 +469,8 @@ func _draw_page() -> void:
 		return
 	if active_clue_id==CaseState.SLIP:
 		_draw_roof(page)
+	if CaseState.TOWER_PAIRS.has(active_clue_id):
+		_draw_pair(page)
 	_ink(doc.get("code", "4B   /   12 XI"),Rect2(x+w*.08,y+h*.058,w*.84,h*.05),int(h*.027),red)
 	_ink(_t(doc.header_key),Rect2(x+w*.08,y+h*.12,w*.84,h*.06),int(h*.038),ink)
 	_ink(_t(doc.body_key),Rect2(x+w*.08,y+h*.20,w*.84,h*.07),int(h*.028),ink)
@@ -603,3 +611,57 @@ func _draw_roof(page: Rect2) -> void:
 		_ink("A" if i==0 else "B",Rect2(x,y+.24*h,width,.062*h),int(h*.036),col)
 		if i==1 and state.rescue!="unresolved":
 			_paper.draw_arc(Vector2(x+.027*w,y+.272*h),w*.049,0,TAU,36,rust,2*_zoom,true)
+
+
+func _show_pair(st: CaseState, wrong := false) -> void:
+	var pair: Dictionary = CaseState.TOWER_PAIRS[active_clue_id]
+	var done := st.tower_matches.has(active_clue_id)
+	if done:
+		verified_hotspots[pair.answer] = true
+		_buttons[pair.answer].grab_focus()
+		_hover = pair.answer
+	_update_marks()
+	_progress.text = "01   /   01" if done else "00   /   01"
+	var suffix := ".question"
+	if done:
+		suffix = ".done"
+	elif not st.is_clue_discovered(pair.source):
+		suffix = ".need"
+	elif wrong:
+		suffix = ".wrong"
+	_note.text = _t(pair.fact+suffix)
+
+
+func _draw_pair(page: Rect2) -> void:
+	var pair: Dictionary = CaseState.TOWER_PAIRS[active_clue_id]
+	var st: CaseState = get_node("/root/GameSession").case_state
+	var ink := Color("304555")
+	var accent := Color("973f28")
+	var w := page.size.x
+	var h := page.size.y
+	var origin := page.position + Vector2(w*.08,h*.63)
+	var stroke := maxf(1.5,w*.005)
+	_paper.draw_rect(Rect2(origin,Vector2(w*.84,h*.29)),ink,false,stroke)
+	if active_clue_id == CaseState.ORDER:
+		for branch in 2:
+			var base := origin + Vector2(w*.14,h*(.06+.09*branch))
+			_ink("AB"[branch],Rect2(base-Vector2(w*.09,h*.03),Vector2(w*.08,h*.06)),int(.037*h),ink)
+			for side in [0,1]:
+				var end := base + Vector2(w*(.21+side*.17),0)
+				_paper.draw_line(end,base+Vector2(w*side*.62,0),ink,stroke)
+				_paper.draw_circle(end,stroke*2.4,ink)
+			_paper.draw_line(base+Vector2(.21*w,0),base+Vector2(.38*w,-h*.04 if branch==0 else 0.0),accent,stroke*1.4)
+	else:
+		for part in 2:
+			var center := origin + Vector2(w*(.2+.43*part),h*.102)
+			_ink("0"+str(part+1),Rect2(center-Vector2(.17*w,.045*h),Vector2(.08*w,.09*h)),int(h*.032),ink)
+			if part==0:
+				for sign_y in [-1,1]:
+					var y: float = sign_y*h*.05
+					_paper.draw_line(center+Vector2(-.064*w,y),center+Vector2(.064*w,y),ink,stroke*2)
+				_paper.draw_line(center-Vector2(0,h*.05),center+Vector2(0,h*.05),ink,stroke*4)
+			else:
+				for turn in 8:
+					_paper.draw_arc(center+Vector2((turn-3.5)*w*.022,0),.049*w,0,TAU,32,accent,stroke,true)
+	var label := _t(pair.fact+".source" if st.is_clue_discovered(pair.source) else pair.fact+".need")
+	_ink(label,Rect2(origin+Vector2(.036*w,.20*h),Vector2(.77*w,.072*h)),int(h*.028),accent)
