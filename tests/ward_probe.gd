@@ -34,6 +34,18 @@ func _run() -> void:
 	actor.camera.fov = 70
 	actor.flashlight_on = true
 	await physics_frame
+	var storm := world.find_child("AtmosphereFX",true,false).storm as StormLightning
+	storm.set_process(false)
+	check(storm.windows.size()==2,"Window lighting")
+	for id in ["Win_Obs_E","Win_Office_N"]:
+		var pane := world.find_child(id,true,false) as MeshInstance3D
+		check(pane.has_node("SecuritySash") and pane.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"Opaque rain shadow")
+	var cot := world.find_child("IsolationCot",true,false)
+	var space := world.get_world_3d().direct_space_state
+	var bed_ray := PhysicsRayQueryParameters3D.create(Vector3(4.5,1.4,-.78),Vector3(4.5,.05,-.78),1)
+	check(space.intersect_ray(bed_ray).get("collider")==cot,"Missing mattress collision")
+	var aisle := PhysicsRayQueryParameters3D.create(Vector3(1.82,.52,0),Vector3(5.29,.52,0),1)
+	check(space.intersect_ray(aisle).is_empty(),"Aisle obstructed")
 	var origin := Vector3(-3.35,.85,-.65)
 	var station := world.find_child("HydroStation",true,false) as Node3D
 	check(station != null and (station.to_global(Vector3(0,.728,.56))-Vector3(-3.35,.728,-.65)).length()<.001,"Dish alignment")
@@ -46,7 +58,8 @@ func _run() -> void:
 	for view in [
 		["hydro",Vector3(-1.92,0,-.38),Vector3(-3.5,1.27,-.67)],
 		["origin",Vector3(-2.46,0,-1.18),Vector3(-3.35,.82,-.65)],
-		["obs",Vector3(2.20,0,.21),Vector3(4.65,1.,-.75)]
+		["obs",Vector3(2.20,0,.21),Vector3(4.65,1.,-.75)],
+		["side",Vector3(3.64,0,1.13),Vector3(4.77,.81,-.70)]
 	]:
 		actor.position = view[1]
 		actor.camera.look_at(view[2])
@@ -54,6 +67,13 @@ func _run() -> void:
 		actor._sample_beam(1.)
 		actor._write_beam()
 		await frame(view[0])
+	actor.flashlight_on = false
+	actor._write_beam()
+	await frame("moon")
+	storm.trigger_strike()
+	await frame("flash")
+	storm._process(.5)
+	actor.flashlight_on = true
 	actor.position = Vector3(.03,0,.66)
 	actor.camera.look_at(Vector3(-.44,0,-.22))
 	actor.uv_mode = true

@@ -54,6 +54,8 @@ func _ready() -> void:
 	atmo.cold_spot_pos = Vector3(-3.35, 0.65, -0.65)
 	atmo.center_pos = Vector3(1.0, 1.5, -1.8)
 	_world_root.add_child(atmo)
+	for source in ["Moon_Obs_E","Moon_Office_N"]:
+		atmo.storm.register_window(_world_root.get_node("Lighting/"+source))
 	AtmosphereFX.add_uv_footprint_trail(_world_root, [
 		Vector3(0, .008, 0.8),
 		Vector3(-0.09, .008, 0.24),
@@ -413,8 +415,12 @@ func _build_rain_windows() -> void:
 		pane.mesh = qm
 		pane.position = cfg["pos"] as Vector3
 		pane.rotation_degrees = cfg["rot"] as Vector3
+		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		pane.material_override = mat_rain
 		win_root.add_child(pane)
+		var sash := preload("res://assets/original/karasu_sash.glb").instantiate()
+		sash.name = "SecuritySash"
+		pane.add_child(sash)
 
 
 func _build_breaker_box() -> void:
@@ -543,18 +549,32 @@ func _build_asset_slots() -> void:
 	anim.register_swaying_lamp(h_lamp1, 1.3)
 
 	# Observation Room 4
-	_spawn_slot(props, "GothicBed_01", Vector3(4.65, 0.0, -0.75), -90.0, Vector3(1.75, 1.25, 2.15), true)
-	_spawn_slot(props, "throw_pillows_01", Vector3(5.25, 0.68, -0.75), -90.0, Vector3(0.45, 0.30, 0.25), false)
+	var cot := StaticBody3D.new()
+	cot.name = "IsolationCot"
+	cot.position = Vector3(4.72,0,-.78)
+	props.add_child(cot)
+	cot.add_child(preload("res://assets/original/karasu_cot.glb").instantiate())
+	for bounds in [
+		[Vector3(0,.522,0),Vector3(2.04,.50,.98)],
+		[Vector3(-1.01,.86,0),Vector3(.08,.22,.94)],
+		[Vector3(1.01,.96,0),Vector3(.06,.42,.94)],
+		[Vector3(.86,1.37,.49),Vector3(.09,1.26,.18)]
+	]:
+		var hit := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = bounds[1]
+		hit.shape = shape
+		hit.position = bounds[0]
+		cot.add_child(hit)
 	_spawn_slot(props, "ClassicNightstand_01", Vector3(5.35, 0.0, 1.25), -90.0, Vector3(0.55, 0.62, 0.45), true)
 	_spawn_slot(props, "alarm_clock_01", Vector3(5.35, 0.62, 1.25), -90.0, Vector3(0.14, 0.16, 0.09), false)
 	_spawn_slot(props, "vintage_oil_lamp", Vector3(5.35, 0.62, 1.02), -90.0, Vector3(0.15, 0.26, 0.15), false)
 	_spawn_slot(props, "Television_01", Vector3(2.35, 0.80, 1.65), 160.0, Vector3(0.68, 0.55, 0.48), true)
 	_spawn_slot(props, "ClassicConsole_01", Vector3(2.35, 0.0, 1.65), 180.0, Vector3(1.10, 0.80, 0.40), true)
 	_spawn_slot(props, "ornate_mirror_01", Vector3(3.75, 1.10, 2.14), 180.0, Vector3(0.65, 0.90, 0.06), false)
-	var rock_w := _spawn_slot(props, "Rockingchair_01", Vector3(2.85, 0.0, -0.25), 40.0, Vector3(0.72, 1.02, 0.82), true)
+	var rock_w := _spawn_slot(props, "Rockingchair_01", Vector3(2.45, 0.0, -1.40), 32.0, Vector3(0.72, 1.02, 0.82), true)
 	anim.register_rocking_chair(rock_w)
 	_spawn_slot(props, "potted_plant_01", Vector3(5.45, 0.0, -1.78), -35.0, Vector3(0.45, 0.78, 0.45), false)
-	_spawn_slot(props, "hanging_picture_frame_02", Vector3(5.88, 1.72, -0.55), -90.0, Vector3(0.68, 0.52, 0.04), false)
 	_spawn_slot(props, "modern_ceiling_lamp_01", Vector3(3.75, 2.86, 0.0), 0.0, Vector3(0.38, 0.22, 0.38), false)
 
 	# CRT CCTV static overlay on Observation Room TV.

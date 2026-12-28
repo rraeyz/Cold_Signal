@@ -9,3 +9,11 @@ Aynı kamera, aynı fener. Üstte eski niş, altta yangın odağı.
 Godot 4.8, Compatibility, Mesa llvmpipe, 800 × 450. Ekran görüntüleri için görsel varlıklar kurulu ortamda `godot --script tests/ward_probe.gd` çalıştır. Çıktılar `user://ward_*.png` altında. Ham model ve doku depoda. Yeniden üretmek için Blender 4.3 ile `blender -b -P tools/model_karasu_hydro.py`, Pillow ile `python3 tools/hydro_noise.py`.
 
 ![Karantina çizgisine yönelen UV izleri](iz.webp)
+
+## Gözlem odası
+
+![Aynı açıdan önceki oda ve 04 numaralı yatak](gozlem.webp)
+
+![Fener açık, yalnız ay ışığı ve şimşek](pencere.webp)
+
+Blender 4.3 kaynakları `tools/model_karasu_cot.py` ve `tools/model_karasu_sash.py`. Kumaş geometrisi sabittir. Kir ve aşınma renkleri modelde saklanır. Parmaklıkların gölgesini mevcut ay ışığı konisi oluşturur.
