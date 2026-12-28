@@ -1135,11 +1135,11 @@ func _show_card_detail(card_id: String, photo_rec: Dictionary = {}) -> void:
 		_detail_body.text = i18n.t(str(cdef.get("detail_key", "")))
 		_selected_detail_clue = card_id
 		if _open_doc_btn != null:
-			var doc_clues := DocumentReaderOverlay.WARD_DOCUMENTS + [CaseState.SLIP] + EvidenceRules.DOCUMENTS.keys()
+			var doc_clues := DocumentReaderOverlay.WARD_DOCUMENTS + [CaseState.SLIP,RelayTest.TAPE] + EvidenceRules.DOCUMENTS.keys()
 			if card_id == "clue_cursed_candle" and gs.case_state.stamp_seen:
 				_detail_body.text += "\n\n" + i18n.t("inspect.hotspot_found")
 			_open_doc_btn.visible = doc_clues.has(card_id)
-			_open_doc_btn.text = "🔍 " + str(i18n.t("doc.open_btn"))
+			_open_doc_btn.text = i18n.t("deck.title") if card_id==RelayTest.TAPE else "🔍 " + str(i18n.t("doc.open_btn"))
 
 
 func _rebuild_suspects() -> void:

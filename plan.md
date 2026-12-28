@@ -860,7 +860,8 @@ Eşyayı görmeden raporu çözen oyuncuya “Odayı mühürle / Odadan kayıt a
 - [x] K06 düzeltmesi, aynı kampanyanın epiloğunda ve kule dosyasında korunur. Yerel dosya karar alınana dek pending kullanır.
 - [x] K07 · K01 karşılaştırması, raporda 1978 ve 1984 tarihleri ve Hakan yanıtında sevk belgesi kontrol edilir. Yanlış taslak korunur. Kapanışta 1,2 sn karbon animasyonu ve kule geçişi açılır. Hat numarası dosyaya ve kule defterine de geçer. docs/ward4/kule.webp, 432 test geçti.
 - [x] A08 · Mühür veya izole kayıt seçerek Koğuş’a geç. Mühür 17, K05 sevk belgesi açıldığında görünür. Seçim kule kaydına taşınır.
-- [ ] İzole kayıt yardımı R03 ile bağlanacak. Üç sahneyi ardışık tam FPS oynanışında sınamak açık.
+- [x] A08 izole kayıt R03 merkez şeridinin ilk çentiğini işaretler.
+- [ ] Üç sahneyi ardışık tam FPS oynanışında sınamak açık.
 
 - [x] Gözlem odası · 04 numaralı tekerlekli karyola, serum şişesi, yastık, çizgili örtü ve çarpışmaları. Havada duran çerçeve kaldırıldı. İki B4 penceresine parmaklıklı kanat ve tek fırtına denetleyicisi. tests/ward_probe.gd koridor açıklığını ve yatak çarpışmasını denetler. docs/ward4/gozlem.webp ve pencere.webp Mesa görüntüleri. 427 test geçti.
 
@@ -886,7 +887,7 @@ Kapanışta dosya kapanır, altta kalan karbon kopyada ters “DÖNÜŞ / 09” 
 
 ### [ ] I4 — Röle 09
 - [x] R08 kurtarma kontrolü · Geçerli raporun kabulünden önce otomatik kayıt oluştur. Teyit yokken aramaya dön veya bilinçli olarak erken kapat. Üç sonuçtan da kayıt yüklendi. tests/rescue_probe.gd ve docs/relay/teyit.webp.
-- [ ] R08 üç kanıt savının I5 kural seti ayrı.
+- [x] R08 üç kanıt savı I5 ortak doğrulayıcıya bağlı.
 - [x] R02 ve R07 · Ankesör fişinde giriş ve aktarımı ayır. Kroki üzerinde su deposu ile komşu merdiven ayrımı, raporsuz gönderim, kayıt sonrası aynı istek kimliğiyle devam ve operatörden teyit. Arama sonucu defter, kapanış ve yerel dosyaya geçer. tests/rescue_probe.gd ve docs/relay/arama.webp.
 - [ ] Kontrol odasına fiziksel kroki kopyası ve ankesöre fiş modeli. Kampanya geçişi ve ortak oyunda host doğrulaması ayrı.
 - [x] Röle girişi · Blender çelik kanat, çift taraflı hareketli çark, ışıklı tabela, bağımsız acil ışık ve dünya ölçekli kaplamalar. Yan kanatlar açıklığa oturdu. Hazır olduktan sonra katman 3 atanır. Döşeme boşlukları, merdivenin açık kuzey cephesi ve arşivi kilitleyen sandık düzeltildi. tests/relay_probe.gd dört geçişin kapalı, açık ve tekrar kapalı hâlini sınar. docs/relay önce ve sonra.
@@ -964,12 +965,18 @@ Niş sütununda 03:12'de 18°C, 03:13'te 4°C, 03:14'te sensör hasarlı. Kazan 
 
 ### [ ] J6 — İki hat, üç kayıt
 
+- [x] R03 · Panodan veya alıcıdan aç. Makara ve bant ile üç şeritte ±0,1 sn, iki referans, sürükleme ve basılı tutma. Ortak dalga gerçek CC0 kaydının 450 tepe değerinden çizilir. İşaretler 2/6 sn. 03.13 dönüş kanalında ayrı 4,2 sn darbe ve altyazı. tests/console_probe.gd ve docs/relay/kanallar.webp.
+- [ ] Oyuncu seslendirmesi, bağımsız koğuş ve kule ortam katmanları, kasa ve sıfırlama denetimi açık.
+
 1. Terminalde merkez, koğuş ve kule şeritleri. Örnek çentikler sırasıyla 2,0 / 3,5 / 1,0 sn. Merkez sabit, koğuş −1,5 sn, kule +1,0 sn kaymalı. İkinci referans her birinde 4 sn sonra. Her iki eşleşme toleransı ±0,1 sn. Gerçek ses geldiğinde işaretleri cue verisinden oku.
 2. Adım 0,1 sn, uzun basış 0,5 sn. Düğme ve sürükleme aynı yöntemi kullanır. Çentik, nefes ve vurma ayrı simgeler. Doğru hizalamada “Tekrarlanan kısmı sustur” açılır. Ayrı kaydedilmiş ses katmanlarını kıs. Altta 03:13 hattından “...yan merdiven...” duyulur.
 3. B-17 girişini krokiye koy. R-09 için “Bu aktarım ucu. Aramanın başladığı sütuna bak.” Düzeni sıfırlamak delili silmez. Arşivden tek başına girilirse önceki örnekler terminalde bulunur.
 4. Kule kasasında “Giriş / aktarma, yalnız numaralar” etiketi. B-17 ve R-09 sonucu 1709. keypad_overlay.gd varsayılan 0314 kullanılmaz. Önceden bilen açabilir. Kaynağı görmeden çıkarım onaylanmaz. Kompleksin tohum kodu korunur.
 
 ### [ ] J7 — Bir kayıt yeni soruya cevap veremez
+
+- [x] R06 · Dört uygun iki vuruşlu sorudan iki farklı dizi, iki kanal, tekrar oynatma, kayıttan devam. 6 × 12 sıralı çiftte sabit kanal elendi. Kimlik teyidi yalnız R07.
+- [ ] Ortak oyunda istemci paket sırası, gerçek bağlantı kopması ve erişilebilirlik kullanıcı testi açık.
 
 1. Dört zaman yuvasında tam iki vuruş seç. Altı desen var. Cemil'in şeridinde “Dolu yerlere dokunma, boşlukları doldur.” Örnek 1010 sorusuna canlı cevap 0101. Aynı soru ikinci kez kanıt sayılmaz.
 2. Deney için sabit yankıdaki tek iki-vuruşlu motifi çıkar. Bu motif ile tersini seçeneklerden çıkar. Böylece dört uygun seçenek kalır. Birden fazla motif eşleşiyorsa başka güvenilir pencere kullan. En az iki farklı soru üretilemeyen düzen kabul edilmez. Canlı hat seçilene göre değişir, kayıt hattı sabit kalır.
@@ -1030,7 +1037,7 @@ Kabloyu Curve3D ile iki uç ve masa kenarı kılavuzuna bağla. Orta noktayı bo
 
 ### [ ] K4 — Dört sahne ve dokuz saniyelik kayıt
 - [x] 02.58 deneyi · Kayıt açılışta 3–12 sn ve alıcıda aynı 9 sn CC0 efekt bandını kullanır. 4,7 ve 7,8 sn darbeleri dosyada, 12,4 sn salon vuruşu ayrı. tools/mix_4b_tape.sh ile yeniden üret. TR ve EN altı zaman işareti, tests/tape_probe.gd, tests/supply_probe.gd, 432 test ve Linux PCK geçti.
-- [ ] Gerçek nefes, bant sürtünmesi ve iki dilde oyuncu seslendirmesi eksik. docs/vo_script_tr_en.csv içindeki radio_1047 tek 9 sn ses katmanıdır. R03 dönüş kanalı ve 2/6 çentikleri açık.
+- [ ] Gerçek nefes, bant sürtünmesi ve iki dilde oyuncu seslendirmesi eksik. docs/vo_script_tr_en.csv içindeki radio_1047 tek 9 sn ses katmanıdır.
 
 | Sahne | Görsel ve ses sırası | Kaçırılırsa |
 |---|---|---|

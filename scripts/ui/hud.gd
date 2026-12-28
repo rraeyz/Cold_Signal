@@ -296,7 +296,7 @@ func _connect_signals() -> void:
 		var gs := get_node("/root/GameSession")
 		gs.toast_requested.connect(show_toast)
 		gs.state_changed.connect(func(action: String, result: Dictionary) -> void:
-			if action in ["date_order","trace_call","dispatch_team","operator_reply","date_warning","trace_ash","match_ash","align_carbon","match_shipment","locate_fire","verify_ward_gap","set_radio_plug","present_evidence","set_door_open","load_case","submit_report"] or (action == "observe_source" and result.get("fresh", false)):
+			if action in ["relay_test","date_order","trace_call","dispatch_team","operator_reply","date_warning","trace_ash","match_ash","align_carbon","match_shipment","locate_fire","verify_ward_gap","set_radio_plug","present_evidence","set_door_open","load_case","submit_report"] or (action == "observe_source" and result.get("fresh", false)):
 				refresh_all()
 		)
 		gs.clue_discovered.connect(_on_clue_discovered)

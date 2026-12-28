@@ -23,3 +23,7 @@ Her çiftte üstte önceki sürüm, altta yeni sürüm var. Kamera ve görüş a
 ## Kampanya arşivi · Final ayrıntıları içerir
 
 ![4B teslimi, karar ve arşiv](arsiv.webp)
+
+## Ses masası
+
+![Kayıt hizalama ve iki sorulu dönüş testi](kanallar.webp)

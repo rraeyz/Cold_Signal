@@ -12,6 +12,17 @@
     "hints":[{"when":{"all":["relay.dispatched"]},"key":"relay.await"}]
   },
   {
+    "id":"R03","title_key":"deck.need","optional":true,
+    "show_if":{"all":["verified.clue_k3_relay_tape"]},
+    "resolve_if":{"all":["relay.isolated"]},
+    "hints":[{"when":{"all":["verified.clue_k3_projector_reel"]},"key":"deck.goal"}]
+  },
+  {
+    "id":"R06","title_key":"deck.live","optional":true,
+    "show_if":{"all":["relay.isolated"]},
+    "resolve_if":{"all":["relay.live"]}
+  },
+  {
     "id":"R08","title_key":"opening.report","optional":false,
     "show_if":{"all":["report.ready"]},
     "resolve_if":{"all":["report.accepted"]}

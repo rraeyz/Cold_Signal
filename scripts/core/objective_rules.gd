@@ -32,6 +32,8 @@ static func facts(state: CaseState) -> Dictionary:
 	for clue in state.case_data.get_all_clue_ids():
 		result["verified."+clue] = state.is_clue_discovered(clue)
 	if state.case_id == "case_03_relay":
+		result["relay.isolated"] = state.relay_test.isolated
+		result["relay.live"] = state.relay_test.verified
 		result["relay.origin"] = state.traced_call
 		result["relay.dispatched"] = state.rescue != "unresolved"
 		result["relay.confirmed"] = state.rescue == "confirmed"

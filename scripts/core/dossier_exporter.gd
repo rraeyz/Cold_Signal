@@ -25,6 +25,8 @@ static func export_case_dossier(state: CaseState, case_data: CaseData, decision:
 		if state.ward_dates == {"fire":"1978","shipment":"1984"}:
 			findings.append("1978 ward fire / 1984 shipment.")
 	if state.case_id == "case_03_relay":
+		if state.relay_test.verified:
+			findings.append("Two distinct prompts elicited complementary responses. This establishes a live line, not identity.")
 		match state.rescue:
 			"confirmed":
 				findings.append("Team confirmed Mert Kaya at the service recess, B-17.")

@@ -21,6 +21,7 @@ const WARD_EVENTS := ["fire","shipment"]
 const WARD_YEARS := ["1978","1984"]
 var ward_dates := {}
 const SLIP := "clue_k3_payphone_slip"
+var relay_test := RelayTest.new()
 var order_dated := false
 var traced_call := false
 var rescue := "unresolved"
@@ -163,6 +164,10 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 				return {"ok":false,"error":"unproven_origin"}
 			fire_origin_route = route
 			return {"ok":true,"type":"locate_fire","route":route,"seq":action_seq}
+		"relay_test":
+			if case_id!="case_03_relay" or not discovered_clues.has_all([RelayTest.TAPE,RelayTest.REEL]) or not relay_test.apply(action):
+				return {"ok":false,"error":"relay_mismatch"}
+			return {"ok":true,"type":"relay_test","seq":action_seq}
 		"date_order":
 			if case_id!="case_03_relay" or not discovered_clues.has_all(["clue_k3_safe_manifest","clue_k3_burned_badge"]) or action.get("date")!="09.11.2026":
 				return {"ok":false,"error":"unproven_date"}
@@ -394,6 +399,8 @@ func _act_discover_clue(action: Dictionary) -> Dictionary:
 
 	var is_new := not discovered_clues.has(cid)
 	if is_new:
+		if cid in [RelayTest.REEL,RelayTest.TAPE] and case_id=="case_03_relay" and (is_clue_discovered(RelayTest.REEL) or is_clue_discovered(RelayTest.TAPE)):
+			relay_test.fixed = RelayTest.PATTERNS[action_seq%RelayTest.PATTERNS.size()]
 		discovered_clues[cid] = {
 			"discovered_at": elapsed_seconds,
 			"badges": [],
@@ -841,6 +848,7 @@ func serialize() -> Dictionary:
 		"testimony":testimony.duplicate(true),
 		"timeline_ids":timeline_ids.duplicate(),
 		"timeline_verified":timeline_verified,
+		"relay_test":relay_test.snapshot(),
 		"order_dated":order_dated,
 		"traced_call":traced_call,
 		"rescue":rescue,
@@ -940,6 +948,8 @@ func deserialize(data: Dictionary) -> bool:
 	var saved: Variant = data.get("testimony", {})
 	var stamp: Variant = data.get("stamp_seen", false)
 	var inventory: Dictionary = data.get("discovered_clues", {})
+	if not relay_test.restore(data.get("relay_test",{}),case_id=="case_03_relay" and inventory.has_all([RelayTest.TAPE,RelayTest.REEL])):
+		return false
 	var dated: Variant = data.get("order_dated",false)
 	if not dated is bool or (dated and (case_id!="case_03_relay" or not inventory.has_all(["clue_k3_safe_manifest","clue_k3_burned_badge"]))):
 		return false

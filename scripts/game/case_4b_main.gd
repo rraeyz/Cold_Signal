@@ -5,6 +5,7 @@ extends Node3D
 ## TensionFX, InvestigationHUD, Inspect3DOverlay, and (plugged in M4)
 ## EvidenceBoardUI, PauseMenu, and CaseClosureScreen.
 
+var console: RelayConsole
 var opening: OpeningCall
 var apartment: Node3D = null
 var player: FPSController = null
@@ -67,6 +68,10 @@ func _ready() -> void:
 	_ui_layer.layer = 20
 	add_child(_ui_layer)
 
+	if apartment is KarasuRelay:
+		console = RelayConsole.new()
+		_ui_layer.add_child(console)
+		console.closed.connect(_sync_input_lock)
 	inspect_overlay = Inspect3DOverlay.new()
 	inspect_overlay.name = "Inspect3DOverlay"
 	_ui_layer.add_child(inspect_overlay)
@@ -81,6 +86,9 @@ func _ready() -> void:
 		apartment.receiver_silenced.connect(hud.stop_radio_transcript)
 		apartment.echo_located.connect(hud.refresh_all)
 	radio_tuner.tape_playback_requested.connect(func(clue_id: String) -> void:
+		if console!=null and console.open_console():
+			_sync_input_lock()
+			return
 		hud.start_radio_transcript(clue_id)
 		if apartment != null and apartment.has_method("play_radio_tape_audio"):
 			apartment.call("play_radio_tape_audio")
@@ -301,7 +309,7 @@ func _mount_optional_ui_screens() -> void:
 			)
 		if evidence_board.has_signal("document_requested"):
 			evidence_board.connect("document_requested", func(cid: String) -> void:
-				if doc_reader.open_document(cid):
+				if (cid==RelayTest.TAPE and console!=null and console.open_console()) or doc_reader.open_document(cid):
 					_sync_input_lock()
 			)
 
@@ -376,6 +384,11 @@ func _on_report_evaluated(result: Dictionary) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if console!=null and console.visible:
+		if event.is_action_pressed("pause_menu"):
+			console.close_console()
+			get_viewport().set_input_as_handled()
+		return
 	if opening != null and not opening.finished and not player.ui_locked and event is InputEventKey:
 		if event.keycode == KEY_SPACE and event.pressed and not event.echo:
 			opening.finish()
@@ -512,7 +525,7 @@ func _sync_input_lock() -> void:
 	var pause_open := pause_menu != null and pause_menu.visible
 	var closure_open := closure_screen != null and closure_screen.visible
 	var interrog_open := has_meta("interrogation_overlay") and (get_meta("interrogation_overlay") as InterrogationOverlay).visible
-	var doc_open := has_meta("document_reader") and (get_meta("document_reader") as DocumentReaderOverlay).visible
+	var doc_open := (console!=null and console.visible) or (has_meta("document_reader") and (get_meta("document_reader") as DocumentReaderOverlay).visible)
 	var map_open := has_meta("blueprint_map") and (get_meta("blueprint_map") as BlueprintMapOverlay).is_open
 	var nb_open := has_meta("field_notebook") and (get_meta("field_notebook") as FieldNotebookOverlay).is_open
 	var bp_open := has_meta("breaker_panel") and (get_meta("breaker_panel") as BreakerPanelOverlay).is_open
