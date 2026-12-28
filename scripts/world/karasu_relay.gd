@@ -39,6 +39,8 @@ func _ready() -> void:
 	atmo.cold_spot_pos = Vector3(3.8, 0.55, -5.0)
 	atmo.center_pos = Vector3(1.0, 1.6, -2.2)
 	_world_root.add_child(atmo)
+	for source in ["EastBeam","NorthBeam"]:
+		atmo.storm.register_window(_world_root.get_node("Architecture/"+source))
 	AtmosphereFX.add_uv_footprint_trail(_world_root, [
 		Vector3(0.1, .008, 0.67),
 		Vector3(0.73, .008, 0.4),
@@ -130,8 +132,15 @@ func _build_five_industrial_rooms() -> void:
 
 	# Perimeter & partition walls with BoxOccluder3D
 	_add_wall(arch, "Wall_S", Vector3(0.8, CEILING_H * 0.5, 2.8), Vector3(11.2, CEILING_H, WALL_T), mat_clad)
-	_add_wall(arch, "Wall_N", Vector3(1.8, CEILING_H * 0.5, -6.7), Vector3(8.6, CEILING_H, WALL_T), mat_clad)
-	_add_wall(arch, "Wall_E", Vector3(6.0, CEILING_H * 0.5, -2.0), Vector3(WALL_T, CEILING_H, 9.6), mat_metal)
+	# Leave real openings in the wall collision and occlusion meshes.
+	_add_wall(arch,"NorthLeft",Vector3(.02,1.6,-6.7),Vector3(5.04,3.2,.18),mat_clad)
+	_add_wall(arch,"NorthRight",Vector3(5.77,1.6,-6.7),Vector3(.66,3.2,.18),mat_clad)
+	_add_wall(arch,"NorthApron",Vector3(3.99,.56,-6.7),Vector3(2.9,1.12,.18),mat_clad)
+	_add_wall(arch,"NorthHeader",Vector3(3.99,2.8,-6.7),Vector3(2.9,.8,.18),mat_clad)
+	_add_wall(arch,"EastLeft",Vector3(6,1.6,-6.25),Vector3(.18,3.2,1.1),mat_metal)
+	_add_wall(arch,"EastRight",Vector3(6,1.6,-.72),Vector3(.18,3.2,7.04),mat_metal)
+	_add_wall(arch,"EastApron",Vector3(6,.56,-4.97),Vector3(.18,1.12,1.46),mat_metal)
+	_add_wall(arch,"EastHeader",Vector3(6,2.8,-4.97),Vector3(.18,.8,1.46),mat_metal)
 	_add_wall(arch, "Wall_W", Vector3(-4.4, CEILING_H * 0.5, 0.0), Vector3(WALL_T, CEILING_H, 5.6), mat_clad)
 	_add_wall(arch, "Wall_Arch_W", Vector3(-2.3, CEILING_H * 0.5, -4.3), Vector3(WALL_T, CEILING_H, 4.8), mat_metal)
 
@@ -148,16 +157,58 @@ func _build_five_industrial_rooms() -> void:
 	# Partition Archive <-> Transmitter (x = 1.9, z[-6.7, -1.9])
 	_add_wall(arch, "Part_Arch_Trans", Vector3(1.9, CEILING_H * 0.5, -4.3), Vector3(WALL_T, CEILING_H, 4.8), mat_metal)
 
-	# Rainy observation window on North wall of Transmitter Deck
-	var win := MeshInstance3D.new()
-	var wq := QuadMesh.new()
-	wq.size = Vector2(2.2, 1.4)
-	win.mesh = wq
-	win.position = Vector3(3.9, 1.75, -6.58)
-	var rmat := ShaderMaterial.new()
-	rmat.shader = load("res://shaders/rain_window.gdshader") as Shader
-	win.material_override = rmat
-	arch.add_child(win)
+	var wet := ShaderMaterial.new()
+	wet.shader = preload("res://shaders/relay_rain_window.gdshader")
+	for index in 3:
+		var pane := MeshInstance3D.new()
+		pane.name = "RelaySash"+str(index)
+		var glass := QuadMesh.new()
+		glass.size = Vector2(1.48,1.30)
+		pane.mesh = glass
+		pane.material_override = wet
+		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pane.position = Vector3(3.265+index*1.45,1.76,-6.66)
+		if index == 2:
+			pane.position = Vector3(5.96,1.76,-4.97)
+			pane.rotation.y = -PI*.5
+		arch.add_child(pane)
+		if index == 2:
+			pane.add_child(preload("res://assets/original/relay_port.glb").instantiate())
+			_engrave(pane,Vector3(0,.59,.143),"09    •    ANTEN",.00073)
+			(pane.get_child(1) as Label3D).modulate = Color("ffdfa8")
+		else:
+			pane.add_child(preload("res://assets/original/karasu_sash.glb").instantiate())
+		var barrier := StaticBody3D.new()
+		barrier.name = "Glazing"
+		var cs := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(1.48,1.30,.035)
+		cs.shape = shape
+		barrier.add_child(cs)
+		pane.add_child(barrier)
+	var mast := preload("res://assets/original/relay_mast.glb").instantiate()
+	mast.name = "Aerial09"
+	mast.position = Vector3(8.36,1.76,-4.88)
+	mast.rotation.y = -PI*.5
+	arch.add_child(mast)
+	var marker := OmniLight3D.new()
+	marker.position = Vector3(7.84,2.38,-5.53)
+	marker.light_color = Color("ff3419")
+	marker.omni_range = 2.7
+	marker.light_energy = 3.6
+	arch.add_child(marker)
+	for east in [true,false]:
+		var shaft := SpotLight3D.new()
+		shaft.name = "EastBeam" if east else "NorthBeam"
+		shaft.position = Vector3(7.1,2.37,-4.99) if east else Vector3(3.92,2.6,-7.87)
+		shaft.spot_angle = 42
+		shaft.spot_range = 8
+		shaft.light_energy = 2.8
+		shaft.light_color = Color("90baff")
+		shaft.shadow_enabled = true
+		shaft.shadow_bias = .025
+		arch.add_child(shaft)
+		shaft.look_at(Vector3(3.8,.68,-4.8) if east else Vector3(3.57,.58,-3.85))
 
 
 func _add_slab(parent: Node3D, n: String, pos: Vector3, sz: Vector3, mat: Material) -> StaticBody3D:
@@ -265,6 +316,7 @@ func _build_probes_and_decals() -> void:
 		{"name": "Probe_Transmitter", "pos": Vector3(4.0, 1.6, -4.4), "sz": Vector3(4.4, 3.2, 4.8)},
 	]:
 		var rp := ReflectionProbe.new()
+		rp.cull_mask &= ~2
 		rp.name = cfg["name"]
 		rp.position = cfg["pos"]
 		rp.size = cfg["sz"]
@@ -426,29 +478,50 @@ func _build_ten_clues_and_anomalies() -> void:
 	_install_safe()
 	interactables["clue_k3_projector_reel"] = _add_inter("clue", "clue_k3_projector_reel", Vector3(-.11,.96,-4.51),Vector3(.56,.38,.35), true)
 	interactables["clue_k3_false_transfer"] = _add_inter("clue", "clue_k3_false_transfer", Vector3(-.65,.85,-4.51),Vector3(.26,.16,.32))
-	interactables["clue_k3_mirror_cctv"] = _add_inter("clue", "clue_k3_mirror_cctv", Vector3(5.6, 1.65, -4.4), Vector3(0.65, 0.65, 0.35))
+	interactables["clue_k3_mirror_cctv"] = _add_inter("clue", "clue_k3_mirror_cctv", Vector3(5.86,1.76,-4.97),Vector3(.10,1.25,1.42))
 	interactables["clue_k3_burned_badge"] = _add_inter("clue", "clue_k3_burned_badge", Vector3(-2.61,.87,-1.26), Vector3(0.45, 0.35, 0.45), true)
 	interactables["clue_k3_copper_coil"] = _add_inter("clue", "clue_k3_copper_coil", Vector3(3.8,1.21,-4.74),Vector3(.91,1.05,.19), true)
 
 	for ucfg in [
 		{"cid": "clue_k3_generator_log", "pos": origin+Vector3(.18,-.31,.15), "kind": "ward_warning"},
-		{"cid": "clue_k3_mirror_cctv", "pos": Vector3(5.82, 1.65, -4.4), "kind": "mirror_text"},
+		{"cid": "clue_k3_mirror_cctv", "pos": Vector3(5.895,1.68,-4.97), "kind": "relay_warning"},
 		{"cid": "clue_k3_copper_coil", "pos": Vector3(3.8, .38, -4.714), "kind": "ks78_stamp"},
 	]:
 		var uv := UVRevealSurface.new()
 		uv.clue_id = ucfg["cid"]
 		uv.pattern_kind = ucfg["kind"]
 		uv.position = ucfg["pos"]
+		if uv.pattern_kind == "relay_warning":
+			uv.rotation.y = -PI*.5
+			uv.surface_size = Vector2(.84,.395)
+		if uv.clue_id == "clue_k3_generator_log":
+			uv.surface_size = Vector2(.256,.128)
 		_world_root.add_child(uv)
 
 	for pcfg in [
-		{"cid": "clue_k3_mirror_cctv", "pos": Vector3(5.4, 1.6, -4.4)},
+		{"cid": "clue_k3_mirror_cctv", "pos": Vector3(6.24,1.66,-5.13)},
 		{"cid": "clue_k3_copper_coil", "pos": Vector3(3.8,1.24,-4.68)},
 	]:
 		var sil := PhotoAnomalySilhouette.new()
 		sil.clue_id = pcfg["cid"]
 		sil.position = pcfg["pos"]
+		if sil.clue_id == "clue_k3_mirror_cctv":
+			sil.silhouette_size = Vector2(.58,1.12)
+			sil.through_glass = _world_root.get_node("Architecture/RelaySash2/Glazing")
 		_world_root.add_child(sil)
+		if sil.clue_id == "clue_k3_mirror_cctv":
+			# Keep the physics-aware framing checks, replace the stock quad.
+			sil.mesh = null
+			sil.material_override = null
+			var echo := preload("res://assets/original/relay_afterimage.glb").instantiate()
+			sil.add_child(echo)
+			echo.rotation.y = -PI*.5
+			var film := ShaderMaterial.new()
+			film.shader = preload("res://shaders/relay_afterimage.gdshader")
+			for part: MeshInstance3D in echo.find_children("*","MeshInstance3D",true,false):
+				part.layers = 2
+				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				part.material_override = film
 
 	var emf := EMFSource.new()
 	emf.clue_id = "clue_k3_copper_coil"

@@ -65,3 +65,13 @@ Oyuncu kamerasından Linux Mesa görüntüleri. Ankesör fişindeki iki sütun k
 ### 404 itirazı
 
 ![Nermin’in ifadesi ve sunulan iki kayıt](R05.webp)
+
+### Verici odası ve anten
+
+Aynı açıdan normal görüş, UV ve 640×360 delil kamerası. Şimşek ve pencere ışıkları tek fırtına saatine bağlı. Linux Mesa yazılımsal çizim.
+
+![Gözlem penceresi](mast.webp)
+![UV uyarısı](glass.webp)
+![Delil kamerası](negative.webp)
+![Verici odası](north.webp)
+![Şimşek anı](lightning.webp)

@@ -45,7 +45,7 @@ jobs:
       - name: Verify tape, relay doors, rescue checkpoints and campaign branches
         run: |
           set -eo pipefail
-          for probe in tape relay safe feeder arslan rescue campaign proof console; do
+          for probe in tape relay safe feeder mast arslan rescue campaign proof console; do
             XDG_DATA_HOME="$(mktemp -d)" timeout 120 godot --headless --script "res://tests/${probe}_probe.gd" 2>&1 | tee "/tmp/$probe.log"
             ! grep -E 'SCRIPT ERROR|^ERROR:' "/tmp/$probe.log"
             grep -F 'failures: 0' "/tmp/$probe.log"

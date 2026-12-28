@@ -18,17 +18,29 @@ const PATHS := {
 	"T":["0,1 8,0","4,0 3,12"],
 	"S":["8,1 5,0 2,1 1,4 3,5 7,7 8,9 6,12 2,12 0,10"],
 	"H":["1,0 0,12","8,0 7,12","0,7 8,5"],
+	"Ö":["4,1 2,2 0,6 0,10 2,12 5,12 8,8 8,3 6,0 3,0 1,2","2,-3 2,-2","7,-3 7,-2"],
+	"Ü":["1,0 0,9 1,12 4,12 7,9 8,0","2,-3 2,-2","7,-3 7,-2"],
+	"G":["8,2 6,0 3,1 0,6 0,10 3,12 7,10 8,6 4,6"],
+	"N":["0,12 1,0 7,12 8,0"],
+	"K":["1,0 0,12","8,0 1,7 8,12"],
+	"L":["1,0 0,12 8,11"],
+	"P":["1,0 0,12","0,1 4,0 7,1 7,5 1,7"],
+	"Y":["0,0 4,6 8,0","4,6 3,12"],
 	"E":["8,0 1,0 0,12 8,11","1,6 6,5"]
 }
 
 
-static func mask(locale: String) -> ImageTexture:
+static func mask(locale: String, relay := false) -> ImageTexture:
 	var img := Image.create(576,256,false,Image.FORMAT_RGBA8)
 	img.fill(Color(1,1,1,0))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3141047
-	_line(img,"03:14  104.7",55,3.82,rng)
-	_line(img,"O BURADA" if locale == "tr" else "IT IS HERE",156,4.45,rng)
+	if relay:
+		_line(img,"DÖNGÜYÜ KIR" if locale=="tr" else "BREAK LOOP",49,4.62,rng)
+		_line(img,"104.7",150,5.2,rng)
+	else:
+		_line(img,"03:14  104.7",55,3.82,rng)
+		_line(img,"O BURADA" if locale == "tr" else "IT IS HERE",156,4.45,rng)
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 

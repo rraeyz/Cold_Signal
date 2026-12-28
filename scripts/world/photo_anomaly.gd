@@ -10,6 +10,10 @@ extends MeshInstance3D
 @export var max_capture_distance: float = 5.5
 
 
+# A transparent pane still stops bodies and handheld interactions.
+var through_glass: StaticBody3D
+
+
 func _ready() -> void:
 	add_to_group("photo_anomalies")
 	# Render Layer 2 ONLY (bit index 1 -> value 2).
@@ -50,6 +54,8 @@ func frame_score(cam: Camera3D) -> float:
 		if not cam.is_position_in_frustum(point):
 			continue
 		var ray := PhysicsRayQueryParameters3D.create(origin, point, 1)
+		if is_instance_valid(through_glass):
+			ray.exclude = [through_glass.get_rid()]
 		ray.hit_from_inside = true
 		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
 			visible_samples += 1
