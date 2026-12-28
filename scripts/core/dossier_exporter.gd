@@ -24,6 +24,14 @@ static func export_case_dossier(state: CaseState, case_data: CaseData, decision:
 		findings.append("Tower access authorized. Return circuit 09.")
 		if state.ward_dates == {"fire":"1978","shipment":"1984"}:
 			findings.append("1978 ward fire / 1984 shipment.")
+	if state.case_id == "case_03_relay":
+		match state.rescue:
+			"confirmed":
+				findings.append("Team confirmed Mert Kaya at the service recess, B-17.")
+			"team_sent":
+				findings.append("Team en route to B-17. Identity unconfirmed.")
+			_:
+				findings.append("Search unresolved. No confirmation received.")
 	if state.ward_gap_verified:
 		findings.append("56 minutes elapsed between the outage and the sealing order.")
 	if not state.fire_origin_route.is_empty():

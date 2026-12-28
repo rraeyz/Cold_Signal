@@ -264,6 +264,8 @@ func refresh_notes() -> void:
 				lines.append("")
 		if gs.active_case_id=="case_03_relay" or (gs.active_case_id=="case_02_karasu" and gs.case_state.report_submitted):
 			lines.append(i18n.t("timeline.return"))
+		if gs.active_case_id=="case_03_relay" and gs.case_state.traced_call:
+			lines.append(i18n.t("relay."+gs.case_state.rescue))
 		if gs.active_case_id=="case_02_karasu":
 			if gs.case_state.ash_verified:
 				lines.append(i18n.t("ash.done"))

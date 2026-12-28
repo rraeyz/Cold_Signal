@@ -24,6 +24,8 @@ var _start := Vector2.ZERO
 var _origin := Vector2.ZERO
 var _hover := ""
 var _buttons := {}
+var _dispatch := VBoxContainer.new()
+var _wait_token := 0
 var _shift := HBoxContainer.new()
 var _compare := Button.new()
 var _turn := Button.new()
@@ -67,6 +69,8 @@ func open_document(cid: String) -> bool:
 	if visible and cid != active_clue_id:
 		return false
 	active_clue_id = cid
+	_dispatch.hide()
+	_wait_token += 1
 	_shift.hide()
 	_turn.visible = cid in SURVEYS or cid==LEDGER
 	_set_survey(false)
@@ -89,7 +93,7 @@ func open_document(cid: String) -> bool:
 	_buttons.clear()
 	for hs in doc.hotspots:
 		var key := str(hs.id)
-		if st.observations.has(key) or (cid not in WARD_DOCUMENTS and st.is_clue_discovered(cid)):
+		if st.observations.has(key) or (cid != CaseState.SLIP and cid not in WARD_DOCUMENTS and st.is_clue_discovered(cid)):
 			verified_hotspots[key] = true
 		var btn := Button.new()
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -101,6 +105,8 @@ func open_document(cid: String) -> bool:
 	show()
 	_update_marks()
 	_buttons.values()[0].grab_focus()
+	if cid == CaseState.SLIP and st.traced_call:
+		_route_controls(st)
 	return true
 
 
@@ -115,6 +121,7 @@ func close_document() -> void:
 	var gs := get_node("/root/GameSession")
 	if gs.case_state != null and gs.case_state.reading_document == active_clue_id:
 		gs.dispatch({"type":"close_document"})
+	_wait_token += 1
 	active_clue_id = ""
 	hide()
 	closed.emit()
@@ -126,6 +133,12 @@ func click_hotspot(key: String) -> bool:
 	if not visible or not _buttons.has(key):
 		return false
 	var gs := get_node("/root/GameSession")
+	if active_clue_id == CaseState.SLIP:
+		if not gs.dispatch({"type":"trace_call","origin":key}).ok:
+			_note.text = _t("relay.retry")
+			return false
+		_route_controls(gs.case_state)
+		return true
 	if active_clue_id == MANIFEST and _compare.button_pressed:
 		var response: Dictionary = gs.dispatch({"type":"match_shipment","source":key})
 		if not response.ok:
@@ -171,6 +184,43 @@ func click_hotspot(key: String) -> bool:
 			_update_marks()
 			return true
 	return false
+
+
+func _route_controls(state: CaseState) -> void:
+	verified_hotspots = {"B-17":true,"R-09":true}
+	_update_marks()
+	_dispatch.visible = state.rescue != "confirmed"
+	var pending := state.rescue=="team_sent"
+	for button in _dispatch.get_children():
+		button.visible = (button.name=="listen")==pending
+		button.text = _t("relay."+str(button.name))
+		button.disabled = false
+	_note.text = _t("relay.choose" if state.rescue=="unresolved" else "relay."+state.rescue)
+	if _dispatch.visible:
+		_dispatch.get_child(2 if pending else 0).grab_focus()
+	else:
+		_close.grab_focus()
+
+
+func _dispatch_action(entrance: String) -> void:
+	if not visible or active_clue_id != CaseState.SLIP:
+		return
+	var gs := get_node("/root/GameSession")
+	var state: CaseState = gs.case_state
+	if entrance=="listen":
+		var token := _wait_token
+		var request := state.dispatch_request_id
+		_dispatch.get_child(2).disabled = true
+		_note.text = _t("relay.waiting")
+		await get_tree().create_timer(3.2,false).timeout
+		if token != _wait_token or state != gs.case_state:
+			return
+		if not gs.dispatch({"type":"operator_reply","request_id":request}).ok:
+			return
+	elif not gs.dispatch({"type":"dispatch_team","entrance":entrance}).ok:
+		_note.text = _t("relay.wrong")
+		return
+	_route_controls(state)
 
 
 func _date_warning(time: String) -> void:
@@ -258,6 +308,12 @@ func _build_ui() -> void:
 		choice.focus_entered.connect(_focus_line.bind(id))
 		choice.mouse_entered.connect(_focus_line.bind(id))
 		_rooms.add_child(choice)
+	for id in ["tank","adjacent","listen"]:
+		var button := Button.new()
+		button.name = id
+		button.custom_minimum_size.y = 46
+		button.pressed.connect(_dispatch_action.bind(id))
+		_dispatch.add_child(button)
 	for time in ["03:13","03:14","04:10"]:
 		var choice := Button.new()
 		choice.text = time
@@ -271,7 +327,7 @@ func _build_ui() -> void:
 		if on:
 			_buttons.values()[0].grab_focus()
 	)
-	for item in [_header, _progress, _actions, _compare, _turn, _rooms, _carbon, _note, _shift, _light, _help, _close]:
+	for item in [_header, _progress, _actions, _compare, _turn, _rooms, _carbon, _note, _shift, _dispatch, _light, _help, _close]:
 		side.add_child(item)
 	_light.toggled.connect(func(_v: bool) -> void: _paper.queue_redraw())
 	_close.pressed.connect(close_document)
@@ -405,6 +461,8 @@ func _draw_page() -> void:
 			return
 		_draw_plan(page)
 		return
+	if active_clue_id==CaseState.SLIP:
+		_draw_roof(page)
 	_ink(doc.get("code", "4B   /   12 XI"),Rect2(x+w*.08,y+h*.058,w*.84,h*.05),int(h*.027),red)
 	_ink(_t(doc.header_key),Rect2(x+w*.08,y+h*.12,w*.84,h*.06),int(h*.038),ink)
 	_ink(_t(doc.body_key),Rect2(x+w*.08,y+h*.20,w*.84,h*.07),int(h*.028),ink)
@@ -522,3 +580,26 @@ func _draw_plan(page: Rect2) -> void:
 		var tick := origin+Vector2.RIGHT*unit*i
 		_paper.draw_line(tick-Vector2.DOWN*4.*_zoom,tick+Vector2.DOWN*4.*_zoom,blue,_zoom)
 	_ink("2 m",Rect2(origin+Vector2(unit*2.2,-.02*h),Vector2(w*.2,h*.04)),int(h*.022),blue)
+
+
+func _draw_roof(page: Rect2) -> void:
+	var blue := Color("284663")
+	var rust := Color("973e2e")
+	var w := page.size.x
+	var h := page.size.y
+	var state: CaseState = get_node("/root/GameSession").case_state
+	var sheet := Rect2(page.position+page.size*Vector2(.07,.59),page.size*Vector2(.86,.33))
+	_paper.draw_rect(sheet,blue,false,2*_zoom)
+	for i in 2:
+		var x := sheet.position.x+w*(.04+.43*i)
+		var y := sheet.position.y
+		var width := w*.35
+		var col := rust if i==1 and state.traced_call else blue
+		_ink(_t("relay.water" if i==0 else "relay.service"),Rect2(x,y+.02*h,width,.06*h),int(h*.027),col)
+		_paper.draw_rect(Rect2(x,y+.09*h,width,.145*h),col,false,2*_zoom)
+		for k in range(1,9):
+			var a := Vector2(x+k*width/9,y+.09*h)
+			_paper.draw_line(a,a+Vector2.DOWN*.145*h,col,_zoom)
+		_ink("A" if i==0 else "B",Rect2(x,y+.24*h,width,.062*h),int(h*.036),col)
+		if i==1 and state.rescue!="unresolved":
+			_paper.draw_arc(Vector2(x+.027*w,y+.272*h),w*.049,0,TAU,36,rust,2*_zoom,true)

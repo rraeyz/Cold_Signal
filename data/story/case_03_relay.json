@@ -1,0 +1,19 @@
+[
+  {
+    "id":"R02","title_key":"relay.seek","optional":true,
+    "show_if":{"all":["case.started"]},
+    "resolve_if":{"all":["relay.origin"]},
+    "hints":[{"when":{"all":["verified.clue_k3_payphone_slip"]},"key":"relay.read"}]
+  },
+  {
+    "id":"R07","title_key":"relay.choose","optional":true,
+    "show_if":{"all":["relay.origin"]},
+    "resolve_if":{"all":["relay.confirmed"]},
+    "hints":[{"when":{"all":["relay.dispatched"]},"key":"relay.await"}]
+  },
+  {
+    "id":"R08","title_key":"opening.report","optional":false,
+    "show_if":{"all":["report.ready"]},
+    "resolve_if":{"all":["report.accepted"]}
+  }
+]

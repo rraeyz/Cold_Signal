@@ -19,6 +19,10 @@ var timeline_verified := false
 const WARD_EVENTS := ["fire","shipment"]
 const WARD_YEARS := ["1978","1984"]
 var ward_dates := {}
+const SLIP := "clue_k3_payphone_slip"
+var traced_call := false
+var rescue := "unresolved"
+var dispatch_request_id := ""
 var ward_gap_verified := false
 var attendant_cleared := false
 var fire_origin_route := ""
@@ -157,6 +161,23 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 				return {"ok":false,"error":"unproven_origin"}
 			fire_origin_route = route
 			return {"ok":true,"type":"locate_fire","route":route,"seq":action_seq}
+		"trace_call":
+			if case_id != "case_03_relay" or not is_clue_discovered(SLIP) or action.get("origin") != "B-17":
+				return {"ok":false,"error":"wrong_terminal"}
+			traced_call = true
+			return {"ok":true,"type":action_type,"seq":action_seq}
+		"dispatch_team":
+			if case_id != "case_03_relay" or not traced_call or action.get("entrance") != "adjacent":
+				return {"ok":false,"error":"wrong_address"}
+			if rescue=="unresolved":
+				dispatch_request_id = "B17-"+str(action_seq)
+				rescue = "team_sent"
+			return {"ok":true,"type":action_type,"request_id":dispatch_request_id,"seq":action_seq}
+		"operator_reply":
+			if case_id != "case_03_relay" or rescue=="unresolved" or action.get("request_id") != dispatch_request_id:
+				return {"ok":false,"error":"unknown_team"}
+			rescue = "confirmed"
+			return {"ok":true,"type":action_type,"seq":action_seq}
 		"date_ward_event":
 			var event: Variant = action.get("event")
 			var year: Variant = action.get("year")
@@ -812,6 +833,9 @@ func serialize() -> Dictionary:
 		"testimony":testimony.duplicate(true),
 		"timeline_ids":timeline_ids.duplicate(),
 		"timeline_verified":timeline_verified,
+		"traced_call":traced_call,
+		"rescue":rescue,
+		"dispatch_request_id":dispatch_request_id,
 		"ward_dates":ward_dates.duplicate(),
 		"ward_gap_verified":ward_gap_verified,
 		"attendant_cleared":attendant_cleared,
@@ -907,6 +931,18 @@ func deserialize(data: Dictionary) -> bool:
 	var saved: Variant = data.get("testimony", {})
 	var stamp: Variant = data.get("stamp_seen", false)
 	var inventory: Dictionary = data.get("discovered_clues", {})
+	var traced: Variant = data.get("traced_call",false)
+	var status: Variant = data.get("rescue","unresolved")
+	var request: Variant = data.get("dispatch_request_id","")
+	if not traced is bool or (traced and (case_id!="case_03_relay" or not inventory.has(SLIP))):
+		return false
+	if not request is String or not status in ["unresolved","team_sent","confirmed"]:
+		return false
+	if status=="unresolved":
+		if not request.is_empty():
+			return false
+	elif not traced or not request.begins_with("B17-") or not request.substr(4).is_valid_int() or request.substr(4).to_int()<=0:
+		return false
 	var dates: Variant = data.get("ward_dates",{})
 	if not dates is Dictionary or (not dates.is_empty() and case_id != "case_02_karasu"):
 		return false
@@ -943,6 +979,9 @@ func deserialize(data: Dictionary) -> bool:
 	attendant_cleared = cleared
 	shipment_proof = proof
 	fire_origin_route = fire
+	traced_call = traced
+	rescue = status
+	dispatch_request_id = request
 	ward_dates = dates.duplicate()
 	ward_gap_verified = gap
 	if restored.has("call_match"):

@@ -78,6 +78,15 @@
     }
   },
   "documents": {
+    "clue_k3_payphone_slip": {
+      "header_key":"clue.k3_payphone.title",
+      "body_key":"relay.question",
+      "code":"14 XI 2026    /    03.13    /    104.7",
+      "hotspots":[
+        {"id":"B-17","label_key":"relay.origin","note_key":"relay.choose","rect":[0.08,0.32,0.84,0.105]},
+        {"id":"R-09","label_key":"relay.out","note_key":"relay.retry","rect":[0.08,0.435,0.84,0.105]}
+      ]
+    },
     "clue_k2_evac_order": {
       "header_key": "cargo.evac",
       "body_key": "cargo.evac.sub",

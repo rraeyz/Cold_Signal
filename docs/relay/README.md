@@ -11,3 +11,7 @@ Her çiftte üstte önceki sürüm, altta yeni sürüm var. Kamera ve görüş a
 ![Kapı kanatları, eşikler ve arşiv duvarı](giris1.webp)
 
 `godot --script tests/relay_probe.gd` dört açı ve ışık birleşimini kaydeder. Fizik kontrolleri `--headless` ile de çalışır. Blender kaynak dosyası `tools/model_relay_leaf.py` içindedir.
+
+## Arama ve kurtarma
+
+![Aktarma hatası, ekip gönderimi ve kimlik teyidi](arama.webp)

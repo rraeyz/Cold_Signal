@@ -191,6 +191,8 @@ func show_result(result: Dictionary) -> void:
 			_summary_lbl.text += "\n" + i18n.t("closure.statement")
 	if gs != null and gs.case_state != null and gs.case_state.attendant_cleared:
 		_summary_lbl.text += "\n"+i18n.t("shift.correct")
+	if gs != null and gs.active_case_id == "case_03_relay":
+		_summary_lbl.text += "\n"+i18n.t("relay."+gs.case_state.rescue)
 	_stats_lbl.text = i18n.t("closure.stats", {
 		"clues": int(result.get("clues_found", 0)),
 		"total_clues": int(result.get("total_clues", 10)),
