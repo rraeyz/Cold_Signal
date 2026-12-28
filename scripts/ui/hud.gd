@@ -295,7 +295,7 @@ func _connect_signals() -> void:
 		var gs := get_node("/root/GameSession")
 		gs.toast_requested.connect(show_toast)
 		gs.state_changed.connect(func(action: String, result: Dictionary) -> void:
-			if action in ["set_radio_plug","present_evidence","set_door_open","load_case","submit_report"] or (action == "observe_source" and result.get("fresh", false)):
+			if action in ["verify_ward_gap","set_radio_plug","present_evidence","set_door_open","load_case","submit_report"] or (action == "observe_source" and result.get("fresh", false)):
 				refresh_all()
 		)
 		gs.clue_discovered.connect(_on_clue_discovered)
@@ -453,14 +453,15 @@ func _update_objective_tracker(i18n: Node, gs: Node, found: int, total: int) -> 
 	if not show_obj:
 		return
 	var p_on: bool = gs != null and gs.case_state != null and bool(gs.case_state.power_on)
-	if gs != null and gs.case_state != null and gs.active_case_id == "case_01_4b":
+	if gs != null and gs.case_state != null and gs.active_case_id in ObjectiveRules.CASES:
 		var state: CaseState = gs.case_state
-		if _goals == null:
+		if _goals == null or _goals.loaded_case != state.case_id:
 			_goals = ObjectiveRules.new()
 			_goals.load_rules(state,i18n)
 		var leads: Array = _goals.evaluate(state).leads
-		_objective_lbl.text = i18n.t(leads[0] if not leads.is_empty() else "opening.trace")
-		return
+		if not leads.is_empty() or state.case_id == "case_01_4b":
+			_objective_lbl.text = i18n.t(leads[0] if not leads.is_empty() else "opening.trace")
+			return
 	if not p_on and found < 2:
 		_objective_lbl.text = str(i18n.call("t", "hud.objective_breaker"))
 	elif found < maxi(4, int(total * 0.6)):

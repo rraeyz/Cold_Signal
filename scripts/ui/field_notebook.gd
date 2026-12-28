@@ -15,6 +15,10 @@ var _title_lbl: Label = null
 var _note_input: LineEdit = null
 var _add_btn: Button = null
 var _goals: ObjectiveRules
+var _comparison := VBoxContainer.new()
+var _question := Label.new()
+var _minutes := LineEdit.new()
+var _verify := Button.new()
 var _notes_log: RichTextLabel = null
 var _hint_btn: Button = null
 var _hint_lbl: Label = null
@@ -68,6 +72,17 @@ func _build_ui() -> void:
 	_add_btn.pressed.connect(_on_add_note)
 	add_row.add_child(_add_btn)
 
+	v.add_child(_comparison)
+	_question.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_comparison.add_child(_question)
+	var answer := HBoxContainer.new()
+	_comparison.add_child(answer)
+	_minutes.max_length = 3
+	_minutes.size_flags_horizontal = SIZE_EXPAND_FILL
+	answer.add_child(_minutes)
+	answer.add_child(_verify)
+	_minutes.text_submitted.connect(func(_value: String) -> void: _compare_interval())
+	_verify.pressed.connect(_compare_interval)
 	_notes_log = RichTextLabel.new()
 	_notes_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_notes_log.bbcode_enabled = true
@@ -96,6 +111,7 @@ func toggle_notebook() -> void:
 
 func open_notebook() -> void:
 	is_open = true
+	_minutes.clear()
 	visible = true
 	refresh_notes()
 
@@ -162,6 +178,20 @@ func get_progressive_hint(tier: int) -> String:
 		return str(i18n.call("t", "hint.tier3", {"room": room, "title": title, "method": method})) if i18n != null else "[Tier 3] In %s, examine '%s' (%s)." % [room, title, method]
 
 
+func _compare_interval() -> void:
+	if not is_open or not _comparison.visible:
+		return
+	var answer := _minutes.text.strip_edges()
+	var gs := get_node("/root/GameSession")
+	if not answer.is_valid_int() or not gs.dispatch({"type":"verify_ward_gap","minutes":int(answer)}).ok:
+		_question.text = get_node("/root/I18n").t("ward.retry")
+		_minutes.select_all()
+		_minutes.grab_focus()
+		return
+	refresh_notes()
+	_close_btn.grab_focus()
+
+
 func refresh_notes() -> void:
 	var i18n := get_node_or_null("/root/I18n")
 	_title_lbl.text = str(i18n.call("t", "notebook.title")) if i18n != null else "FIELD NOTEBOOK [J]"
@@ -172,15 +202,25 @@ func refresh_notes() -> void:
 	var lines: Array[String] = []
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null and gs.case_state != null:
-		if gs.active_case_id == "case_01_4b" and gs.settings.get("show_objectives", true):
-			if _goals == null:
+		_comparison.visible = gs.case_state.can_time_seal()
+		_question.text = i18n.t("ward.interval")
+		_minutes.placeholder_text = i18n.t("ward.minutes")
+		_verify.text = i18n.t("ward.verify")
+		if gs.active_case_id in ObjectiveRules.CASES and gs.settings.get("show_objectives", true):
+			if _goals == null or _goals.loaded_case != gs.active_case_id:
 				_goals = ObjectiveRules.new()
 				_goals.load_rules(gs.case_state,i18n)
 			for key in _goals.evaluate(gs.case_state).leads:
+				if key == "goal.interval" and _comparison.visible:
+					continue
 				var lead: String = i18n.t(key).replace("[","[lb]")
 				lines.append("[b]◆  " + lead + "[/b]" if lines.is_empty() else "  ◇  " + lead)
 			if not lines.is_empty() and not gs.case_state.board_notes.is_empty():
 				lines.append("")
+		if gs.case_state.ward_gap_verified:
+			lines.append(i18n.t("ward.gap"))
+		if gs.case_state.is_clue_discovered("clue_stopped_clocks"):
+			lines.append(i18n.t("doc.matched"))
 		for n in gs.case_state.board_notes:
 			lines.append("• " + str(n.get("text", "")).replace("[","[lb]"))
 	if lines.is_empty():

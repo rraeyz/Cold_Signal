@@ -1,0 +1,27 @@
+[
+  {
+    "id":"K01","title_key":"goal.seal","optional":false,
+    "show_if":{"all":["case.started"]},
+    "resolve_if":{"all":["ward.gap"]},
+    "hints":[
+      {"when":{"all":["verified.clue_k2_evac_order","verified.clue_k2_melted_clock"]},"key":"goal.interval"},
+      {"when":{"all":["verified.clue_k2_evac_order"]},"key":"goal.ward_clock"}
+    ]
+  },
+  {
+    "id":"K07","title_key":"opening.report","optional":false,
+    "show_if":{"all":["report.ready"]},
+    "resolve_if":{"all":["report.accepted"]}
+  },
+  {
+    "id":"K02","title_key":"goal.ward_fire","optional":true,
+    "show_if":{"any":["ward.gap","verified.clue_k2_fire_report","verified.clue_k2_doctor_notes","verified.clue_k2_ritual_altar"]},
+    "resolve_if":{"all":["verified.clue_k2_ritual_altar"],"any":["verified.clue_k2_fire_report","verified.clue_k2_doctor_notes"]},
+    "hints":[{"when":{"all":["verified.clue_k2_ritual_altar"]},"key":"goal.ward_archive"}]
+  },
+  {
+    "id":"K05","title_key":"goal.ward_ledger","optional":true,
+    "show_if":{"any":["ward.gap","verified.clue_k2_inventory_ledger","verified.clue_k2_salvage_manifest"]},
+    "resolve_if":{"all":["verified.clue_k2_inventory_ledger","verified.clue_k2_salvage_manifest"]}
+  }
+]

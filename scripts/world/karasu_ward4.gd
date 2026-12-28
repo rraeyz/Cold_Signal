@@ -567,7 +567,9 @@ func _build_asset_slots() -> void:
 		hit.position = bounds[0]
 		cot.add_child(hit)
 	_spawn_slot(props, "ClassicNightstand_01", Vector3(5.35, 0.0, 1.25), -90.0, Vector3(0.55, 0.62, 0.45), true)
-	_spawn_slot(props, "alarm_clock_01", Vector3(5.35, 0.62, 1.25), -90.0, Vector3(0.14, 0.16, 0.09), false)
+	var clock := _spawn_slot(props, "alarm_clock_01", Vector3(5.35, 0.62, 1.25), -90.0, Vector3(0.14, 0.16, 0.09), false)
+	clock.name = "WardClock"
+	preload("res://scripts/world/stopped_dials.gd").ward_clock(clock)
 	_spawn_slot(props, "vintage_oil_lamp", Vector3(5.35, 0.62, 1.02), -90.0, Vector3(0.15, 0.26, 0.15), false)
 	_spawn_slot(props, "Television_01", Vector3(2.35, 0.80, 1.65), 160.0, Vector3(0.68, 0.55, 0.48), true)
 	_spawn_slot(props, "ClassicConsole_01", Vector3(2.35, 0.0, 1.65), 180.0, Vector3(1.10, 0.80, 0.40), true)

@@ -22,7 +22,7 @@ func _run() -> void:
 	check(font.has_char(0x130) and font.has_char(0x11f), "Missing Turkish glyphs")
 	label.free()
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/asset_manifest.json"))
-	var required := ["story/case_01_4b", "asset_calibration", "audio_manifest", "interrogations", "i18n/en", "i18n/tr", "cases/cases_index"]
+	var required := ["story/case_01_4b", "story/case_02_karasu", "asset_calibration", "audio_manifest", "interrogations", "i18n/en", "i18n/tr", "cases/cases_index"]
 	for name in required:
 		check(FileAccess.file_exists("res://data/%s.json" % name), "Missing JSON: " + name)
 	var audio: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/audio_manifest.json"))

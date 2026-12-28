@@ -16,6 +16,7 @@ var observations := {}
 var testimony := {}
 var timeline_ids: Array = []
 var timeline_verified := false
+var ward_gap_verified := false
 var stamp_seen := false
 var reading_document := "" # UI session only. Reopen after loading a save.
 var discovered_clues: Dictionary = {}   # clue_id -> {discovered_at: float, badges: Array[String], photos: Array[String]}
@@ -112,6 +113,12 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 			return _act_discover_clue(action)
 		"record_photo":
 			return _act_record_photo(action)
+		"verify_ward_gap":
+			var answer: Variant = action.get("minutes")
+			if not can_time_seal() or not answer is int or answer != (4*60+10)-(3*60+14):
+				return {"ok":false,"error":"unverified_interval"}
+			ward_gap_verified = true
+			return {"ok":true,"type":"verify_ward_gap","seq":action_seq}
 		"compare_call":
 			if not can_compare_call() or action.get("source") != "hs_0314":
 				return {"ok":false,"error":"no_clock_match"}
@@ -209,6 +216,11 @@ func _challenge(action: Dictionary) -> Dictionary:
 	elif cid == "clue_eviction_note" and line in ["k_s2","k_s3"]:
 		result.message = "interrog.date"
 	return result
+
+
+func can_time_seal() -> bool:
+	return case_id == "case_02_karasu" and not ward_gap_verified \
+		and is_clue_discovered("clue_k2_evac_order") and is_clue_discovered("clue_k2_melted_clock")
 
 
 func can_compare_call() -> bool:
@@ -722,6 +734,7 @@ func serialize() -> Dictionary:
 		"testimony":testimony.duplicate(true),
 		"timeline_ids":timeline_ids.duplicate(),
 		"timeline_verified":timeline_verified,
+		"ward_gap_verified":ward_gap_verified,
 		"stamp_seen":stamp_seen,
 		"photo_session": photo_session,
 		"photos": photos.duplicate(true),
@@ -809,6 +822,10 @@ func deserialize(data: Dictionary) -> bool:
 	var saved: Variant = data.get("testimony", {})
 	var stamp: Variant = data.get("stamp_seen", false)
 	var inventory: Dictionary = data.get("discovered_clues", {})
+	var gap: Variant = data.get("ward_gap_verified",false)
+	if not gap is bool or (gap and (case_id != "case_02_karasu" or not inventory.has("clue_k2_evac_order") or not inventory.has("clue_k2_melted_clock"))):
+		return false
+	ward_gap_verified = gap
 	if restored.has("call_match"):
 		if case_id != "case_01_4b" or not inventory.has("clue_police_file") or not inventory.has("clue_stopped_clocks"):
 			return false

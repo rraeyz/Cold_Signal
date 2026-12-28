@@ -34,6 +34,12 @@ func _run() -> void:
 	actor.camera.fov = 70
 	actor.flashlight_on = true
 	await physics_frame
+	var clock := world.find_child("WardClock",true,false) as AssetSlot
+	if clock.loaded_real_asset:
+		var dial := preload("res://scripts/world/stopped_dials.gd")
+		for i in 2:
+			var hand := clock.find_child(dial.CLOCKS["bedroom.nightstand.alarm"][i],true,false)
+			check(absf(rad_to_deg(dial.direction(clock,hand))-dial.READING[i])<.1,"Ward clock reading")
 	var storm := world.find_child("AtmosphereFX",true,false).storm as StormLightning
 	storm.set_process(false)
 	check(storm.windows.size()==2,"Window lighting")

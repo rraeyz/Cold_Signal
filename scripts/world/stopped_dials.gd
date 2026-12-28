@@ -13,16 +13,20 @@ static func set_time(slots: Dictionary) -> void:
 		var slot: AssetSlot = slots[id]
 		if not slot.loaded_real_asset:
 			continue
-		_restore_glass(slot)
-		for i in 2:
-			var hand := slot.find_child(CLOCKS[id][i],true,false) as MeshInstance3D
-			if hand == null:
-				push_error("Missing hand in " + id)
-				continue
-			var angle := direction(slot,hand)
-			var parent_basis := slot.global_basis.inverse()*hand.get_parent_node_3d().global_basis
-			var axis := (parent_basis.inverse()*Vector3.BACK).normalized()
-			hand.basis = Basis(axis,angle-deg_to_rad(READING[i]))*hand.basis
+		_set_reading(slot,CLOCKS[id])
+
+
+static func _set_reading(slot: AssetSlot,hands: Array) -> void:
+	_restore_glass(slot)
+	for i in 2:
+		var hand := slot.find_child(hands[i],true,false) as MeshInstance3D
+		if hand == null:
+			push_error("Missing hand in " + slot.asset_id)
+			continue
+		var angle := direction(slot,hand)
+		var parent_basis := slot.global_basis.inverse()*hand.get_parent_node_3d().global_basis
+		var axis := (parent_basis.inverse()*Vector3.BACK).normalized()
+		hand.basis = Basis(axis,angle-deg_to_rad(READING[i]))*hand.basis
 
 
 static func direction(slot: Node3D, hand: MeshInstance3D) -> float:
@@ -54,3 +58,34 @@ static func _restore_glass(slot: AssetSlot) -> void:
 			glass.roughness_texture = null
 			glass.roughness = .39
 			part.set_surface_override_material(i,glass)
+
+# The fire warped the top bell and the bow. The face and the glass remain intact.
+static func ward_clock(slot: AssetSlot) -> void:
+	if not slot.loaded_real_asset:
+		return
+	_set_reading(slot,CLOCKS["bedroom.nightstand.alarm"])
+	var body := slot.find_child("alarm_clock_01",true,false) as MeshInstance3D
+	if body == null:
+		return
+	var local := slot.global_transform.affine_inverse()*body.global_transform
+	var inverse := local.affine_inverse()
+	var warped := ArrayMesh.new()
+	for i in body.mesh.get_surface_count():
+		var arrays := body.mesh.surface_get_arrays(i)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var colors := PackedColorArray()
+		for j in points.size():
+			var p := local*points[j]
+			var heat := smoothstep(.11,.168,p.y)*smoothstep(-.05,.036,p.x)
+			p.y -= .022*heat
+			p.x += .011*heat
+			p.z -= .018*heat
+			points[j] = inverse*p
+			colors.append(Color.WHITE.lerp(Color(.21,.105,.055),heat))
+		arrays[Mesh.ARRAY_VERTEX] = points
+		arrays[Mesh.ARRAY_COLOR] = colors
+		warped.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		var material := body.get_active_material(i).duplicate() as StandardMaterial3D
+		material.vertex_color_use_as_albedo = true
+		warped.surface_set_material(i,material)
+	body.mesh = warped

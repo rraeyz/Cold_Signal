@@ -17,3 +17,9 @@ Godot 4.8, Compatibility, Mesa llvmpipe, 800 × 450. Ekran görüntüleri için 
 ![Fener açık, yalnız ay ışığı ve şimşek](pencere.webp)
 
 Blender 4.3 kaynakları `tools/model_karasu_cot.py` ve `tools/model_karasu_sash.py`. Kumaş geometrisi sabittir. Kir ve aşınma renkleri modelde saklanır. Parmaklıkların gölgesini mevcut ay ışığı konisi oluşturur.
+
+## Mühürleme emri
+
+![Koğuş saati ve saha defterinde zaman karşılaştırması](saat.webp)
+
+`tests/seal_probe.gd` iki belge sırasını, yanlış cevabı, kayıt yüklemeyi ve inceleme modelinin gerçek ibre açılarını sınar.

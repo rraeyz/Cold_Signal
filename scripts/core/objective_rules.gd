@@ -3,36 +3,49 @@ extends RefCounted
 ## Ordered by presentation priority only. A rule can read durable case facts,
 ## never another objective, so resolution cannot depend on traversal order.
 
-const PATH := "res://data/story/case_01_4b.json"
+const CASES := ["case_01_4b","case_02_karasu"]
+var loaded_case := ""
 var rules: Array = []
 
 
 func load_rules(state: CaseState, i18n: Node) -> bool:
-	var entries: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-	if not validate(entries,state,i18n):
-		push_error("Invalid investigation objectives: "+PATH)
+	rules.clear()
+	loaded_case = ""
+	if not state.case_id in CASES:
 		return false
+	var path := "res://data/story/%s.json" % state.case_id
+	var entries: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not validate(entries,state,i18n):
+		push_error("Invalid investigation objectives: "+path)
+		return false
+	loaded_case = state.case_id
 	rules = entries
 	return true
 
 
 static func facts(state: CaseState) -> Dictionary:
 	var result := {
-		"case.started": true, "entry.used": state.mechanisms.has("door_entry_4b"),
+		"case.started": true,
+		"report.ready": DeductionEngine.is_ready_to_deduce(state.case_data,state),
+		"report.accepted": state.report_submitted,
+	}
+	for clue in state.case_data.get_all_clue_ids():
+		result["verified."+clue] = state.is_clue_discovered(clue)
+	if state.case_id == "case_02_karasu":
+		result["ward.gap"] = state.ward_gap_verified
+		return result
+	result.merge({
+		"entry.used": state.mechanisms.has("door_entry_4b"),
 		"evidence.found": not state.discovered_clues.is_empty(),
 		"brass.pending": not state.is_clue_discovered(EvidenceRules.BRASS),
 		"radio.pending": not state.is_clue_discovered("clue_radio_tape"),
 		"call.available": state.can_compare_call(),
-		"report.ready": DeductionEngine.is_ready_to_deduce(state.case_data,state),
-		"report.accepted": state.report_submitted,
 		"supply.connected": state.radio_test.connected,
 		"experiment.running": state.radio_test.elapsed >= 0. and state.radio_test.origin.is_empty(),
 		"echo.located": not state.radio_test.origin.is_empty(),
-	}
+	})
 	for source in EvidenceRules.SOURCES:
 		result["seen."+source] = state.observations.has(source)
-	for clue in state.case_data.get_all_clue_ids():
-		result["verified."+clue] = state.is_clue_discovered(clue)
 	for line in state.case_data.statements:
 		var routes: Array = state.case_data.statements[line].get("routes",[])
 		result["testimony."+line] = routes.has(state.testimony.get(line,[]))

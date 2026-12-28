@@ -272,6 +272,11 @@ func open_for_clue(clue_id: String) -> void:
 			slot.position = Vector3.ZERO
 			slot.fit_scale_to_expected = true
 		_pivot.add_child(slot)
+		if clue_id == "clue_k2_melted_clock":
+			preload("res://scripts/world/stopped_dials.gd").ward_clock(slot)
+			_pivot.rotation = Vector3(.03,-.06,0)
+			_zoom_z = .45
+			_inspect_cam.position = Vector3(0,0,_zoom_z)
 		if candle:
 			_mount_stamp(slot)
 	else:
