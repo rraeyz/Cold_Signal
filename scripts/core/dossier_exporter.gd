@@ -49,6 +49,13 @@ static func export_case_dossier(state: CaseState, case_data: CaseData, decision:
 	if state.attendant_cleared or state.story.get("attendant_cleared",false):
 		findings.append("Correction: the attendant requested isolation at 03:13, before the fire. Negligence allegation withdrawn.")
 
+	if state.confirmed_statement("n_return"):
+		findings.append("Arslan acknowledged ordering the return line kept open on 9 November. The 14 November cardholder remains unidentified.")
+	if state.tower_matches.has(CaseState.ORDER):
+		findings.append("The 1979 shutdown affected public feeder A. Service return B still drew current.")
+	if state.tower_matches.has(CaseState.TOWER_MANIFEST):
+		findings.append("KS-78 identifies two linked parts, brass body 01 and copper winding 02.")
+
 	# 1. Markdown Dossier
 	var md: Array[String] = [
 		"# COLD SIGNAL — BUREAU CASE CLOSURE DOSSIER",

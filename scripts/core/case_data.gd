@@ -117,7 +117,7 @@ func load_from_dict(data: Dictionary) -> bool:
 	interviews = []
 	chronology = []
 	statements.clear()
-	if case_id == "case_01_4b" and validation_errors.is_empty():
+	if case_id in ["case_01_4b","case_03_relay"] and validation_errors.is_empty():
 		var records: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/interrogations.json"))
 		if records is Dictionary:
 			var record: Dictionary = records.get("cases", {}).get(case_id, {})
@@ -129,7 +129,7 @@ func load_from_dict(data: Dictionary) -> bool:
 					validation_errors.append("Invalid event sequence")
 				unique[event.id] = true
 		if interviews.is_empty():
-			validation_errors.append("Missing 4B interview data")
+			validation_errors.append("Missing interview data")
 		for person in interviews:
 			if not _suspects_by_id.has(person.id):
 				validation_errors.append("Unknown interview subject")

@@ -14,6 +14,8 @@ var _active_suspect_idx: int = 0
 var _active_stmt_idx: int = 0
 var _suspect_list: Array = []
 
+var _record_lbl := Label.new()
+var _sources_lbl := Label.new()
 var _title_lbl: Label = null
 var _suspect_tabs_box: VBoxContainer = null
 var _speaker_lbl: Label = null
@@ -27,6 +29,7 @@ var _close_btn: Button = null
 
 
 func _ready() -> void:
+	BureauTheme.apply_to(self)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
 	get_node("/root/GameSession").ui_force_close_requested.connect(func(_r: String) -> void: close_interrogation())
@@ -48,6 +51,8 @@ func open_interrogation() -> void:
 				exposed_suspects[person.id] = get_node("/root/I18n").t(line.reply)
 	_active_suspect_idx = 0
 	_active_stmt_idx = 0
+	if gs.active_case_id == "case_03_relay" and gs.case_state.interview_requirement("n_return").is_empty():
+		_active_stmt_idx = 1
 	_refresh_view()
 
 
@@ -124,7 +129,7 @@ func _build_ui() -> void:
 	hdr.add_child(_stmt_counter_lbl)
 
 	var stmt_panel := PanelContainer.new()
-	stmt_panel.custom_minimum_size = Vector2(0, 140)
+	stmt_panel.custom_minimum_size = Vector2(0, 106)
 	var sp_style := StyleBoxFlat.new()
 	sp_style.bg_color = Color(0.08, 0.10, 0.14, 0.96)
 	sp_style.border_color = Color(0.32, 0.42, 0.56, 0.7)
@@ -149,12 +154,21 @@ func _build_ui() -> void:
 	_next_btn = Button.new()
 	_next_btn.pressed.connect(func() -> void: _step_statement(1))
 	nav.add_child(_next_btn)
+	_record_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_record_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_record_lbl.modulate = Color("a2d1bb")
+	_record_lbl.add_theme_font_size_override("font_size",14)
+	nav.add_child(_record_lbl)
 
 	_feedback_lbl = Label.new()
 	_feedback_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_feedback_lbl.add_theme_font_size_override("font_size", 15)
 	right.add_child(_feedback_lbl)
 
+	right.add_child(HSeparator.new())
+	_sources_lbl.modulate = Color("b6c8dd")
+	_sources_lbl.add_theme_font_size_override("font_size",14)
+	right.add_child(_sources_lbl)
 	var ev_scroll := ScrollContainer.new()
 	ev_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	ev_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -191,6 +205,7 @@ func present_evidence(clue_id: String) -> Dictionary:
 		return result
 	result.suspect_id = person.id
 	_feedback(result.message, clue_id, result.get("reply", ""))
+	_mark_sources()
 	if result.exposed:
 		exposed_suspects[person.id] = get_node("/root/I18n").t(result.reply)
 		gs.play_ui_sound("ui_click")
@@ -260,9 +275,13 @@ func _refresh_view() -> void:
 			var st: Dictionary = stmts[_active_stmt_idx] as Dictionary
 			var txt := str(i18n.t(str(st.get("text_key", "")))) if i18n != null else ""
 			var items: Array = gs.case_state.testimony.get(st.id, [])
-			if not items.is_empty():
+			var requirement: String = gs.case_state.interview_requirement(st.id)
+			if not requirement.is_empty():
+				_feedback_lbl.modulate = Color("d8c9a9")
+				_feedback_lbl.text = i18n.t(requirement)
+			elif not items.is_empty():
 				if st.routes.has(items):
-					_feedback("interrog.corroborated" if st.outcome == "corroboration" else "interrog.once", items[0], st.reply)
+					_feedback(st.get("confirmed_key","interrog.corroborated") if st.outcome == "corroboration" else "interrog.once", items[0], st.reply)
 				else:
 					_feedback("interrog.partial", items[0], "")
 			_statement_lbl.text = "[font_size=17]\"%s\"[/font_size]" % txt
@@ -285,6 +304,29 @@ func _refresh_view() -> void:
 				var cdef: Dictionary = gs.case_data.get_clue(cid)
 				var ctitle := str(i18n.t(str(cdef.get("title_key", cid)))) if i18n != null else cid
 				var b := Button.new()
+				b.set_meta("source",cid)
+				b.set_meta("caption",ctitle)
+				b.custom_minimum_size.y = 42
 				b.text = ctitle
 				b.pressed.connect(func() -> void: present_evidence(cid))
 				_evidence_box.add_child(b)
+
+	_mark_sources()
+
+
+func _mark_sources() -> void:
+	if _suspect_list.is_empty():
+		return
+	var line: Dictionary = _suspect_list[_active_suspect_idx].statements[_active_stmt_idx]
+	var st: CaseState = get_node("/root/GameSession").case_state
+	var items: Array = st.testimony.get(line.id,[])
+	var i18n := get_node("/root/I18n")
+	_sources_lbl.text = i18n.t("interrog.sources")+"    /    %02d" % st.discovered_clues.size()
+	_record_lbl.text = ""
+	if not items.is_empty():
+		_record_lbl.text = i18n.t("interrog.entered" if st.confirmed_statement(line.id) else "interrog.pending")
+	for b in _evidence_box.get_children():
+		if b is Button and b.has_meta("source"):
+			var used := items.has(b.get_meta("source"))
+			b.text = ("✓   " if used else "") + str(b.get_meta("caption"))
+			b.modulate = Color("9ae5ce") if used else Color.WHITE

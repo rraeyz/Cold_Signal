@@ -912,7 +912,8 @@ Doğru kapıya önceden gidildiyse R07 zaten çözülmüştür. Yardım için ö
 - [x] R01 · Arşiv kapısının sağında 3B çift şalter, akım günlüğü ve 404 emri. Kayıtla devre krokisini karşılaştır. Kamu kolunu seçmek diğerini servis olarak işaretler.
 - [x] R04 · Kasa ekinde 01 şamdan ve 02 sargı çizimleri, yerinde incelenmiş bobinle karşılaştırma. İki bulmacada da kaynak yoksa hedef açık kalır. Panodan yeniden inceleme, kayıt denetimi ve iki dil. tests/feeder_probe.gd ve docs/relay.
 - [x] R05 tarih ayrımı · Kasa eki ile yanık kart varken 9 Kasım 2026 sevki, 14 Kasım girişinden ayrılır. Kartın kimin elinde olduğu ileri sürülmez.
-- [ ] Kayıtlı alternatiflerin saha rotaları, ortak oyunda sunucu doğrulaması ve R05 ifade itirazı eksik.
+- [x] R05 · Nermin kamu hattı konusunda haklı. Akım günlüğü ve R01 ilk cümleyi doğrular. 404, kasa eki ve kart tarih karşılaştırması hazırsa ikinci ifadeden başla. 404 ve kart iki sırada sunulabilir. Yanıt tutanağa, kapanışa ve dışa aktarılan rapora geçer. tests/arslan_probe.gd, docs/relay/R05.webp.
+- [ ] Kayıtlı alternatiflerin saha rotaları ve ortak oyunda sunucu doğrulaması eksik.
 
 E4'teki iki çözümü koru. Yalnız supporting_clues içinde iki kart seçilmesi bazı sonuçlara yetmiyor. 1978 yangın raporu ile envanter, 1984'te sandığı alanın adını ispatlayamaz. Aşağıdaki v2 kuralları yeni raporlarda geçerlidir. Kabul edilmiş eski raporları geri alma.
 

@@ -34,6 +34,8 @@ static func facts(state: CaseState) -> Dictionary:
 	if state.case_id == "case_03_relay":
 		for sheet in CaseState.TOWER_PAIRS:
 			result[CaseState.TOWER_PAIRS[sheet].fact] = state.tower_matches.has(sheet)
+		result["relay.dated"] = state.order_dated
+		result["relay.admission"] = state.confirmed_statement("n_return")
 		result["relay.isolated"] = state.relay_test.isolated
 		result["relay.live"] = state.relay_test.verified
 		result["relay.origin"] = state.traced_call

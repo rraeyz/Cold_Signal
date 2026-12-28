@@ -30,6 +30,15 @@
     "hints":[{"when":{"all":["verified.clue_k3_projector_reel"]},"key":"deck.goal"}]
   },
   {
+    "id":"R05","title_key":"interrog.n.need","optional":true,
+    "show_if":{"all":["verified.clue_k3_dispatch_order"]},
+    "resolve_if":{"all":["relay.admission"]},
+    "hints":[
+      {"when":{"all":["relay.dated"]},"key":"interrog.n.challenge"},
+      {"when":{"all":["verified.clue_k3_safe_manifest","verified.clue_k3_burned_badge"]},"key":"interrog.n.date"}
+    ]
+  },
+  {
     "id":"R06","title_key":"deck.live","optional":true,
     "show_if":{"all":["relay.isolated"]},
     "resolve_if":{"all":["relay.live"]}

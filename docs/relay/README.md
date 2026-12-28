@@ -61,3 +61,7 @@ Oyuncu kamerasından Linux Mesa görüntüleri. Ankesör fişindeki iki sütun k
 ![Jeneratör odasında açık ve köprülü kontaklar](feeder.webp)
 ![Akım günlüğünden devre ayrımı](R01.webp)
 ![Kasa kaydından sargı karşılaştırması](R04.webp)
+
+### 404 itirazı
+
+![Nermin’in ifadesi ve sunulan iki kayıt](R05.webp)

@@ -290,6 +290,21 @@ func _chronological(ids: Array) -> bool:
 	return true
 
 
+func interview_requirement(line: String) -> String:
+	if line == "n_public" and not tower_matches.has(ORDER):
+		return "relay.circuit.need"
+	if line == "n_return":
+		if not discovered_clues.has_all([ORDER,TOWER_MANIFEST,"clue_k3_burned_badge"]):
+			return "interrog.n.need"
+		if not order_dated:
+			return "interrog.n.date"
+	return ""
+
+
+func confirmed_statement(line: String) -> bool:
+	return case_data != null and case_data.statements.get(line,{}).get("routes",[]).has(testimony.get(line,[]))
+
+
 func _challenge(action: Dictionary) -> Dictionary:
 	var line := str(action.get("statement", ""))
 	var cid := str(action.get("clue_id", ""))
@@ -298,6 +313,10 @@ func _challenge(action: Dictionary) -> Dictionary:
 	var stmt: Dictionary = case_data.statements[line]
 	var result := {"ok":true, "type":"present_evidence", "exposed":false, "seq":action_seq,
 		"message":"interrog.no_contradiction", "clue_id":cid, "statement":line}
+	var requirement := interview_requirement(line)
+	if not requirement.is_empty():
+		result.message = requirement
+		return result
 	var record: Array = testimony.get(line, [])
 	var routes: Array = stmt.get("routes", [])
 	if routes.has(record):
@@ -316,7 +335,7 @@ func _challenge(action: Dictionary) -> Dictionary:
 			continue
 		testimony[line] = route.duplicate()
 		result.exposed = stmt.outcome == "contradiction"
-		result.message = "interrog.contradiction_hit" if result.exposed else "interrog.corroborated"
+		result.message = "interrog.contradiction_hit" if result.exposed else stmt.get("confirmed_key","interrog.corroborated")
 		result.reply = stmt.reply
 		return result
 	if candidate:
@@ -1079,6 +1098,10 @@ func deserialize(data: Dictionary) -> bool:
 	if restored.has("brass_stamp") and (not stamp or not restored.has("brass_seen")):
 		return false
 	for line in saved:
+		if line == "n_public" and not links.has(ORDER):
+			return false
+		if line == "n_return" and (not dated or not inventory.has(ORDER)):
+			return false
 		if case_data == null or not case_data.statements.has(line) or not saved[line] is Array:
 			return false
 		var items: Array = saved[line]

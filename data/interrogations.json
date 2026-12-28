@@ -1,6 +1,30 @@
 {
   "schema_version": 2,
   "cases": {
+    "case_03_relay": {
+      "suspects": [{
+        "id":"suspect_nermin_arslan",
+        "name_key":"suspect.nermin.name",
+        "role_key":"suspect.nermin.role",
+        "statements":[
+          {
+            "id":"n_public",
+            "text_key":"interrog.n.public",
+            "routes":[["clue_k3_generator_log"]],
+            "outcome":"corroboration",
+            "confirmed_key":"interrog.n.scope",
+            "reply":"interrog.n.public_reply"
+          },
+          {
+            "id":"n_return",
+            "text_key":"interrog.n.return",
+            "routes":[["clue_k3_dispatch_order","clue_k3_burned_badge"]],
+            "outcome":"contradiction",
+            "reply":"interrog.n.reply"
+          }
+        ]
+      }]
+    },
     "case_01_4b": {
       "suspects": [
         {
