@@ -85,8 +85,9 @@ func _setup_env_and_gi() -> void:
 		sky.sky_material = proc
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.15
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("91b6d9")
+	env.ambient_light_energy = 0.24
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.volumetric_fog_density = 0.020
 	env.volumetric_fog_anisotropy = 0.72
@@ -110,21 +111,21 @@ func _build_five_industrial_rooms() -> void:
 	arch.name = "Architecture"
 	_world_root.add_child(arch)
 
-	var mat_metal := PBRMaterialLoader.get_pbr_material("blue_metal_plate", Vector2(2.4, 2.0), Color(0.20, 0.24, 0.28))
-	var mat_clad := PBRMaterialLoader.get_pbr_material("box_profile_metal_sheet", Vector2(2.2, 1.8), Color(0.24, 0.25, 0.27))
-	var mat_ceil := PBRMaterialLoader.get_pbr_material("asbestos_sheet", Vector2(2.6, 2.6), Color(0.20, 0.20, 0.22))
-	var mat_floor := PBRMaterialLoader.get_pbr_material("anti_slip_concrete", Vector2(3.0, 3.0), Color(0.18, 0.20, 0.22))
+	var mat_metal := PBRMaterialLoader.get_pbr_material("blue_metal_plate", Vector2(0.53, 0.53), Color(0.20, 0.24, 0.28))
+	var mat_clad := PBRMaterialLoader.get_pbr_material("box_profile_metal_sheet", Vector2(0.42, 0.42), Color(0.24, 0.25, 0.27),.69,true,Color("ada5a1"),.75,true)
+	var mat_ceil := PBRMaterialLoader.get_pbr_material("asbestos_sheet", Vector2(0.43, 0.43), Color(0.20, 0.20, 0.22))
+	var mat_floor := PBRMaterialLoader.get_pbr_material("anti_slip_concrete", Vector2(0.41, 0.41), Color(0.18, 0.20, 0.22),.84,true,Color("999693"),.62,true)
 
 	# Floors with acoustic surface tags
-	var f1 := _add_slab(arch, "Floor_Generator", Vector3(0.0, -0.08, 0.5), Vector3(3.4, 0.16, 4.6), mat_floor)
+	var f1 := _add_slab(arch, "Floor_Generator", Vector3(0.0, -0.08, 0.45), Vector3(3.3, 0.16, 4.7), mat_floor)
 	WorldOptHelper.tag_surface(f1, "concrete")
-	var f2 := _add_slab(arch, "Floor_RelayControl", Vector3(3.8, -0.08, 0.5), Vector3(4.4, 0.16, 4.6), mat_metal)
+	var f2 := _add_slab(arch, "Floor_RelayControl", Vector3(3.825, -0.08, 0.45), Vector3(4.35, 0.16, 4.7), mat_metal)
 	WorldOptHelper.tag_surface(f2, "metal")
-	var f3 := _add_slab(arch, "Floor_Stairwell", Vector3(-3.0, -0.08, 0.0), Vector3(2.8, 0.16, 4.0), mat_floor)
+	var f3 := _add_slab(arch, "Floor_Stairwell", Vector3(-3.025, -0.08, 0.45), Vector3(2.75, 0.16, 4.7), mat_floor)
 	WorldOptHelper.tag_surface(f3, "concrete")
-	var f4 := _add_slab(arch, "Floor_ArchiveVault", Vector3(-0.2, -0.08, -4.4), Vector3(4.2, 0.16, 4.6), mat_floor)
+	var f4 := _add_slab(arch, "Floor_ArchiveVault", Vector3(-0.2, -0.08, -4.3), Vector3(4.2, 0.16, 4.8), mat_floor)
 	WorldOptHelper.tag_surface(f4, "concrete")
-	var f5 := _add_slab(arch, "Floor_TransmitterDeck", Vector3(4.0, -0.08, -4.4), Vector3(4.2, 0.16, 4.6), mat_metal)
+	var f5 := _add_slab(arch, "Floor_TransmitterDeck", Vector3(4.0, -0.08, -4.3), Vector3(4.2, 0.16, 4.8), mat_metal)
 	WorldOptHelper.tag_surface(f5, "metal")
 
 	_add_slab(arch, "Ceiling_RelayTower", Vector3(0.8, CEILING_H + 0.08, -2.0), Vector3(11.6, 0.16, 10.2), mat_ceil)
@@ -134,7 +135,7 @@ func _build_five_industrial_rooms() -> void:
 	_add_wall(arch, "Wall_N", Vector3(1.8, CEILING_H * 0.5, -6.7), Vector3(8.6, CEILING_H, WALL_T), mat_clad)
 	_add_wall(arch, "Wall_E", Vector3(6.0, CEILING_H * 0.5, -2.0), Vector3(WALL_T, CEILING_H, 9.6), mat_metal)
 	_add_wall(arch, "Wall_W", Vector3(-4.4, CEILING_H * 0.5, 0.0), Vector3(WALL_T, CEILING_H, 5.6), mat_clad)
-	_add_wall(arch, "Wall_Arch_W", Vector3(-2.3, CEILING_H * 0.5, -4.4), Vector3(WALL_T, CEILING_H, 4.6), mat_metal)
+	_add_wall(arch, "Wall_Arch_W", Vector3(-2.3, CEILING_H * 0.5, -4.3), Vector3(WALL_T, CEILING_H, 4.8), mat_metal)
 
 	# Partition Generator <-> Relay Control (x = 1.65) with doorway at z = 0.0
 	_add_wall(arch, "Part_Gen_Ctrl_S", Vector3(1.65, CEILING_H * 0.5, 1.65), Vector3(WALL_T, CEILING_H, 2.2), mat_metal)
@@ -143,9 +144,9 @@ func _build_five_industrial_rooms() -> void:
 	_add_wall(arch, "Part_Gen_Stair_S", Vector3(-1.65, CEILING_H * 0.5, 1.65), Vector3(WALL_T, CEILING_H, 2.2), mat_metal)
 	_add_wall(arch, "Part_Gen_Stair_N", Vector3(-1.65, CEILING_H * 0.5, -1.25), Vector3(WALL_T, CEILING_H, 1.4), mat_metal)
 	# Horizontal partition z = -1.9 with doorways into Archive Vault (x=0.0) & Transmitter Deck (x=3.8)
-	_add_wall(arch, "Part_Mid_L", Vector3(-1.4, CEILING_H * 0.5, -1.9), Vector3(1.8, CEILING_H, WALL_T), mat_clad)
-	_add_wall(arch, "Part_Mid_C", Vector3(1.9, CEILING_H * 0.5, -1.9), Vector3(2.6, CEILING_H, WALL_T), mat_clad)
-	_add_wall(arch, "Part_Mid_R", Vector3(5.2, CEILING_H * 0.5, -1.9), Vector3(1.6, CEILING_H, WALL_T), mat_clad)
+	_add_wall(arch, "Part_Mid_L", Vector3(-2.475, CEILING_H * 0.5, -1.9), Vector3(3.85, CEILING_H, WALL_T), mat_clad)
+	_add_wall(arch, "Part_Mid_C", Vector3(1.9, CEILING_H * 0.5, -1.9), Vector3(2.7, CEILING_H, WALL_T), mat_clad)
+	_add_wall(arch, "Part_Mid_R", Vector3(5.175, CEILING_H * 0.5, -1.9), Vector3(1.65, CEILING_H, WALL_T), mat_clad)
 	# Partition Archive <-> Transmitter (x = 1.9, z[-6.7, -1.9])
 	_add_wall(arch, "Part_Arch_Trans", Vector3(1.9, CEILING_H * 0.5, -4.3), Vector3(WALL_T, CEILING_H, 4.8), mat_metal)
 
@@ -188,10 +189,18 @@ func _add_wall(parent: Node3D, n: String, pos: Vector3, sz: Vector3, mat: Materi
 
 
 func _build_doors_and_breaker() -> void:
-	var mat_door := PBRMaterialLoader.get_pbr_material("blue_metal_plate", Vector2(1.0, 2.0), Color(0.24, 0.28, 0.32))
+	var frame := StandardMaterial3D.new()
+	frame.albedo_color = Color("435658")
+	frame.metallic = .46
+	frame.roughness = .52
+	var lamp := StandardMaterial3D.new()
+	lamp.emission_enabled = true
+	lamp.emission = Color("ff8c3d")
+	lamp.emission_energy_multiplier = 3.0
+	var names := {"door_relay_ctrl":"09   KUMANDA","door_stairwell":"07   ANTEN","door_archive_vault":"08   ARŞİV","door_transmitter":"10   VERİCİ"}
 	for cfg in [
-		{"id": "door_relay_ctrl", "pos": Vector3(1.65, 0.0, -0.52), "rot": 90.0},
-		{"id": "door_stairwell", "pos": Vector3(-1.65, 0.0, -0.52), "rot": 90.0},
+		{"id": "door_relay_ctrl", "pos": Vector3(1.65, 0.0, 0.52), "rot": 90.0},
+		{"id": "door_stairwell", "pos": Vector3(-1.65, 0.0, 0.52), "rot": 90.0},
 		{"id": "door_archive_vault", "pos": Vector3(-0.52, 0.0, -1.9), "rot": 0.0},
 		{"id": "door_transmitter", "pos": Vector3(3.28, 0.0, -1.9), "rot": 0.0},
 	]:
@@ -205,21 +214,45 @@ func _build_doors_and_breaker() -> void:
 		inter.name = "Inter_%s" % cfg["id"]
 		inter.kind = "door"
 		inter.target_id = cfg["id"]
-		inter.collision_layer = 1 | 2
 		inter.position = Vector3(DOOR_W * 0.5, DOOR_H * 0.5, 0.0)
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(DOOR_W, DOOR_H, 0.06)
-		mi.mesh = bm
-		mi.material_override = mat_door
-		inter.add_child(mi)
+		var leaf := preload("res://assets/original/relay_leaf.glb").instantiate()
+		inter.add_child(leaf)
+		var wheel := leaf.find_child("Handwheel",true,false) as Node3D
+		if wheel != null:
+			inter.handles.append(wheel)
+		if cfg.id == "door_relay_ctrl":
+			inter.open_angle_deg = -88
+		var portal := Node3D.new()
+		portal.name = "Portal_"+cfg.id
+		portal.transform = pivot.transform.translated_local(inter.position)
+		_world_root.add_child(portal)
+		var rise := CEILING_H - DOOR_H
+		_add_slab(portal,"Lintel",Vector3(0,(DOOR_H+rise)*.5,0),Vector3(1.1,rise,WALL_T),frame)
+		for sign_x in [-1,1]:
+			_add_slab(portal,"Jamb",Vector3(.566*sign_x,0,0),Vector3(.032,DOOR_H,.245),frame)
+		for face in [-1,1]:
+			var label := Label3D.new()
+			label.position = Vector3(0,.533,.049*face)
+			label.rotation.y = PI if face<0 else 0.0
+			label.font_size = 46
+			label.pixel_size = .00158
+			label.outline_size = 0
+			label.modulate = Color("e4d6ac")
+			label.shaded = true
+			label.text = names[cfg.id]
+			inter.add_child(label)
+			_add_slab(portal,"LampSeat",Vector3(0,1.255,.103*face),Vector3(.54,.109,.06),frame)
+			_add_slab(portal,"Diffuser",Vector3(0,1.255,.139*face),Vector3(.445,.048,.018),lamp)
 		var cs := CollisionShape3D.new()
 		var sh := BoxShape3D.new()
-		sh.size = Vector3(DOOR_W, DOOR_H, 0.06)
+		sh.size = Vector3(DOOR_W-.055, DOOR_H-.022, 0.056)
+		cs.position.x = .012
 		cs.shape = sh
 		inter.add_child(cs)
 		pivot.add_child(inter)
+		inter.collision_layer = 1 | 2
 		inter.bind_pivot(pivot)
+		inter.guard_motion(cs)
 		interactables[cfg["id"]] = inter
 
 	interactables["breaker_main"] = _add_inter("breaker", "breaker_main", Vector3(-1.45, 1.45, 1.8), Vector3(0.45, 0.60, 0.30))
@@ -306,12 +339,13 @@ func _build_industrial_asset_slots() -> void:
 		b.material_override = steel_mat
 		_world_root.add_child(b)
 	_place_slot("steel_frame_shelves_01", Vector3(5.2, 0.0, 1.8), Vector3(0.95, 1.75, 0.42), true, -90.0)
-	_place_slot("steel_frame_shelves_02", Vector3(-3.8, 0.0, -1.8), Vector3(0.95, 1.75, 0.42), true, 90.0)
+	_place_slot("steel_frame_shelves_02", Vector3(-3.8, 0.0, -1.25), Vector3(0.95, 1.75, 0.42), true, 90.0)
 	_place_slot("classic_laptop", Vector3(3.8, 0.78, 1.25), Vector3(0.36, 0.24, 0.28), false, -18.0)
 	_place_slot("desk_lamp_arm_01", Vector3(3.2, 0.78, 1.75), Vector3(0.24, 0.52, 0.34), false, 35.0)
 	_place_slot("metal_tool_chest", Vector3(1.1, 0.0, -1.2), Vector3(0.65, 0.48, 0.36), true, 0.0)
-	_place_slot("old_military_crate", Vector3(-1.1, 0.0, -1.6), Vector3(0.62, 0.40, 0.42), true, 16.0)
-	_place_slot("wooden_crate_01", Vector3(-1.1, 0.40, -1.6), Vector3(0.45, 0.34, 0.38), false, -12.0)
+	var crate := _place_slot("old_military_crate",Vector3(-1.15,0,-1.31),Vector3(.62,.40,.42),true,6)
+	var top := _center_crate(crate,.74)
+	_center_crate(_place_slot("wooden_crate_01",Vector3(-1.15,top,-1.31),Vector3(.45,.34,.38),false,-4),.51)
 	_place_slot("industrial_wall_lamp", Vector3(-1.52, 2.25, 0.4), Vector3(0.18, 0.24, 0.20), false, 90.0)
 	_place_slot("industrial_wall_lamp", Vector3(5.85, 2.25, 1.6), Vector3(0.18, 0.24, 0.20), false, -90.0)
 	_place_slot("vintage_video_camera", Vector3(4.6, 0.78, -3.5), Vector3(0.24, 0.26, 0.34), false, -30.0)
@@ -319,6 +353,22 @@ func _build_industrial_asset_slots() -> void:
 	r_anim.register_swaying_lamp(rl_lamp, 1.5)
 	var tc_r := _place_slot("metal_trash_can", Vector3(4.8, 0.0, 1.2), Vector3(0.30, 0.40, 0.30), false)
 	tc_r.scale = Vector3(0.42, 0.42, 0.42)
+
+
+func _center_crate(slot: AssetSlot, width: float) -> float:
+	# Imported crates can contain offset geometry. Fit the rotated footprint,
+	# moving the collision and the visible surface together.
+	var bounds := AssetSlot.model_bounds(slot)
+	bounds.position -= slot.position
+	var ratio := minf(1.0,width/maxf(bounds.size.x,bounds.size.z))
+	slot.scale *= ratio
+	var center := bounds.get_center()*ratio
+	slot.position -= Vector3(center.x,0,center.z)
+	return bounds.end.y*ratio
+
+
+func get_spawn_position() -> Vector3:
+	return Vector3(-.25,.02,2.29)
 
 
 func _build_ten_clues_and_anomalies() -> void:
@@ -360,6 +410,15 @@ func _build_ten_clues_and_anomalies() -> void:
 
 
 func _build_lights_and_audio() -> void:
+	# Battery circuits survive a mains failure.
+	for source in [Vector3(0,2.29,-1.54),Vector3(-1.26,2.15,1.71),Vector3(3.8,2.3,-2.21)]:
+		var light := OmniLight3D.new()
+		light.position = source
+		light.light_color = Color("ff7135") if source.x >= 0 else Color("78dbf8")
+		light.light_energy = 1.35
+		light.omni_range = 2.85
+		light.omni_attenuation = 1.45
+		_world_root.add_child(light)
 	for cfg in [
 		{"pos": Vector3(0.0, 2.7, 0.5), "shadow": true},
 		{"pos": Vector3(3.8, 2.7, 0.5), "shadow": true},
@@ -369,9 +428,9 @@ func _build_lights_and_audio() -> void:
 	]:
 		var l := OmniLight3D.new()
 		l.position = cfg["pos"]
-		l.light_color = Color("#ffbe76")
+		l.light_color = Color("c1e4ee") if l.position.x > 2.0 else Color("ffd6ab")
 		l.light_energy = 1.35
-		l.omni_range = 7.2
+		l.omni_range = 4.1
 		l.shadow_enabled = bool(cfg["shadow"])
 		l.set_meta("base_energy", 1.35)
 		_world_root.add_child(l)
@@ -388,11 +447,12 @@ func _build_lights_and_audio() -> void:
 func _place_slot(aid: String, pos: Vector3, sz: Vector3, col: bool = true, yaw_deg: float = 0.0) -> AssetSlot:
 	var s := AssetSlot.new()
 	s.asset_id = aid
+	s.name = aid
 	s.expected_size_m = sz
 	s.generate_collision = col
 	s.position = pos
 	s.rotation_degrees = Vector3(0.0, yaw_deg, 0.0)
-	_world_root.add_child(s)
+	_world_root.add_child(s,true)
 	asset_slots.append(s)
 	return s
 

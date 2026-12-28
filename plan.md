@@ -884,6 +884,8 @@ Temel iş fiziksel izlerle resmî raporu sınamaktır. Girişte temizlenmiş kor
 Kapanışta dosya kapanır, altta kalan karbon kopyada ters “DÖNÜŞ / 09” görünür. Oyuncu erken çıkarsa operatör ikinci yüzü tarar. Kuleye giden bilgi yalnız animasyona bağlı kalmaz.
 
 ### [ ] I4 — Röle 09
+- [x] Röle girişi · Blender çelik kanat, çift taraflı hareketli çark, ışıklı tabela, bağımsız acil ışık ve dünya ölçekli kaplamalar. Yan kanatlar açıklığa oturdu. Hazır olduktan sonra katman 3 atanır. Döşeme boşlukları, merdivenin açık kuzey cephesi ve arşivi kilitleyen sandık düzeltildi. tests/relay_probe.gd dört geçişin kapalı, açık ve tekrar kapalı hâlini sınar. docs/relay önce ve sonra.
+- [ ] Röle arşivindeki havada kalan saat ve verici masasındaki destek eksiklikleri, merdiven mimarisi ve otomatik ışık sızıntısı kontrolleri açık.
 
 | ID | Oyuncu eylemi | Sonuç ve yanlış deneme |
 |---|---|---|

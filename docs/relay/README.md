@@ -1,0 +1,13 @@
+# Röle 09 · Jeneratör odası
+
+Her çiftte üstte önceki sürüm, altta yeni sürüm var. Kamera ve görüş açısı aynı. Görüntüler Godot 4.8 Compatibility ve Mesa llvmpipe ile 800 × 450 çözünürlükte alındı.
+
+## Şebeke kapalı
+
+![Akü ışığı ve yönlendirme](giris0.webp)
+
+## Şebeke açık
+
+![Kapı kanatları, eşikler ve arşiv duvarı](giris1.webp)
+
+`godot --script tests/relay_probe.gd` dört açı ve ışık birleşimini kaydeder. Fizik kontrolleri `--headless` ile de çalışır. Blender kaynak dosyası `tools/model_relay_leaf.py` içindedir.
