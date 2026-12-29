@@ -110,10 +110,11 @@ func _run() -> void:
 		for locale in ["en","tr"]:
 			root.get_node("I18n").set_locale(locale)
 			await process_frame
-			await RenderingServer.frame_post_draw
 			check(page._select.selected==1 and page._pairs.text.contains("\n\n"),"Lost photo or links")
 			check(page.get_global_rect().end.y<=root.get_visible_rect().end.y,"Report clipped")
-			root.get_texture().get_image().save_png("user://exhibit_"+locale+".png")
+			if not offline:
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_png("user://exhibit_"+locale+".png")
 		for photo in saved:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(photo.path))
 		closure.show_result(result)

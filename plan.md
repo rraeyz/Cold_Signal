@@ -669,6 +669,8 @@ Kalite ayarı zorunlu delil, kapı fizik şekli, saat kadranı, UV metni, etkile
 
 ### [ ] G3 — Somut regresyon matrisi
 
+- [x] EV02 · Radyo adımından sonra çalışacak tests/photo_probe.gd, headless modda hiç gelmeyen frame_post_draw sinyalini bekliyordu. Yalnız PNG okuma ve render bekleme grafik moduna alındı. İki dil, iki çekim, fotoğraf seçimi, kayıt ve kayıp dosya kontrolleri iki modda da çalışıyor. Godot 4.8 headless 0 hata.
+
 Yeni testleri tests/run_tests.gd içindeki tek dev listeye yığma. tests/unit, tests/integration, tests/visual altında tut, mevcut çalıştırıcıdan çağır veya CI'a ayrı komut ekle. Aşağıdaki kimlikleri test adında ve hata raporunda kullan.
 
 | ID | Kurulum ve işlem | Beklenen |
