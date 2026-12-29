@@ -86,6 +86,36 @@ vec3 outside(vec2 ray, vec2 wet, vec3 sky) {
 	return street;
 }
 
+// Basement sightline across the fenced boiler yard.
+uniform bool ward_yard = false;
+vec3 boiler_yard(vec2 ray, vec2 wet, vec3 sky) {
+	vec2 origin = vec2(pane_world.x+pane_world.z,pane_world.y);
+	vec2 slope = ray + wet*.09;
+	vec2 p = origin+slope*19.;
+	vec3 haze = mix(sky,vec3(.24,.36,.43),.29);
+	float stack = abs(p.x-3.8)-(.68-.034*p.y);
+	float chimney = under(max(stack,p.y-8.),.06);
+	vec3 scene = mix(haze,vec3(.044,.063,.069),chimney);
+	scene += vec3(.96,.088,.013)*exp(-length(p-vec2(3.8,8.15))*3.1);
+	float roof = 3.45-.21*abs(mod(p.x+1.,6.)-3.);
+	float mill = under(p.y-roof,.05);
+	vec2 sash = vec2(mod(p.x+.32,1.6)-.8,p.y-1.88);
+	float open_window = under(max(abs(sash.x)-.59,abs(sash.y)-.76),.035);
+	float grid = under(min(abs(sash.x),abs(abs(sash.y)-.29))-.023,.022);
+	float light = hash21(vec2(floor((p.x+.32)/1.6),8.));
+	vec3 lamp = mix(vec3(.025,.049,.062),vec3(.89,.39,.12),step(.53, light));
+	vec3 brick = vec3(.067,.085,.094)*(.8+.24*hash21(floor(p*vec2(3.,9.))));
+	brick += sky_flash*vec3(.19,.31,.42);
+	scene = mix(scene,mix(brick,lamp,open_window*(1.-grid)),mill);
+	vec2 fence = origin+slope*3.6;
+	vec2 wire = fract(vec2(fence.x+fence.y,fence.x-fence.y)*4.8)-.5;
+	float mesh = min(abs(wire.x),abs(wire.y));
+	float aa = clamp(fwidth(fence.x)*4.8,.01,.26);
+	float steel = under(mesh-.022,aa)*.57*under(fence.y-1.61,.012);
+	steel = max(steel,under(abs(fence.y-1.61)-.025,.012));
+	return mix(scene,vec3(.011,.026,.034),steel);
+}
+
 void fragment() {
 	float t = TIME * rain_speed;
 	vec3 r1 = rain_layer(UV, t, rain_density);
@@ -103,7 +133,9 @@ void fragment() {
 	vec3 sky = vec3(0.097, 0.198, 0.307) * clamp(1.0 - ray.y * 0.75, 0.32, 1.45);
 	sky += vec3(0.61, 0.78, 1.0) * sky_flash * 2.8;
 	vec3 street;
-	if (courtyard) {
+	if (ward_yard) {
+		street = boiler_yard(ray,wet,sky);
+	} else if (courtyard) {
 		street = outside(ray,wet,sky);
 	} else {
 		vec3 far_street = district(sky, (pane + ray * 42.0) * 0.55 + wet + vec2(18.5, 1.2), 13.0, 0.85);

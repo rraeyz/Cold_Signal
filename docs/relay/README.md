@@ -96,3 +96,9 @@ Aynı açıdan normal görüş, UV ve 640×360 delil kamerası. Şimşek ve penc
 ![Karşılaştırmalı zemin örnekleri](isik.webp)
 
 `tests/light_zones_probe.gd` her karede merkezdeki 400 pikselin ortalama parlaklığını karşılaştırır. Kabul sınırı karanlık kareden 0,02 sapma ve maskesiz durumda en az 0,04 fark. Bu test iki sabit bakış açısını kapsar.
+
+## Kuzey kıyısı
+
+![Verici katı, aynı konumda eski ve yeni cam](gol.webp)
+
+Üstte 32acaac camı, altta göl. Aynı sahnede cam malzemesi değiştirildi. 720 × 405, Compatibility, 70°, fener kapalı. Oyuncu (4.96, 0, -5.38) konumundan (4.55, 1.76, -6.66) noktasına bakıyor. Kıyı ve ağaçlar kuzey camlarında ortak izdüşüm kullanıyor. Doğudaki anten ve fotoğraf sahnesi saydam camın arkasında kalıyor.

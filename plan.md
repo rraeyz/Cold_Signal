@@ -294,7 +294,7 @@ Bunlar birbirinden bağımsız kutu üretim koordinatları değildir. Ortak yüz
 - [x] [Yedi sabit kamerada ilk dakika karşılaştırması](docs/4b/README.md#4b-kapısından-çalışma-masasına) · 5b52bc0 ve c559fae. Her iki çekimde de eksik model yok. Kapı açıldığında holün kenarları hâlâ çok koyu. Fener ve masa lambası ayrı kaydedildi. İki yürüyüş rotasında delillere ulaşıldı.
 - [x] D3 · Yağmurlu camda 4,2 m kablo, 16 m karşı cephe ve 67 m uzak yapı katmanları. Oyuncu konumuna göre izdüşüm, salonun iki kanadında ortak koordinat, fırtına ile aydınlanan sıva ve çalışma odasında 13 jaluzi kanadı. f65c8a7 içindeki uzak ışıkların bulanıklığı korunuyor. Dış cephe cam shader’ında, oynanabilir alan değişmedi.
 - [x] Sabit açılar için `tools/capture_4b.sh --arrival --profile-views` seçeneği. Her açı için 30 hazırlık ve 180 ölçüm karesi, p95/p99, ortalama FPS ve 60 Hz bütçesini aşan kare sayısı. Sentetik süre dizisi ve boş grafik penceresinde 180 örnekle ölçüm kodu sınandı. Hedef cihazda oyun ölçümü açık.
-- [ ] Camı, kapı açıklıklarını ve yakın yüzey parlamasını hedef makinede Forward+ ile karşılaştır. Koğuş ve kuleye özgü dış cephe çalışması açık.
+- [ ] Camı, kapı açıklıklarını ve yakın yüzey parlamasını hedef makinede Forward+ ile karşılaştır. Koğuş avlusunda tel örgünün karanlıkta okunurluğu açık.
 
 - [x] Çalışma odası kuzey duvarında 3,52 m tamir tezgâhı, kablo askıları, parçalık, ölçüm cihazları, makaralı kayıt cihazı ve arşiv. Blender kaynağı tools/model_karasu_lab.py. Elektrik ve fiş osiloskopu besler. Frekans sapması eğriyi değiştirir. Kayıt sırasında iki makara, 19 cm/sn bant hızından ve sarım yarıçaplarından hesaplanan açısal hızla döner. tests/bench_probe.gd ve docs/4b/atolye.webp. Şifonyere giren dizüstü kaldırıldı. Evrak pozlaması D2 masa lambası adımında düzeltildi.
 
@@ -880,6 +880,7 @@ A01, A07 ve A08 bölüm geçişini belirler. A02–A06 araştırma yolları. Tü
 Eşyayı görmeden raporu çözen oyuncuya “Odayı mühürle / Odadan kayıt al” sun. Elinde hiç bulmadığı bir nesne belirmesin. Ekip bulursa kaynağı “Saha ekibi” göster. Kişisel keşif ödülü verme.
 
 ### [ ] I3 — Koğuş 4
+- [x] Gözlem ve ofis camlarında yakın tel örgü, kazan dairesi, baca sinyali ve fırtına aydınlatması. Dışarı erişim yok. docs/ward4/kazan.webp ve tests/ward_probe.gd.
 
 - [x] K04 fizik · 4B ve B4 aynı DrawerRails betiğini kullanır. Üç gerçek çekmece parçası bağımsız hareket eder. Üst gözdeki envanter 32,9 cm ilerler. Yeterince açılmadan delil seçilemez. tests/cabinet_probe.gd ile oyuncu ışını, açma, okuma, kapatma ve çevrimdışı alternatif geçti. 429 ana test geçti. docs/ward4/cekmece.webp.
 
@@ -915,6 +916,7 @@ Temel iş fiziksel izlerle resmî raporu sınamaktır. Girişte temizlenmiş kor
 Kapanışta dosya kapanır, altta kalan karbon kopyada ters “DÖNÜŞ / 09” görünür. Oyuncu erken çıkarsa operatör ikinci yüzü tarar. Kuleye giden bilgi yalnız animasyona bağlı kalmaz.
 
 ### [ ] I4 — Röle 09
+- [x] Kuzeyde 13 m ağaç hattı, 54 m kıyı katmanı ve suda ışıklar. Doğu camı ayrı tutuldu. Aynı açı docs/relay/gol.webp.
 - [x] R08 kurtarma kontrolü · Geçerli raporun kabulünden önce otomatik kayıt oluştur. Teyit yokken aramaya dön veya bilinçli olarak erken kapat. Üç sonuçtan da kayıt yüklendi. tests/rescue_probe.gd ve docs/relay/teyit.webp.
 - [x] R08 üç kanıt savı I5 ortak doğrulayıcıya bağlı.
 - [x] R02 ve R07 · Ankesör fişinde giriş ve aktarımı ayır. Kroki üzerinde su deposu ile komşu merdiven ayrımı, raporsuz gönderim, kayıt sonrası aynı istek kimliğiyle devam ve operatörden teyit. Arama sonucu defter, kapanış ve yerel dosyaya geçer. tests/rescue_probe.gd ve docs/relay/arama.webp.

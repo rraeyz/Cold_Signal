@@ -45,6 +45,7 @@ func _run() -> void:
 	check(storm.windows.size()==2,"Window lighting")
 	for id in ["Win_Obs_E","Win_Office_N"]:
 		var pane := world.find_child(id,true,false) as MeshInstance3D
+		check(pane.material_override.get_shader_parameter("ward_yard") == true,"Missing boiler yard")
 		check(pane.has_node("SecuritySash") and pane.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"Opaque rain shadow")
 	var cot := world.find_child("IsolationCot",true,false)
 	var space := world.get_world_3d().direct_space_state

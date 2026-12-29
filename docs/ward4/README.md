@@ -51,3 +51,9 @@ Kırmızı dosya 1978 yangınını, yeşil dosya 1984 çıkışını konu alıyo
 ## İki olay ve dönüş hattı
 
 ![Rapor taslağı ve karbon kopya arayüz testi](kule.webp)
+
+## Kazan dairesi avlusu
+
+![Gözlem odası, eski ve yeni dış görünüm](kazan.webp)
+
+Üstte 32acaac, altta kazan dairesi. 720 × 405, Compatibility, görüş 70°, fener kapalı. Oyuncu (4.65, 0, 0.14) konumundan (5.96, 1.8, 0) noktasına bakıyor. Tel örgü ve bacalı yapı yağmurlu cam üzerinde farklı uzaklıklara yansıtılıyor. Gece görüntüsünde örgü çok silik.

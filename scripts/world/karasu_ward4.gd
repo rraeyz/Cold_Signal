@@ -429,6 +429,7 @@ func _build_rain_windows() -> void:
 	_world_root.add_child(win_root)
 	var mat_rain := ShaderMaterial.new()
 	mat_rain.shader = load("res://shaders/rain_window.gdshader") as Shader
+	mat_rain.set_shader_parameter("ward_yard", true)
 
 	for cfg in [
 		{"name": "Win_Obs_E", "pos": Vector3(5.96, 1.80, 0.0), "rot": Vector3(0, -90, 0)},
