@@ -528,7 +528,7 @@ func _notification(what: int) -> void:
 		return
 	Input.action_release("sprint")
 	var coop := get_node_or_null("/root/CoopNet")
-	if pause_menu!=null and not pause_menu.visible and not closure_screen.visible and (coop==null or not coop.is_active):
+	if pause_menu!=null and router.stack.is_empty() and not pause_menu.visible and not closure_screen.visible and (coop==null or not coop.is_active):
 		pause_menu.open_pause()
 
 

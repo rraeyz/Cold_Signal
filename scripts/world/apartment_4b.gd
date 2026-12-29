@@ -223,20 +223,22 @@ func _build_five_rooms_architecture() -> void:
 	var mat_bath_wall := PBRMaterialLoader.get_pbr_material("dirty_tiles", Vector2(0.68, 0.68), Color(0.32, 0.35, 0.36), 0.45, true, Color("#c7d7df"), 0.6, true)
 	var mat_trim := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(0.85, 0.85), Color(0.16, 0.12, 0.09), 0.72, true, Color("#b7997a"), 0.6, true)
 
+	var half_w := WALL_T * 0.5
+	var mat_landing_wall := PBRMaterialLoader.get_pbr_material("cracked_concrete_wall", Vector2(0.48, 0.48), Color(0.32, 0.34, 0.36), 0.90, true, Color("#e5ddc8"))
 	# --- EXTERIOR & INTERIOR WALLS (with doorway/window cutouts & baseboards) ---
 	# South Hallway wall (z = 2.25, x[-1.25, 1.25]) with walkable Front Entry Door `door_entry_4b` at x = 0.0!
 	_add_wall_x_with_door(arch, "Wall_Hall_S", 2.25, -1.25, 1.25, 0.0, mat_hall_wall, mat_trim)
-	# South Living Room exterior wall (z = 2.25, x[1.25, 6.25]).
-	_add_wall_x(arch, "Wall_Living_S", 1.25, 6.25, 2.25, mat_living_wall, mat_trim)
+	# Shared South Living / North-East Landing partition (z = 2.25, x[1.25, 2.0]) split into non-overlapping skins,
+	# then full-thickness South Living exterior wall x[2.0, 6.25 + half_w].
+	_add_wall_x_split(arch, "Wall_Living_Landing_S", 1.25, 2.0, 2.25, mat_living_wall, mat_landing_wall, mat_trim)
+	_add_wall_x(arch, "Wall_Living_S", 2.0, 6.25 + half_w, 2.25, mat_living_wall, mat_trim)
 
 	# --- 4TH-FLOOR APARTMENT BUILDING ENTRY LANDING (Player starts OUTSIDE Apartment 4B!) ---
 	# Landing footprint: x[-2.0, 2.0], z[2.25, 5.25] (4.0 x 3.0m weathered stairwell landing)
-	var mat_landing_wall := PBRMaterialLoader.get_pbr_material("cracked_concrete_wall", Vector2(0.48, 0.48), Color(0.32, 0.34, 0.36), 0.90, true, Color("#e5ddc8"))
-	_add_wall_x(arch, "Wall_Landing_NW", -2.0, -1.25, 2.25, mat_landing_wall, mat_trim)
-	_add_wall_x(arch, "Wall_Landing_NE", 1.25, 2.0, 2.25, mat_landing_wall, mat_trim)
-	_add_wall_x(arch, "Wall_Landing_S", -2.0, 2.0, 5.25, mat_landing_wall, mat_trim)
-	_add_wall_z_with_window(arch, "Wall_Landing_W", -2.0, 2.25, 5.25, 3.15, 4.35, 1.0, 2.25, mat_landing_wall, mat_trim)
-	_add_wall_z(arch, "Wall_Landing_E", 2.0, 2.25, 5.25, mat_landing_wall, mat_trim)
+	_add_wall_x(arch, "Wall_Landing_NW", -2.0 - half_w, -1.25, 2.25, mat_landing_wall, mat_trim)
+	_add_wall_x(arch, "Wall_Landing_S", -2.0 - half_w, 2.0 + half_w, 5.25, mat_landing_wall, mat_trim)
+	_add_wall_z_with_window(arch, "Wall_Landing_W", -2.0, 2.25 + half_w, 5.25 - half_w, 3.15, 4.35, 1.0, 2.25, mat_landing_wall, mat_trim)
+	_add_wall_z(arch, "Wall_Landing_E", 2.0, 2.25 + half_w, 5.25 - half_w, mat_landing_wall, mat_trim)
 	# Stairwell iron safety guardrail along East landing alcove (visual depth)
 	var rail_mat := PBRMaterialLoader.get_pbr_material("blue_metal_plate", Vector2(1.5, 1.0), Color(0.14, 0.16, 0.19), 0.55)
 	_add_trim_box(arch, Vector3(1.52, 0.96, 4.35), Vector3(0.05, 0.05, 1.45), rail_mat)
@@ -277,40 +279,41 @@ func _build_five_rooms_architecture() -> void:
 		board_frame.add_child(line)
 
 	# Paired tall windows frame the one surviving solid pier behind the clock.
-	_add_wall_z_with_window(arch, "Wall_Living_NE", 6.25,-2.25,0,-1.48,-.46,.46,2.41,mat_living_wall,mat_trim)
-	_add_wall_z_with_window(arch, "Wall_Living_SE", 6.25,0,2.25,.46,1.48,.46,2.41,mat_living_wall,mat_trim)
+	_add_wall_z_with_window(arch, "Wall_Living_NE", 6.25, -2.25 + half_w, 0.0, -1.48, -0.46, 0.46, 2.41, mat_living_wall, mat_trim)
+	_add_wall_z_with_window(arch, "Wall_Living_SE", 6.25, 0.0, 2.25 - half_w, 0.46, 1.48, 0.46, 2.41, mat_living_wall, mat_trim)
 
-	# Partition Hallway <-> Living Room (x = 1.25, z[-2.25, 2.25]) with door_living at z = 0.0.
-	_add_wall_z_with_door(arch, "Wall_Hall_Living", 1.25, -2.25, 2.25, 0.0, mat_hall_wall, mat_trim)
+	# Partition Hallway <-> Living Room (x = 1.25, trimmed between z = ±2.25) with door_living at z = 0.0.
+	_add_wall_z_with_door(arch, "Wall_Hall_Living", 1.25, -2.25 + half_w, 2.25 - half_w, 0.0, mat_hall_wall, mat_trim)
 
-	# Partition Hallway <-> Bathroom (x = -1.25, z[-2.25, 2.25]) with door_bathroom at z = -1.0.
-	_add_wall_z_with_door(arch, "Wall_Hall_Bath", -1.25, -2.25, 2.25, -1.0, mat_hall_wall, mat_trim)
+	# Partition Hallway <-> Bathroom (x = -1.25, trimmed between z = ±2.25) with door_bathroom at z = -1.0.
+	_add_wall_z_with_door(arch, "Wall_Hall_Bath", -1.25, -2.25 + half_w, 2.25 - half_w, -1.0, mat_hall_wall, mat_trim)
 
-	# Bathroom exterior walls: West (x = -3.75, z[-2.25, 0.75]), South (z = 0.75, x[-3.75, -1.25]), North (z = -2.25, x[-3.75, -1.25]).
-	_add_wall_z(arch, "Wall_Bath_W", -3.75, -2.25, 0.75, mat_bath_wall, mat_trim)
-	_add_wall_x(arch, "Wall_Bath_S", -3.75, -1.25, 0.75, mat_bath_wall, mat_trim)
-	_add_wall_x(arch, "Wall_Bath_N", -3.75, -1.25, -2.25, mat_bath_wall, mat_trim)
+	# Bathroom exterior walls: West (x = -3.75), South (z = 0.75, stops flush at Hall_Bath west face),
+	# North (z = -2.25, split skin where Bathroom meets Study at x[-2.0, -1.25]).
+	_add_wall_z(arch, "Wall_Bath_W", -3.75, -2.25 + half_w, 0.75 - half_w, mat_bath_wall, mat_trim)
+	_add_wall_x(arch, "Wall_Bath_S", -3.75 - half_w, -1.25 - half_w, 0.75, mat_bath_wall, mat_trim)
+	_add_wall_x(arch, "Wall_Bath_N", -3.75 - half_w, -2.0, -2.25, mat_bath_wall, mat_trim)
+	_add_wall_x_split(arch, "Wall_Study_Bath_N", -2.0, -1.25, -2.25, mat_study_wall, mat_bath_wall, mat_trim)
 
 	# Partition Hallway <-> Study (z = -2.25, x[-1.25, 1.25]) with door_study at x = 0.0.
 	_add_wall_x_with_door(arch, "Wall_Hall_Study", -2.25, -1.25, 1.25, 0.0, mat_hall_wall, mat_trim)
-	# Study short south stub x[-2.0, -1.25] and x[1.25, 2.0] at z = -2.25.
-	_add_wall_x(arch, "Wall_Study_SW", -2.0, -1.25, -2.25, mat_study_wall, mat_trim)
+	# Study short south stub x[1.25, 2.0] at z = -2.25.
 	_add_wall_x(arch, "Wall_Study_SE", 1.25, 2.0, -2.25, mat_study_wall, mat_trim)
 
-	# Study West exterior wall (x = -2.0, z[-5.75, -2.25]).
-	_add_wall_z(arch, "Wall_Study_W", -2.0, -5.75, -2.25, mat_study_wall, mat_trim)
-	# Study North exterior wall (z = -5.75, x[-2.0, 2.0]) with window opening x[-0.75, 0.75].
-	_add_wall_x_with_window(arch, "Wall_Study_N", -5.75, -2.0, 2.0, -0.75, 0.75, 0.9, 2.25, mat_study_wall, mat_trim)
+	# Study West exterior wall (x = -2.0, trimmed between z = -5.75 and z = -2.25).
+	_add_wall_z(arch, "Wall_Study_W", -2.0, -5.75 + half_w, -2.25 - half_w, mat_study_wall, mat_trim)
+	# Study North exterior wall (z = -5.75, stops flush at Study_Bed west face x = 2.0 - half_w).
+	_add_wall_x_with_window(arch, "Wall_Study_N", -5.75, -2.0 - half_w, 2.0 - half_w, -0.75, 0.75, 0.9, 2.25, mat_study_wall, mat_trim)
 
-	# Partition Study <-> Bedroom (x = 2.0, z[-6.25, -2.25]).
-	_add_wall_z(arch, "Wall_Study_Bed", 2.0, -6.25, -2.25, mat_study_wall, mat_trim)
+	# Partition Study <-> Bedroom (x = 2.0, trimmed between z = -6.25 and z = -2.25).
+	_add_wall_z(arch, "Wall_Study_Bed", 2.0, -6.25 + half_w, -2.25 - half_w, mat_study_wall, mat_trim)
 
-	# Partition Living Room <-> Bedroom (z = -2.25, x[2.0, 6.25]) with door_bedroom at x = 3.75.
-	_add_wall_x_with_door(arch, "Wall_Living_Bed", -2.25, 2.0, 6.25, 3.75, mat_living_wall, mat_trim)
+	# Partition Living Room <-> Bedroom (z = -2.25, x[2.0, 6.25 + half_w]) with door_bedroom at x = 3.75.
+	_add_wall_x_with_door(arch, "Wall_Living_Bed", -2.25, 2.0, 6.25 + half_w, 3.75, mat_living_wall, mat_trim)
 
-	# Bedroom East exterior wall (x = 6.0, z[-6.25, -2.25]) & North exterior wall (z = -6.25, x[2.0, 6.0]) with window.
-	_add_wall_z(arch, "Wall_Bed_E", 6.0, -6.25, -2.25, mat_bed_wall, mat_trim)
-	_add_wall_x_with_window(arch, "Wall_Bed_N", -6.25, 2.0, 6.0, 3.25, 4.75, 0.9, 2.25, mat_bed_wall, mat_trim)
+	# Bedroom East exterior wall (x = 6.0) & North exterior wall (z = -6.25) with window.
+	_add_wall_z(arch, "Wall_Bed_E", 6.0, -6.25 + half_w, -2.25 - half_w, mat_bed_wall, mat_trim)
+	_add_wall_x_with_window(arch, "Wall_Bed_N", -6.25, 2.0 - half_w, 6.0 + half_w, 3.25, 4.75, 0.9, 2.25, mat_bed_wall, mat_trim)
 
 	# Architectural bathroom sink counter & vanity backsplash (structural tiled counter, not furniture).
 	_add_slab(arch, "Bath_SinkCounter", Vector3(-3.35, 0.42, -0.75), Vector3(0.56, 0.84, 1.15), mat_bath_wall)
@@ -353,6 +356,19 @@ func _add_wall_x(parent: Node3D, node_name: String, x0: float, x1: float, z: flo
 	_add_slab(parent, node_name, wall_center, wall_size, mat_wall)
 	WorldOptHelper.add_wall_occluder(parent, wall_center, wall_size, "%s_Occ" % node_name)
 	# Baseboards on both sides to break artificial sharp wall-floor seams.
+	_add_baseboard(parent, "%s_BB_N" % node_name, Vector3(cx, BASEBOARD_H * 0.5, z - WALL_T * 0.5 - BASEBOARD_T * 0.5), Vector3(length, BASEBOARD_H, BASEBOARD_T), mat_trim)
+	_add_baseboard(parent, "%s_BB_S" % node_name, Vector3(cx, BASEBOARD_H * 0.5, z + WALL_T * 0.5 + BASEBOARD_T * 0.5), Vector3(length, BASEBOARD_H, BASEBOARD_T), mat_trim)
+
+
+func _add_wall_x_split(parent: Node3D, node_name: String, x0: float, x1: float, z: float, mat_north: Material, mat_south: Material, mat_trim: Material) -> void:
+	var length := absf(x1 - x0)
+	if length < 0.02:
+		return
+	var cx := (x0 + x1) * 0.5
+	var skin_t := WALL_T * 0.5
+	_add_slab(parent, "%s_N" % node_name, Vector3(cx, CEILING_H * 0.5, z - skin_t * 0.5), Vector3(length, CEILING_H, skin_t), mat_north)
+	_add_slab(parent, "%s_S" % node_name, Vector3(cx, CEILING_H * 0.5, z + skin_t * 0.5), Vector3(length, CEILING_H, skin_t), mat_south)
+	WorldOptHelper.add_wall_occluder(parent, Vector3(cx, CEILING_H * 0.5, z), Vector3(length, CEILING_H, WALL_T), "%s_Occ" % node_name)
 	_add_baseboard(parent, "%s_BB_N" % node_name, Vector3(cx, BASEBOARD_H * 0.5, z - WALL_T * 0.5 - BASEBOARD_T * 0.5), Vector3(length, BASEBOARD_H, BASEBOARD_T), mat_trim)
 	_add_baseboard(parent, "%s_BB_S" % node_name, Vector3(cx, BASEBOARD_H * 0.5, z + WALL_T * 0.5 + BASEBOARD_T * 0.5), Vector3(length, BASEBOARD_H, BASEBOARD_T), mat_trim)
 
@@ -738,22 +754,44 @@ func _build_breaker_box() -> void:
 	box_inter.name = "BreakerBox"
 	box_inter.kind = "breaker"
 	box_inter.target_id = "breaker_main"
-	box_inter.position = Vector3(-1.14, 1.48, 0.92)
+	# Wall_Hall_Bath east face is at x = -1.25 + 0.08 = -1.17; mount 0.10m cabinet flush at -1.12.
+	box_inter.position = Vector3(-1.12, 1.48, 0.92)
 	_world_root.add_child(box_inter)
 
-	var mat_metal := PBRMaterialLoader.get_pbr_material("dirty_concrete", Vector2(1.0, 1.0), Color(0.18, 0.20, 0.22), 0.55)
+	var mat_metal := PBRMaterialLoader.get_pbr_material("blue_metal_plate", Vector2(0.8, 0.8), Color(0.24, 0.27, 0.29), 0.48)
+	var mat_trim_dark := StandardMaterial3D.new()
+	mat_trim_dark.albedo_color = Color(0.11, 0.13, 0.15)
+	mat_trim_dark.metallic = 0.65
+	mat_trim_dark.roughness = 0.42
 	var body_mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
-	bm.size = Vector3(0.10, 0.42, 0.32)
+	bm.size = Vector3(0.10, 0.44, 0.34)
 	body_mi.mesh = bm
 	body_mi.material_override = mat_metal
 	box_inter.add_child(body_mi)
 
+	# Door frame bezel and handle so the breaker panel reads clearly against the plaster wall.
+	var door_plate := MeshInstance3D.new()
+	var dpm := BoxMesh.new()
+	dpm.size = Vector3(0.016, 0.38, 0.28)
+	door_plate.mesh = dpm
+	door_plate.position = Vector3(0.052, 0.0, 0.0)
+	door_plate.material_override = mat_trim_dark
+	box_inter.add_child(door_plate)
+
+	var latch := MeshInstance3D.new()
+	var ltm := BoxMesh.new()
+	ltm.size = Vector3(0.018, 0.07, 0.018)
+	latch.mesh = ltm
+	latch.position = Vector3(0.064, 0.0, -0.105)
+	latch.material_override = mat_metal
+	box_inter.add_child(latch)
+
 	var led := MeshInstance3D.new()
 	var lbm := BoxMesh.new()
-	lbm.size = Vector3(0.02, 0.04, 0.04)
+	lbm.size = Vector3(0.02, 0.036, 0.036)
 	led.mesh = lbm
-	led.position = Vector3(0.055, 0.12, 0.08)
+	led.position = Vector3(0.062, 0.125, 0.085)
 	_breaker_led_mat = StandardMaterial3D.new()
 	_breaker_led_mat.albedo_color = Color(0.95, 0.15, 0.12)
 	_breaker_led_mat.emission_enabled = true

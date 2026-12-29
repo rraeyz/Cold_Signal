@@ -93,11 +93,3 @@ asset_id = "industrial_wall_lamp"
 expected_size_m = Vector3(0.18, 0.24, 0.20)
 generate_collision = false
 
-[node name="modular_pipes" type="Node3D" parent="FixedProps"]
-position = Vector3(-1.86, 2.48, 3.75)
-rotation = Vector3(0.0, 1.5707963, 0.0)
-script = ExtResource("1_slot")
-placement_id = "landing.modular_pipes"
-asset_id = "modular_pipes"
-expected_size_m = Vector3(0.24, 0.24, 2.6)
-generate_collision = false

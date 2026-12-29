@@ -85,7 +85,29 @@ static func get_atmosphere(profile_name: String) -> Dictionary:
 	return ATMOSPHERE_PROFILES.get(profile_name, ATMOSPHERE_PROFILES["cold_noir"])
 
 
-static func apply_to_tree(tree: SceneTree, settings: Dictionary) -> void:
+static func resolve_target_window_mode(settings: Dictionary, current_mode: int, explicit_window_mode: bool) -> int:
+	if not explicit_window_mode:
+		return current_mode
+	var win_mode: String = str(settings.get("window_mode", "windowed"))
+	if win_mode == "fullscreen":
+		return DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	if win_mode == "borderless":
+		return DisplayServer.WINDOW_MODE_FULLSCREEN
+	return DisplayServer.WINDOW_MODE_WINDOWED
+
+
+static func current_window_mode_name() -> String:
+	if DisplayServer.get_name().to_lower().contains("headless"):
+		return "windowed"
+	var mode := DisplayServer.window_get_mode()
+	if mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+		return "fullscreen"
+	if mode == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		return "borderless"
+	return "windowed"
+
+
+static func apply_to_tree(tree: SceneTree, settings: Dictionary, explicit_window_mode: bool = false) -> void:
 	if tree == null:
 		return
 	var is_headless := DisplayServer.get_name().to_lower().contains("headless")
@@ -103,13 +125,10 @@ static func apply_to_tree(tree: SceneTree, settings: Dictionary) -> void:
 		DisplayServer.window_set_vsync_mode(
 			DisplayServer.VSYNC_ENABLED if vsync_on else DisplayServer.VSYNC_DISABLED
 		)
-		var win_mode: String = str(settings.get("window_mode", "windowed"))
-		if win_mode == "fullscreen":
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
-		elif win_mode == "borderless":
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-		else:
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		var cur_mode := DisplayServer.window_get_mode()
+		var target_mode := resolve_target_window_mode(settings, cur_mode, explicit_window_mode)
+		if target_mode != cur_mode:
+			DisplayServer.window_set_mode(target_mode)
 
 	# Viewport MSAA & 3D resolution scale
 	var root_vp := tree.root

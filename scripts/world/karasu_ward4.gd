@@ -206,13 +206,14 @@ func _build_five_wing_rooms() -> void:
 	_add_slab(arch, "Floor_Hydro", Vector3(-2.75, -0.05, -0.65), Vector3(2.5, 0.1, 3.2), mat_floor_tiles)
 	_add_slab(arch, "Ceiling_Hydro", Vector3(-2.75, CEILING_H + 0.05, -0.65), Vector3(2.5, 0.1, 3.2), mat_dirty_conc)
 
-	# Perimeter & partition walls with baseboards and doorway/window cutouts.
-	_add_wall_x(arch, "Wall_Intake_S", -1.5, 1.5, 2.25, mat_conc, mat_trim)
-	_add_wall_x(arch, "Wall_Obs_S", 1.5, 6.0, 2.25, mat_plaster, mat_trim)
-	_add_wall_z_with_window(arch, "Wall_Obs_E", 6.0, -2.25, 2.25, -0.75, 0.75, 1.15, 2.45, mat_plaster, mat_trim)
+	# Perimeter & partition walls with baseboards and doorway/window cutouts (non-overlapping corners).
+	var half_w := WALL_T * 0.5
+	_add_wall_x(arch, "Wall_Intake_S", -1.5 - half_w, 1.5, 2.25, mat_conc, mat_trim)
+	_add_wall_x(arch, "Wall_Obs_S", 1.5, 6.0 + half_w, 2.25, mat_plaster, mat_trim)
+	_add_wall_z_with_window(arch, "Wall_Obs_E", 6.0, -2.25 + half_w, 2.25 - half_w, -0.75, 0.75, 1.15, 2.45, mat_plaster, mat_trim)
 
-	_add_wall_z_with_door(arch, "Wall_Intake_Obs", 1.5, -2.25, 2.25, 0.0, mat_conc, mat_trim)
-	_add_wall_z_with_door(arch, "Wall_Intake_Hydro", -1.5, -2.25, 2.25, -0.8, mat_conc, mat_trim)
+	_add_wall_z_with_door(arch, "Wall_Intake_Obs", 1.5, -2.25 + half_w, 2.25 - half_w, 0.0, mat_conc, mat_trim)
+	_add_wall_z_with_door(arch, "Wall_Intake_Hydro", -1.5, -2.25 + half_w, 2.25 - half_w, -0.8, mat_conc, mat_trim)
 
 	var ceramic := ShaderMaterial.new()
 	ceramic.shader = preload("res://shaders/hydro_ceramic.gdshader")
@@ -224,20 +225,20 @@ func _build_five_wing_rooms() -> void:
 	station.position = Vector3(-3.91,0,-.65)
 	station.rotation.y = PI*.5
 	arch.add_child(station)
-	_add_wall_z(arch, "Wall_Hydro_W", -4.0, -2.25, 0.95, ceramic, mat_trim)
-	_add_wall_x(arch, "Wall_Hydro_S", -4.0, -1.5, 0.95, mat_tiles, mat_trim)
-	_add_wall_x(arch, "Wall_Hydro_N", -4.0, -1.5, -2.25, mat_tiles, mat_trim)
+	_add_wall_z(arch, "Wall_Hydro_W", -4.0, -2.25 + half_w, 0.95 - half_w, ceramic, mat_trim)
+	_add_wall_x(arch, "Wall_Hydro_S", -4.0 - half_w, -1.5 - half_w, 0.95, mat_tiles, mat_trim)
+	_add_wall_x(arch, "Wall_Hydro_N", -4.0 - half_w, -2.25, -2.25, mat_tiles, mat_trim)
+	_add_wall_x_split(arch, "Wall_Office_Hydro_N", -2.25, -1.5, -2.25, mat_plaster, mat_tiles, mat_trim)
 
 	_add_wall_x_with_door(arch, "Wall_Intake_Office", -2.25, -1.5, 1.5, 0.0, mat_conc, mat_trim)
-	_add_wall_x(arch, "Wall_Office_SW", -2.25, -1.5, -2.25, mat_plaster, mat_trim)
 	_add_wall_x(arch, "Wall_Office_SE", 1.5, 2.25, -2.25, mat_plaster, mat_trim)
-	_add_wall_z(arch, "Wall_Office_W", -2.25, -6.25, -2.25, mat_plaster, mat_trim)
-	_add_wall_x_with_window(arch, "Wall_Office_N", -6.25, -2.25, 2.25, -0.75, 0.75, 1.15, 2.45, mat_plaster, mat_trim)
-	_add_wall_z(arch, "Wall_Office_Archive", 2.25, -6.25, -2.25, mat_conc, mat_trim)
+	_add_wall_z(arch, "Wall_Office_W", -2.25, -6.25 + half_w, -2.25 - half_w, mat_plaster, mat_trim)
+	_add_wall_x_with_window(arch, "Wall_Office_N", -6.25, -2.25 - half_w, 2.25, -0.75, 0.75, 1.15, 2.45, mat_plaster, mat_trim)
+	_add_wall_z(arch, "Wall_Office_Archive", 2.25, -6.25 + half_w, -2.25 - half_w, mat_conc, mat_trim)
 
-	_add_wall_x_with_door(arch, "Wall_Obs_Archive", -2.25, 2.25, 6.25, 4.0, mat_conc, mat_trim)
-	_add_wall_z(arch, "Wall_Archive_E", 6.25, -6.25, -2.25, mat_conc, mat_trim)
-	_add_wall_x(arch, "Wall_Archive_N", 2.25, 6.25, -6.25, mat_conc, mat_trim)
+	_add_wall_x_with_door(arch, "Wall_Obs_Archive", -2.25, 2.25, 6.25 + half_w, 4.0, mat_conc, mat_trim)
+	_add_wall_z(arch, "Wall_Archive_E", 6.25, -6.25 + half_w, -2.25 - half_w, mat_conc, mat_trim)
+	_add_wall_x(arch, "Wall_Archive_N", 2.25, 6.25 + half_w, -6.25, mat_conc, mat_trim)
 
 	# Architectural hydrotherapy scorched concrete plinth & observation foggy mirror glass.
 	_add_slab(arch, "Hydro_Plinth", Vector3(-3.35, 0.36, -0.65), Vector3(0.70, 0.72, 1.10), tray)
@@ -283,6 +284,19 @@ func _add_wall_x(parent: Node3D, node_name: String, x0: float, x1: float, z: flo
 	var wall_size := Vector3(length, CEILING_H, WALL_T)
 	_add_slab(parent, node_name, wall_center, wall_size, mat_wall)
 	WorldOptHelper.add_wall_occluder(parent, wall_center, wall_size, "%s_Occ" % node_name)
+	_add_baseboard(parent, "%s_BB_N" % node_name, Vector3(cx, BASEBOARD_H * 0.5, z - WALL_T * 0.5 - BASEBOARD_T * 0.5), Vector3(length, BASEBOARD_H, BASEBOARD_T), mat_trim)
+	_add_baseboard(parent, "%s_BB_S" % node_name, Vector3(cx, BASEBOARD_H * 0.5, z + WALL_T * 0.5 + BASEBOARD_T * 0.5), Vector3(length, BASEBOARD_H, BASEBOARD_T), mat_trim)
+
+
+func _add_wall_x_split(parent: Node3D, node_name: String, x0: float, x1: float, z: float, mat_north: Material, mat_south: Material, mat_trim: Material) -> void:
+	var length := absf(x1 - x0)
+	if length < 0.02:
+		return
+	var cx := (x0 + x1) * 0.5
+	var skin_t := WALL_T * 0.5
+	_add_slab(parent, "%s_N" % node_name, Vector3(cx, CEILING_H * 0.5, z - skin_t * 0.5), Vector3(length, CEILING_H, skin_t), mat_north)
+	_add_slab(parent, "%s_S" % node_name, Vector3(cx, CEILING_H * 0.5, z + skin_t * 0.5), Vector3(length, CEILING_H, skin_t), mat_south)
+	WorldOptHelper.add_wall_occluder(parent, Vector3(cx, CEILING_H * 0.5, z), Vector3(length, CEILING_H, WALL_T), "%s_Occ" % node_name)
 	_add_baseboard(parent, "%s_BB_N" % node_name, Vector3(cx, BASEBOARD_H * 0.5, z - WALL_T * 0.5 - BASEBOARD_T * 0.5), Vector3(length, BASEBOARD_H, BASEBOARD_T), mat_trim)
 	_add_baseboard(parent, "%s_BB_S" % node_name, Vector3(cx, BASEBOARD_H * 0.5, z + WALL_T * 0.5 + BASEBOARD_T * 0.5), Vector3(length, BASEBOARD_H, BASEBOARD_T), mat_trim)
 

@@ -274,6 +274,7 @@ func dispatch(action: Dictionary) -> Dictionary:
 
 
 func update_settings(new_settings: Dictionary) -> void:
+	var explicit_win := new_settings.has("window_mode") and str(new_settings["window_mode"]) != GraphicsManager.current_window_mode_name()
 	for k in new_settings.keys():
 		settings[k] = new_settings[k]
 	if has_node("/root/I18n") and settings.has("locale"):
@@ -281,13 +282,13 @@ func update_settings(new_settings: Dictionary) -> void:
 	if has_node("/root/SaveManager"):
 		get_node("/root/SaveManager").save_settings(settings)
 	apply_audio_settings()
-	apply_graphics_settings()
+	apply_graphics_settings(explicit_win)
 	settings_changed.emit(settings)
 
 
-func apply_graphics_settings() -> void:
+func apply_graphics_settings(explicit_window_mode: bool = false) -> void:
 	if is_inside_tree():
-		GraphicsManager.apply_to_tree(get_tree(), settings)
+		GraphicsManager.apply_to_tree(get_tree(), settings, explicit_window_mode)
 
 
 func apply_audio_settings() -> void:

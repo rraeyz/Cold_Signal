@@ -3,11 +3,11 @@ extends PanelContainer
 
 ## Complete M20 Bilingual Tabbed Settings Panel:
 ## - Display & Graphics: Live Gamma (0.7-1.6) + 5-step Calibration Strip, FOV (60-100),
-##   Graphics Preset (Low/Med/High/Ultra), Atmosphere Profile, VSync, Window Mode, FPS Cap
+##   Window Mode (Windowed/Borderless/Fullscreen), Graphics Preset, Atmosphere Profile, VSync, FPS Cap
 ## - Audio & Captions: 5 Audio Bus Sliders (Master/Ambience/SFX/UI/VO) + Live Test Button,
 ##   Closed Captions & Large Subtitles
 ## - Controls & Accessibility: Mouse Sensitivity, Invert-Y, Toggle Crouch, Head-Bob,
-##   Reduced Grain, Colorblind EMF, Objective Tracker, Speedrun Timer, Keybind Remapping + Reset
+##   Reduced Grain, Colorblind EMF, Objective Tracker, Speedrun Timer, Full Keybind Remapping + Reset
 ## - Difficulty & Mutators: 3 Difficulties + 5 Bureau Mutators with live Score Multiplier.
 
 signal closed()
@@ -18,17 +18,26 @@ var _master_lbl: Label = null
 var _master_slider: HSlider = null
 var _amb_lbl: Label = null
 var _amb_slider: HSlider = null
+var _sfx_lbl: Label = null
 var _sfx_slider: HSlider = null
+var _ui_lbl: Label = null
 var _ui_slider: HSlider = null
+var _vo_lbl: Label = null
 var _vo_slider: HSlider = null
+var _audio_test_btn: Button = null
 var _sens_lbl: Label = null
 var _sens_slider: HSlider = null
 var _fov_lbl: Label = null
 var _fov_slider: HSlider = null
 var _gamma_lbl: Label = null
 var _gamma_slider: HSlider = null
+var _win_mode_lbl: Label = null
+var _window_mode_opt: OptionButton = null
+var _preset_lbl: Label = null
 var _preset_opt: OptionButton = null
+var _atmo_lbl: Label = null
 var _atmo_opt: OptionButton = null
+var _fps_lbl: Label = null
 var _fps_opt: OptionButton = null
 var _vsync_chk: CheckBox = null
 var _captions_chk: CheckBox = null
@@ -41,19 +50,24 @@ var _reduced_grain_chk: CheckBox = null
 var _colorblind_chk: CheckBox = null
 var _tracker_chk: CheckBox = null
 var _speedrun_chk: CheckBox = null
+var _kb_header_lbl: Label = null
+var _kb_reset_btn: Button = null
+var _diff_lbl: Label = null
 var _diff_opt: OptionButton = null
 var _mutator_chks: Dictionary = {}
 var _mult_lbl: Label = null
+var _keybind_lbls: Dictionary = {}
 var _keybind_btns: Dictionary = {}
 var _rebinding_action: String = ""
 var _lang_lbl: Label = null
 var _lang_btn: Button = null
 var _apply_btn: Button = null
+var _initial_window_mode: String = "windowed"
 
 
 func _ready() -> void:
 	BureauTheme.apply_to(self)
-	custom_minimum_size = Vector2(720, 560)
+	custom_minimum_size = Vector2(740, 580)
 	_build_ui()
 	load_from_session()
 	if has_node("/root/I18n"):
@@ -112,7 +126,7 @@ func _build_ui() -> void:
 
 func _build_display_tab() -> void:
 	var v := VBoxContainer.new()
-	v.name = "Display"
+	v.name = "DisplayTab"
 	v.add_theme_constant_override("separation", 8)
 	_tabs.add_child(v)
 
@@ -137,50 +151,57 @@ func _build_display_tab() -> void:
 	_fov_slider = _make_slider(v, 60.0, 100.0, 1.0, 75.0)
 	_fov_slider.value_changed.connect(func(_v: float) -> void: refresh_text())
 
+	var wrow := HBoxContainer.new()
+	v.add_child(wrow)
+	_win_mode_lbl = Label.new()
+	_win_mode_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wrow.add_child(_win_mode_lbl)
+	_window_mode_opt = OptionButton.new()
+	for wm in ["windowed", "borderless", "fullscreen"]:
+		_window_mode_opt.add_item(wm)
+		_window_mode_opt.set_item_metadata(_window_mode_opt.item_count - 1, wm)
+	wrow.add_child(_window_mode_opt)
+
 	var prow := HBoxContainer.new()
 	v.add_child(prow)
-	var pl := Label.new()
-	pl.text = "Graphics Preset:"
-	pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	prow.add_child(pl)
+	_preset_lbl = Label.new()
+	_preset_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	prow.add_child(_preset_lbl)
 	_preset_opt = OptionButton.new()
 	for p in ["low", "medium", "high", "ultra"]:
-		_preset_opt.add_item(p.capitalize())
+		_preset_opt.add_item(p)
 		_preset_opt.set_item_metadata(_preset_opt.item_count - 1, p)
 	prow.add_child(_preset_opt)
 
 	var arow := HBoxContainer.new()
 	v.add_child(arow)
-	var al := Label.new()
-	al.text = "Atmosphere Profile:"
-	al.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	arow.add_child(al)
+	_atmo_lbl = Label.new()
+	_atmo_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	arow.add_child(_atmo_lbl)
 	_atmo_opt = OptionButton.new()
 	for a in ["cold_noir", "high_visibility", "retro_1978"]:
-		_atmo_opt.add_item(a.replace("_", " ").capitalize())
+		_atmo_opt.add_item(a)
 		_atmo_opt.set_item_metadata(_atmo_opt.item_count - 1, a)
 	arow.add_child(_atmo_opt)
 
 	var frow := HBoxContainer.new()
 	v.add_child(frow)
-	var fl := Label.new()
-	fl.text = "FPS Cap:"
-	fl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	frow.add_child(fl)
+	_fps_lbl = Label.new()
+	_fps_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	frow.add_child(_fps_lbl)
 	_fps_opt = OptionButton.new()
 	for cap in [0, 60, 120, 144]:
-		_fps_opt.add_item("Unlimited" if cap == 0 else ("%d FPS" % cap))
+		_fps_opt.add_item(str(cap))
 		_fps_opt.set_item_metadata(_fps_opt.item_count - 1, cap)
 	frow.add_child(_fps_opt)
 
 	_vsync_chk = CheckBox.new()
-	_vsync_chk.text = "VSync Enabled"
 	v.add_child(_vsync_chk)
 
 
 func _build_audio_tab() -> void:
 	var v := VBoxContainer.new()
-	v.name = "Audio"
+	v.name = "AudioTab"
 	v.add_theme_constant_override("separation", 6)
 	_tabs.add_child(v)
 
@@ -192,42 +213,36 @@ func _build_audio_tab() -> void:
 	v.add_child(_amb_lbl)
 	_amb_slider = _make_slider(v, 0.05, 1.0, 0.05, 0.80)
 
-	var sfx_l := Label.new()
-	sfx_l.text = "SFX Volume"
-	v.add_child(sfx_l)
+	_sfx_lbl = Label.new()
+	v.add_child(_sfx_lbl)
 	_sfx_slider = _make_slider(v, 0.05, 1.0, 0.05, 0.85)
 
-	var ui_l := Label.new()
-	ui_l.text = "UI Volume"
-	v.add_child(ui_l)
+	_ui_lbl = Label.new()
+	v.add_child(_ui_lbl)
 	_ui_slider = _make_slider(v, 0.05, 1.0, 0.05, 0.80)
 
-	var vo_l := Label.new()
-	vo_l.text = "Voice / Radio Tape Volume"
-	v.add_child(vo_l)
+	_vo_lbl = Label.new()
+	v.add_child(_vo_lbl)
 	_vo_slider = _make_slider(v, 0.05, 1.0, 0.05, 0.90)
 
-	var test_btn := Button.new()
-	test_btn.text = "Live Audio Test (UI Click)"
-	test_btn.pressed.connect(func() -> void:
+	_audio_test_btn = Button.new()
+	_audio_test_btn.pressed.connect(func() -> void:
 		var gs := get_node_or_null("/root/GameSession")
 		if gs != null:
 			gs.play_ui_sound("ui_click")
 	)
-	v.add_child(test_btn)
+	v.add_child(_audio_test_btn)
 
 	_captions_chk = CheckBox.new()
-	_captions_chk.text = "Directional Closed Captions / Sound Radar"
 	v.add_child(_captions_chk)
 
 	_large_sub_chk = CheckBox.new()
-	_large_sub_chk.text = "Large Subtitles (Accessibility)"
 	v.add_child(_large_sub_chk)
 
 
 func _build_controls_tab() -> void:
 	var sc := ScrollContainer.new()
-	sc.name = "Controls"
+	sc.name = "ControlsTab"
 	_tabs.add_child(sc)
 
 	var v := VBoxContainer.new()
@@ -242,40 +257,39 @@ func _build_controls_tab() -> void:
 	var acc_grid := GridContainer.new()
 	acc_grid.columns = 2
 	v.add_child(acc_grid)
-	_invert_y_chk = _make_chk(acc_grid, "Invert Mouse Y")
-	_toggle_crouch_chk = _make_chk(acc_grid, "Toggle Crouch")
-	_head_bob_chk = _make_chk(acc_grid, "Head Bobbing")
-	_steady_chk = _make_chk(acc_grid, "Steady lamps and flashlight")
-	_reduced_grain_chk = _make_chk(acc_grid, "Reduced Film Grain")
-	_colorblind_chk = _make_chk(acc_grid, "Colorblind EMF Palette (Okabe-Ito)")
-	_tracker_chk = _make_chk(acc_grid, "Live Objective Tracker")
-	_speedrun_chk = _make_chk(acc_grid, "Speedrun Timer HUD")
+	_invert_y_chk = _make_chk(acc_grid, "")
+	_toggle_crouch_chk = _make_chk(acc_grid, "")
+	_head_bob_chk = _make_chk(acc_grid, "")
+	_steady_chk = _make_chk(acc_grid, "")
+	_reduced_grain_chk = _make_chk(acc_grid, "")
+	_colorblind_chk = _make_chk(acc_grid, "")
+	_tracker_chk = _make_chk(acc_grid, "")
+	_speedrun_chk = _make_chk(acc_grid, "")
 
 	v.add_child(HSeparator.new())
 	var kb_head := HBoxContainer.new()
 	v.add_child(kb_head)
-	var kbl := Label.new()
-	kbl.text = "Keybind Remapping (Gamepad Auto-Mapped)"
-	kbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	kb_head.add_child(kbl)
-	var reset_btn := Button.new()
-	reset_btn.text = "Reset Defaults"
-	reset_btn.pressed.connect(func() -> void:
+	_kb_header_lbl = Label.new()
+	_kb_header_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kb_head.add_child(_kb_header_lbl)
+	_kb_reset_btn = Button.new()
+	_kb_reset_btn.pressed.connect(func() -> void:
 		InputRemapper.reset_defaults()
+		_persist_keybinds_now()
 		_refresh_keybind_labels()
 	)
-	kb_head.add_child(reset_btn)
+	kb_head.add_child(_kb_reset_btn)
 
 	var kb_grid := GridContainer.new()
 	kb_grid.columns = 2
 	v.add_child(kb_grid)
-	for act in ["interact", "flashlight_toggle", "uv_toggle", "crouch", "sprint", "evidence_board"]:
+	for act in InputRemapper.REMAPPABLE_ACTIONS:
 		var al := Label.new()
-		al.text = act.replace("_", " ").capitalize()
 		al.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		kb_grid.add_child(al)
+		_keybind_lbls[act] = al
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(120, 28)
+		btn.custom_minimum_size = Vector2(140, 28)
 		btn.pressed.connect(func() -> void:
 			_rebinding_action = act
 			btn.text = get_node("/root/I18n").t("bind.listen")
@@ -287,27 +301,24 @@ func _build_controls_tab() -> void:
 
 func _build_mutators_tab() -> void:
 	var v := VBoxContainer.new()
-	v.name = "Difficulty"
+	v.name = "DifficultyTab"
 	v.add_theme_constant_override("separation", 8)
 	_tabs.add_child(v)
 
 	var drow := HBoxContainer.new()
 	v.add_child(drow)
-	var dl := Label.new()
-	dl.text = "Difficulty Mode:"
-	dl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	drow.add_child(dl)
+	_diff_lbl = Label.new()
+	_diff_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	drow.add_child(_diff_lbl)
 	_diff_opt = OptionButton.new()
 	for did in ["detective", "standard", "nightmare"]:
-		_diff_opt.add_item(did.capitalize())
+		_diff_opt.add_item(did)
 		_diff_opt.set_item_metadata(_diff_opt.item_count - 1, did)
 	_diff_opt.item_selected.connect(func(_i: int) -> void: _update_mult_label())
 	drow.add_child(_diff_opt)
 
 	for mid in MutatorRules.MUTATORS.keys():
-		var m_dict: Dictionary = MutatorRules.MUTATORS[mid] as Dictionary
 		var cb := CheckBox.new()
-		cb.text = "%s (x%.2f)" % [str(mid).replace("_", " ").capitalize(), float(m_dict["score_mult"])]
 		cb.toggled.connect(func(_on: bool) -> void: _update_mult_label())
 		v.add_child(cb)
 		_mutator_chks[mid] = cb
@@ -337,7 +348,7 @@ func _make_chk(parent: Node, label_text: String) -> CheckBox:
 
 
 func _notification(what: int) -> void:
-	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT or (what==NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree()):
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or (what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree()):
 		if not _rebinding_action.is_empty():
 			_rebinding_action = ""
 			_refresh_keybind_labels()
@@ -349,17 +360,27 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if not event.pressed or event.echo:
 		return
-	var key: int = event.physical_keycode if event.physical_keycode!=0 else event.keycode
+	var key: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
 	var action := _rebinding_action
 	_rebinding_action = ""
 	_refresh_keybind_labels()
-	if key==KEY_ESCAPE:
+	if key == KEY_ESCAPE:
 		return
-	if InputRemapper.conflicts(action,key):
-		_keybind_btns[action].text = get_node("/root/I18n").t("bind.busy")+" "+OS.get_keycode_string(key)
+	if InputRemapper.conflicts(action, key):
+		_keybind_btns[action].text = get_node("/root/I18n").t("bind.busy") + " " + OS.get_keycode_string(key)
 		return
-	InputRemapper.rebind_action_key(action,key)
+	InputRemapper.rebind_action_key(action, key)
+	_persist_keybinds_now()
 	_refresh_keybind_labels()
+
+
+func _persist_keybinds_now() -> void:
+	var gs := get_node_or_null("/root/GameSession")
+	if gs != null:
+		gs.settings["keybinds"] = InputRemapper.export_keybinds()
+		var sm := get_node_or_null("/root/SaveManager")
+		if sm != null:
+			sm.save_settings(gs.settings)
 
 
 func _refresh_keybind_labels() -> void:
@@ -383,7 +404,11 @@ func _update_mult_label() -> void:
 		return
 	var diff := str(_diff_opt.get_item_metadata(maxi(0, _diff_opt.selected)))
 	var mult := MutatorRules.compute_score_multiplier(diff, _get_active_mutators())
-	_mult_lbl.text = "Total Case Score Multiplier: x%.2f" % mult
+	var i18n := get_node_or_null("/root/I18n")
+	if i18n != null:
+		_mult_lbl.text = i18n.t("settings.score_multiplier", {"mult": "%.2f" % mult})
+	else:
+		_mult_lbl.text = "x%.2f" % mult
 
 
 func load_from_session() -> void:
@@ -410,6 +435,9 @@ func load_from_session() -> void:
 	_colorblind_chk.button_pressed = bool(s.get("colorblind_emf", false))
 	_tracker_chk.button_pressed = bool(s.get("objective_tracker", true))
 	_speedrun_chk.button_pressed = bool(s.get("speedrun_timer", false))
+	var live_win := GraphicsManager.current_window_mode_name()
+	_initial_window_mode = live_win if not DisplayServer.get_name().to_lower().contains("headless") else str(s.get("window_mode", "windowed"))
+	_select_meta(_window_mode_opt, _initial_window_mode)
 	_select_meta(_preset_opt, str(s.get("graphics_preset", "high")))
 	_select_meta(_atmo_opt, str(s.get("atmosphere_profile", "cold_noir")))
 	_select_meta(_fps_opt, int(s.get("fps_cap", 0)))
@@ -433,12 +461,66 @@ func refresh_text() -> void:
 	if i18n == null:
 		return
 	_title_lbl.text = i18n.t("settings.title")
+	_tabs.set_tab_title(0, i18n.t("settings.tab_display"))
+	_tabs.set_tab_title(1, i18n.t("settings.tab_audio"))
+	_tabs.set_tab_title(2, i18n.t("settings.tab_controls"))
+	_tabs.set_tab_title(3, i18n.t("settings.tab_difficulty"))
+
+	_gamma_lbl.text = "%s (%.2f)" % [i18n.t("settings.gamma"), _gamma_slider.value]
+	_fov_lbl.text = "%s (%.0f)" % [i18n.t("settings.fov"), _fov_slider.value]
+	_win_mode_lbl.text = i18n.t("settings.window_mode")
+	_window_mode_opt.set_item_text(0, i18n.t("settings.win_windowed"))
+	_window_mode_opt.set_item_text(1, i18n.t("settings.win_borderless"))
+	_window_mode_opt.set_item_text(2, i18n.t("settings.win_fullscreen"))
+	_preset_lbl.text = i18n.t("settings.graphics_preset")
+	_preset_opt.set_item_text(0, i18n.t("settings.preset_low"))
+	_preset_opt.set_item_text(1, i18n.t("settings.preset_medium"))
+	_preset_opt.set_item_text(2, i18n.t("settings.preset_high"))
+	_preset_opt.set_item_text(3, i18n.t("settings.preset_ultra"))
+	_atmo_lbl.text = i18n.t("settings.atmosphere")
+	_atmo_opt.set_item_text(0, i18n.t("settings.atmo_cold_noir"))
+	_atmo_opt.set_item_text(1, i18n.t("settings.atmo_high_visibility"))
+	_atmo_opt.set_item_text(2, i18n.t("settings.atmo_retro_1978"))
+	_fps_lbl.text = i18n.t("settings.fps_cap")
+	for i in _fps_opt.item_count:
+		var cap := int(_fps_opt.get_item_metadata(i))
+		_fps_opt.set_item_text(i, i18n.t("settings.fps_unlimited") if cap == 0 else "%d FPS" % cap)
+	_vsync_chk.text = i18n.t("settings.vsync")
+
 	_master_lbl.text = i18n.t("settings.master_vol")
 	_amb_lbl.text = i18n.t("settings.ambience_vol")
-	_steady_chk.text = i18n.t("settings.steady_lights")
+	_sfx_lbl.text = i18n.t("settings.sfx_vol")
+	_ui_lbl.text = i18n.t("settings.ui_vol")
+	_vo_lbl.text = i18n.t("settings.vo_vol")
+	_audio_test_btn.text = i18n.t("settings.audio_test")
+	_captions_chk.text = i18n.t("settings.captions")
+	_large_sub_chk.text = i18n.t("settings.large_subtitles")
+
 	_sens_lbl.text = i18n.t("settings.sensitivity")
-	_fov_lbl.text = "%s (%.0f)" % [i18n.t("settings.fov"), _fov_slider.value]
-	_gamma_lbl.text = "Gamma / Brightness (%.2f)" % _gamma_slider.value
+	_invert_y_chk.text = i18n.t("settings.invert_y")
+	_toggle_crouch_chk.text = i18n.t("settings.toggle_crouch")
+	_head_bob_chk.text = i18n.t("settings.head_bob")
+	_steady_chk.text = i18n.t("settings.steady_lights")
+	_reduced_grain_chk.text = i18n.t("settings.reduced_grain")
+	_colorblind_chk.text = i18n.t("settings.colorblind_emf")
+	_tracker_chk.text = i18n.t("settings.objective_tracker")
+	_speedrun_chk.text = i18n.t("settings.speedrun_timer")
+	_kb_header_lbl.text = i18n.t("settings.keybinds_header")
+	_kb_reset_btn.text = i18n.t("settings.reset_defaults")
+	for act_v in _keybind_lbls.keys():
+		var act := str(act_v)
+		(_keybind_lbls[act_v] as Label).text = i18n.t("bind.act." + act)
+
+	_diff_lbl.text = i18n.t("settings.difficulty_mode")
+	_diff_opt.set_item_text(0, i18n.t("diff.detective"))
+	_diff_opt.set_item_text(1, i18n.t("diff.standard"))
+	_diff_opt.set_item_text(2, i18n.t("diff.nightmare"))
+	for mid in _mutator_chks.keys():
+		var m_dict: Dictionary = MutatorRules.MUTATORS[mid] as Dictionary
+		var cb := _mutator_chks[mid] as CheckBox
+		cb.text = "%s (x%.2f)" % [i18n.t("mutator." + str(mid)), float(m_dict["score_mult"])]
+	_update_mult_label()
+
 	_lang_lbl.text = i18n.t("settings.language")
 	_lang_btn.text = i18n.t("menu.language")
 	_apply_btn.text = i18n.t("settings.apply")
@@ -450,6 +532,7 @@ func _on_apply() -> void:
 	if gs != null:
 		var diff := str(_diff_opt.get_item_metadata(maxi(0, _diff_opt.selected)))
 		var mut_patch := MutatorRules.build_settings_patch(diff, _get_active_mutators())
+		var chosen_win := str(_window_mode_opt.get_item_metadata(maxi(0, _window_mode_opt.selected)))
 		var patch: Dictionary = {
 			"locale": i18n.get_locale() if i18n != null else "en",
 			"master_volume": _master_slider.value,
@@ -476,6 +559,8 @@ func _on_apply() -> void:
 			"speedrun_timer": _speedrun_chk.button_pressed,
 			"keybinds": InputRemapper.export_keybinds(),
 		}
+		if chosen_win != _initial_window_mode:
+			patch["window_mode"] = chosen_win
 		for k in mut_patch.keys():
 			patch[k] = mut_patch[k]
 		gs.update_settings(patch)

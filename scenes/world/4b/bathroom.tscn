@@ -95,15 +95,6 @@ asset_id = "medical_box"
 expected_size_m = Vector3(0.28, 0.18, 0.16)
 generate_collision = false
 
-[node name="modular_pipes" type="Node3D" parent="FixedProps"]
-position = Vector3(-3.6, 2.52, -0.75)
-rotation = Vector3(0.0, 1.5707963, 0.0)
-script = ExtResource("1_slot")
-placement_id = "bathroom.modular_pipes"
-asset_id = "modular_pipes"
-expected_size_m = Vector3(0.22, 0.22, 2.4)
-generate_collision = false
-
 [node name="metal_trash_can" type="Node3D" parent="FixedProps"]
 position = Vector3(-3.25, 0.0, 0.38)
 scale = Vector3(0.4, 0.4, 0.4)
