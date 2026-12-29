@@ -103,7 +103,11 @@ func step(state: CaseState, dt: float, context: Dictionary = {}) -> Dictionary:
 				var still: bool = not context.get("player_moving",false) and not context.get("flashlight_on",true)
 				state.surge_still_dark_time = state.surge_still_dark_time+duration if still else 0.
 				if recording:
-					recorded += duration
+					if bool(context.get("hold_to_record", false)) and not bool(context.get("record_held", true)):
+						recording = false
+						recorded = 0.
+					else:
+						recorded += duration
 				if recorded>=HOLD-.0001 or (not recording and state.surge_still_dark_time>=HOLD-.0001):
 					outcome = "survived"
 				elif state.surge_timer<=.0001:

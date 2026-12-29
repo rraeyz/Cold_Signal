@@ -1121,5 +1121,8 @@
   "board.string_red": "Red Pin",
   "board.string_blue": "Blue Pin",
   "board.string_yellow": "Amber Pin",
-  "board.zoom_reset": "Fit"
+  "board.zoom_reset": "Fit",
+  "settings.text_scale": "UI Text Scale",
+  "settings.hold_to_record": "Hold [X] to Record Surge",
+  "menu.continue_summary": "{clues} clues logged  ·  {time} elapsed"
 }

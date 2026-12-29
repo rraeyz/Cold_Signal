@@ -241,6 +241,38 @@ func ensure_photos_dir() -> String:
 	return PHOTOS_DIR
 
 
+func get_save_summary(case_id: String) -> Dictionary:
+	var candidates: Array[String] = [get_save_path_for_case(case_id)]
+	for idx in range(1, MAX_MANUAL_SLOTS + 1):
+		candidates.append(get_slot_path(case_id, idx))
+	var best_path := ""
+	var best_data: Dictionary = {}
+	var best_mtime := -1
+	for p in candidates:
+		var parsed: Variant = _read_json_dict_with_bak(p)
+		if typeof(parsed) != TYPE_DICTIONARY:
+			continue
+		var d := parsed as Dictionary
+		if not str(d.get("case_id", "")).is_empty() and str(d.get("case_id", "")) != case_id:
+			continue
+		var mtime := int(FileAccess.get_modified_time(p)) if FileAccess.file_exists(p) else 0
+		if best_path.is_empty() or mtime > best_mtime:
+			best_path = p
+			best_data = d
+			best_mtime = mtime
+	if best_path.is_empty():
+		return {"exists": false, "clues": 0, "elapsed_seconds": 0.0, "timestamp": 0}
+	var dc: Variant = best_data.get("discovered_clues", {})
+	var clue_count := (dc as Dictionary).size() if dc is Dictionary else 0
+	return {
+		"exists": true,
+		"path": best_path,
+		"clues": clue_count,
+		"elapsed_seconds": float(best_data.get("elapsed_seconds", 0.0)),
+		"timestamp": best_mtime,
+	}
+
+
 func get_default_settings() -> Dictionary:
 	return {
 		"locale": "en",
@@ -259,8 +291,10 @@ func get_default_settings() -> Dictionary:
 		"fps_cap": 0,
 		"closed_captions": true,
 		"large_subtitles": false,
+		"text_scale": 1.0,
 		"invert_y": false,
 		"toggle_crouch": false,
+		"hold_to_record": false,
 		"head_bob": true,
 		"steady_lights": false,
 		"reduced_grain": false,

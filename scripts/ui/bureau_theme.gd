@@ -6,10 +6,22 @@ extends RefCounted
 ## accents, and crisp folder-tab states matching the 3D rainy-desk archive diorama.
 
 static var _cached_theme: Theme = null
+static var text_scale: float = 1.0
 
 
 static func clear_cache() -> void:
 	_cached_theme = null
+
+
+static func set_text_scale(scale_val: float) -> void:
+	var snapped := 1.0
+	if scale_val >= 1.375:
+		snapped = 1.5
+	elif scale_val >= 1.125:
+		snapped = 1.25
+	if not is_equal_approx(text_scale, snapped):
+		text_scale = snapped
+		_cached_theme = null
 
 
 static func get_theme() -> Theme:
@@ -17,6 +29,7 @@ static func get_theme() -> Theme:
 		return _cached_theme
 
 	var t := Theme.new()
+	t.default_font_size = roundi(15.0 * text_scale)
 
 	# Primary aged dossier card surface (deep charcoal-espresso + tarnished brass border).
 	var panel_sb := StyleBoxFlat.new()

@@ -123,6 +123,62 @@ func _run() -> void:
 			_check(ok_suspects, "UI02: Suspects tab builds cleanly for %s (%s)" % [cid, loc])
 			board.close_board()
 
+	# --- F2 / UI03: 100% / 125% / 150% text scale, note draft & locale switch preservation ---
+	var sm := root.get_node("SaveManager")
+	var defs: Dictionary = sm.get_default_settings()
+	_check(defs.has("text_scale") and is_equal_approx(float(defs.get("text_scale", 0.0)), 1.0), "F2: Default settings include text_scale = 1.0")
+	_check(defs.has("hold_to_record") and not bool(defs.get("hold_to_record", true)), "E5: Default settings include hold_to_record = false (single-press accessible default)")
+	var sp := SettingsPanel.new()
+	root.add_child(sp)
+	var ts_opt := sp.get("_text_scale_opt") as OptionButton
+	var hr_chk := sp.get("_hold_record_chk") as CheckBox
+	_check(ts_opt != null and ts_opt.item_count == 3, "F2: SettingsPanel exposes 100%/125%/150% text scale selector")
+	_check(hr_chk != null, "E5: SettingsPanel exposes Hold-to-Record checkbox")
+	if ts_opt != null:
+		ts_opt.select(2)
+		sp._on_apply()
+		_check(is_equal_approx(float(gs.settings.get("text_scale", 1.0)), 1.5), "F2/UI03: Applying 150% text scale updates settings to 1.5")
+		_check(BureauTheme.get_theme().default_font_size >= 21, "F2/UI03: BureauTheme default_font_size scales cleanly at 150%% (got %d)" % BureauTheme.get_theme().default_font_size)
+	gs.start_case_by_id("case_01_4b")
+	board.open_board()
+	board._note_input.text = "Taslak notu 03:14"
+	i18n.set_locale("en")
+	board._refresh_static_labels()
+	_check(board._note_input.text == "Taslak notu 03:14", "UI03: Switching locale at 150% text scale preserves unsaved note draft")
+	board.close_board()
+	gs.update_settings({"text_scale": 1.0})
+	sp.free()
+
+	# --- E5: TensionDirector hold_to_record mode (releasing X cancels, holding X completes 2s sample) ---
+	gs.start_case_by_id("case_01_4b")
+	var td_st: CaseState = gs.case_state
+	td_st.tension_director.start(td_st)
+	td_st.tension_director.recording = true
+	td_st.tension_director.step(td_st, 1.0, {"hold_to_record": true, "record_held": true, "flashlight_on": true, "player_moving": true})
+	var mid_rec: float = td_st.tension_director.recorded
+	td_st.tension_director.step(td_st, 0.2, {"hold_to_record": true, "record_held": false, "flashlight_on": true, "player_moving": true})
+	_check(mid_rec >= 0.99 and not td_st.tension_director.recording and td_st.tension_director.recorded == 0.0, "E5: hold_to_record=true cancels recording when X is released early")
+	td_st.tension_director.recording = true
+	var res_hold := td_st.tension_director.step(td_st, 2.1, {"hold_to_record": true, "record_held": true, "flashlight_on": true, "player_moving": true})
+	_check(str(res_hold.get("surge_resolved_outcome", "")) == "survived", "E5: hold_to_record=true completes 2s surge sample when X stays held")
+
+	# --- F2: MainMenu Continue card exposes save summary (clue count + elapsed time) ---
+	_check(sm.has_method("get_save_summary"), "F2: SaveManager exposes get_save_summary() for MainMenu Continue card")
+	if sm.has_method("get_save_summary"):
+		gs.start_case_by_id("case_01_4b")
+		gs.case_state._act_discover_clue({"clue_id": "clue_police_file"})
+		gs.case_state._act_discover_clue({"clue_id": "clue_receipt"})
+		gs.case_state.elapsed_seconds = 125.0
+		gs.save_current_case()
+		var summ: Dictionary = sm.call("get_save_summary", "case_01_4b")
+		_check(bool(summ.get("exists", false)) and int(summ.get("clues", 0)) == 2 and int(round(float(summ.get("elapsed_seconds", 0.0)))) == 125, "F2: SaveManager.get_save_summary reports clue count and elapsed time (got %s)" % str(summ))
+		var mm := MainMenu.new()
+		root.add_child(mm)
+		await process_frame
+		var cmeta := mm.get("_continue_meta_lbl") as Label
+		_check(cmeta != null and cmeta.visible and cmeta.text.contains("02:05"), "F2: MainMenu Continue card displays formatted save summary (got '%s')" % (cmeta.text if cmeta != null else "null"))
+		mm.free()
+
 	layer.free()
 	await process_frame
 	print("failures: %d" % _failures)

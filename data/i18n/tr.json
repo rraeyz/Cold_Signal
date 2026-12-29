@@ -1121,5 +1121,8 @@
   "board.string_red": "Kırmızı İp",
   "board.string_blue": "Mavi İp",
   "board.string_yellow": "Kehribar İp",
-  "board.zoom_reset": "Sığdır"
+  "board.zoom_reset": "Sığdır",
+  "settings.text_scale": "Arayüz Yazı Ölçeği",
+  "settings.hold_to_record": "Dalga Kaydı İçin [X] Basılı Tut",
+  "menu.continue_summary": "{clues} kanıt kayıtlı  ·  {time} süre"
 }

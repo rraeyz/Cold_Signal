@@ -45,12 +45,15 @@ var _captions_chk: CheckBox = null
 var _large_sub_chk: CheckBox = null
 var _invert_y_chk: CheckBox = null
 var _toggle_crouch_chk: CheckBox = null
+var _hold_record_chk: CheckBox = null
 var _head_bob_chk: CheckBox = null
 var _steady_chk: CheckBox
 var _reduced_grain_chk: CheckBox = null
 var _colorblind_chk: CheckBox = null
 var _tracker_chk: CheckBox = null
 var _speedrun_chk: CheckBox = null
+var _text_scale_lbl: Label = null
+var _text_scale_opt: OptionButton = null
 var _kb_header_lbl: Label = null
 var _kb_reset_btn: Button = null
 var _diff_lbl: Label = null
@@ -276,12 +279,24 @@ func _build_controls_tab() -> void:
 	v.add_child(acc_grid)
 	_invert_y_chk = _make_chk(acc_grid, "")
 	_toggle_crouch_chk = _make_chk(acc_grid, "")
+	_hold_record_chk = _make_chk(acc_grid, "")
 	_head_bob_chk = _make_chk(acc_grid, "")
 	_steady_chk = _make_chk(acc_grid, "")
 	_reduced_grain_chk = _make_chk(acc_grid, "")
 	_colorblind_chk = _make_chk(acc_grid, "")
 	_tracker_chk = _make_chk(acc_grid, "")
 	_speedrun_chk = _make_chk(acc_grid, "")
+
+	var ts_row := HBoxContainer.new()
+	v.add_child(ts_row)
+	_text_scale_lbl = Label.new()
+	_text_scale_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ts_row.add_child(_text_scale_lbl)
+	_text_scale_opt = OptionButton.new()
+	for pair in [["100%", 1.0], ["125%", 1.25], ["150%", 1.5]]:
+		_text_scale_opt.add_item(str(pair[0]))
+		_text_scale_opt.set_item_metadata(_text_scale_opt.item_count - 1, float(pair[1]))
+	ts_row.add_child(_text_scale_opt)
 
 	v.add_child(HSeparator.new())
 	var kb_head := HBoxContainer.new()
@@ -446,12 +461,16 @@ func load_from_session() -> void:
 	_large_sub_chk.button_pressed = bool(s.get("large_subtitles", false))
 	_invert_y_chk.button_pressed = bool(s.get("invert_y", false))
 	_toggle_crouch_chk.button_pressed = bool(s.get("toggle_crouch", false))
+	_hold_record_chk.button_pressed = bool(s.get("hold_to_record", false))
 	_head_bob_chk.button_pressed = bool(s.get("head_bob", true))
 	_steady_chk.button_pressed = bool(s.get("steady_lights", false))
 	_reduced_grain_chk.button_pressed = bool(s.get("reduced_grain", false))
 	_colorblind_chk.button_pressed = bool(s.get("colorblind_emf", false))
 	_tracker_chk.button_pressed = bool(s.get("objective_tracker", true))
 	_speedrun_chk.button_pressed = bool(s.get("speedrun_timer", false))
+	var saved_scale := float(s.get("text_scale", 1.0))
+	var snapped_scale := 1.5 if saved_scale >= 1.375 else (1.25 if saved_scale >= 1.125 else 1.0)
+	_select_meta(_text_scale_opt, snapped_scale)
 	var live_win := GraphicsManager.current_window_mode_name()
 	_initial_window_mode = live_win if not DisplayServer.get_name().to_lower().contains("headless") else str(s.get("window_mode", "windowed"))
 	_select_meta(_window_mode_opt, _initial_window_mode)
@@ -518,12 +537,14 @@ func refresh_text() -> void:
 	_sens_lbl.text = i18n.t("settings.sensitivity")
 	_invert_y_chk.text = i18n.t("settings.invert_y")
 	_toggle_crouch_chk.text = i18n.t("settings.toggle_crouch")
+	_hold_record_chk.text = i18n.t("settings.hold_to_record")
 	_head_bob_chk.text = i18n.t("settings.head_bob")
 	_steady_chk.text = i18n.t("settings.steady_lights")
 	_reduced_grain_chk.text = i18n.t("settings.reduced_grain")
 	_colorblind_chk.text = i18n.t("settings.colorblind_emf")
 	_tracker_chk.text = i18n.t("settings.objective_tracker")
 	_speedrun_chk.text = i18n.t("settings.speedrun_timer")
+	_text_scale_lbl.text = i18n.t("settings.text_scale")
 	_kb_header_lbl.text = i18n.t("settings.keybinds_header")
 	_kb_reset_btn.text = i18n.t("settings.reset_defaults")
 	for act_v in _keybind_lbls.keys():
@@ -568,8 +589,10 @@ func _on_apply() -> void:
 			"vsync": _vsync_chk.button_pressed,
 			"closed_captions": _captions_chk.button_pressed,
 			"large_subtitles": _large_sub_chk.button_pressed,
+			"text_scale": float(_text_scale_opt.get_item_metadata(maxi(0, _text_scale_opt.selected))),
 			"invert_y": _invert_y_chk.button_pressed,
 			"toggle_crouch": _toggle_crouch_chk.button_pressed,
+			"hold_to_record": _hold_record_chk.button_pressed,
 			"head_bob": _head_bob_chk.button_pressed,
 			"steady_lights": _steady_chk.button_pressed,
 			"reduced_grain": _reduced_grain_chk.button_pressed,

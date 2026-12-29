@@ -281,6 +281,7 @@ func update_settings(new_settings: Dictionary) -> void:
 		get_node("/root/I18n").set_locale(str(settings["locale"]))
 	if has_node("/root/SaveManager"):
 		get_node("/root/SaveManager").save_settings(settings)
+	BureauTheme.set_text_scale(float(settings.get("text_scale", 1.0)))
 	apply_audio_settings()
 	apply_graphics_settings(explicit_win)
 	settings_changed.emit(settings)

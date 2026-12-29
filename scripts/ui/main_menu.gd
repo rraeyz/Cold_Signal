@@ -24,6 +24,7 @@ var _archive := MetaBoardOverlay.new()
 var _archive_btn := Button.new()
 var _slots := SaveSlotPicker.new()
 var _continue_btn: Button = null
+var _continue_meta_lbl: Label = null
 var _cases_toggle_btn: Button = null
 var _coop_btn: Button = null
 var _lang_btn: Button = null
@@ -175,6 +176,11 @@ func _build_ui() -> void:
 	# Sleek Borderless AAA Left-Rail Menu Entries
 	_new_btn = _make_rail_btn(left_rail, _on_new_case, true)
 	_continue_btn = _make_rail_btn(left_rail, _on_continue_case, false)
+	_continue_meta_lbl = Label.new()
+	_continue_meta_lbl.add_theme_font_size_override("font_size", 12)
+	_continue_meta_lbl.modulate = Color(0.84, 0.78, 0.64, 0.90)
+	_continue_meta_lbl.visible = false
+	left_rail.add_child(_continue_meta_lbl)
 	_cases_toggle_btn = _make_rail_btn(left_rail, func() -> void:
 		if _cases_drawer != null:
 			_cases_drawer.visible = not _cases_drawer.visible
@@ -455,6 +461,13 @@ func refresh_text() -> void:
 	_new_btn.text = "▸  " + i18n.t("menu.new_case" if _selected_case_id == "case_01_4b" else "menu.start_selected")
 	_continue_btn.text = "   " + i18n.t("menu.continue_case")
 	_continue_btn.disabled = not has_case_save
+	if _continue_meta_lbl != null:
+		var summ: Dictionary = sm.get_save_summary(_selected_case_id) if sm != null else {"exists": false}
+		_continue_meta_lbl.visible = bool(summ.get("exists", false))
+		if _continue_meta_lbl.visible:
+			var secs := maxi(0, int(round(float(summ.get("elapsed_seconds", 0.0)))))
+			var time_str := "%02d:%02d" % [secs / 60, secs % 60]
+			_continue_meta_lbl.text = "      " + i18n.t("menu.continue_summary", {"clues": int(summ.get("clues", 0)), "time": time_str})
 	_cases_toggle_btn.text = "   " + i18n.t("menu.select_case") + "  (5)"
 	_coop_btn.text = "   " + i18n.t("menu.coop_btn")
 	_settings_btn.text = "   " + i18n.t("menu.settings")
