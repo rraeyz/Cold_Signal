@@ -1049,6 +1049,8 @@ Kamera altına ToolMount, her alete Offset, Visual ve AimSocket. Başlangıçta 
 
 Salınım zemindeki mesafeye bağlı. Başlangıçta kamerada 0,8 cm düşey, 0,3° roll ve alette 1,2 cm tepki. Çömelme 0,20–0,28 sn. Kapsül izin vermeden kamera yükselmez. Duvardan 0,45 m yakında alet 4–8 cm geri çekilir, nişan rayı sabit. Hassas modda istemsiz dönüş, salınım ve FOV sıçraması kapalı.
 
+- [x] 4B radyo kablosunda tek örgü ve 35 kemik. Fiş, masa kılavuzu ve sabit uç arasında eğri uzunluğunu koruyan çözüm yalnız hareket sırasında çalışır. tests/lead_probe.gd ile 201 pozda 213 mm hareketli bölümün en büyük uzunluk sapması 0,061 mm, priz gövdesiyle kesişen örnek sayısı sıfır. tests/supply_probe.gd görsel kontrolü geçti.
+
 Kabloyu Curve3D ile iki uç ve masa kenarı kılavuzuna bağla. Orta noktayı boşluğa göre sarkıt, tabanı sınırla, sakinleşince hesabı durdur. Her kare mesh üretme. Kumaşa dört veya beş kemikli kısa klip, kâğıda iki yüz ve kat ekseni. Görünmeyen dekor tekrar görünürken zamana uygun pozdan sürer. Kritik animasyonları 0,25× hızla önden ve yandan, temasın bir kare öncesi ve sonrasında denetle.
 
 ### [ ] K4 — Dört sahne ve dokuz saniyelik kayıt

@@ -3,7 +3,7 @@ extends Node3D
 ## Desk-mounted mains block. Dimensions in metres, local Y points out of the socket.
 
 var plug := Node3D.new()
-var lead := MeshInstance3D.new()
+var lead := ReceiverLead.new()
 var lamp := StandardMaterial3D.new()
 var rubber := StandardMaterial3D.new()
 var _movement: Tween
@@ -95,33 +95,4 @@ func _pose(t: float) -> void:
 	plug.position = Vector3(-.098*slide,.038 + .084*sin(t*PI) - .014*slide,.091*slide)
 	plug.rotation.x = -slide * PI * .5
 	var tip := plug.transform * Vector3(0,.036,0)
-	var curve := Curve3D.new()
-	curve.add_point(tip,Vector3.ZERO,plug.basis.y*.055)
-	curve.add_point(Vector3(-.110,.01,-.027),Vector3(0,0,.06),Vector3(0,0,-.055))
-	curve.add_point(Vector3(-.095,.015,-.145),Vector3(-.027,0,.025))
-	# One continuous cable mesh with a parallel-transported cross section.
-	var tube := ImmediateMesh.new()
-	tube.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	var axis := Vector3.RIGHT
-	var previous := PackedVector3Array()
-	var normals := PackedVector3Array()
-	for i in 25:
-		var offset := curve.get_baked_length() * i / 24.0
-		var center := curve.sample_baked(offset)
-		var tangent := (curve.sample_baked(offset+.001) - curve.sample_baked(offset-.001)).normalized()
-		axis = axis.slide(tangent).normalized()
-		var ring := PackedVector3Array()
-		var dirs := PackedVector3Array()
-		for j in 9:
-			var n := axis.rotated(tangent,TAU*j/8.0)
-			ring.append(center+n*.0035)
-			dirs.append(n)
-			if i > 0 and j > 0:
-				for k in [0,2,1,1,2,3]:
-					var a: int = j - 1 + k % 2
-					tube.surface_set_normal(normals[a] if k < 2 else dirs[a])
-					tube.surface_add_vertex(previous[a] if k < 2 else ring[a])
-		previous = ring
-		normals = dirs
-	tube.surface_end()
-	lead.mesh = tube
+	lead.place(tip,plug.basis.y)
