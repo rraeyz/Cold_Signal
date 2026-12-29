@@ -895,7 +895,8 @@ Kapanışta dosya kapanır, altta kalan karbon kopyada ters “DÖNÜŞ / 09” 
 - [x] Kule gözlem camı · Üç gerçek duvar açıklığı, ıslak saydam cam, anten direği, yürüme platformu ve gölgeli iki pencere ışığı. Doğu camında iki dilli UV el yazısı. Yalnız fotoğraf katmanında görülen 3B figür için görüş ışını yalnız ilgili cam bariyerini atlar. tests/mast_probe.gd, docs/relay. Yazılımsal çizim kontrol edildi, RTX ölçümü açık.
 - [x] Röle · İç içe iki bakır sargı, porselen yalıtkanlar, analog göstergeler ve çelik gövdeli KS-78. Arşiv, verici ve ankesör servis tezgâhları, kumanda masası, raf ve tavan düzeltildi. Blender kaynakları tools/model_relay_*.py. tests/relay_probe.gd 11 nesnenin desteğini ve altı görüş hattını sınar. docs/relay dört karşılaştırma.
 - [x] Anten merdiveni · 11 basamak, 1,87 m yükselti, iki kollu korkuluk, ışık kafesleri, mühürlü çatı kapısı. Jolt için kesintisiz eğim. Yanık kart sahanlıktaki okuyucuda. İnceleme ekranında gerçek kart ve KS-78 sahne modelleri. tests/stair_probe.gd çıkış ve inişi FPSController ile yürür. docs/relay.
-- [ ] Otomatik ışık sızıntısı kontrolleri açık.
+- [x] Koğuş ve kule oda ışıkları · Üç dünya gölgesi, fener için ayrı yuva. Gölgesi kapanan ışık yalnız oda katmanına düşer. Aktif oda ve gerçekten aralanan kapıya göre öncelik. tests/light_zones_probe.gd iki bütçeyi ve zeminleri sınar. Linux Mesa ölçümü docs/relay/isik.webp.
+- [ ] Aynı ölçümü Forward+ ve hedef GPU üzerinde, kapı çevresindeki ortak yüzeylerde tekrarla.
 
 | ID | Oyuncu eylemi | Sonuç ve yanlış deneme |
 |---|---|---|

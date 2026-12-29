@@ -33,7 +33,15 @@ func _ready() -> void:
 	_install_station()
 	_build_ten_clues_and_anomalies()
 	_build_lights_and_audio()
-	WorldOptHelper.ensure_shadow_manager(_world_root, 4)
+	var zones := {}
+	for room in get_blueprint_rooms():
+		zones[room.id] = room.rect
+	preload("res://scripts/world/room_light_layers.gd").bind_building(self,_world_root,zones,{
+		"door_archive_vault":["generator_bay","archive_vault"],
+		"door_relay_ctrl":["generator_bay","relay_control"],
+		"door_stairwell":["generator_bay","antenna_stairwell"],
+		"door_transmitter":["relay_control","transmitter_deck"]
+	})
 
 	var atmo := AtmosphereFX.new()
 	atmo.cold_spot_pos = Vector3(3.8, 0.55, -5.0)
@@ -128,7 +136,11 @@ func _build_five_industrial_rooms() -> void:
 	var f5 := _add_slab(arch, "Floor_TransmitterDeck", Vector3(4.0, -0.08, -4.3), Vector3(4.2, 0.16, 4.8), mat_metal)
 	WorldOptHelper.tag_surface(f5, "metal")
 
-	_add_slab(arch, "Ceiling_RelayTower", Vector3(0.8, CEILING_H + 0.08, -2.0), Vector3(11.6, 0.16, 10.2), mat_ceil)
+	for floor_body: StaticBody3D in [f1,f2,f3,f4,f5]:
+		var span: Vector3 = floor_body.get_child(0).mesh.size
+		var center := floor_body.position
+		center.y = CEILING_H+.08
+		_add_slab(arch,"Ceiling_"+floor_body.name,center,span,mat_ceil)
 
 	# Perimeter & partition walls with BoxOccluder3D
 	_add_wall(arch,"SouthWest",Vector3(-4.38,1.6,2.8),Vector3(.84,3.2,.18),mat_clad)

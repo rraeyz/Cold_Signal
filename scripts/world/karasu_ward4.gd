@@ -49,7 +49,18 @@ func _ready() -> void:
 	_build_ten_clues_and_anomalies()
 	_build_lighting_shadow_budgeted()
 	_build_hydro_reverb_and_audio()
-	WorldOptHelper.ensure_shadow_manager(_world_root, 4)
+	preload("res://scripts/world/room_light_layers.gd").bind_building(self,_world_root,{
+		"intake_corridor":Rect2(-1.5,-2.25,3,4.5),
+		"observation_ward":Rect2(1.5,-2.25,4.5,4.5),
+		"physician_office":Rect2(-2.25,-6.25,4.5,4),
+		"archive_storage":Rect2(2.25,-6.25,4,4),
+		"hydrotherapy":Rect2(-4,-2.25,2.5,3.2)
+	},{
+		"door_obs":["intake_corridor","observation_ward"],
+		"door_hydro":["intake_corridor","hydrotherapy"],
+		"door_office":["intake_corridor","physician_office"],
+		"door_archive":["observation_ward","archive_storage"]
+	})
 
 	var atmo := AtmosphereFX.new()
 	atmo.cold_spot_pos = Vector3(-3.35, 0.65, -0.65)
@@ -916,10 +927,10 @@ func play_radio_tape_audio() -> void:
 
 
 func get_room_id_at(pos: Vector3) -> String:
-	if pos.x < -1.5:
-		return "hydrotherapy"
 	if pos.z < -2.25:
 		return "archive_storage" if pos.x >= 2.25 else "physician_office"
+	if pos.x < -1.5:
+		return "hydrotherapy"
 	return "observation_ward" if pos.x >= 1.5 else "intake_corridor"
 
 

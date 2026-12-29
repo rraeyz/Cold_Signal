@@ -88,3 +88,11 @@ Aynı açıdan normal görüş, UV ve 640×360 delil kamerası. Şimşek ve penc
 ![Kart okuyucu](pass.webp)
 ![Yanık kart](pass_detail.webp)
 ![KS-78 sargısı](resonator.webp)
+
+### Kapalı duvar deneyi
+
+Üst sıra jeneratör odası, alt sıra koğuş koridoru. Solda tüm ışıklar kapalı. Ortada komşu odadaki gölgesiz lamba tüm yüzeyleri aydınlatıyor. Sağda yalnız kendi odasını aydınlatıyor. Kamera ve pozlama sabit. Linux Mesa, 800 × 450, Compatibility.
+
+![Karşılaştırmalı zemin örnekleri](isik.webp)
+
+`tests/light_zones_probe.gd` her karede merkezdeki 400 pikselin ortalama parlaklığını karşılaştırır. Kabul sınırı karanlık kareden 0,02 sapma ve maskesiz durumda en az 0,04 fark. Bu test iki sabit bakış açısını kapsar.
