@@ -76,6 +76,13 @@ func _on_locale_changed(_loc: String) -> void:
 	_update_marks()
 
 
+static func check_partial_code_selection(selected_text: String) -> String:
+	var norm := selected_text.strip_edges().to_upper().replace(" ", "").replace("-", "").replace("–", "")
+	if norm.contains("78") and not norm.contains("KS"):
+		return "doc.hs.ks78.digits_only"
+	return ""
+
+
 func has_document(clue_id: String) -> bool:
 	return _docs_data.has(clue_id)
 

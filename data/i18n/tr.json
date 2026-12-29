@@ -1113,5 +1113,7 @@
   "journal.k2.unlisted_crate": "Sevkiyat çelişkisi kaydedildi: KS-78 sandığı Koğuş 4'ten mühürlü mobilya ihalesi dışında çıkarıldı.",
   "journal.k3.split_return": "Şeritler ayrıştırıldı: 03:13 dönüş hattı 9 saniyelik döngünün altında ayrı bir cümle taşıyor.",
   "journal.k3.live_answer": "Canlı ritim doğrulandı: hatlardan biri bantta bulunmayan iki yeni soruya ayrı yanıt verdi.",
-  "interrog.kemal.pedestal_alone": "Kemal: \"Bugün var. Ben sattığımda var mıydı? Satış anını gösteren bir kayıt göster.\""
+  "interrog.kemal.pedestal_alone": "Kemal: \"Bugün var. Ben sattığımda var mıydı? Satış anını gösteren bir kayıt göster.\"",
+  "interrog.listen_archive": "İlgili bölümü dinle (Arşiv Kaydı)",
+  "doc.hs.ks78.digits_only": "Yalnız '78' eşleşiyor — harfler de (KS) aynı mı?"
 }

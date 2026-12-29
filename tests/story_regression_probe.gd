@@ -396,5 +396,25 @@ func _run() -> void:
 	_check(bool(ped_res.get("ok", false)) and not bool(ped_res.get("exposed", true)) and str(ped_res.get("message", "")) == "interrog.kemal.pedestal_alone", "H2: Presenting candlestick alone to Kemal k_s2 returns specific sale-time objection (got %s)" % str(ped_res.get("message", "")))
 	_check(i18n.has_key("interrog.kemal.pedestal_alone", "tr") and i18n.has_key("interrog.kemal.pedestal_alone", "en"), "H2: interrog.kemal.pedestal_alone is localized in TR and EN")
 
+	# --- H2: Statement source_date metadata & archived/unreachable witness label ---
+	var raw_int: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/interrogations.json"))
+	var all_have_date := raw_int is Dictionary
+	if all_have_date:
+		for cid_k in (raw_int as Dictionary).get("cases", {}):
+			var cdef: Dictionary = (raw_int as Dictionary)["cases"][cid_k]
+			for s_entry in cdef.get("suspects", []):
+				for st_entry in s_entry.get("statements", []):
+					if str(st_entry.get("source_date", "")).is_empty():
+						all_have_date = false
+	_check(all_have_date, "H2: All interrogation statements in data/interrogations.json declare source_date")
+	_check(InterrogationOverlay.get_action_label_key({"archived": true}) == "interrog.listen_archive", "H2: Archived witness uses interrog.listen_archive label")
+	_check(InterrogationOverlay.get_action_label_key({"archived": false}) == "interrog.sources", "H2: Live witness keeps interrog.sources label")
+	_check(i18n.has_key("interrog.listen_archive", "tr") and i18n.has_key("interrog.listen_archive", "en"), "H2: interrog.listen_archive is localized in TR and EN")
+
+	# --- J2: Digits-only '78' selection prompts 'Harfler de aynı mı?' / 'Do the letters match too?' ---
+	_check(DocumentReaderOverlay.check_partial_code_selection("78") == "doc.hs.ks78.digits_only", "J2: Selecting only '78' returns doc.hs.ks78.digits_only")
+	_check(DocumentReaderOverlay.check_partial_code_selection("KS-78").is_empty(), "J2: Selecting full 'KS-78' clears digits-only warning")
+	_check(i18n.has_key("doc.hs.ks78.digits_only", "tr") and i18n.has_key("doc.hs.ks78.digits_only", "en"), "J2: doc.hs.ks78.digits_only is localized in TR and EN")
+
 	print("failures: %d" % _failures)
 	quit(1 if _failures > 0 else 0)

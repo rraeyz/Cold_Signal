@@ -273,6 +273,9 @@ func _refresh_view() -> void:
 		_stmt_counter_lbl.text = "%d / %d" % [_active_stmt_idx + 1, maxi(1, stmts.size())]
 		if _active_stmt_idx < stmts.size():
 			var st: Dictionary = stmts[_active_stmt_idx] as Dictionary
+			var sdate := str(st.get("source_date", ""))
+			if not sdate.is_empty():
+				_stmt_counter_lbl.text += "  ·  " + sdate
 			var txt := str(i18n.t(str(st.get("text_key", "")))) if i18n != null else ""
 			var items: Array = gs.case_state.testimony.get(st.id, [])
 			var requirement: String = gs.case_state.interview_requirement(st.id)
@@ -314,14 +317,19 @@ func _refresh_view() -> void:
 	_mark_sources()
 
 
+static func get_action_label_key(suspect_def: Dictionary) -> String:
+	return "interrog.listen_archive" if bool(suspect_def.get("archived", false)) else "interrog.sources"
+
+
 func _mark_sources() -> void:
 	if _suspect_list.is_empty():
 		return
-	var line: Dictionary = _suspect_list[_active_suspect_idx].statements[_active_stmt_idx]
+	var suspect: Dictionary = _suspect_list[_active_suspect_idx]
+	var line: Dictionary = suspect.statements[_active_stmt_idx]
 	var st: CaseState = get_node("/root/GameSession").case_state
 	var items: Array = st.testimony.get(line.id,[])
 	var i18n := get_node("/root/I18n")
-	_sources_lbl.text = i18n.t("interrog.sources")+"    /    %02d" % st.discovered_clues.size()
+	_sources_lbl.text = i18n.t(get_action_label_key(suspect))+"    /    %02d" % st.discovered_clues.size()
 	_record_lbl.text = ""
 	if not items.is_empty():
 		_record_lbl.text = i18n.t("interrog.entered" if st.confirmed_statement(line.id) else "interrog.pending")

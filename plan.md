@@ -802,7 +802,7 @@ Dairede bir odanın çıkardığı sesle kayıt cihazının tekrarını ayırmay
 | Merkez görevlisi | Ekibi geri getirmek ister, yalnız 03:14 kaydını görür. | “İlk arama bu.” → 03:13 fişi → ayrı klasördeki görüşmeyi açar |
 
 - [x] H2 (Kemal beyanı & tek kaide itirazı) · Kemal'in kaynağı enkazdan bizzat çıkardığı eski cümle kaldırıldı; `k_s2` ifadesinde tek başına `clue_cursed_candle` sunulduğunda satış anını soran özel `interrog.kemal.pedestal_alone` yanıtı dönüyor (`scripts/core/case_state.gd`, TR/EN, `tests/story_regression_probe.gd`, `tests/interview_probe.gd`).
-- [ ] H2 (kalan) · Erişilemeyen tanık etiketi ("İlgili bölümü dinle") ve tüm tanıklar için `data/interrogations.json` tarih/gözlem şeması açık.
+- [x] H2 (kaynak tarihi & erişilemeyen tanık etiketi) · `data/interrogations.json` içindeki tüm ifadelere `source_date` eklendi ve `InterrogationOverlay` içinde gösterildi; arşivlenmiş/erişilemeyen tanıklar için `interrog.listen_archive` ("İlgili bölümü dinle") desteği eklendi (`tests/story_regression_probe.gd`).
 
 Kemal'in eski itirafında enkazdan bizzat çıkardığını söyleyen cümleyi kaldır. Hakan'la aynı soyadı akrabalık kanıtı olmasın. Tek kaide fotoğrafı gösterilirse Kemal “Bugün var. Ben sattığımda var mıydı?” diye sorar. Satış anını fiş belirler. Selin'in kira tehdidi kapı arızasının arka planını açıklar, kaçırma suçunu kanıtlamaz.
 
@@ -970,7 +970,8 @@ Tek bir değerlendirici final, kısmi doğrulama, ipucu ve ağ kararını ürets
 ### [ ] J2 — İmza mı stok kodu mu?
 
 - [x] J2 (okuyucu & metin) · `doc.hs.ks78.note` iki dilde satış fişi ve satıcı beyanına yönlendirildi; `DocumentReaderOverlay` dil değişiminde (`I18n.locale_changed`) doğrulanmış hotspot işaretlerini korur ve başlık/etiketleri anında yeniler (`tests/story_regression_probe.gd`, `tests/document_probe.gd`).
-- [ ] J2 (fiziksel kâğıt) · Eğik ışık kabartma gölgesi, arka yüz karbon izi ve “yalnız 78” ara yanıtı açık.
+- [x] J2 ("yalnız 78" ara yanıtı) · `DocumentReaderOverlay.check_partial_code_selection()` ile harfsiz `78` seçiminde `doc.hs.ks78.digits_only` ("Harfler de (KS) aynı mı?") uyarısı TR/EN eklendi (`tests/story_regression_probe.gd`).
+- [ ] J2 (fiziksel kâğıt) · Eğik ışık kabartma gölgesi ve arka yüz karbon izi açık.
 
 Fişin önünde satış satırı, kenarında KS-78 ve kaşe, arkasında karbon izi. Eğik ışığı kaydırınca kabartma gölgesi yön değiştirir. İmza ile kodu ayrı işaretle. Kaideyi çevirip yan yana getir veya defter çizimini kullan. Yalnız 78 seçilirse “Harfler de aynı mı?” de. doc.hs.ks78.note cevabını “Kod satış fişinde de var. Satıcı ne demişti?” olarak değiştir. Okuyucu içinde ölçekten bağımsız UV koordinatlarını kullan. Dil değişimi işaretlemeyi silmez. Klavyeyle ön, arka ve kenar arasında gezilebilir.
 

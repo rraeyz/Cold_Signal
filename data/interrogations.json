@@ -9,6 +9,7 @@
         "statements":[
           {
             "id":"n_public",
+            "source_date":"2026-11-14",
             "text_key":"interrog.n.public",
             "routes":[["clue_k3_generator_log"]],
             "outcome":"corroboration",
@@ -17,6 +18,7 @@
           },
           {
             "id":"n_return",
+            "source_date":"2026-11-14",
             "text_key":"interrog.n.return",
             "routes":[["clue_k3_dispatch_order","clue_k3_burned_badge"]],
             "outcome":"contradiction",
@@ -34,10 +36,12 @@
           "statements": [
             {
               "id": "k_s1",
+              "source_date": "2026-11-14",
               "text_key": "interrog.kemal.s1"
             },
             {
               "id": "k_s2",
+              "source_date": "2026-11-14",
               "text_key": "interrog.kemal.s2",
               "routes": [
                 [
@@ -53,6 +57,7 @@
             },
             {
               "id": "k_s3",
+              "source_date": "2026-11-14",
               "text_key": "interrog.kemal.s3",
               "routes": [
                 [
@@ -76,10 +81,12 @@
           "statements": [
             {
               "id": "s_s1",
+              "source_date": "2026-11-14",
               "text_key": "interrog.selin.s1"
             },
             {
               "id": "s_s2",
+              "source_date": "2026-11-14",
               "text_key": "interrog.selin.s2",
               "routes": [
                 [
