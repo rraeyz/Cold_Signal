@@ -260,6 +260,39 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 		"clear_links":
 			board_links.clear()
 			return {"ok": true, "type": "clear_links", "seq": action_seq}
+		"restore_links":
+			var incoming: Variant = action.get("links", [])
+			if not incoming is Array or (incoming as Array).is_empty():
+				return {"ok": false, "error": "empty_restore_links"}
+			var restored_links: Array = []
+			for raw_l in (incoming as Array):
+				if not raw_l is Dictionary:
+					continue
+				var a := str(raw_l.get("from", ""))
+				var b := str(raw_l.get("to", ""))
+				if a.is_empty() or b.is_empty() or a == b:
+					continue
+				if not (board_cards.has(a) or discovered_clues.has(a)):
+					continue
+				if not (board_cards.has(b) or discovered_clues.has(b)):
+					continue
+				var first := a if a < b else b
+				var second := b if a < b else a
+				var rel := str(raw_l.get("relation", ""))
+				if rel not in RELATIONS:
+					rel = ""
+				var note := str(raw_l.get("note", "")).left(240)
+				var dup := false
+				for ex in restored_links:
+					if ex["from"] == first and ex["to"] == second:
+						dup = true
+						break
+				if not dup:
+					restored_links.append({"from": first, "to": second, "relation": rel, "note": note})
+			if restored_links.is_empty():
+				return {"ok": false, "error": "no_valid_links"}
+			board_links = restored_links
+			return {"ok": true, "type": "restore_links", "count": board_links.size(), "seq": action_seq}
 		"add_note":
 			return _act_add_note(action)
 		"delete_note":

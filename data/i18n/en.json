@@ -1115,5 +1115,11 @@
   "journal.k3.live_answer": "Live rhythm confirmed: one line answered two new questions that could not exist on a tape.",
   "interrog.kemal.pedestal_alone": "Kemal: \"That mark is there today. Was it there when I sold it? Show me a record from the time of sale.\"",
   "interrog.listen_archive": "Listen to relevant archive clip (Archived Witness)",
-  "doc.hs.ks78.digits_only": "Only '78' matches so far — do the letters (KS) match too?"
+  "doc.hs.ks78.digits_only": "Only '78' matches so far — do the letters (KS) match too?",
+  "board.search_placeholder": "Filter cards...",
+  "board.undo_links": "Undo Clear",
+  "board.string_red": "Red Pin",
+  "board.string_blue": "Blue Pin",
+  "board.string_yellow": "Amber Pin",
+  "board.zoom_reset": "Fit"
 }

@@ -30,7 +30,15 @@ var _pan_origin := Vector2.ZERO
 var _cork_canvas: Control = null
 var _link_btn: Button = null
 var _clear_links_btn: Button = null
+var _undo_links_btn: Button = null
 var _arrange_btn: Button = null
+var _search_input: LineEdit = null
+var _zoom_out_btn: Button = null
+var _zoom_lbl: Label = null
+var _zoom_in_btn: Button = null
+var _zoom_reset_btn: Button = null
+var _string_color_select: OptionButton = null
+var _last_cleared_links: Array = []
 var _note_input: LineEdit = null
 var _add_note_btn: Button = null
 var _empty_lbl: Label = null
@@ -233,18 +241,37 @@ func _build_corkboard_tab() -> void:
 	toolbar.add_child(_relation)
 
 	_clear_links_btn = Button.new()
-	_clear_links_btn.custom_minimum_size = Vector2(118, 34)
+	_clear_links_btn.custom_minimum_size = Vector2(110, 34)
 	_clear_links_btn.pressed.connect(func() -> void:
 		var gs := get_node_or_null("/root/GameSession")
-		if gs != null:
+		if gs != null and gs.case_state != null:
+			if not gs.case_state.board_links.is_empty():
+				_last_cleared_links = gs.case_state.board_links.duplicate(true)
+				if _undo_links_btn != null:
+					_undo_links_btn.disabled = false
 			gs.dispatch({"type": "clear_links"})
 			_rebuild_report_form()
 			_cork_canvas.queue_redraw()
 	)
 	toolbar.add_child(_clear_links_btn)
 
+	_undo_links_btn = Button.new()
+	_undo_links_btn.custom_minimum_size = Vector2(96, 34)
+	_undo_links_btn.disabled = true
+	_undo_links_btn.pressed.connect(func() -> void:
+		var gs := get_node_or_null("/root/GameSession")
+		if gs != null and not _last_cleared_links.is_empty():
+			var res: Dictionary = gs.dispatch({"type": "restore_links", "links": _last_cleared_links})
+			if bool(res.get("ok", false)):
+				_last_cleared_links.clear()
+				_undo_links_btn.disabled = true
+				_rebuild_report_form()
+				_cork_canvas.queue_redraw()
+	)
+	toolbar.add_child(_undo_links_btn)
+
 	_arrange_btn = Button.new()
-	_arrange_btn.custom_minimum_size = Vector2(120, 34)
+	_arrange_btn.custom_minimum_size = Vector2(112, 34)
 	_arrange_btn.pressed.connect(func() -> void:
 		var gs := get_node_or_null("/root/GameSession")
 		if gs != null:
@@ -253,6 +280,45 @@ func _build_corkboard_tab() -> void:
 			_fit_board()
 	)
 	toolbar.add_child(_arrange_btn)
+
+	_search_input = LineEdit.new()
+	_search_input.custom_minimum_size = Vector2(150, 34)
+	_search_input.clear_button_enabled = true
+	_search_input.text_changed.connect(func(q: String) -> void: apply_search_filter(q))
+	toolbar.add_child(_search_input)
+
+	_zoom_out_btn = Button.new()
+	_zoom_out_btn.text = "−"
+	_zoom_out_btn.custom_minimum_size = Vector2(32, 34)
+	_zoom_out_btn.pressed.connect(func() -> void: set_board_zoom(board_zoom - 0.15))
+	toolbar.add_child(_zoom_out_btn)
+
+	_zoom_lbl = Label.new()
+	_zoom_lbl.text = "100%"
+	_zoom_lbl.custom_minimum_size = Vector2(46, 34)
+	_zoom_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_zoom_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	toolbar.add_child(_zoom_lbl)
+
+	_zoom_in_btn = Button.new()
+	_zoom_in_btn.text = "+"
+	_zoom_in_btn.custom_minimum_size = Vector2(32, 34)
+	_zoom_in_btn.pressed.connect(func() -> void: set_board_zoom(board_zoom + 0.15))
+	toolbar.add_child(_zoom_in_btn)
+
+	_zoom_reset_btn = Button.new()
+	_zoom_reset_btn.custom_minimum_size = Vector2(54, 34)
+	_zoom_reset_btn.pressed.connect(func() -> void: _fit_board())
+	toolbar.add_child(_zoom_reset_btn)
+
+	_string_color_select = OptionButton.new()
+	_string_color_select.custom_minimum_size = Vector2(96, 34)
+	_string_color_select.item_selected.connect(func(idx: int) -> void:
+		var col := str(_string_color_select.get_item_metadata(idx))
+		set_string_color(col)
+		_cork_canvas.queue_redraw()
+	)
+	toolbar.add_child(_string_color_select)
 
 	_note_input = LineEdit.new()
 	_note_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -781,7 +847,22 @@ func _refresh_static_labels() -> void:
 		_fill_relations(_relation, str(_relation.get_selected_metadata()) if _relation.item_count > 0 else "", true)
 	_link_btn.text = i18n.t("board.link_mode_on" if _link_mode else "board.link_mode")
 	_clear_links_btn.text = i18n.t("board.clear_links")
+	if _undo_links_btn != null:
+		_undo_links_btn.text = i18n.t("board.undo_links")
+		_undo_links_btn.disabled = _last_cleared_links.is_empty()
 	_arrange_btn.text = i18n.t("board.auto_arrange")
+	if _search_input != null:
+		_search_input.placeholder_text = i18n.t("board.search_placeholder")
+	if _zoom_reset_btn != null:
+		_zoom_reset_btn.text = i18n.t("board.zoom_reset")
+	if _string_color_select != null:
+		_string_color_select.clear()
+		var colors := [["red", "board.string_red"], ["blue", "board.string_blue"], ["yellow", "board.string_yellow"]]
+		for idx in range(colors.size()):
+			_string_color_select.add_item(i18n.t(colors[idx][1]))
+			_string_color_select.set_item_metadata(idx, colors[idx][0])
+			if colors[idx][0] == active_string_color:
+				_string_color_select.select(idx)
 	_note_input.placeholder_text = i18n.t("board.note_placeholder")
 	_delete_note.text = i18n.t("board.delete_note")
 	if _link_note_lbl != null:
@@ -1233,33 +1314,50 @@ func _save_selected_link_note() -> void:
 		_cork_canvas.queue_redraw()
 
 
-func _on_cork_draw() -> void:
+func get_visible_drawn_links() -> Array:
 	var gs := get_node_or_null("/root/GameSession")
 	if gs == null or gs.case_state == null:
-		return
-	var font := get_theme_default_font()
+		return []
+	var drawn: Array = []
 	for link in gs.case_state.board_links:
 		var a := str(link.get("from", ""))
 		var b := str(link.get("to", ""))
 		if _card_nodes.has(a) and _card_nodes.has(b):
 			var ca: Control = _card_nodes[a] as Control
 			var cb: Control = _card_nodes[b] as Control
-			var pa := ca.position + ca.size * 0.5
-			var pb := cb.position + cb.size * 0.5
-			var tint: Color = {"signal":Color("74b5cd"),"mark":Color("eab96b"),"statement":Color("f16b5b")}.get(link.get("relation",""),Color("d12532"))
-			_cork_canvas.draw_line(pa, pb, tint, 2.5, true)
-			_cork_canvas.draw_circle(pa, 5.0, Color(0.95, 0.22, 0.20))
-			_cork_canvas.draw_circle(pb, 5.0, Color(0.95, 0.22, 0.20))
-			var badge := get_link_badge_text(link)
-			if not badge.is_empty() and font != null:
-				var fsize := 12
-				var tsz := font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize)
-				var mid := (pa + pb) * 0.5
-				var pad := Vector2(8.0, 4.0)
-				var rect := Rect2(mid - (tsz + pad * 2.0) * 0.5, tsz + pad * 2.0)
-				_cork_canvas.draw_rect(rect, Color(0.06, 0.055, 0.048, 0.92), true)
-				_cork_canvas.draw_rect(rect, tint, false, 1.2)
-				_cork_canvas.draw_string(font, Vector2(rect.position.x + pad.x, rect.position.y + pad.y + font.get_ascent(fsize)), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Color(0.95, 0.91, 0.80))
+			if ca != null and cb != null and ca.visible and cb.visible:
+				drawn.append(link)
+	return drawn
+
+
+func _on_cork_draw() -> void:
+	var gs := get_node_or_null("/root/GameSession")
+	if gs == null or gs.case_state == null:
+		return
+	var font := get_theme_default_font()
+	var default_tint: Color = {"red": Color("d12532"), "blue": Color("4696d8"), "yellow": Color("e5bc44")}.get(active_string_color, Color("d12532"))
+	for link in get_visible_drawn_links():
+		var a := str(link.get("from", ""))
+		var b := str(link.get("to", ""))
+		var ca: Control = _card_nodes[a] as Control
+		var cb: Control = _card_nodes[b] as Control
+		var pa := ca.position + ca.size * 0.5
+		var pb := cb.position + cb.size * 0.5
+		var tint: Color = {"signal":Color("74b5cd"),"mark":Color("eab96b"),"statement":Color("f16b5b")}.get(link.get("relation",""), default_tint)
+		var is_focus := (not _selected_id.is_empty()) and (a == _selected_id or b == _selected_id)
+		_cork_canvas.draw_line(pa, pb, tint, 4.0 if is_focus else 2.5, true)
+		_cork_canvas.draw_circle(pa, 5.5 if is_focus else 5.0, tint if is_focus else Color(0.95, 0.22, 0.20))
+		_cork_canvas.draw_circle(pb, 5.5 if is_focus else 5.0, tint if is_focus else Color(0.95, 0.22, 0.20))
+		var badge := get_link_badge_text(link)
+		if not badge.is_empty() and font != null:
+			var fsize := 12
+			var tsz := font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize)
+			var mid := (pa + pb) * 0.5
+			var pad := Vector2(8.0, 4.0)
+			var rect := Rect2(mid - (tsz + pad * 2.0) * 0.5, tsz + pad * 2.0)
+			_cork_canvas.draw_rect(rect, Color(0.06, 0.055, 0.048, 0.92), true)
+			_cork_canvas.draw_rect(rect, tint, false, 1.2)
+			_cork_canvas.draw_string(font, Vector2(rect.position.x + pad.x, rect.position.y + pad.y + font.get_ascent(fsize)), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Color(0.95, 0.91, 0.80))
 
 
 func _show_card_detail(card_id: String, photo_rec: Dictionary = {}) -> void:
@@ -1752,6 +1850,8 @@ func set_board_zoom(z: float, pivot := Vector2.ZERO) -> float:
 	_cork_canvas.scale = Vector2.ONE * board_zoom
 	_cork_canvas.position = pivot - anchor * board_zoom
 	_limit_pan()
+	if _zoom_lbl != null:
+		_zoom_lbl.text = "%d%%" % roundi(board_zoom * 100.0)
 	return board_zoom
 
 
@@ -1772,11 +1872,15 @@ func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 	var editing_link_note := _link_note_input != null and _link_note_input.has_focus()
+	var editing_search := _search_input != null and _search_input.has_focus()
+	var typing_text := _note_input.has_focus() or editing_link_note or editing_search
 	if event.is_action_pressed("pause_menu"):
 		if _lightbox_root.visible:
 			_lightbox_root.hide()
 		elif editing_link_note:
 			_link_note_input.release_focus()
+		elif editing_search:
+			_search_input.release_focus()
 		elif _note_input.has_focus():
 			_note_input.release_focus()
 		elif _panning or not _dragging_card_id.is_empty():
@@ -1785,11 +1889,11 @@ func _input(event: InputEvent) -> void:
 			_on_toggle_link_mode()
 		else:
 			close_board()
-	elif event.is_action_pressed("evidence_board") and not _note_input.has_focus() and not editing_link_note and not _lightbox_root.visible:
+	elif event.is_action_pressed("evidence_board") and not typing_text and not _lightbox_root.visible:
 		close_board()
 	elif not _view.is_visible_in_tree() or _lightbox_root.visible:
 		return
-	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).keycode == KEY_N and not _note_input.has_focus() and not editing_link_note and _link_note_box != null and _link_note_box.visible:
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).keycode == KEY_N and not typing_text and _link_note_box != null and _link_note_box.visible:
 		_link_note_input.grab_focus()
 		_link_note_input.select_all()
 	elif event is InputEventMouseMotion and _panning:
@@ -1819,6 +1923,23 @@ func set_string_color(col_name: String) -> String:
 	return active_string_color
 
 
+func _card_search_haystack(cid: String) -> String:
+	var parts: Array[String] = [cid.to_lower()]
+	var gs := get_node_or_null("/root/GameSession")
+	var i18n := get_node_or_null("/root/I18n")
+	if gs != null and gs.case_data != null and i18n != null:
+		var cdef: Dictionary = gs.case_data.get_clue(cid)
+		if not cdef.is_empty():
+			parts.append(str(i18n.t(str(cdef.get("title_key", "")))).to_lower())
+			parts.append(str(i18n.t(str(cdef.get("summary_key", "")))).to_lower())
+	if gs != null and gs.case_state != null and cid.begins_with("note:"):
+		for n in gs.case_state.board_notes:
+			if "note:%s" % str(n.get("id", "")) == cid:
+				parts.append(str(n.get("text", "")).to_lower())
+				break
+	return " ".join(parts)
+
+
 func apply_search_filter(query: String) -> int:
 	search_filter_query = query.strip_edges().to_lower()
 	var shown := 0
@@ -1827,10 +1948,12 @@ func apply_search_filter(query: String) -> int:
 		var card: Control = _card_nodes[cid] as Control
 		if card == null:
 			continue
-		var matched := search_filter_query.is_empty() or cid.to_lower().contains(search_filter_query)
+		var matched := search_filter_query.is_empty() or _card_search_haystack(cid).contains(search_filter_query)
 		card.visible = matched
 		if matched:
 			shown += 1
+	if _cork_canvas != null:
+		_cork_canvas.queue_redraw()
 	return shown
 
 

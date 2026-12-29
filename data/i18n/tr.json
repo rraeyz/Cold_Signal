@@ -1115,5 +1115,11 @@
   "journal.k3.live_answer": "Canlı ritim doğrulandı: hatlardan biri bantta bulunmayan iki yeni soruya ayrı yanıt verdi.",
   "interrog.kemal.pedestal_alone": "Kemal: \"Bugün var. Ben sattığımda var mıydı? Satış anını gösteren bir kayıt göster.\"",
   "interrog.listen_archive": "İlgili bölümü dinle (Arşiv Kaydı)",
-  "doc.hs.ks78.digits_only": "Yalnız '78' eşleşiyor — harfler de (KS) aynı mı?"
+  "doc.hs.ks78.digits_only": "Yalnız '78' eşleşiyor — harfler de (KS) aynı mı?",
+  "board.search_placeholder": "Kartlarda ara...",
+  "board.undo_links": "Geri Al",
+  "board.string_red": "Kırmızı İp",
+  "board.string_blue": "Mavi İp",
+  "board.string_yellow": "Kehribar İp",
+  "board.zoom_reset": "Sığdır"
 }

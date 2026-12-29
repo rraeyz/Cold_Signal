@@ -612,6 +612,8 @@ Tabloda destekler için clue_ öneki kısaltıldı. Farklı ikili kombinasyonlar
 
 ### [ ] F2 — Arayüzün görsel dili ve bilgi akışı
 
+- [x] F2 (pano araç çubuğu & geri alma) · `EvidenceBoardUI` araç çubuğuna görünür arama filtresi (`_search_input`, kart başlığı/özeti/notu eşleştirir ve görünmez kartlara bağlı çizgileri kaydı silmeden gizler), yakınlaştırma (`−`/`+`/`Sığdır`), ip rengi seçici (`_string_color_select`), seçili kart bağlantısı vurgusu ve `clear_links` sonrası 1 adımlık **Geri Al** (`restore_links`) eklendi (`tests/g3_matrix_probe.gd`).
+
 1. Ana menüde “Devam”, “Yeni vaka”, “Vaka arşivi”, “Birlikte oyna”, “Ayarlar”, “Çıkış”. Devam kartında son oda, son bulgu, süre ve kayıt tarihi. Kayıt yoksa ilk odak 4B. Mevcut kayıt üzerine yazma öncesi slot seçimi. Eğitim ayrı. Başta beş büyük eşit seçenek ve tam ekran açıklama yığını yok.
 2. Tema kaynağı scenes/ui altında ortak Theme. Mat koyu petrol arka plan, kırık beyaz ana metin, soluk gri ikincil, kehribar etkileşim. Tehlike için şekil + metin. Liberation Sans ile Türkçe karakterleri dene. Mantıksal 720p'de gövde 16–18, başlık 22–28 px dene. %100/125/150 yazı ölçeği. 4,5:1 metin kontrastını hedefle. Tüm sabit ifadeler I18n.t üzerinden. Türkçe İ/ı, çok uzun soyadı ve geniş sayı formatıyla test.
 3. Sahanlıkta şu an aynı anda kat, zaman, ısı, amaç, merkez mesajı, güç, kanıt, tuşlar ve araç listesi görülebiliyor. Gezinirken yalnız küçük nişangâh, geçici oda adı ve hedef istemi kalsın. Amaç değişince 4 sn göster. H ile tekrarla. Sıcaklık yalnız araç açıkken, pil yalnız ilgili durumda. Alt yazıyı alt ortada iki satırla sınırla. Telsiz metnini üst üste bindirme, sırala.
