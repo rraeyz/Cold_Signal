@@ -215,6 +215,10 @@ func _build_16_rooms_architecture() -> void:
 	_add_wall_with_gap_x(arch, "PartHubApt", -15.0, -1.0, 5.0, -12.0, part_mat)
 	_add_wall_with_gap_x(arch, "PartHubWard", -1.0, 9.0, 5.0, 3.0, part_mat)
 	_add_wall_with_gap_x(arch, "PartHubGen", 9.0, 15.0, 5.0, 12.0, part_mat)
+	const Portal = preload("res://scripts/world/wing_portal.gd")
+	Portal.new().fit(arch,Vector3(-12,0,5.1),DOOR_W,Color("986433"),"4B   DAİRE","4B   APARTMENT")
+	Portal.new().fit(arch,Vector3(3,0,5.1),DOOR_W,Color("24695b"),"04   KOĞUŞ","04   WARD")
+	Portal.new().fit(arch,Vector3(12,0,5.1),DOOR_W,Color("933b30"),"09   JENERATÖR","09   GENERATOR")
 
 	# Vertical wing dividers at X = -1.0 (Apt <-> Ward) and X = 9.0 (Ward <-> Generator)
 	_add_wall_with_gap_z(arch, "PartAptWard_South", -1.0, -7.0, 5.0, -3.5, part_mat) # shortcut_study_ward

@@ -78,6 +78,8 @@ func _build_architecture() -> void:
 	# Partition between Training Bay & Darkroom with center doorway
 	_add_wall(arch, "Wall_Mid_L", Vector3(-2.0, CEILING_H * 0.5, -2.5), Vector3(3.0, CEILING_H, WALL_T), mat_wall)
 	_add_wall(arch, "Wall_Mid_R", Vector3(2.0, CEILING_H * 0.5, -2.5), Vector3(3.0, CEILING_H, WALL_T), mat_wall)
+	_add_wall(arch, "DarkroomLintel", Vector3(0,2.59,-2.5),Vector3(1,.62,WALL_T),mat_wall)
+	preload("res://scripts/world/wing_portal.gd").new().fit(arch,Vector3(0,0,-2.42),1.,Color("9b3128"),"00   KARANLIK ODA","00   DARKROOM")
 
 
 func _add_slab(parent: Node3D, n: String, pos: Vector3, sz: Vector3, mat: Material) -> StaticBody3D:

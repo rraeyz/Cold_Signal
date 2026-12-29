@@ -1137,6 +1137,8 @@ Kabloyu Curve3D ile iki uç ve masa kenarı kılavuzuna bağla. Orta noktayı bo
 Roller hız ve okunabilirlik kazandırsın. Zorunlu delili tek role kilitleme. Aynı olayda bir oyuncu duvar darbesini, diğeri borudaki cevabı duyabilir. Aynı olay kimliği ve saat kullan. “Tekrar dinlet / işaretle / karşılaştır” sesli sohbetin yerini tutar. Host ayrılan oyuncunun kilidini serbest bırakır. Bir istemcinin geciken animasyonu görevi durdurmaz.
 
 ### [ ] L3 — Eğitim ve bağımsız operasyonlar
+- [x] Eğitim karanlık odası ve kompleksin üç ana kanadında numaralı çelik girişler. Çerçeve başına bir MultiMesh ve bir Label3D. Dil değişince hedef yazısı güncellenir. Eğitim geçidi 1 × 2,28 m. Kompleks kapılarına çarpışma eklenmedi. tests/run_tests.gd ve [sabit kamera karşılaştırmaları](docs/portals/README.md).
+- [ ] Kompleksin koğuş ve jeneratör girişlerini iki dilde, açık ve kapalı kapıyla oyuncu kamerasında doğrula.
 
 - [x] L3 (eğitim E5 uyumu) · `case_00_tutorial.json` ve TR/EN `q1_tut_protocol` metinleri 4 sn zorunlu karanlık kuralı yerine E5'in "2 sn fener kapalı dinle veya `[X]` ile kaydet" kuralıyla uyumlu (`tests/story_regression_probe.gd`).
 - [x] L3 (`ColdCaseEngine` doğrulama & 1.000 tohum) · Kompleksin `complex_orhan_kaya` kaydı hikâyedeki `dr_orhan` anahtarından ayrıldı; `GENERATOR_VERSION = 2`, 20 denemelik tek-çözüm doğrulama/sabit yedek (`FALLBACK_SEED`), doğrulama + eleme yolları, rahat modda (`relaxed_mode`) sayaçsız tamamlama ve 1.000 tohumluk ulaşılabilir oda / tek suçlu / deterministik tekrar testi eklendi (`scripts/core/cold_case_engine.gd`, `data/cases/case_complex_karasu.json`, `tests/story_regression_probe.gd`).

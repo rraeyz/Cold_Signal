@@ -1148,6 +1148,17 @@ func _test_m16_case00_case03_and_metaboard() -> void:
 	await process_frame
 	_assert(tut_game.apartment is BureauTraining, "Case4BMain dynamically instantiates BureauTraining 3D scene")
 	var tut_world := tut_game.apartment as BureauTraining
+	var portals := get_nodes_in_group("wing_portals")
+	_assert(portals.size() == 1, "Training darkroom has a marked entrance")
+	if portals.size() == 1:
+		var caption := portals[0].find_children("*","Label3D",true,false)[0] as Label3D
+		var lang := root.get_node("I18n")
+		var saved_locale: String = lang.get_locale()
+		lang.set_locale("en")
+		_assert(caption.text.contains("DARKROOM"), "Training sign follows English locale")
+		lang.set_locale("tr")
+		_assert(caption.text.contains("KARANLIK ODA"), "Training sign follows Turkish locale")
+		lang.set_locale(saved_locale)
 	_assert(tut_world.reflection_probes.size() == 2 and tut_world.asset_slots.size() >= 8, "BureauTraining mounts 2 ReflectionProbes & verified Poly Haven AssetSlots")
 	root.remove_child(tut_game)
 	tut_game.free()
@@ -1371,6 +1382,7 @@ func _test_m19_karasu_complex_and_cold_case_ops() -> void:
 	await process_frame
 	_assert(cx_game.apartment is KarasuComplex, "Case4BMain dynamically loads 16-Room KarasuComplex world")
 	var cx := cx_game.apartment as KarasuComplex
+	_assert(get_nodes_in_group("wing_portals").size() == 3, "Complex marks all three wing entrances")
 	_assert(cx.occluder_count >= 25, "KarasuComplex builds BoxOccluder3D wall culling across all 4 wings (%d occluders)" % cx.occluder_count)
 	_assert(cx.reflection_probes.size() == 8 and cx.decals.size() == 8 and cx.asset_slots.size() >= 45, "KarasuComplex mounts 8 ReflectionProbes, 8 AmbientCG decals & %d verified Poly Haven AssetSlots" % cx.asset_slots.size())
 	_assert(cx.get_room_id_at(cx.get_spawn_position()) == "hub_command", "Player spawns safely inside Command Security Hub")
