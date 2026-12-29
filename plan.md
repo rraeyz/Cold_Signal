@@ -1043,6 +1043,8 @@ Saniyeler ilk denemedir. Yüzdeler fiziksel ilerlemeyi gösterir. Mekanik engel 
 
 ### [ ] K3 — Birinci şahıs hareketi
 
+- [x] K3 · [Kamera](docs/relay/tool_2.webp) ve [EMF ölçer](docs/relay/tool_3.webp) Blender modelleri tools/model_field_tools.py ile üretilir. Kameranın ToolMount/AimSocket noktası duvar mesafesini ölçer. Offset altındaki görsellerin kendi kırpılmış şeffaf SubViewport alanı var. İlk seçimde yüklenir. Dünyaya ışık eklemez, fotoğraf ve ayna ayrı kalır. 130/180 ms değişim, deklanşör koruması, sönümlü ibre, erişilebilir renkler, 6,7 cm geri çekme. tests/instrument_probe.gd ve tests/mast_probe.gd -- --tools. Görüntüler llvmpipe. Gerçek GPU maliyeti ve el tutuşu açık.
+
 Kamera altına ToolMount, her alete Offset, Visual ve AimSocket. Başlangıçta yalnız kamera kenarı ile EMF ekranı. Görünür tutuş doğal değilse vizör kullan. Var olan SpotLight3D tek kaynak. Alet aynaya, kanıt kamerasına veya duvarın içine sızmasın. İndirme 0,13 sn, görünmezken değişim, kaldırma 0,18 sn. Hızlı 1→2→3 girişinde son talebi tut. Deklanşör beklerken kaynağı silme.
 
 Salınım zemindeki mesafeye bağlı. Başlangıçta kamerada 0,8 cm düşey, 0,3° roll ve alette 1,2 cm tepki. Çömelme 0,20–0,28 sn. Kapsül izin vermeden kamera yükselmez. Duvardan 0,45 m yakında alet 4–8 cm geri çekilir, nişan rayı sabit. Hassas modda istemsiz dönüş, salınım ve FOV sıçraması kapalı.

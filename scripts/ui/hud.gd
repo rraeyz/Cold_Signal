@@ -241,11 +241,11 @@ func _build_hud() -> void:
 	_board_hint_lbl.modulate = Color(0.68, 0.76, 0.86)
 	bl.add_child(_board_hint_lbl)
 
-	# Bottom-right Tool Selector + EMF 5-LED Bar + Camera status.
+	# Bottom-center Tool Selector + EMF 5-LED Bar + Camera status.
 	var br := VBoxContainer.new()
-	br.anchor_left = 0.64
+	br.anchor_left = 0.33
 	br.anchor_top = 0.74
-	br.anchor_right = 0.98
+	br.anchor_right = 0.67
 	br.anchor_bottom = 0.97
 	br.alignment = BoxContainer.ALIGNMENT_END
 	br.add_theme_constant_override("separation", 6)
@@ -255,7 +255,7 @@ func _build_hud() -> void:
 	# 5-LED EMF Meter widget.
 	var emf_panel := HBoxContainer.new()
 	emf_panel.name = "EMFMeterHUD"
-	emf_panel.alignment = BoxContainer.ALIGNMENT_END
+	emf_panel.alignment = BoxContainer.ALIGNMENT_CENTER
 	emf_panel.add_theme_constant_override("separation", 6)
 	br.add_child(emf_panel)
 	_emf_box = emf_panel
@@ -272,13 +272,13 @@ func _build_hud() -> void:
 		_emf_leds.append(led)
 
 	_cam_status_lbl = Label.new()
-	_cam_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_cam_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cam_status_lbl.add_theme_font_size_override("font_size", 14)
 	_cam_status_lbl.modulate = Color(0.75, 0.92, 0.85)
 	br.add_child(_cam_status_lbl)
 
 	var tools_row := HBoxContainer.new()
-	tools_row.alignment = BoxContainer.ALIGNMENT_END
+	tools_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	tools_row.add_theme_constant_override("separation", 12)
 	br.add_child(tools_row)
 

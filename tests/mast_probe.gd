@@ -69,6 +69,20 @@ func _run() -> void:
 	actor._update_uv_surfaces(.5)
 	actor.camera.look_at_from_position(Vector3(3,1.62,-2.29),Vector3(4.38,1,-4.74))
 	await frame("north")
+	if "--tools" in OS.get_cmdline_user_args():
+		actor.position = Vector3(3.,0.,-2.29)
+		actor.camera.look_at_from_position(Vector3(3,1.62,-2.29),Vector3(4.38,1,-4.74))
+		game._process(.1)
+		game.hud.show()
+		for tool in [FPSController.TOOL_EMF,FPSController.TOOL_CAMERA]:
+			actor.select_tool(tool)
+			actor._update_emf_meter(.1)
+			actor.instruments.advance(.42,actor)
+			await process_frame
+			await frame("tool_"+str(tool))
+		actor.select_tool(FPSController.TOOL_INSPECT)
+		actor.instruments.advance(.2,actor)
+		game.hud.hide()
 	storm._render(1.)
 	await frame("lightning")
 	game.queue_free()

@@ -27,6 +27,7 @@ const STAND_EYE_H := 1.66
 const CROUCH_EYE_H := 1.02
 const GRAVITY := 18.0
 
+var instruments := FieldInstruments.new()
 var active_tool: int = TOOL_INSPECT
 var flashlight_on: bool = true
 var uv_mode: bool = false
@@ -136,6 +137,8 @@ func _build_rig() -> void:
 	camera.cull_mask = 1 | 4 | 16
 	camera.current = true
 	head.add_child(camera)
+	instruments.name = "ToolMount"
+	camera.add_child(instruments)
 
 	# Smoothly swaying flashlight pivot (Left Hand — always active alongside Camera/EMF).
 	flashlight_pivot = Node3D.new()
@@ -365,7 +368,7 @@ func select_tool(tool_id: int) -> void:
 	if active_tool == clamped:
 		return
 	active_tool = clamped
-	_tool_switch_dip = 1.0
+	_tool_switch_dip = 1.0 if head_bob_enabled else 0.0
 	tool_changed.emit(active_tool)
 	if has_node("/root/GameSession"):
 		get_node("/root/GameSession").play_ui_sound("ui_click")
@@ -439,7 +442,7 @@ func _physics_process(delta: float) -> void:
 	if camera != null:
 		var horiz := Vector2(velocity.x, velocity.z).length()
 		var sprinting_now := horiz > WALK_SPEED + 0.45 and not is_crouching and not ui_locked
-		var target_fov := 48.0 if (is_zooming and not ui_locked) else (base_fov + 4.5 if sprinting_now else base_fov)
+		var target_fov := 48.0 if (is_zooming and not ui_locked) else (base_fov + 4.5 if sprinting_now and head_bob_enabled else base_fov)
 		camera.fov = lerpf(camera.fov, target_fov, clampf(delta * 9.5, 0.0, 1.0))
 
 	_update_flashlight_sway_and_surge(delta, moving)
@@ -449,6 +452,7 @@ func _physics_process(delta: float) -> void:
 		try_interact(_requested_peek)
 	_requested_contact = null
 	_update_emf_meter(delta)
+	instruments.advance(delta,self)
 
 
 func _process_movement(delta: float) -> bool:
@@ -532,7 +536,7 @@ func _process_movement(delta: float) -> bool:
 	var target_roll := -input_dir.x * 1.65 if head_bob_enabled else 0.0
 	_roll_deg = lerpf(_roll_deg, target_roll, clampf(delta * 8.5, 0.0, 1.0))
 	var tremor := 0.0
-	if active_tool == TOOL_EMF and current_emf_level >= 5:
+	if head_bob_enabled and active_tool == TOOL_EMF and current_emf_level >= 5:
 		tremor = sin(Time.get_ticks_msec() * 0.045) * 0.38
 	elif tension_val >= 72.0 and head_bob_enabled:
 		tremor = sin(Time.get_ticks_msec() * 0.018) * 0.18
@@ -564,7 +568,7 @@ func _process_movement(delta: float) -> bool:
 		if head_bob_enabled:
 			bob_y_off = sin(_breath_phase) * (0.010 if stamina < 35.0 or tension_val >= 70.0 else 0.004)
 
-	var desired_head := Vector3(bob_x_off, target_eye + bob_y_off - _land_dip, 0.0)
+	var desired_head := Vector3(bob_x_off, target_eye + bob_y_off - (_land_dip if head_bob_enabled else 0.), 0.0)
 	head.position = head.position.lerp(desired_head, clampf(delta * 14.0, 0.0, 1.0))
 
 	if gs != null and gs.case_state != null:
@@ -619,10 +623,10 @@ func _play_footstep() -> void:
 func _update_flashlight_sway_and_surge(delta: float, moving: bool) -> void:
 	if flashlight_pivot == null or flashlight == null:
 		return
-	_sway_offset = _sway_offset.lerp(Vector2.ZERO, clampf(delta * 6.0, 0.0, 1.0))
+	_sway_offset = _sway_offset.lerp(Vector2.ZERO, clampf(delta * 6.0, 0.0, 1.0)) if head_bob_enabled else Vector2.ZERO
 	var bob_x := cos(_bob_phase * 0.5) * 0.015 if (moving and head_bob_enabled) else 0.0
 	var bob_y := sin(_bob_phase) * 0.012 if (moving and head_bob_enabled) else 0.0
-	var breath_y := sin(_breath_phase) * (0.008 if stamina < 35.0 else 0.003)
+	var breath_y := sin(_breath_phase) * (0.008 if stamina < 35.0 else 0.003) if head_bob_enabled else 0.0
 	flashlight_pivot.position = Vector3(-0.18 + _sway_offset.x + bob_x, -0.14 + _sway_offset.y + bob_y + breath_y - _tool_switch_dip * 0.055, -0.12)
 	flashlight_pivot.rotation = Vector3(_sway_offset.y * 1.4 - _tool_switch_dip * 0.18, -_sway_offset.x * 1.4, 0.0)
 
