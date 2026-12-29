@@ -59,13 +59,22 @@ func _run() -> void:
 	var tension := state.tension
 	tuner._read_transcript()
 	check(state.tension == tension and state.board_cards.size() == 1, "Replay awarded duplicate evidence")
+	var i18n := root.get_node("I18n")
 	for locale in ["tr", "en"]:
-		root.get_node("I18n").set_locale(locale)
+		i18n.set_locale(locale)
 		tuner._read_transcript()
 		await process_frame
 		await process_frame
 		check(absf(tuner._close_btn.get_global_rect().get_center().x - root.get_visible_rect().size.x * 0.5) < 320, "Off-centre dial")
-		check(tuner._ghost_lbl.text.contains("03:14"), "Missing transcript")
+		# This is the 02:58 experiment. 03:14 belongs to the later dispatch log.
+		var expected := PackedStringArray()
+		for index in range(1, 7):
+			var key := "radio.line_%d" % index
+			check(i18n.has_key(key, locale) and not i18n.t(key).strip_edges().is_empty(), locale + " missing " + key)
+			expected.append(i18n.t(key))
+		check(tuner._ghost_lbl.text == "\n".join(expected), locale + " incomplete or reordered tape transcript")
+		check(not tuner._ghost_lbl.text.contains("03:14") and not tuner._ghost_lbl.text.contains("03.14"),
+			locale + " transcript confused recording and broadcast")
 		check(tuner._close_btn.get_global_rect().end.y <= root.get_visible_rect().size.y, "Close control clipped")
 		if DisplayServer.get_name() != "headless":
 			await RenderingServer.frame_post_draw

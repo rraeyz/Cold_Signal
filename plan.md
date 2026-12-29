@@ -1057,6 +1057,7 @@ Salınım zemindeki mesafeye bağlı. Başlangıçta kamerada 0,8 cm düşey, 0,
 Kabloyu Curve3D ile iki uç ve masa kenarı kılavuzuna bağla. Orta noktayı boşluğa göre sarkıt, tabanı sınırla, sakinleşince hesabı durdur. Her kare mesh üretme. Kumaşa dört veya beş kemikli kısa klip, kâğıda iki yüz ve kat ekseni. Görünmeyen dekor tekrar görünürken zamana uygun pozdan sürer. Kritik animasyonları 0,25× hızla önden ve yandan, temasın bir kare öncesi ve sonrasında denetle.
 
 ### [ ] K4 — Dört sahne ve dokuz saniyelik kayıt
+- [x] CI #85–107 · 21 çalıştırmada alıcı testi eski 03:14 repliğini arıyordu. #100–101 için yağmur testinin gerilim saati f481d6e ile ayrılmıştı. Godot 4.8 temiz kopyada tests/tuner_probe.gd 2 → 0 hata. Artık iki dilde altı altyazının varlığı, sırası ve olay saatinin bantta geçmemesi denetleniyor. tape_probe ve weather_probe sıfır hata. Vaka verisi ve kayıt biçimi değişmedi.
 - [x] 02.58 deneyi · Kayıt açılışta 3–12 sn ve alıcıda aynı 9 sn CC0 efekt bandını kullanır. 4,7 ve 7,8 sn darbeleri dosyada, 12,4 sn salon vuruşu ayrı. tools/mix_4b_tape.sh ile yeniden üret. TR ve EN altı zaman işareti, tests/tape_probe.gd, tests/supply_probe.gd, 432 test ve Linux PCK geçti.
 - [ ] Gerçek nefes, bant sürtünmesi ve iki dilde oyuncu seslendirmesi eksik. docs/vo_script_tr_en.csv içindeki radio_1047 tek 9 sn ses katmanıdır.
 
