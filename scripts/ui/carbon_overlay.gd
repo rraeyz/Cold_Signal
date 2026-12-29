@@ -3,6 +3,7 @@ extends VBoxContainer
 ## Shares the reader's zoom, paper coordinates and controller focus chain.
 signal feedback(key: String)
 var buttons := {}
+var _hint_step: int = 0
 
 
 func _ready() -> void:
@@ -12,17 +13,33 @@ func _ready() -> void:
 		button.pressed.connect(_act.bind(command))
 		buttons[command] = button
 		add_child(button)
+	var hint_btn := Button.new()
+	hint_btn.custom_minimum_size.y = 34
+	hint_btn.modulate = Color(0.92, 0.80, 0.50)
+	hint_btn.pressed.connect(_show_hint)
+	buttons["hint"] = hint_btn
+	add_child(hint_btn)
 
 
 func refresh() -> void:
 	var state: CaseState = get_node("/root/GameSession").case_state
 	var sheet := state.carbon
 	var i18n := get_node("/root/I18n")
+	if sheet.verified:
+		_hint_step = 0
 	for key in buttons:
 		var button: Button = buttons[key]
 		button.text = i18n.t("carbon."+key)
 		button.disabled = sheet.verified or (key=="up" and sheet.row==-1) or (key=="down" and sheet.row==1)
 	feedback.emit("carbon.done" if sheet.verified else ("carbon.select" if sheet.aligned() else "carbon.align"))
+
+
+func _show_hint() -> void:
+	var state: CaseState = get_node("/root/GameSession").case_state
+	if state == null or state.carbon.verified:
+		return
+	_hint_step = mini(3, _hint_step + 1)
+	feedback.emit("carbon.hint_%d" % _hint_step)
 
 
 func _act(command: String) -> void:

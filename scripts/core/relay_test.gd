@@ -40,6 +40,10 @@ func apply(action: Dictionary) -> bool:
 			if isolated or row not in [1,2] or not value is int or absi(value)>25:
 				return false
 			offsets[row] = value
+		"reset":
+			if isolated:
+				return false
+			offsets = [0, 0, 0]
 		"isolate":
 			if not aligned():
 				return false

@@ -1100,5 +1100,10 @@
   "board.link_note_placeholder": "Bu iki kartın neden bağlandığını yaz...",
   "board.link_note_save": "Bağlantı Notunu Kaydet [Enter]",
   "goal.4b.service_note": "İhtardaki notu polis arama kaydıyla karşılaştır — aranmayan bir yer var mı?",
-  "goal.4b.custody": "4B kanıt teslim şeklini seç (Mühürle veya İzole Kayıt Al)."
+  "goal.4b.custody": "4B kanıt teslim şeklini seç (Mühürle veya İzole Kayıt Al).",
+  "carbon.hint": "Hizalama İpucu",
+  "carbon.hint_1": "İpucu (1/3): 03:12 ile 03:14 arasında hangi sütunun sıcaklığı değişiyor?",
+  "carbon.hint_2": "İpucu (2/3): Hekim odasında aynı delik düzenini paylaşan bir nüsha daha var.",
+  "carbon.hint_3": "İpucu (3/3): Çift deliği sol üste gelene dek döndür, ardından halkalar çakışana kadar satırı kaydır.",
+  "deck.reset": "Düzeni Sıfırla"
 }

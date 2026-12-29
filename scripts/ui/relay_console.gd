@@ -14,6 +14,7 @@ var _listen := Button.new()
 var _back := Button.new()
 var _sliders: Array[HSlider] = []
 var _isolate := Button.new()
+var _reset := Button.new()
 var _rhythm := VBoxContainer.new()
 var _pads := HBoxContainer.new()
 var _answer := HBoxContainer.new()
@@ -85,8 +86,15 @@ func _ready() -> void:
 			line.add_child(button)
 			if direction==-1:
 				line.add_child(slider)
+	var action_row := HBoxContainer.new()
+	action_row.add_theme_constant_override("separation", 10)
+	_isolate.size_flags_horizontal = SIZE_EXPAND_FILL
 	_isolate.pressed.connect(_mute)
-	_controls.add_child(_isolate)
+	action_row.add_child(_isolate)
+	_reset.custom_minimum_size = Vector2(180, 38)
+	_reset.pressed.connect(_reset_offsets)
+	action_row.add_child(_reset)
+	_controls.add_child(action_row)
 	v.add_child(_rhythm)
 	_rhythm.add_child(_pads)
 	_rhythm.add_child(_sent)
@@ -135,6 +143,7 @@ func open_console() -> bool:
 	_listen.text = _t("deck.listen")
 	_back.text = _t("menu.back")
 	_isolate.text = _t("deck.isolate")
+	_reset.text = _t("deck.reset")
 	for button in _pads.get_children():
 		button.free()
 	for pattern in _test.options():
@@ -229,6 +238,12 @@ func _mute() -> void:
 		_pads.get_child(0).grab_focus()
 
 
+func _reset_offsets() -> void:
+	if _gs.dispatch({"type":"relay_test","command":"reset"}).ok:
+		_release()
+		_refresh()
+
+
 func _symbols(pattern: int) -> String:
 	var slots := PackedStringArray()
 	for bit in [8,4,2,1]:
@@ -275,6 +290,7 @@ func _refresh() -> void:
 	_controls.visible = available and not _test.isolated
 	_rhythm.visible = _test.isolated
 	_isolate.disabled = not _test.aligned()
+	_reset.disabled = _test.offsets == [0, 0, 0]
 	for i in 2:
 		_sliders[i].set_value_no_signal(_test.offsets[i+1])
 	_status.text = _t("deck.align" if available else "deck.need")

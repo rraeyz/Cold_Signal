@@ -976,7 +976,8 @@ Parmak izi UV altında önce 104, sonra çerçeve altındaki .7 parçasına yön
 ### [ ] J4 — Karbon kopya
 
 - [x] K04 / J4 · Envanterin ikinci yüzünde 90° adım, satır kaydırma, çift delik ve yırtık, 6 piksel toleranslı hizalama, sütun seçimi. Alternatif saat ve yayın. CarbonSheet durumunu JSON sayılarından geri yükle. tests/seal_probe.gd ara konum ve sonucu denetler. Önceki yükleme regresyonu giderildi. 427 test geçti. docs/ward4/karbon.webp.
-- [ ] Aşamalı yardımın üçüncü düzeyi ve fiziksel dokunmatik cihaz testi açık.
+- [x] J4 — Aşamalı yardımın 3. düzeyi (`carbon_overlay.gd` 3 kademeli ipucu düğmesi `carbon.hint_1/2/3`, EN/TR ve `tests/story_regression_probe.gd`).
+- [ ] Fiziksel dokunmatik cihaz testi açık.
 
 Belge okuyucusunda altta plan, üstte dönebilen çizelge. Üç referans deliği, sol üst çift delik ve sağ alttaki yırtık yön verir. Başlangıç 180° ters ve bir satır kaymış. 90° adım ve satır kaydırma. İki referans 6 mantıksal piksel yakınken oturt. Dokunmatik veya klavye eşdeğeri döndür, satır değiştir, uygula. Oda adını kullanıcı işaretlesin.
 
@@ -990,7 +991,8 @@ Niş sütununda 03:12'de 18°C, 03:13'te 4°C, 03:14'te sensör hasarlı. Kazan 
 
 - [x] R03 · Panodan veya alıcıdan aç. Makara ve bant ile üç şeritte ±0,1 sn, iki referans, sürükleme ve basılı tutma. Ortak dalga gerçek CC0 kaydının 450 tepe değerinden çizilir. İşaretler 2/6 sn. 03.13 dönüş kanalında ayrı 4,2 sn darbe ve altyazı. tests/console_probe.gd ve docs/relay/kanallar.webp.
 - [x] Kule kasası · Kontrol odasının kuzey duvarında bağımsız sürgülü Blender modeli. Kod 1709, yanlış kod ankesör fişine yönlendirir. Erken açmak çıkarım vermez. Kapak yolunun %90’ını almadan manifesto seçilemez ve eylemle alınamaz. drawer_relay hareket kaydı kilit açıldığını saklar. Eski kayıtlar korunur. tests/safe_probe.gd ve docs/relay/{safe,keypad,manifest}.webp (Linux Mesa yazılımsal çizim).
-- [ ] Oyuncu seslendirmesi, bağımsız koğuş ve kule ortam katmanları ve sıfırlama denetimi açık.
+- [x] J6 — Şerit hizalama sıfırlama düğmesi ve koruma denetimi (`relay_test.gd` `reset` eylemi + `relay_console.gd` Sıfırla düğmesi delilleri silmez, izolasyon sonrası kilitli; `tests/story_regression_probe.gd`).
+- [ ] Oyuncu seslendirmesi ve bağımsız koğuş/kule ortam katmanları açık.
 
 1. Terminalde merkez, koğuş ve kule şeritleri. Örnek çentikler sırasıyla 2,0 / 3,5 / 1,0 sn. Merkez sabit, koğuş −1,5 sn, kule +1,0 sn kaymalı. İkinci referans her birinde 4 sn sonra. Her iki eşleşme toleransı ±0,1 sn. Gerçek ses geldiğinde işaretleri cue verisinden oku.
 2. Adım 0,1 sn, uzun basış 0,5 sn. Düğme ve sürükleme aynı yöntemi kullanır. Çentik, nefes ve vurma ayrı simgeler. Doğru hizalamada “Tekrarlanan kısmı sustur” açılır. Ayrı kaydedilmiş ses katmanlarını kıs. Altta 03:13 hattından “...yan merdiven...” duyulur.

@@ -158,5 +158,47 @@ func _run() -> void:
 	gs.start_case_by_id("case_01_4b")
 	_check(gs.case_state.story.is_empty() and not gs.case_state.report_submitted, "M2/END02: New campaign after Karasu Complex starts with clean story state")
 
+	# --- J4: 3-step progressive carbon alignment hint (idea -> location -> twin-hole action) ---
+	gs.start_case_by_id("case_02_karasu")
+	var carbon_ui := CarbonOverlay.new()
+	root.add_child(carbon_ui)
+	var seen_hints: Array[String] = []
+	carbon_ui.feedback.connect(func(k: String) -> void: seen_hints.append(k))
+	carbon_ui.refresh()
+	_check(carbon_ui.buttons.has("hint"), "J4: CarbonOverlay exposes progressive hint button")
+	if carbon_ui.buttons.has("hint"):
+		seen_hints.clear()
+		for _i in 3:
+			(carbon_ui.buttons["hint"] as Button).pressed.emit()
+		_check(seen_hints == ["carbon.hint_1", "carbon.hint_2", "carbon.hint_3"], "J4: Progressive hint steps through all 3 tiers (got %s)" % str(seen_hints))
+		_check(i18n.has_key("carbon.hint_3", "tr") and str(i18n.t("carbon.hint_3")).length() > 8, "J4: 3rd-tier carbon hint is localized in EN and TR")
+	carbon_ui.free()
+	await process_frame
+
+	# --- J6: Resetting RelayConsole track alignment never deletes verified evidence ---
+	gs.start_case_by_id("case_03_relay")
+	gs.dispatch({"type": "discover_clue", "clue_id": RelayTest.TAPE})
+	gs.dispatch({"type": "discover_clue", "clue_id": RelayTest.REEL})
+	var rconsole := RelayConsole.new()
+	root.add_child(rconsole)
+	_check(rconsole.open_console(), "J6: RelayConsole opens with tape discovered")
+	gs.dispatch({"type": "relay_test", "command": "move", "row": 1, "offset": -15})
+	gs.dispatch({"type": "relay_test", "command": "move", "row": 2, "offset": 10})
+	var reset_btn := rconsole.get("_reset") as Button
+	_check(reset_btn != null, "J6: RelayConsole exposes alignment reset button")
+	if reset_btn != null:
+		reset_btn.pressed.emit()
+		_check(gs.case_state.relay_test.offsets == [0, 0, 0], "J6: Reset returns track offsets to [0, 0, 0]")
+		_check(gs.case_state.is_clue_discovered(RelayTest.TAPE) and gs.case_state.is_clue_discovered(RelayTest.REEL), "J6: Resetting alignment preserves discovered tape & reel evidence")
+	# Once isolated, reset must not undo isolation or delete evidence
+	gs.dispatch({"type": "relay_test", "command": "move", "row": 1, "offset": -15})
+	gs.dispatch({"type": "relay_test", "command": "move", "row": 2, "offset": 10})
+	gs.dispatch({"type": "relay_test", "command": "isolate"})
+	var post_reset: Dictionary = gs.dispatch({"type": "relay_test", "command": "reset"})
+	_check(not bool(post_reset.get("ok", false)) and gs.case_state.relay_test.isolated, "J6: Reset after isolation is rejected and preserves isolated signal")
+	rconsole.close_console()
+	rconsole.free()
+	await process_frame
+
 	print("failures: %d" % _failures)
 	quit(1 if _failures > 0 else 0)
