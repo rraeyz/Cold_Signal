@@ -126,7 +126,7 @@ func _build_ui() -> void:
 
 	# Frequency & timestamp broadcast badge
 	var freq_lbl := Label.new()
-	freq_lbl.text = "●  104.7 MHz   //   03:14   //   CASE ARCHIVE"
+	freq_lbl.text = "●  104.7 MHz   //   03:14"
 	freq_lbl.add_theme_font_size_override("font_size", 12)
 	freq_lbl.modulate = Color(0.95, 0.68, 0.32, 0.92)
 	left_rail.add_child(freq_lbl)
@@ -200,17 +200,6 @@ func _build_ui() -> void:
 	, false)
 	_quit_btn = _make_rail_btn(left_rail, func() -> void: get_tree().quit(), false)
 
-	# Bottom-right subtle build/frequency footer
-	var footer := Label.new()
-	footer.text = "COLD SIGNAL • GODOT 4.8 FORWARD+ / JOLT • 1-4P CO-OP"
-	footer.anchor_left = 0.55
-	footer.anchor_right = 0.965
-	footer.anchor_top = 0.92
-	footer.anchor_bottom = 0.97
-	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	footer.add_theme_font_size_override("font_size", 11)
-	footer.modulate = Color(0.62, 0.70, 0.80, 0.65)
-	_menu_card.add_child(footer)
 
 	# Translucent Slide-Out Case Dossier Selector (top-right, hidden by default so 3D diorama breathes!)
 	var drawer_style := StyleBoxFlat.new()
@@ -414,6 +403,7 @@ func refresh_text() -> void:
 	var sm := get_node_or_null("/root/SaveManager")
 	if i18n == null:
 		return
+	_menu_diorama.focus_case(_selected_case_id)
 	_title_lbl.text = i18n.t("app.title")
 	_subtitle_lbl.text = i18n.t("app.subtitle")
 	_select_lbl.text = i18n.t("menu.select_case")
@@ -453,7 +443,7 @@ func refresh_text() -> void:
 
 	_rank_lbl.text = i18n.t("menu.case_rank_badge", {"rank": best_rank}) if not best_rank.is_empty() else i18n.t("menu.case_unsolved")
 	_archive_btn.text = i18n.t("story.archive")
-	_new_btn.text = "▸  " + i18n.t("menu.new_case")
+	_new_btn.text = "▸  " + i18n.t("menu.new_case" if _selected_case_id == "case_01_4b" else "menu.start_selected")
 	_continue_btn.text = "   " + i18n.t("menu.continue_case")
 	_continue_btn.disabled = not has_case_save
 	_cases_toggle_btn.text = "   " + i18n.t("menu.select_case") + "  (5)"

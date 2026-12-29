@@ -587,6 +587,9 @@ Tabloda destekler için clue_ öneki kısaltıldı. Farklı ikili kombinasyonlar
 
 ## 7. F — Arayüz, erişilebilirlik ve ortak oyun
 
+- [x] Ana menüde canlı arşiv masası. Blender kaynağı `tools/model_archive_deck.py`, bağımsız makara ve ibre düğümleri, vaka seçimine bağlı nesne, baskı ve ışık. Baskılar oyun içi karelerden. Koğuş ve Kule seçildiğinde başlat düğmesinde yanlış 4B metni düzeltildi. `tests/menu_probe.gd` ile 4B → Koğuş → Kule → 4B, sabit ışık, kamera ve ölçek denetlendi. [Önce](docs/archive/once.webp) · [4B](docs/archive/4b.webp) · [Koğuş](docs/archive/ward.webp) · [Kule](docs/archive/relay.webp). Linux Mesa llvmpipe Compatibility, 1152×648.
+- [ ] Arşiv masasını Forward+ üzerinde farklı ekran oranlarında ve düşük ayarlarda doğrula. [Oturum devri](docs/archive/DEVIR.md)
+
 ### [ ] F1 — Tek giriş ve ekran yönetimi
 
 - [x] OverlayRouter ekran sırasını, alttaki girişleri, fare engelini ve önceki odağı yönetiyor. Brifing, defter, pano ve alt belgeler hareketi kilitler. Belge büyütmesinden önce tam sayfaya sonra panoya dönülür. Tuş atamasında çakışma reddedilir. Odak kaybında tek kişilik oyun duraklar. Dönüş karesindeki fare hareketi atılır.

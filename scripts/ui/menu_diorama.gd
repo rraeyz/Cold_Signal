@@ -1,217 +1,238 @@
 class_name MenuDiorama
 extends SubViewportContainer
 
-## AAA Live 3D Title Screen Diorama rendered full-screen behind MainMenu:
-## Enclosed rainy-night Apartment 4B study corner with weathered wallpaper, wood
-## wainscoting, rain-streaked window, glowing tungsten desk lamp, 104.7 MHz radio,
-## brass candleholders, magnifying glass, packed bookshelf, subtle lightning pulses,
-## and slow cinematic breathing camera sway.
-## Framed on the RIGHT two-thirds so the left-rail title typography has deep shadow contrast.
+## The archive desk has its own 3D world. Coordinates are metres above the wood.
+const DECK := preload("res://assets/archive/deck.glb")
+const FLAT := preload("res://assets/archive/flat.webp")
+const WARD := preload("res://assets/archive/ward.webp")
+const RELAY := preload("res://assets/archive/relay.webp")
+const MONO := preload("res://assets/fonts/LiberationMono-Bold.ttf")
+var _cam := Camera3D.new()
+var _deck: Node3D
+var _left: Node3D
+var _right: Node3D
+var _vu_a: Node3D
+var _vu_b: Node3D
+var _stamp: Label3D
+var _glass := ShaderMaterial.new()
+var _print := StandardMaterial3D.new()
+var _light := SpotLight3D.new()
+var _rim := SpotLight3D.new()
+var _object := Node3D.new()
+var _t := 0.
+var _active := false
+var _case := ""
+var _target := Color.WHITE
 
-var _cam: Camera3D = null
-var _candle_light: OmniLight3D = null
-var _lightning_light: DirectionalLight3D = null
-var _t: float = 0.0
-var _lightning_timer: float = 7.5
-var _active: bool = false
+var _stage := Node3D.new()
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	stretch = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	modulate = Color(1.0, 1.0, 1.0, 1.0)
-
-	var is_headless := DisplayServer.get_name().to_lower().contains("headless")
-	if is_headless:
-		visible = false
-		return
-
-	_active = true
 	var vp := SubViewport.new()
-	vp.size = Vector2i(1280, 720)
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	vp.own_world_3d = true
-	vp.world_3d = World3D.new()
 	vp.msaa_3d = Viewport.MSAA_2X
 	add_child(vp)
-
-	var root := Node3D.new()
-	vp.add_child(root)
-
-	# Atmospheric moody night WorldEnvironment
-	var we := WorldEnvironment.new()
+	vp.add_child(_stage)
+	_stage.add_child(_cam)
+	_stage.add_child(_light)
+	_stage.add_child(_rim)
+	_stage.add_child(_object)
+	if DisplayServer.get_name() == "headless":
+		hide()
 	var env := Environment.new()
-	var sky := Sky.new()
-	var hdri_path := "res://assets/hdri/cobblestone_street_night_1k.hdr"
-	if ResourceLoader.exists(hdri_path):
-		var loaded := ResourceLoader.load(hdri_path)
-		if loaded is Texture2D:
-			var ps := PanoramaSkyMaterial.new()
-			ps.panorama = loaded as Texture2D
-			ps.energy_multiplier = 0.55
-			sky.sky_material = ps
+	env.sky = Sky.new()
+	var path := "res://assets/hdri/unfinished_office_night_1k.hdr"
+	if ResourceLoader.exists(path):
+		var sky := PanoramaSkyMaterial.new()
+		sky.panorama = load(path)
+		sky.energy_multiplier = .32
+		env.sky.sky_material = sky
 	else:
-		var proc := ProceduralSkyMaterial.new()
-		proc.sky_top_color = Color(0.02, 0.035, 0.068)
-		proc.sky_horizon_color = Color(0.05, 0.085, 0.14)
-		sky.sky_material = proc
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
+		env.sky.sky_material = ProceduralSkyMaterial.new()
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("080f19")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.10, 0.14, 0.22)
-	env.ambient_light_energy = 0.45
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.glow_enabled = true
-	env.glow_intensity = 0.45
-	env.glow_bloom = 0.12
-	we.environment = env
-	root.add_child(we)
-
-	# Build real enclosed moody study corner (walls, wainscot, crown molding, wood floor, rain window)
-	var wall_mat := PBRMaterialLoader.get_pbr_material("decrepit_wallpaper", Vector2(2.6, 1.8), Color(0.32, 0.30, 0.27))
-	var wood_mat := PBRMaterialLoader.get_pbr_material("old_wood_floor", Vector2(3.0, 3.0), Color(0.24, 0.18, 0.14))
-	var trim_mat := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(2.0, 1.0), Color(0.16, 0.12, 0.09))
-	var ceil_mat := PBRMaterialLoader.get_pbr_material("dirty_concrete", Vector2(2.5, 2.5), Color(0.18, 0.19, 0.20))
-
-	_box(root, Vector3(0.4, -0.05, -0.4), Vector3(6.5, 0.10, 5.2), wood_mat) # Floor
-	_box(root, Vector3(0.4, 2.75, -0.4), Vector3(6.5, 0.10, 5.2), ceil_mat)  # Ceiling
-	# Back wall split around rainy window opening (window at X in [0.1, 1.7], Y in [0.95, 2.25], Z = -1.55)
-	_box(root, Vector3(-1.35, 1.35, -1.55), Vector3(2.9, 2.7, 0.14), wall_mat)
-	_box(root, Vector3(2.55, 1.35, -1.55), Vector3(1.7, 2.7, 0.14), wall_mat)
-	_box(root, Vector3(0.90, 0.47, -1.55), Vector3(1.65, 0.95, 0.14), wall_mat)
-	_box(root, Vector3(0.90, 2.50, -1.55), Vector3(1.65, 0.50, 0.14), wall_mat)
-	# Right side wall
-	_box(root, Vector3(3.10, 1.35, -0.1), Vector3(0.14, 2.7, 4.4), wall_mat)
-	# Architectural depth: wainscoting rail, baseboard, crown molding, ceiling beam, window mullions
-	_box(root, Vector3(0.4, 0.08, -1.46), Vector3(6.0, 0.16, 0.04), trim_mat)
-	_box(root, Vector3(0.4, 0.88, -1.46), Vector3(6.0, 0.06, 0.05), trim_mat)
-	_box(root, Vector3(0.4, 2.66, -1.46), Vector3(6.0, 0.10, 0.07), trim_mat)
-	_box(root, Vector3(0.4, 2.62, -0.50), Vector3(6.0, 0.14, 0.16), trim_mat) # Ceiling wood beam
-	# Window frame & mullions
-	_box(root, Vector3(0.90, 0.95, -1.49), Vector3(1.68, 0.06, 0.16), trim_mat)
-	_box(root, Vector3(0.90, 2.25, -1.49), Vector3(1.68, 0.06, 0.16), trim_mat)
-	_box(root, Vector3(0.90, 1.60, -1.52), Vector3(0.05, 1.30, 0.06), trim_mat)
-	_box(root, Vector3(0.90, 1.60, -1.52), Vector3(1.62, 0.04, 0.06), trim_mat)
-
-	# Rain-streaked glass window
-	var win := MeshInstance3D.new()
-	var qm := QuadMesh.new()
-	qm.size = Vector2(1.62, 1.30)
-	win.mesh = qm
-	win.position = Vector3(0.90, 1.60, -1.53)
-	var rmat := ShaderMaterial.new()
-	rmat.shader = load("res://shaders/rain_window.gdshader") as Shader
-	win.material_override = rmat
-	root.add_child(win)
-
-	# Richly dressed Detective Desk composed on the RIGHT side of frame (X ~ 0.65)
-	_prop(root, "WoodenTable_01", Vector3(0.65, 0.0, -0.62), 0.0)
-	_prop(root, "dining_chair_02", Vector3(0.42, 0.0, 0.15), 158.0)
-	_prop(root, "desk_lamp_arm_01", Vector3(0.05, 0.76, -0.82), 38.0)
-	_prop(root, "vintage_radio_transceiver", Vector3(0.84, 0.76, -0.78), -16.0)
-	_prop(root, "alarm_clock_01", Vector3(0.32, 0.76, -0.76), 20.0)
-	_prop(root, "binder_notebook", Vector3(0.48, 0.76, -0.44), -12.0)
-	_prop(root, "Camera_01", Vector3(1.06, 0.76, -0.44), -32.0)
-	_prop(root, "brass_candleholders", Vector3(1.18, 0.76, -0.82), -12.0)
-	_prop(root, "wine_bottles_01", Vector3(2.15, 0.36, -1.18), 10.0)
-
-	# Background packed bookshelf, ornate frame, plant, vintage suitcase & wall sconce
-	_prop(root, "wooden_bookshelf_worn", Vector3(2.22, 0.0, -1.24), 0.0)
-	_prop(root, "book_encyclopedia_set_01", Vector3(2.05, 0.72, -1.20), 0.0)
-	_prop(root, "book_encyclopedia_set_01", Vector3(2.34, 1.12, -1.20), 8.0)
-	_prop(root, "book_encyclopedia_set_01", Vector3(2.02, 1.50, -1.20), -4.0)
-	_prop(root, "brass_vase_01", Vector3(2.42, 1.50, -1.20), 0.0)
-	_prop(root, "potted_plant_01", Vector3(-0.32, 0.0, -1.16), 25.0)
-	_prop(root, "vintage_suitcase", Vector3(-0.42, 0.0, -0.52), 28.0)
-	_prop(root, "fancy_picture_frame_01", Vector3(-0.62, 1.65, -1.45), 0.0)
-	_prop(root, "industrial_wall_lamp", Vector3(2.96, 1.85, -0.45), -90.0)
-
-	# Dramatic Cinematic Horror Lighting: warm desk lamp pool + candle glow + cool blue window moonlight!
-	var desk_spot := SpotLight3D.new()
-	desk_spot.position = Vector3(0.12, 1.48, -0.62)
-	desk_spot.light_color = Color("#ffaa55")
-	desk_spot.light_energy = 5.5
-	desk_spot.spot_range = 5.5
-	desk_spot.spot_angle = 52.0
-	desk_spot.spot_attenuation = 1.4
-	desk_spot.shadow_enabled = true
-	root.add_child(desk_spot)
-	desk_spot.look_at(Vector3(0.62, 0.72, -0.58), Vector3.UP)
-
-	var fill_omni := OmniLight3D.new()
-	fill_omni.position = Vector3(0.85, 1.85, 0.35)
-	fill_omni.light_color = Color("#7da8e6")
-	fill_omni.light_energy = 0.95
-	fill_omni.omni_range = 6.5
-	fill_omni.shadow_enabled = false
-	root.add_child(fill_omni)
-
-	_candle_light = OmniLight3D.new()
-	_candle_light.position = Vector3(1.26, 1.08, -0.82)
-	_candle_light.light_color = Color("#ff8833")
-	_candle_light.light_energy = 1.65
-	_candle_light.omni_range = 3.2
-	_candle_light.shadow_enabled = false
-	root.add_child(_candle_light)
-
-	var moon_spot := SpotLight3D.new()
-	moon_spot.position = Vector3(0.95, 2.25, -2.55)
-	moon_spot.light_color = Color("#5a9bff")
-	moon_spot.light_energy = 3.8
-	moon_spot.spot_range = 7.5
-	moon_spot.spot_angle = 54.0
-	moon_spot.shadow_enabled = true
-	root.add_child(moon_spot)
-	moon_spot.look_at(Vector3(0.75, 0.55, 0.15), Vector3.UP)
-
-	_lightning_light = DirectionalLight3D.new()
-	_lightning_light.light_color = Color("#b8d8ff")
-	_lightning_light.light_energy = 0.0
-	_lightning_light.shadow_enabled = false
-	_lightning_light.rotation_degrees = Vector3(-20.0, 160.0, 0.0)
-	root.add_child(_lightning_light)
-
-	# Add camera to tree FIRST, make_current(), then call look_at (0 errors!)
-	_cam = Camera3D.new()
-	_cam.fov = 48.0
-	_cam.position = Vector3(-0.32, 1.32, 1.38)
-	root.add_child(_cam)
+	env.ambient_light_color = Color("6783af")
+	env.ambient_light_energy = .36
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	_cam.environment = env
+	_cam.near = .03
+	_cam.fov = 44.
 	_cam.make_current()
-	_cam.look_at(Vector3(0.55, 0.94, -0.68), Vector3.UP)
+	var wood := PBRMaterialLoader.get_pbr_material("wood_floor_worn",Vector2(.65,.65),Color("332821"),.69,true,Color("76533f"),.6,true)
+	_box(_stage,Vector3(0,-.035,0),Vector3(3,.07,1.26),wood)
+	var frame := _finish("1c2126")
+	for x in [-.93,-.48,.03,.54,1.05]:
+		_box(_stage,Vector3(x,.6,-.64),Vector3(.025,1.32,.042),frame)
+	for h in [.065,.49,.95]:
+		_box(_stage,Vector3(0,h,-.645),Vector3(3,.026,.045),frame)
+	var pane := MeshInstance3D.new()
+	var sheet := QuadMesh.new()
+	sheet.size = Vector2(3.,1.3)
+	pane.mesh = sheet
+	pane.position = Vector3(0,.61,-.68)
+	_glass.shader = preload("res://shaders/rain_window.gdshader")
+	_glass.set_shader_parameter("rain_intensity",1.25)
+	pane.material_override = _glass
+	_stage.add_child(pane)
+	_deck = DECK.instantiate()
+	_stage.add_child(_deck)
+	_deck.position = Vector3(.065,0,-.104)
+	_deck.rotation.y = -.19
+	_left = _deck.find_child("ReelL",true,false)
+	_right = _deck.find_child("ReelR",true,false)
+	_vu_a = _deck.find_child("LeftVU",true,false)
+	_vu_b = _deck.find_child("RightVU",true,false)
+	_tag(_deck,"K A R A S U     •     7 8",Vector3(0,.192,.118),.00014,Color("e7d7b8"))
+	_tag(_deck,"104.7    MHz",Vector3(-.147,.047,.083),.00019,Color("d6c4a0"))
+	for model in _deck.find_children("*","MeshInstance3D",true,false):
+		for i in model.mesh.get_surface_count():
+			var mat: StandardMaterial3D = model.mesh.surface_get_material(i)
+			if mat.resource_name in ["Tungsten","Record lacquer"]:
+				var lit := mat.duplicate() as StandardMaterial3D
+				lit.emission_enabled = true
+				lit.emission = Color("ff961e") if mat.resource_name=="Tungsten" else Color("ff3010")
+				lit.emission_energy_multiplier = .75 if mat.resource_name=="Tungsten" else .23
+				model.set_surface_override_material(i,lit)
+	var paper := _finish("e4ddc5")
+	for idx in 3:
+		var print_card := Node3D.new()
+		_stage.add_child(print_card)
+		print_card.position = Vector3(.131-idx*.014,.0008+idx*.0016,.208)
+		print_card.rotation.y = [-.14,.24,.08][idx]
+		_box(print_card,Vector3.ZERO,Vector3(.297,.0015,.206),paper)
+		if idx==2:
+			var pic := MeshInstance3D.new()
+			var plane := PlaneMesh.new()
+			plane.size = Vector2(.275,.155)
+			pic.mesh = plane
+			pic.position = Vector3(0,.0009,-.012)
+			_print.roughness = .54
+			pic.material_override = _print
+			print_card.add_child(pic)
+			_stamp = _tag(print_card,"",Vector3(0,.001,.084),.00039,Color("362423"))
+			_stamp.rotation.x = -PI*.5
+	var clock := AssetSlot.new()
+	clock.asset_id = "alarm_clock_01"
+	clock.generate_collision = false
+	clock.expected_size_m = Vector3(.17,.178,.08)
+	clock.fit_scale_to_expected = true
+	_stage.add_child(clock)
+	if clock.loaded_real_asset:
+		var bounds := AssetSlot.model_bounds(clock)
+		clock.position = Vector3(-.31,-bounds.position.y,.115)
+		var dial := preload("res://scripts/world/stopped_dials.gd")
+		dial._set_reading(clock,dial.CLOCKS["bedroom.nightstand.alarm"])
+	else:
+		clock.free()
+	_light.position = Vector3(.59,.82,.51)
+	_light.spot_range = 1.65
+	_light.spot_angle = 42.
+	_light.spot_attenuation = .84
+	_light.shadow_enabled = true
+	_light.light_energy = 3.3
+	_light.look_at(Vector3(.115,.11,.04))
+	_rim.position = Vector3(-.28,.69,-.49)
+	_rim.spot_range = 2.
+	_rim.spot_angle = 54.
+	_rim.light_color = Color("77b9ff")
+	_rim.shadow_enabled = true
+	_rim.look_at(Vector3(.15,.14,.19))
+	_active = true
+	focus_case("case_01_4b")
+	_light.light_color = _target
+	_process(0.)
+
+
+func _finish(hex: String) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(hex)
+	mat.roughness = .65
+	return mat
 
 
 func _box(parent: Node3D, pos: Vector3, sz: Vector3, mat: Material) -> void:
 	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = sz
-	mi.mesh = bm
+	var box := BoxMesh.new()
+	box.size = sz
+	mi.mesh = box
 	mi.position = pos
 	mi.material_override = mat
 	parent.add_child(mi)
 
 
-func _prop(parent: Node3D, aid: String, pos: Vector3, rot_y_deg: float) -> void:
-	var slot := AssetSlot.new()
-	slot.asset_id = aid
-	slot.generate_collision = false
-	slot.position = pos
-	slot.rotation_degrees = Vector3(0.0, rot_y_deg, 0.0)
-	parent.add_child(slot)
+func _tag(parent: Node3D, value: String, at: Vector3, pixels: float, ink: Color) -> Label3D:
+	var label := Label3D.new()
+	label.font = MONO
+	label.text = value
+	label.font_size = 32
+	label.outline_size = 0
+	label.modulate = ink
+	label.pixel_size = pixels
+	label.position = at
+	parent.add_child(label)
+	return label
+
+
+func focus_case(id: String) -> void:
+	if not _active or _case==id:
+		return
+	_case = id
+	for old in _object.get_children():
+		_object.remove_child(old)
+		old.queue_free()
+	var model: Node3D
+	var image := FLAT
+	var code := "04 B     /     03.14"
+	_target = Color("ffb16c")
+	match id:
+		"case_02_karasu","case_complex_karasu":
+			image = WARD
+			code = "B 4     /     14 XI 1978"
+			model = preload("res://assets/original/relay_pass.glb").instantiate()
+			_target = Color("b8e6c9")
+		"case_03_relay":
+			image = RELAY
+			code = "09     /     104.7 MHz"
+			model = preload("res://assets/original/field_meter.glb").instantiate()
+			_target = Color("ff7457")
+		_:
+			model = preload("res://assets/original/custody_brass.glb").instantiate()
+	_object.transform = Transform3D.IDENTITY
+	_object.add_child(model)
+	var bounds := AssetSlot.model_bounds(_object)
+	var factor := .19/maxf(.001,bounds.get_longest_axis_size())
+	_object.scale = Vector3.ONE*factor
+	_object.position = Vector3(.333,-bounds.position.y*factor,.128)
+	_object.rotation.y = -.57
+	_print.albedo_texture = image
+	_print.uv1_scale.y = .5 if image!=RELAY else 1.
+	_print.uv1_offset.y = 1.-_print.uv1_scale.y
+	_print.emission_enabled = true
+	_print.emission_texture = image
+	_print.emission = Color.WHITE
+	_print.emission_energy_multiplier = .35
+	_stamp.text = code
 
 
 func _process(delta: float) -> void:
-	if not _active or _cam == null:
+	if not _active:
 		return
+	var settings: Dictionary = get_node("/root/GameSession").settings
 	_t += delta
-	_cam.position = Vector3(-0.32 + sin(_t * 0.25) * 0.08, 1.32 + sin(_t * 0.42) * 0.02, 1.38)
-	_cam.look_at(Vector3(0.45, 0.96, -0.68), Vector3.UP)
-	if _candle_light != null:
-		_candle_light.light_energy = 1.05 + sin(_t * 9.5) * 0.12 + sin(_t * 17.3) * 0.06
-	if _lightning_light != null:
-		_lightning_timer -= delta
-		if _lightning_timer <= 0.0:
-			_lightning_timer = 11.0 + fmod(_t * 3.7, 7.0)
-			_lightning_light.light_energy = 2.4
-		elif _lightning_light.light_energy > 0.01:
-			_lightning_light.light_energy = lerpf(_lightning_light.light_energy, 0.0, clampf(delta * 8.0, 0.0, 1.0))
+	var sway := sin(_t*.23) if settings.get("head_bob",true) else 0.
+	_cam.look_at_from_position(Vector3(-.076+.033*sway,.524,.942),Vector3(-.140,.15,0.))
+	_left.rotation.z = -_t*1.09
+	_right.rotation.z = -_t*1.48
+	var beat := fmod(_t,9.)
+	_vu_a.rotation.z = .46*sin(_t*8.)+.11*sin(_t*18.)
+	_vu_b.rotation.z = _vu_a.rotation.z*.67-.54*exp(-5.*absf(beat-4.2))
+	_light.light_color = _light.light_color.lerp(_target,1.-exp(-6.*delta))
+	var flash := 0. if settings.get("steady_lights",false) else exp(-7.*absf(beat-7.6))
+	_rim.light_energy = 1.52+flash*2.1
+	_glass.set_shader_parameter("sky_flash",flash*.62)
