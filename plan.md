@@ -676,6 +676,7 @@ Kalite ayarı zorunlu delil, kapı fizik şekli, saat kadranı, UV metni, etkile
 ### [ ] G3 — Somut regresyon matrisi
 
 - [x] EV02 · Radyo adımından sonra çalışacak tests/photo_probe.gd, headless modda hiç gelmeyen frame_post_draw sinyalini bekliyordu. Yalnız PNG okuma ve render bekleme grafik moduna alındı. İki dil, iki çekim, fotoğraf seçimi, kayıt ve kayıp dosya kontrolleri iki modda da çalışıyor. Godot 4.8 headless 0 hata.
+- [x] G3 (headless matris kapsamı) · `tests/g3_matrix_probe.gd` CI iş akışına bağlanarak `UI01`–`UI04`, `SV01`–`SV03`, `EV01`, `EV03`, `EV04`, `HR01`–`HR03` ve `AU02` otomatikleştirildi (`PH01`–`PH06` ve `LT01`–`LT03` ilgili sahne probe'larıyla birlikte yeşil; yalnızca çoklu oyuncu `NET01`–`NET02`, uzamsal ses `AU01` ve gerçek cihaz `PKG01` açık).
 
 Yeni testleri tests/run_tests.gd içindeki tek dev listeye yığma. tests/unit, tests/integration, tests/visual altında tut, mevcut çalıştırıcıdan çağır veya CI'a ayrı komut ekle. Aşağıdaki kimlikleri test adında ve hata raporunda kullan.
 

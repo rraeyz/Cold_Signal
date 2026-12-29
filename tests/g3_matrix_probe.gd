@@ -220,6 +220,117 @@ func _run() -> void:
 	var first_notes: Array = StoryRun.second_run_notes(fresh_profile, gs.case_state, i18n)
 	_check(first_notes.is_empty() and ng_notes.size() >= 2, "L3/NG+: Second run unlocks Cemil commentary & missed testimony notes without spoiling 1st run (first=%d, ng=%d)" % [first_notes.size(), ng_notes.size()])
 
+	# --- G3 / SV01: v1 save migration preserves open door & open drawer in study ---
+	gs.start_case_by_id("case_01_4b")
+	var v1_payload := {
+		"version": 1,
+		"case_id": "case_01_4b",
+		"player_pos": [0.4, 0.0, -3.2],
+		"player_yaw": 0.5,
+		"player_pitch": 0.0,
+		"doors": {"door_study": true},
+		"drawers": {"drawer_commode": true},
+		"discovered_clues": {},
+		"board_cards": {},
+		"board_links": [],
+		"board_notes": [],
+		"report_answers": {},
+		"report_result": {},
+	}
+	var st_v1 := CaseState.new(gs.case_data)
+	_check(st_v1.deserialize(v1_payload) and st_v1.mechanisms.has("door_study") and st_v1.mechanisms.has("drawer_commode") and float(st_v1.mechanisms["drawer_commode"]["progress"]) >= 0.99, "G3/SV01: v1 save migrates open door & drawer cleanly to v2 mechanisms")
+
+	# --- G3 / SV02: 3 manual save slots keep separate photo_session IDs without cross-contamination ---
+	gs.start_case_by_id("case_01_4b")
+	gs.dispatch({"type": "record_photo", "session": "slot1_sess", "photo_id": "slot1_ph", "path": "user://photos/s1.png", "clue_id": "clue_mirror_uv", "has_silhouette": true})
+	gs.case_state.request_motion("door_study", "door", 0.35)
+	sm.save_slot(gs.case_state, "case_01_4b", 1)
+	var sess1: String = gs.case_state.photo_session
+	gs.start_case_by_id("case_01_4b")
+	gs.dispatch({"type": "record_photo", "session": "slot2_sess", "photo_id": "slot2_ph", "path": "user://photos/s2.png", "clue_id": "clue_stopped_clocks", "has_silhouette": false})
+	sm.save_slot(gs.case_state, "case_01_4b", 2)
+	var loaded_s1: CaseState = sm.load_slot(gs.case_data, "case_01_4b", 1)
+	var loaded_s2: CaseState = sm.load_slot(gs.case_data, "case_01_4b", 2)
+	_check(loaded_s1 != null and loaded_s2 != null and loaded_s1.photo_session == sess1 and loaded_s1.photo_session != loaded_s2.photo_session and loaded_s1.photos.size() == 1 and str(loaded_s1.photos[0]["id"]) == "slot1_ph", "G3/SV02: Manual save slots isolate photo_session and photos cleanly")
+
+	# --- G3 / SV03: Corrupt main save recovers from .bak; future version rejected without clobbering .bak ---
+	var test_sv_path := "user://test_g3_sv03.json"
+	sm.delete_save(test_sv_path)
+	sm.save_state(loaded_s1, test_sv_path)
+	sm.save_state(loaded_s1, test_sv_path) # rotate creates valid .bak
+	var f_corrupt := FileAccess.open(test_sv_path, FileAccess.WRITE)
+	f_corrupt.store_string("{broken json")
+	f_corrupt.close()
+	var rec_bak: Dictionary = sm.read_case(gs.case_data, test_sv_path)
+	_check(rec_bak.has("state") and str(rec_bak.get("source", "")).ends_with(".bak"), "G3/SV03: Corrupt main file recovers cleanly from .bak")
+	var f_fut := FileAccess.open(test_sv_path, FileAccess.WRITE)
+	f_fut.store_string(JSON.stringify({"version": 99, "case_id": "case_01_4b"}))
+	f_fut.close()
+	var rec_fut: Dictionary = sm.read_case(gs.case_data, test_sv_path)
+	_check(str(rec_fut.get("error", "")) == "version" and not rec_fut.has("state"), "G3/SV03: Newer save version returns 'version' error instead of rolling back silently")
+	sm.delete_save(test_sv_path)
+
+	# --- G3 / EV01: Wrong radio frequency rejected, then 104.7 MHz verifies once ---
+	gs.start_case_by_id("case_01_4b")
+	gs.dispatch({"type": "observe_source", "clue_id": "clue_radio_tape", "source": "radio_carrier"})
+	var bad_tune: Dictionary = gs.dispatch({"type": "finish_tuning", "clue_id": "clue_radio_tape", "source": "radio_transcript", "tenths": 1031, "held_ms": 800})
+	var good_tune: Dictionary = gs.dispatch({"type": "finish_tuning", "clue_id": "clue_radio_tape", "source": "radio_transcript", "tenths": 1047, "held_ms": 800})
+	var dup_tune: Dictionary = gs.dispatch({"type": "finish_tuning", "clue_id": "clue_radio_tape", "source": "radio_transcript", "tenths": 1047, "held_ms": 800})
+	_check(not bool(bad_tune.get("ok", false)) and bool(good_tune.get("ok", false)) and gs.case_state.is_clue_discovered("clue_radio_tape") and gs.case_state.get_discovered_clue_count() == 1 and not bool(dup_tune.get("discovered", false)), "G3/EV01: Wrong frequency rejected and 104.7 MHz verifies clue_radio_tape once")
+
+	# --- G3 / EV03: Reverse-order clues + early candlestick still solve 4B report cleanly ---
+	gs.start_case_by_id("case_01_4b")
+	var rev_ids := ["clue_cursed_candle", "clue_burnt_clipping", "clue_receipt", "clue_police_file", "clue_mirror_uv", "clue_radio_tape"]
+	for cid_r in rev_ids:
+		gs.case_state._act_discover_clue({"clue_id": cid_r})
+	gs.dispatch({"type": "set_answer", "question_id": "q_what_happened", "option": "echo_0314", "relation": "signal", "evidence": ["clue_radio_tape", "clue_mirror_uv"]})
+	gs.dispatch({"type": "set_answer", "question_id": "q_cursed_object", "option": "cursed_candle", "relation": "mark", "evidence": ["clue_cursed_candle", "clue_burnt_clipping"]})
+	gs.dispatch({"type": "set_answer", "question_id": "q_who_hid_truth", "option": "antiquarian_kemal", "relation": "statement", "evidence": ["clue_police_file", "clue_receipt"]})
+	var rev_sub: Dictionary = gs.dispatch({"type": "submit_report"})
+	_check(bool(rev_sub.get("result", {}).get("accepted", false)), "G3/EV03: Reverse clue order with early candlestick accepts valid report")
+
+	# --- G3 / EV04: Duplicate evidence rejected with explainable error, progress preserved, then corrected succeeds ---
+	gs.start_case_by_id("case_01_4b")
+	for cid_r in rev_ids:
+		gs.case_state._act_discover_clue({"clue_id": cid_r})
+	gs.dispatch({"type": "set_answer", "question_id": "q_what_happened", "option": "echo_0314", "relation": "signal", "evidence": ["clue_radio_tape", "clue_radio_tape"]})
+	gs.dispatch({"type": "set_answer", "question_id": "q_cursed_object", "option": "cursed_candle", "relation": "mark", "evidence": ["clue_cursed_candle", "clue_burnt_clipping"]})
+	gs.dispatch({"type": "set_answer", "question_id": "q_who_hid_truth", "option": "antiquarian_kemal", "relation": "statement", "evidence": ["clue_police_file", "clue_receipt"]})
+	var bad_rep: Dictionary = gs.dispatch({"type": "submit_report"})
+	var bad_ok: bool = not bool(bad_rep.get("result", {}).get("accepted", true)) and not (bad_rep.get("result", {}).get("errors", []) as Array).is_empty() and gs.case_state.report_answers.has("q_cursed_object")
+	gs.dispatch({"type": "set_answer", "question_id": "q_what_happened", "option": "echo_0314", "relation": "signal", "evidence": ["clue_radio_tape", "clue_mirror_uv"]})
+	var fixed_rep: Dictionary = gs.dispatch({"type": "submit_report"})
+	_check(bad_ok and bool(fixed_rep.get("result", {}).get("accepted", false)), "G3/EV04: Duplicate clue rejected with error, valid answers preserved, and correction succeeds")
+
+	# --- G3 / HR01 & HR02 & HR03: Zero forced teleport, 90s/landing/board safety, and no double-processing on reload ---
+	gs.start_case_by_id("case_01_4b")
+	var hr_st: CaseState = gs.case_state
+	hr_st.player_pos = [1.25, 0.0, -2.5]
+	var hr2_surge := false
+	for _s in range(40):
+		var step_r := hr_st.tension_director.step(hr_st, 2.0, {"in_darkness": true, "on_landing": false, "board_open": false})
+		if bool(step_r.get("surge_triggered", false)):
+			hr2_surge = true
+	var pos_after_dark: Array = hr_st.player_pos.duplicate()
+	hr_st.tension = 95.0
+	var landing_r := hr_st.tension_director.step(hr_st, 10.0, {"in_darkness": true, "on_landing": true, "board_open": false})
+	var board_r := hr_st.tension_director.step(hr_st, 60.0, {"in_darkness": true, "on_landing": false, "board_open": true})
+	_check(not hr2_surge and not bool(landing_r.get("surge_triggered", false)) and not bool(board_r.get("surge_triggered", false)) and pos_after_dark == [1.25, 0.0, -2.5], "G3/HR01+HR02: First 80s dark, landing, and open board never force teleport or trigger unwanted surge")
+	hr_st.tension_director.start(hr_st)
+	var before_count: int = hr_st.surge_count
+	var hr_snap: Dictionary = hr_st.serialize()
+	var hr_reloaded := CaseState.new(gs.case_data)
+	_check(hr_reloaded.deserialize(hr_snap) and hr_reloaded.surge_active and hr_reloaded.surge_count == before_count, "G3/HR03: Reloading mid-surge restores active state without double-counting surge")
+
+	# --- G3 / AU02: Muted audio + steady lights + reduced grain + captions still allow full radio/relay resolution ---
+	var saved_set: Dictionary = gs.settings.duplicate(true)
+	gs.update_settings({"master_volume": 0.0, "steady_lights": true, "reduced_grain": true, "closed_captions": true})
+	gs.start_case_by_id("case_01_4b")
+	gs.dispatch({"type": "observe_source", "clue_id": "clue_radio_tape", "source": "radio_carrier"})
+	var au_res: Dictionary = gs.dispatch({"type": "finish_tuning", "clue_id": "clue_radio_tape", "source": "radio_transcript", "tenths": 1047, "held_ms": 800})
+	_check(bool(au_res.get("ok", false)) and gs.case_state.is_clue_discovered("clue_radio_tape") and bool(gs.settings.get("closed_captions", false)), "G3/AU02: Audio muted + steady lights + reduced grain completes radio clue via visual/transcript path")
+	gs.update_settings(saved_set)
+
 	layer.free()
 	await process_frame
 	print("failures: %d" % _failures)
