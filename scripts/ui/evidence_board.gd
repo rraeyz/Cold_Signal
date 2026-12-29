@@ -38,6 +38,13 @@ var _zoom_lbl: Label = null
 var _zoom_in_btn: Button = null
 var _zoom_reset_btn: Button = null
 var _string_color_select: OptionButton = null
+var _list_view_btn: Button = null
+var _list_view_root: VBoxContainer = null
+var _list_items: ItemList = null
+var _list_target_opt: OptionButton = null
+var _list_link_btn: Button = null
+var _list_view_active: bool = false
+var _locked_questions: Dictionary = {}
 var _last_cleared_links: Array = []
 var _note_input: LineEdit = null
 var _add_note_btn: Button = null
@@ -322,6 +329,11 @@ func _build_corkboard_tab() -> void:
 	)
 	toolbar.add_child(_string_color_select)
 
+	_list_view_btn = Button.new()
+	_list_view_btn.custom_minimum_size = Vector2(104, 34)
+	_list_view_btn.pressed.connect(func() -> void: toggle_list_view(not _list_view_active))
+	toolbar.add_child(_list_view_btn)
+
 	_note_input = LineEdit.new()
 	_note_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_note_input.custom_minimum_size = Vector2(140, 34)
@@ -353,6 +365,34 @@ func _build_corkboard_tab() -> void:
 	_cork_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cork_canvas.draw.connect(_on_cork_draw)
 	_view.add_child(_cork_canvas)
+
+	_list_view_root = VBoxContainer.new()
+	_list_view_root.name = "AccessibleListView"
+	_list_view_root.visible = false
+	_list_view_root.add_theme_constant_override("separation", 8)
+	cork_panel.add_child(_list_view_root)
+
+	_list_items = ItemList.new()
+	_list_items.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_list_items.item_selected.connect(func(idx: int) -> void:
+		var cid := str(_list_items.get_item_metadata(idx))
+		if not cid.is_empty():
+			_show_card_detail(cid)
+	)
+	_list_view_root.add_child(_list_items)
+
+	var list_link_row := HBoxContainer.new()
+	list_link_row.add_theme_constant_override("separation", 8)
+	_list_view_root.add_child(list_link_row)
+
+	_list_target_opt = OptionButton.new()
+	_list_target_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list_link_row.add_child(_list_target_opt)
+
+	_list_link_btn = Button.new()
+	_list_link_btn.custom_minimum_size = Vector2(150, 34)
+	_list_link_btn.pressed.connect(_on_list_toggle_link)
+	list_link_row.add_child(_list_link_btn)
 
 	_empty_lbl = Label.new()
 	_empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -877,6 +917,10 @@ func _refresh_static_labels() -> void:
 			_string_color_select.set_item_metadata(idx, colors[idx][0])
 			if colors[idx][0] == active_string_color:
 				_string_color_select.select(idx)
+	if _list_view_btn != null:
+		_list_view_btn.text = i18n.t("board.cork_view" if _list_view_active else "board.list_view")
+	if _list_link_btn != null:
+		_list_link_btn.text = i18n.t("board.list_link_btn")
 	_note_input.placeholder_text = i18n.t("board.note_placeholder")
 	_delete_note.text = i18n.t("board.delete_note")
 	if _link_note_lbl != null:
@@ -1567,11 +1611,22 @@ func _rebuild_report_form() -> void:
 		qv.add_theme_constant_override("separation", 8)
 		qm.add_child(qv)
 
+		var qhdr := HBoxContainer.new()
+		qv.add_child(qhdr)
+
 		var plbl := Label.new()
 		plbl.text = i18n.t(str(q["prompt_key"]))
 		plbl.add_theme_font_size_override("font_size", 16)
 		plbl.modulate = Color(0.96, 0.90, 0.72)
-		qv.add_child(plbl)
+		plbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		qhdr.add_child(plbl)
+
+		var is_locked := is_question_locked(qid)
+		var lock_chk := CheckBox.new()
+		lock_chk.text = i18n.t("report.unlock_question" if is_locked else "report.lock_question")
+		lock_chk.button_pressed = is_locked
+		lock_chk.toggled.connect(func(pressed: bool) -> void: set_question_locked(qid, pressed))
+		qhdr.add_child(lock_chk)
 
 		var opt_btn := OptionButton.new()
 		opt_btn.add_item("—", 0)
@@ -1585,12 +1640,14 @@ func _rebuild_report_form() -> void:
 			if oid == saved_opt:
 				sel_idx = i + 1
 		opt_btn.select(sel_idx)
+		opt_btn.disabled = is_locked
 		opt_btn.item_selected.connect(func(_idx: int) -> void: _sync_question_to_state(qid))
 		qv.add_child(opt_btn)
 		var reasoning: OptionButton
 		if q.has("relation"):
 			reasoning = OptionButton.new()
 			_fill_relations(reasoning, saved_ans.get("relation",""), false)
+			reasoning.disabled = is_locked
 			reasoning.item_selected.connect(func(_idx: int) -> void: _sync_question_to_state(qid))
 			qv.add_child(reasoning)
 			var pairs := OptionButton.new()
@@ -1604,6 +1661,7 @@ func _rebuild_report_form() -> void:
 				pairs.set_item_metadata(pairs.item_count-1,link)
 			if pairs.item_count > 1:
 				pairs.fit_to_longest_item = false
+				pairs.disabled = is_locked
 				pairs.item_selected.connect(func(idx: int) -> void:
 					if idx > 0:
 						_use_pair(qid, pairs.get_item_metadata(idx))
@@ -1632,16 +1690,105 @@ func _rebuild_report_form() -> void:
 			var cb := CheckBox.new()
 			cb.text = i18n.t(str(cdef.get("title_key", cid)))
 			cb.button_pressed = saved_ev.has(cid)
+			cb.disabled = is_locked
 			cb.toggled.connect(func(_pressed: bool) -> void: _sync_question_to_state(qid))
 			grid.add_child(cb)
 			checks[cid] = cb
 
 		_question_widgets[qid] = {
 			"option_btn": opt_btn,
-			"reason":reasoning,
+			"reason": reasoning,
 			"checks": checks,
 			"count_lbl": count_lbl,
+			"lock_chk": lock_chk,
 		}
+
+
+func is_question_locked(qid: String) -> bool:
+	return bool(_locked_questions.get(qid, false))
+
+
+func set_question_locked(qid: String, locked: bool) -> void:
+	_locked_questions[qid] = locked
+	if not _question_widgets.has(qid):
+		return
+	var qw: Dictionary = _question_widgets[qid] as Dictionary
+	if qw.get("option_btn") is OptionButton:
+		(qw["option_btn"] as OptionButton).disabled = locked
+	if qw.get("reason") is OptionButton:
+		(qw["reason"] as OptionButton).disabled = locked
+	for cb in (qw.get("checks", {}) as Dictionary).values():
+		if cb is CheckBox:
+			(cb as CheckBox).disabled = locked
+	var i18n := get_node_or_null("/root/I18n")
+	if qw.get("lock_chk") is CheckBox:
+		var lchk := qw["lock_chk"] as CheckBox
+		lchk.set_pressed_no_signal(locked)
+		if i18n != null:
+			lchk.text = i18n.t("report.unlock_question" if locked else "report.lock_question")
+
+
+func toggle_list_view(enabled: bool) -> void:
+	_list_view_active = enabled
+	if _view != null:
+		_view.visible = not enabled
+	if _list_view_root != null:
+		_list_view_root.visible = enabled
+	if enabled:
+		_rebuild_accessible_list()
+	_refresh_static_labels()
+
+
+func _card_label(cid: String) -> String:
+	var gs := get_node_or_null("/root/GameSession")
+	var i18n := get_node_or_null("/root/I18n")
+	if gs != null and gs.case_data != null and i18n != null:
+		var cdef: Dictionary = gs.case_data.get_clue(cid)
+		if not cdef.is_empty():
+			return str(i18n.t(str(cdef.get("title_key", cid))))
+	if gs != null and gs.case_state != null and cid.begins_with("note:"):
+		for n in gs.case_state.board_notes:
+			if "note:%s" % str(n.get("id", "")) == cid:
+				return str(n.get("text", cid)).left(48)
+	return cid
+
+
+func _rebuild_accessible_list() -> void:
+	if _list_items == null or _list_target_opt == null:
+		return
+	_list_items.clear()
+	_list_target_opt.clear()
+	for cid_v in _card_nodes.keys():
+		var cid := str(cid_v)
+		var card: Control = _card_nodes[cid] as Control
+		if card == null or not card.visible:
+			continue
+		var label: String = _card_label(cid)
+		var idx := _list_items.add_item(label)
+		_list_items.set_item_metadata(idx, cid)
+		var tidx := _list_target_opt.item_count
+		_list_target_opt.add_item(label)
+		_list_target_opt.set_item_metadata(tidx, cid)
+
+
+func _on_list_toggle_link() -> void:
+	var gs := get_node_or_null("/root/GameSession")
+	if gs == null or _list_items == null or _list_target_opt == null:
+		return
+	var sel := _list_items.get_selected_items()
+	if sel.is_empty() or _list_target_opt.selected < 0:
+		return
+	var a := str(_list_items.get_item_metadata(sel[0]))
+	var b := str(_list_target_opt.get_item_metadata(_list_target_opt.selected))
+	if a.is_empty() or b.is_empty() or a == b:
+		return
+	var rel := str(_relation.get_selected_metadata()) if _relation != null and _relation.visible and _relation.item_count > 0 else ""
+	var res: Dictionary = gs.dispatch({"type": "toggle_link", "from": a, "to": b, "relation": rel})
+	if bool(res.get("ok", false)):
+		gs.play_ui_sound("ui_pin_card")
+		_refresh_selected_card_links(a)
+		_rebuild_report_form()
+		_cork_canvas.queue_redraw()
 
 
 func _rebuild_field_log() -> void:

@@ -331,6 +331,43 @@ func _run() -> void:
 	_check(bool(au_res.get("ok", false)) and gs.case_state.is_clue_discovered("clue_radio_tape") and bool(gs.settings.get("closed_captions", false)), "G3/AU02: Audio muted + steady lights + reduced grain completes radio clue via visual/transcript path")
 	gs.update_settings(saved_set)
 
+	# --- F2: Accessible Keyboard List View for EvidenceBoard ---
+	gs.start_case_by_id("case_01_4b")
+	gs.case_state._act_discover_clue({"clue_id": "clue_radio_tape"})
+	gs.case_state._act_discover_clue({"clue_id": "clue_mirror_uv"})
+	board.open_board()
+	var lv_btn := board.get("_list_view_btn") as Button
+	_check(lv_btn != null and board.has_method("toggle_list_view"), "F2: EvidenceBoard exposes accessible list view toggle")
+	if board.has_method("toggle_list_view"):
+		board.call("toggle_list_view", true)
+		var lv_root := board.get("_list_view_root") as Control
+		var lv_items := board.get("_list_items") as ItemList
+		_check(lv_root != null and lv_root.visible and not board._view.visible and lv_items != null and lv_items.item_count >= 2, "F2: Accessible list view displays all discovered cards cleanly for keyboard navigation")
+		var lv_target := board.get("_list_target_opt") as OptionButton
+		var lv_link_btn := board.get("_list_link_btn") as Button
+		if lv_items != null and lv_target != null and lv_link_btn != null and lv_items.item_count >= 2 and lv_target.item_count >= 2:
+			lv_items.select(0)
+			lv_items.item_selected.emit(0)
+			lv_target.select(1)
+			lv_link_btn.pressed.emit()
+			_check(gs.case_state.board_links.size() == 1, "F2: Accessible list view links two cards purely via keyboard/buttons")
+		board.call("toggle_list_view", false)
+		_check(board._view.visible, "F2: Toggling off list view returns to corkboard canvas")
+
+	# --- E4: Optional question lock / unlock toggle in Report tab ---
+	_check(board.has_method("set_question_locked") and board.has_method("is_question_locked"), "E4: EvidenceBoard exposes optional question lock/unlock helpers")
+	if board.has_method("set_question_locked"):
+		gs.dispatch({"type": "set_answer", "question_id": "q_what_happened", "option": "echo_0314", "relation": "signal", "evidence": ["clue_radio_tape", "clue_mirror_uv"]})
+		board._rebuild_report_form()
+		board.call("set_question_locked", "q_what_happened", true)
+		var qw: Dictionary = board._question_widgets.get("q_what_happened", {})
+		var opt_locked: bool = qw.has("option_btn") and (qw["option_btn"] as OptionButton).disabled
+		_check(bool(board.call("is_question_locked", "q_what_happened")) and opt_locked, "E4: Locking a report question disables its controls to prevent accidental edits")
+		board.call("set_question_locked", "q_what_happened", false)
+		var opt_unlocked: bool = qw.has("option_btn") and not (qw["option_btn"] as OptionButton).disabled
+		_check(not bool(board.call("is_question_locked", "q_what_happened")) and opt_unlocked, "E4: Unlocking a report question restores editability cleanly")
+	board.close_board()
+
 	layer.free()
 	await process_frame
 	print("failures: %d" % _failures)

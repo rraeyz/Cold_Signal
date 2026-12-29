@@ -1131,5 +1131,10 @@
   "ngplus.cemil.case_01_4b": "Cemil's Margin Note (2nd Run): \"Mert locked 4B from the outside at 02:58—listen to the hallway, not the radio speaker.\"",
   "ngplus.cemil.case_02_karasu": "Cemil's Margin Note (2nd Run): \"Ward 4's boiler never caused that burn; check the carbon sheet's punch holes.\"",
   "ngplus.cemil.case_03_relay": "Cemil's Margin Note (2nd Run): \"I left the service branch open for emergencies—never ask the echo the same question twice.\"",
-  "ngplus.missed_testimony": "2nd Run Audit: {n} unchallenged testimony lines remain in this chapter."
+  "ngplus.missed_testimony": "2nd Run Audit: {n} unchallenged testimony lines remain in this chapter.",
+  "board.list_view": "List View",
+  "board.cork_view": "Board View",
+  "board.list_link_btn": "Toggle Link",
+  "report.lock_question": "Lock Answer",
+  "report.unlock_question": "Locked (Click to Unlock)"
 }
