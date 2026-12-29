@@ -26,6 +26,7 @@ var _comparison := VBoxContainer.new()
 var _question := Label.new()
 var _minutes := LineEdit.new()
 var _verify := Button.new()
+var _match_echo_btn := Button.new()
 var _notes_log: RichTextLabel = null
 var _hint_btn: Button = null
 var _hint_lbl: Label = null
@@ -94,6 +95,14 @@ func _build_ui() -> void:
 	answer.add_child(_verify)
 	_minutes.text_submitted.connect(func(_value: String) -> void: _compare_interval())
 	_verify.pressed.connect(_compare_interval)
+	_match_echo_btn.visible = false
+	_match_echo_btn.pressed.connect(func() -> void:
+		var gs := get_node_or_null("/root/GameSession")
+		if gs != null and bool(gs.dispatch({"type": "match_archive_echo"}).get("ok", false)):
+			gs.play_ui_sound("ui_pin_card")
+			refresh_notes()
+	)
+	v.add_child(_match_echo_btn)
 	v.add_child(_ash)
 	_ash_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ash.add_child(_ash_label)
@@ -259,6 +268,9 @@ func refresh_notes() -> void:
 		_question.text = i18n.t("ward.interval")
 		_minutes.placeholder_text = i18n.t("ward.minutes")
 		_verify.text = i18n.t("ward.verify")
+		var can_match_echo: bool = gs.active_case_id == "case_01_4b" and gs.case_state.is_clue_discovered("clue_radio_tape") and gs.case_state.is_clue_discovered("clue_notebook") and gs.case_state.radio_test.origin.is_empty() and not gs.case_state.observations.has("archive_echo_matched")
+		_match_echo_btn.visible = can_match_echo
+		_match_echo_btn.text = i18n.t("notebook.match_echo")
 		if gs.active_case_id in ObjectiveRules.CASES and gs.settings.get("show_objectives", true):
 			if _goals == null or _goals.loaded_case != gs.active_case_id:
 				_goals = ObjectiveRules.new()
@@ -298,6 +310,13 @@ func refresh_notes() -> void:
 		for insight_key in gs.case_state.resolved_insights:
 			var text_line: String = i18n.t(str(insight_key)).replace("[", "[lb]")
 			lines.append("✓ " + text_line)
+		var sm := get_node_or_null("/root/SaveManager")
+		if sm != null:
+			var ng_lines: Array[String] = StoryRun.second_run_notes(sm.load_profile(), gs.case_state, i18n)
+			if not ng_lines.is_empty():
+				lines.append("")
+				for ng_l in ng_lines:
+					lines.append("[i]" + ng_l.replace("[", "[lb]") + "[/i]")
 		for n in gs.case_state.board_notes:
 			lines.append("• " + str(n.get("text", "")).replace("[","[lb]"))
 	if lines.is_empty():

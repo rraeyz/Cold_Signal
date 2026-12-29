@@ -179,6 +179,47 @@ func _run() -> void:
 		_check(cmeta != null and cmeta.visible and cmeta.text.contains("02:05"), "F2: MainMenu Continue card displays formatted save summary (got '%s')" % (cmeta.text if cmeta != null else "null"))
 		mm.free()
 
+	# --- I1b: Alternative A03 route (matching 02:58 notebook tape notch vs center copy without power cut) ---
+	gs.start_case_by_id("case_01_4b")
+	gs.case_state._act_discover_clue({"clue_id": "clue_radio_tape"})
+	gs.case_state._act_discover_clue({"clue_id": "clue_notebook"})
+	var match_res: Dictionary = gs.dispatch({"type": "match_archive_echo"})
+	_check(bool(match_res.get("ok", false)), "I1b-alt: match_archive_echo succeeds once radio tape and notebook are verified")
+	var alt_rules := ObjectiveRules.new()
+	alt_rules.load_rules(gs.case_state, i18n)
+	var alt_eval := alt_rules.evaluate(gs.case_state)
+	_check(str(alt_eval.status.get("A03", "")) == "resolved" and gs.case_state.radio_test.origin.is_empty(), "I1b-alt: A03 resolves via matched.archive_echo without running power-cut experiment")
+
+	# --- E2: Explicit photo gallery zoom/inspect step (inspect_photo action + lightbox inspect button) ---
+	gs.start_case_by_id("case_01_4b")
+	var ph_rec: Dictionary = gs.dispatch({"type": "record_photo", "photo_id": "ph_e2_test", "path": "user://photos/ph_e2_test.png", "clue_id": "clue_mirror_uv", "has_silhouette": true})
+	_check(bool(ph_rec.get("ok", false)), "E2: Sample photo recorded for lightbox inspect test")
+	var insp_res: Dictionary = gs.dispatch({"type": "inspect_photo", "photo_id": "ph_e2_test"})
+	_check(bool(insp_res.get("ok", false)) and gs.case_state.inspected_photos.has("ph_e2_test"), "E2: inspect_photo marks photo as explicitly zoomed/inspected in CaseState")
+	var ph_snap: Dictionary = gs.case_state.serialize()
+	var ph_copy := CaseState.new(gs.case_data)
+	_check(ph_copy.deserialize(ph_snap) and ph_copy.inspected_photos.has("ph_e2_test"), "E2: inspected_photos survives save/load round-trip")
+	board.open_board()
+	board.open_photo_lightbox({"id": "ph_e2_test", "path": "user://photos/ph_e2_test.png", "clue_id": "clue_mirror_uv", "has_silhouette": true})
+	var lb_insp_btn := board.get("_lightbox_inspect_btn") as Button
+	_check(lb_insp_btn != null, "E2: Photo Lightbox exposes explicit zoom/inspect confirm button")
+	board._lightbox_root.hide()
+	board.close_board()
+
+	# --- L3: Second story run (NG+) Cemil commentary & missed testimony summary ---
+	var done_run := StoryRun.begin()
+	done_run.solved_cases = StoryRun.CASES.duplicate()
+	done_run.custody = "sealed"
+	done_run.final_choice = "go_public"
+	done_run.epilogue_seen = true
+	var ng_profile := {"campaigns": {done_run.campaign_id: done_run}, "active_campaign": done_run.campaign_id}
+	var fresh_profile := {"campaigns": {}}
+	gs.start_case_by_id("case_01_4b")
+	_check(StoryRun.has_completed_campaign(ng_profile) and not StoryRun.has_completed_campaign(fresh_profile), "L3/NG+: StoryRun.has_completed_campaign distinguishes completed vs fresh profile")
+	var ng_notes: Array = StoryRun.second_run_notes(ng_profile, gs.case_state, i18n)
+	var first_notes: Array = StoryRun.second_run_notes(fresh_profile, gs.case_state, i18n)
+	_check(first_notes.is_empty() and ng_notes.size() >= 2, "L3/NG+: Second run unlocks Cemil commentary & missed testimony notes without spoiling 1st run (first=%d, ng=%d)" % [first_notes.size(), ng_notes.size()])
+
 	layer.free()
 	await process_frame
 	print("failures: %d" % _failures)

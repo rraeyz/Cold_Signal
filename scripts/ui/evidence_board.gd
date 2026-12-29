@@ -65,7 +65,9 @@ var _lightbox_tex: TextureRect = null
 var _lightbox_shader: ShaderMaterial = null
 var _lightbox_meta_lbl: Label = null
 var _lightbox_enhance_btn: Button = null
+var _lightbox_inspect_btn: Button = null
 var _lightbox_close_btn: Button = null
+var _lightbox_photo_id: String = ""
 var _lightbox_enhanced: bool = false
 var _lightbox_filter_mode: int = 0 # 0=Normal, 1=HighContrast, 2=Negative, 3=UVBoost
 
@@ -630,6 +632,18 @@ func _build_photo_lightbox() -> void:
 	)
 	row.add_child(_lightbox_enhance_btn)
 
+	_lightbox_inspect_btn = Button.new()
+	_lightbox_inspect_btn.custom_minimum_size = Vector2(210, 38)
+	_lightbox_inspect_btn.pressed.connect(func() -> void:
+		var gs := get_node_or_null("/root/GameSession")
+		if gs != null and not _lightbox_photo_id.is_empty():
+			var res: Dictionary = gs.dispatch({"type": "inspect_photo", "photo_id": _lightbox_photo_id})
+			if bool(res.get("ok", false)):
+				gs.play_ui_sound("ui_pin_card")
+				_refresh_static_labels()
+	)
+	row.add_child(_lightbox_inspect_btn)
+
 	_lightbox_close_btn = Button.new()
 	_lightbox_close_btn.custom_minimum_size = Vector2(160, 38)
 	_lightbox_close_btn.pressed.connect(func() -> void: _lightbox_root.visible = false)
@@ -879,6 +893,10 @@ func _refresh_static_labels() -> void:
 	_replay_btn.text = i18n.t("board.replay_radio")
 	var fkeys := ["board.photo_enhance", "board.photo_enhance_on", "board.photo_filter_neg", "board.photo_filter_uv"]
 	_lightbox_enhance_btn.text = i18n.t(fkeys[_lightbox_filter_mode % fkeys.size()])
+	if _lightbox_inspect_btn != null:
+		var is_inspected: bool = gs != null and gs.case_state != null and not _lightbox_photo_id.is_empty() and gs.case_state.inspected_photos.has(_lightbox_photo_id)
+		_lightbox_inspect_btn.text = i18n.t("board.photo_inspected" if is_inspected else "board.photo_inspect_btn")
+		_lightbox_inspect_btn.disabled = is_inspected
 	_lightbox_close_btn.text = i18n.t("menu.back")
 
 
@@ -1133,6 +1151,7 @@ func _create_note_card(card_id: String, note_rec: Dictionary) -> PanelContainer:
 func open_photo_lightbox(photo_rec: Dictionary) -> void:
 	if _lightbox_root == null or photo_rec.is_empty():
 		return
+	_lightbox_photo_id = str(photo_rec.get("id", ""))
 	var i18n := get_node_or_null("/root/I18n")
 	var gs := get_node_or_null("/root/GameSession")
 	_lightbox_tex.texture = null

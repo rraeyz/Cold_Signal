@@ -1124,5 +1124,12 @@
   "board.zoom_reset": "Fit",
   "settings.text_scale": "UI Text Scale",
   "settings.hold_to_record": "Hold [X] to Record Surge",
-  "menu.continue_summary": "{clues} clues logged  ·  {time} elapsed"
+  "menu.continue_summary": "{clues} clues logged  ·  {time} elapsed",
+  "board.photo_inspect_btn": "Confirm Zoom Inspection",
+  "board.photo_inspected": "✓ Inspected in Lightbox",
+  "notebook.match_echo": "Compare Notebook Tape Notch vs. Center Copy",
+  "ngplus.cemil.case_01_4b": "Cemil's Margin Note (2nd Run): \"Mert locked 4B from the outside at 02:58—listen to the hallway, not the radio speaker.\"",
+  "ngplus.cemil.case_02_karasu": "Cemil's Margin Note (2nd Run): \"Ward 4's boiler never caused that burn; check the carbon sheet's punch holes.\"",
+  "ngplus.cemil.case_03_relay": "Cemil's Margin Note (2nd Run): \"I left the service branch open for emergencies—never ask the echo the same question twice.\"",
+  "ngplus.missed_testimony": "2nd Run Audit: {n} unchallenged testimony lines remain in this chapter."
 }

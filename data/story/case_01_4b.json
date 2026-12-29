@@ -12,7 +12,7 @@
   {
     "id":"A03", "title_key":"goal.source", "optional":true,
     "show_if":{"any":["seen.radio_carrier","verified.clue_radio_tape"]},
-    "resolve_if":{"all":["verified.clue_radio_tape","echo.located"]},
+    "resolve_if":{"all":["verified.clue_radio_tape"],"any":["echo.located","matched.archive_echo"]},
     "on_first_resolve":["journal.4b.signal_repeats"],
     "hints":[
       {"when":{"all":["experiment.running"]},"key":"goal.listen"},

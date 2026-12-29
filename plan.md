@@ -441,7 +441,7 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 - [x] 4B girişindeki 1310 tuz tanesi tek MultiMesh ile çizilir. UV maskesi aynı dağılımdan üretilir. Kristallerin kapıya sürüklendiği uca eğilerek veya odaklanarak bakıp E ile incele ya da UV tut. Koridordaki ayak izleri artık tuz kanıtı vermez. tests/salt_probe.gd kapı, yanlış uç, doğru uç ve UV rozetini denetler. Görsel docs/4b/tuz.webp.
 
 - [x] 4B ayna doğrulamasında E ve uv_active bayrağı yeterli değil. Işık konisi, menzil ve Jolt engel denetiminden geçen scan_uv veya CLEAR ve silüet içeren fotoğraf gerekiyor. Normal bakışta buğu ipucu var. tests/mirror_probe.gd kapı, yanlış yön, beyaz ışık, eksik ve net fotoğrafı sınar.
-- [ ] Fotoğrafı galeride bizzat büyütme adımı açık. Doğrulama şimdilik net çekimde gerçekleşir.
+- [x] Fotoğrafı galeride bizzat büyütme/onaylama adımı eklendi (`CaseState` `inspect_photo` + `inspected_photos` kalıcı kaydı, `EvidenceBoardUI` fotoğraf yakın görünümünde *Yakın İncelemeyi Onayla* düğmesi; `tests/g3_matrix_probe.gd`, `tests/photo_probe.gd`).
 
 - [x] 4B şamdanı ancak nesne, kaide damgası ve yakın görüş doğrulamalı EMF/UV veya net fotoğraf birlikte kaydedildiğinde panoya girer. Önceden çekilen kare asıl kimliğiyle ilişkilendirilir. tests/inspect_probe.gd tüm yöntemleri iki sırada, arada kayıt yükleyerek sınar. İki Jolt rotası gerçek EMF taramasından geçer.
 - [x] 4B v2 kural motoru, kalıcı gözlemler ve iki farklı kadran. Doğrulanmamış kurallı kanıta doğrudan keşif, EMF ve fotoğrafla erişim kapalı. Reddedilen eylem eşli oyun sıra numarasını tüketmez. Tek kadran + çağrı seçeneği bekliyor.
@@ -828,7 +828,7 @@ data/interrogations.json içinde her claim_id için kaynak tarihi, açılış ko
 - [x] I1a · data/story/case_01_4b.json içinde A01, A02, A03, A04, A05, A07 için mevcut eylemleri okuyan altı takip kuralı. ObjectiveRules önce çözümü değerlendirir. Sadece üretilen gerçekler okunur, görevden göreve referans kabul edilmez. HUD tek soru, J defteri en fazla iki yan iz. tests/objective_probe.gd boş any, üretici, dil, tekrar, erken fiş, kayıt yükleme, ifade sırası, ayar ve UI sınar. PCK 89 model, 21 efekt ve görev JSON kontrolü geçti.
 - [x] I1b (kural verisi) · `data/story/case_01_4b.json` içine `A06` (ihtar/polis kaydı izi) ve `A08` (4B teslim şekli) eklendi; üç hikâye vakasının görev kuralları (`case_01_4b`, `case_02_karasu`, `case_03_relay`) `ObjectiveRules.validate()` ile doğrulandı (`tests/story_regression_probe.gd`, `tests/objective_probe.gd`).
 - [x] I1b (`on_first_resolve`) · `CaseState.resolved_insights` + `ObjectiveRules.sync_insights()` ile ilk çözüm tek seferlik günlük içgörüleri (`case_01_4b`, `case_02_karasu`, `case_03_relay`) eklendi, kayıttan yüklemede tekrar tetiklenmeden `FieldNotebookOverlay` içinde gösterildi (`tests/story_regression_probe.gd`).
-- [ ] I1b (kalan) · Ek alternatif çözüm yolları (ör. güç deneyi yerine defter bandı–merkez çentik eşleştirme) açık.
+- [x] I1b (alternatif A03 yolu) · `matched.archive_echo` gerçeği ve `match_archive_echo` eylemiyle güç deneyi yapmadan defter bandı–merkez çentik eşleştirmesi üzerinden `A03` çözümü eklendi (`FieldNotebookOverlay` + `data/story/case_01_4b.json`, `tests/g3_matrix_probe.gd`).
 
 Hikâye sırası Daire → Koğuş → Röle → Son değerlendirme. Vaka arşivinden tek bölüm seçilebilir. Önceki vakaların 20 saniyelik atlanabilir özeti delil vermez. Eğitim 3–5 dk, ayrı Kompleks operasyonu 15–25 dk. Ana hikâyede Daire 20–30, Koğuş 25–35, Röle 25–35, kapanış 4–7 dk. Toplam 74–107 dk bir tasarım hedefidir. Süre doldurmak için bekleme ekleme.
 
@@ -1130,7 +1130,7 @@ Roller hız ve okunabilirlik kazandırsın. Zorunlu delili tek role kilitleme. A
 
 - [x] L3 (eğitim E5 uyumu) · `case_00_tutorial.json` ve TR/EN `q1_tut_protocol` metinleri 4 sn zorunlu karanlık kuralı yerine E5'in "2 sn fener kapalı dinle veya `[X]` ile kaydet" kuralıyla uyumlu (`tests/story_regression_probe.gd`).
 - [x] L3 (`ColdCaseEngine` doğrulama & 1.000 tohum) · Kompleksin `complex_orhan_kaya` kaydı hikâyedeki `dr_orhan` anahtarından ayrıldı; `GENERATOR_VERSION = 2`, 20 denemelik tek-çözüm doğrulama/sabit yedek (`FALLBACK_SEED`), doğrulama + eleme yolları, rahat modda (`relaxed_mode`) sayaçsız tamamlama ve 1.000 tohumluk ulaşılabilir oda / tek suçlu / deterministik tekrar testi eklendi (`scripts/core/cold_case_engine.gd`, `data/cases/case_complex_karasu.json`, `tests/story_regression_probe.gd`).
-- [ ] L3 (kalan) · İkinci hikâye turunda Cemil'in yorum kanalı ve kaçırılmış ifadeler özeti açık.
+- [x] L3 (2. hikâye turu / NG+) · Tamamlanmış kampanyası bulunan profillerde `StoryRun.second_run_notes()` ile Cemil'in bölüm yorum kanalı (`ngplus.cemil.*`) ve kaçırılmış ifade özeti (`ngplus.missed_testimony`) ilk turu bozmadan `FieldNotebookOverlay` içinde açılır (`tests/g3_matrix_probe.gd`).
 
 Eğitimdeki dört saniye zorunlu karanlık kuralı E5 ile çelişiyor. q1_tut_protocol, yanıtlar ve TR/EN metnini birlikte değiştir. UV ile işaretle, kayıt ve hedefi karşılaştır, örnek dalgada ışığı indir veya kayda devam et. İki kartla deneme raporu gönder. Başarısızlıkta yalnız ilgili istasyon yenilenir.
 

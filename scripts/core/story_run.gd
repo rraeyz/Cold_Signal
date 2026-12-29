@@ -64,3 +64,31 @@ static func epilogue(run: Dictionary, i18n: Node) -> String:
 	if run.attendant_cleared:
 		cards.append(i18n.t("shift.correct"))
 	return "\n\n".join(cards)
+
+
+static func has_completed_campaign(profile: Dictionary) -> bool:
+	if str(profile.get("ending_id", "")) in ["true_ending_public", "true_ending_sealed"]:
+		return true
+	var runs: Variant = profile.get("campaigns", {})
+	if runs is Dictionary:
+		for run in (runs as Dictionary).values():
+			if complete(run) and not str(run.get("final_choice", "")).is_empty():
+				return true
+	return false
+
+
+static func second_run_notes(profile: Dictionary, state: CaseState, i18n: Node) -> Array[String]:
+	var notes: Array[String] = []
+	if state == null or i18n == null or not has_completed_campaign(profile):
+		return notes
+	var cemil_key := "ngplus.cemil." + state.case_id
+	if i18n.has_key(cemil_key):
+		notes.append(i18n.t(cemil_key))
+	if state.case_data != null and not state.case_data.statements.is_empty():
+		var missed := 0
+		for line_id in state.case_data.statements:
+			var routes: Array = state.case_data.statements[line_id].get("routes", [])
+			if not routes.is_empty() and not state.confirmed_statement(str(line_id)):
+				missed += 1
+		notes.append(i18n.t("ngplus.missed_testimony", {"n": missed}))
+	return notes

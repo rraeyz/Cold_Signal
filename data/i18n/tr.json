@@ -1124,5 +1124,12 @@
   "board.zoom_reset": "Sığdır",
   "settings.text_scale": "Arayüz Yazı Ölçeği",
   "settings.hold_to_record": "Dalga Kaydı İçin [X] Basılı Tut",
-  "menu.continue_summary": "{clues} kanıt kayıtlı  ·  {time} süre"
+  "menu.continue_summary": "{clues} kanıt kayıtlı  ·  {time} süre",
+  "board.photo_inspect_btn": "Yakın İncelemeyi Onayla",
+  "board.photo_inspected": "✓ Galeride İncelendi",
+  "notebook.match_echo": "Defter Bandı Çentiğini Merkez Kaydıyla Eşleştir",
+  "ngplus.cemil.case_01_4b": "Cemil'in Kenar Notu (2. Tur): \"Mert 02:58'de 4B'yi dışarıdan kilitledi — radyo hoparlörünü değil koridoru dinle.\"",
+  "ngplus.cemil.case_02_karasu": "Cemil'in Kenar Notu (2. Tur): \"Koğuş 4'teki yanığın kaynağı kazan değildi; karbon sayfadaki deliklere bak.\"",
+  "ngplus.cemil.case_03_relay": "Cemil'in Kenar Notu (2. Tur): \"Servis ucunu içeride biri kalırsa diye açık bıraktım — yankıya aynı soruyu iki kez sorma.\"",
+  "ngplus.missed_testimony": "2. Tur Özeti: Bu bölümde henüz sınanmamış {n} tanık ifadesi kaldı."
 }

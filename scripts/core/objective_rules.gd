@@ -67,6 +67,7 @@ static func facts(state: CaseState) -> Dictionary:
 		"supply.connected": state.radio_test.connected,
 		"experiment.running": state.radio_test.elapsed >= 0. and state.radio_test.origin.is_empty(),
 		"echo.located": not state.radio_test.origin.is_empty(),
+		"matched.archive_echo": state.observations.has("archive_echo_matched"),
 	})
 	for source in EvidenceRules.SOURCES:
 		result["seen."+source] = state.observations.has(source)

@@ -48,6 +48,7 @@ var reading_document := "" # UI session only. Reopen after loading a save.
 var discovered_clues: Dictionary = {}   # clue_id -> {discovered_at: float, badges: Array[String], photos: Array[String]}
 var photo_session := ""
 var photos: Array = []                  # [{id, path, clue_id, timestamp, has_silhouette, caption_key}]
+var inspected_photos: Dictionary = {}   # photo_id -> true (explicitly zoomed/inspected in gallery)
 const RELAY_CLEARANCE := .9
 const RELAY_CODE := "1709"
 var mechanisms: Dictionary = {} # stable id -> kind, progress, target, revision, quiet
@@ -142,6 +143,24 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 			return _act_discover_clue(action)
 		"record_photo":
 			return _act_record_photo(action)
+		"inspect_photo":
+			var pid := str(action.get("photo_id", ""))
+			if pid.is_empty():
+				return {"ok": false, "error": "missing_photo_id"}
+			var found_photo := false
+			for p in photos:
+				if p is Dictionary and str((p as Dictionary).get("id", "")) == pid:
+					found_photo = true
+					break
+			if not found_photo:
+				return {"ok": false, "error": "unknown_photo_id"}
+			inspected_photos[pid] = true
+			return {"ok": true, "type": "inspect_photo", "photo_id": pid, "seq": action_seq}
+		"match_archive_echo":
+			if case_id != "case_01_4b" or not is_clue_discovered("clue_radio_tape") or not is_clue_discovered("clue_notebook"):
+				return {"ok": false, "error": "missing_echo_sources"}
+			observations["archive_echo_matched"] = true
+			return {"ok": true, "type": "match_archive_echo", "seq": action_seq}
 		"date_warning":
 			if not can_date_warning() or action.get("time")!="03:13":
 				return {"ok":false,"error":"unverified_warning"}
@@ -984,6 +1003,7 @@ func serialize() -> Dictionary:
 		"stamp_seen":stamp_seen,
 		"photo_session": photo_session,
 		"photos": photos.duplicate(true),
+		"inspected_photos": inspected_photos.duplicate(),
 		"mechanisms": mechanisms.duplicate(true),
 		"power_on": power_on,
 		"board_cards": cards_copy,
@@ -1201,6 +1221,13 @@ func deserialize(data: Dictionary) -> bool:
 	for photo in photos:
 		if photo is Dictionary and photo.has("layers"):
 			photo.layers = int(photo.layers)
+	var raw_insp: Variant = data.get("inspected_photos", {})
+	if not raw_insp is Dictionary:
+		return false
+	inspected_photos = {}
+	for pid_k in (raw_insp as Dictionary):
+		if bool((raw_insp as Dictionary)[pid_k]):
+			inspected_photos[str(pid_k)] = true
 	mechanisms = data.mechanisms.duplicate(true)
 	for record in mechanisms.values():
 		record.revision = int(record.revision)

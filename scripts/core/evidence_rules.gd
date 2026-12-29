@@ -44,6 +44,7 @@ const SOURCES := {
 	"radio_carrier": "clue_radio_tape",
 	"radio_played": "clue_radio_tape",
 	"radio_transcript": "clue_radio_tape",
+	"archive_echo_matched": "clue_radio_tape",
 }
 const TARGET := 1047
 const LOCK_MS := 800
