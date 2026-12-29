@@ -5,6 +5,8 @@ extends Control
 
 signal ending_committed(run: Dictionary)
 
+var bench: CustodyBench
+var _report: CenterContainer
 var _title_lbl: Label = null
 var _rank_lbl: Label = null
 var _summary_lbl: Label = null
@@ -37,6 +39,7 @@ func _build_ui() -> void:
 	add_child(bg)
 
 	var center := CenterContainer.new()
+	_report = center
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
@@ -163,8 +166,15 @@ func _enter_tower() -> void:
 
 func _choose(id: String) -> void:
 	var gs := get_node("/root/GameSession")
-	if gs.active_case_id=="case_01_4b" and gs.advance_story(id):
-		get_tree().change_scene_to_file("res://scenes/game/case_4b_main.tscn")
+	if gs.active_case_id=="case_01_4b" and id in ["sealed","sampled"]:
+		if is_instance_valid(bench):
+			return
+		_report.hide()
+		bench = CustodyBench.new()
+		bench.choice = id
+		bench.cancelled.connect(_close_bench)
+		bench.accepted.connect(_handoff)
+		add_child(bench)
 	elif gs.active_case_id=="case_03_relay" and gs.finalize_story(id):
 		show_result(_last_result)
 		ending_committed.emit(gs.case_state.story)
@@ -253,3 +263,20 @@ func show_result(result: Dictionary) -> void:
 	_export_btn.text = i18n.t("closure.export_btn")
 	_again_btn.text = i18n.t("closure.play_again")
 	_menu_btn.text = i18n.t("closure.main_menu")
+
+
+func _close_bench() -> void:
+	var option := bench.choice
+	bench.hide()
+	bench.queue_free()
+	bench = null
+	_report.show()
+	_choices.get_node(option).grab_focus()
+
+
+func _handoff(option: String) -> void:
+	if get_node("/root/GameSession").advance_story(option):
+		get_tree().change_scene_to_file("res://scenes/game/case_4b_main.tscn")
+	else:
+		_close_bench()
+		_summary_lbl.text = get_node("/root/I18n").t("save.fail")

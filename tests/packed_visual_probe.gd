@@ -22,9 +22,13 @@ func _run() -> void:
 	check(font.has_char(0x130) and font.has_char(0x11f), "Missing Turkish glyphs")
 	label.free()
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/asset_manifest.json"))
-	var required := ["story/canon", "story/experiment_peaks", "story/case_01_4b", "story/case_02_karasu", "story/case_03_relay", "asset_calibration", "audio_manifest", "interrogations", "i18n/en", "i18n/tr", "cases/cases_index"]
+	var required := ["story/canon", "story/contact_marks", "story/experiment_peaks", "story/case_01_4b", "story/case_02_karasu", "story/case_03_relay", "asset_calibration", "audio_manifest", "interrogations", "i18n/en", "i18n/tr", "cases/cases_index"]
 	for name in required:
 		check(FileAccess.file_exists("res://data/%s.json" % name), "Missing JSON: " + name)
+	var contact := load("res://assets/story/contact_09.ogg") as AudioStream
+	check(contact!=null and absf(contact.get_length()-9.)<.01,"Missing sample")
+	for item in ["custody","custody_brass"]:
+		check(load("res://assets/original/"+item+".glb") is PackedScene,"Missing kit "+item)
 	var tape := load("res://assets/story/experiment_0258.ogg") as AudioStream
 	check(tape != null and absf(tape.get_length()-9.0)<.01, "Missing 02:58 tape")
 	var audio: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/audio_manifest.json"))
