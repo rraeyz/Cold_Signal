@@ -819,7 +819,8 @@ data/interrogations.json içinde her claim_id için kaynak tarihi, açılış ko
 
 - [x] I1a · data/story/case_01_4b.json içinde A01, A02, A03, A04, A05, A07 için mevcut eylemleri okuyan altı takip kuralı. ObjectiveRules önce çözümü değerlendirir. Sadece üretilen gerçekler okunur, görevden göreve referans kabul edilmez. HUD tek soru, J defteri en fazla iki yan iz. tests/objective_probe.gd boş any, üretici, dil, tekrar, erken fiş, kayıt yükleme, ifade sırası, ayar ve UI sınar. PCK 89 model, 21 efekt ve görev JSON kontrolü geçti.
 - [x] I1b (kural verisi) · `data/story/case_01_4b.json` içine `A06` (ihtar/polis kaydı izi) ve `A08` (4B teslim şekli) eklendi; üç hikâye vakasının görev kuralları (`case_01_4b`, `case_02_karasu`, `case_03_relay`) `ObjectiveRules.validate()` ile doğrulandı (`tests/story_regression_probe.gd`, `tests/objective_probe.gd`).
-- [ ] I1b (kalan) · İlk çözüm tek seferlik günlük yan etkileri (`on_first_resolve`) ve eksik alternatif yollar açık.
+- [x] I1b (`on_first_resolve`) · `CaseState.resolved_insights` + `ObjectiveRules.sync_insights()` ile ilk çözüm tek seferlik günlük içgörüleri (`case_01_4b`, `case_02_karasu`, `case_03_relay`) eklendi, kayıttan yüklemede tekrar tetiklenmeden `FieldNotebookOverlay` içinde gösterildi (`tests/story_regression_probe.gd`).
+- [ ] I1b (kalan) · Ek alternatif çözüm yolları (ör. güç deneyi yerine defter bandı–merkez çentik eşleştirme) açık.
 
 Hikâye sırası Daire → Koğuş → Röle → Son değerlendirme. Vaka arşivinden tek bölüm seçilebilir. Önceki vakaların 20 saniyelik atlanabilir özeti delil vermez. Eğitim 3–5 dk, ayrı Kompleks operasyonu 15–25 dk. Ana hikâyede Daire 20–30, Koğuş 25–35, Röle 25–35, kapanış 4–7 dk. Toplam 74–107 dk bir tasarım hedefidir. Süre doldurmak için bekleme ekleme.
 
@@ -1087,7 +1088,8 @@ Kabloyu Curve3D ile iki uç ve masa kenarı kılavuzuna bağla. Orta noktayı bo
 
 - [x] Sıralı kampanya geçmişi StoryRun ve SaveManager.campaigns altında campaign_id ile saklanır. Rütbe ve eski oylar karar vermez. Vaka seçimi → Karasu dosya arşivi, eksik son kararı tamamlama, bitmiş sonuçları açma ve eski kontrol noktasından ayrı sonuç üretme. K06, kurtarma, yayın kararı ve yerel çıktı bağlandı. tests/campaign_probe.gd dört metin sonunu sınar. docs/relay/arsiv.webp.
 - [x] Kulede karar güvenle kaydedildikten sonra 9 sn canlı kamera. [Kanal A](docs/relay/end_coil.webp) ve [B-17](docs/relay/end_team.webp) öncesi 1,5 sn sessizlik. Teyit, bekleme ve arama için farklı altyazı, yalnız teyitte üçüncü vuruş. [Yayın](docs/relay/end_go_public.webp) ve [mühür](docs/relay/end_seal_file.webp) anten işaretini farklı etkiler. ESC veya boşluk özet ekranına döner. tests/finale_probe.gd ve tests/campaign_probe.gd. Yağmur testinde sabit 100 değerinin oturum saati tarafından değiştirilmesini önlemek için testin fizik adımı kapalı.
-- [ ] Bağlantı kesilmesi ve ortak oyun, kimliksiz eski profillerde tamamlanmış üç raporu güvenilir biçimde taşıma. Eski ending_id korunur.
+- [x] L1 (eski profil göçü) · `SaveManagerService.migrate_legacy_profile()` ile `campaign_id` içermeyen eski 3-raporluk profiller deterministik kampanyaya taşınır; mevcut `ending_id` korunur, son kararı eksik eski profillerde otomatik ifşa olmadan son değerlendirme açılır (`tests/story_regression_probe.gd`, `tests/campaign_probe.gd`).
+- [ ] Bağlantı kesilmesi ve ortak oyun eşzamanlama doğrulaması açık.
 
 **Eşya** A08 için custody = sealed veya sampled. Mühür numarası K05'te sevk satırını kolaylaştırır. Kayıt R03'te ilk çentiği otomatik işaretler. Eksik yardım elle tamamlanır. Yerel mühür uzak kuleyi kapatmaz.
 
@@ -1206,7 +1208,7 @@ Karanlık sahnede hareketi okunur yapmak için önce gölge ve yansıma silüeti
 
 ### [ ] M2 — Anlatı ve hareket regresyonları
 
-- [x] M2 (otomatik anlatı/bulmaca regresyonları) · `tests/story_regression_probe.gd` ile `STORY01`, `STORY02`, `STORY03`, `PUZ01`, `PUZ03`, `END01` (12 kombinasyon) ve `END02` otomatikleştirilip CI iş akışına bağlandı (0 hata).
+- [x] M2 (otomatik anlatı/bulmaca/hareket regresyonları) · `tests/story_regression_probe.gd` ile `STORY01`–`STORY05`, `PUZ01`–`PUZ03`, `MOT01`, `MOT03`, `END01` (12 kombinasyon) ve `END02` otomatikleştirilip CI iş akışına bağlandı (0 hata).
 - [ ] M2 (kalan) · `MOT02` ağdan ayrılma ve insan testi soruları açık.
 
 | ID | Deneme | Beklenti |

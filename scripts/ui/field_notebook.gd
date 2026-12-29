@@ -263,7 +263,9 @@ func refresh_notes() -> void:
 			if _goals == null or _goals.loaded_case != gs.active_case_id:
 				_goals = ObjectiveRules.new()
 				_goals.load_rules(gs.case_state,i18n)
-			for key in _goals.evaluate(gs.case_state).leads:
+			var eval_res: Dictionary = _goals.evaluate(gs.case_state)
+			_goals.sync_insights(gs.case_state, eval_res)
+			for key in eval_res.leads:
 				if (key == "goal.interval" and _comparison.visible) or (key == "ash.mark" and _ash.visible):
 					continue
 				var lead: String = i18n.t(key).replace("[","[lb]")
@@ -293,6 +295,9 @@ func refresh_notes() -> void:
 			lines.append(i18n.t("ward.gap"))
 		if gs.case_state.is_clue_discovered("clue_stopped_clocks"):
 			lines.append(i18n.t("doc.matched"))
+		for insight_key in gs.case_state.resolved_insights:
+			var text_line: String = i18n.t(str(insight_key)).replace("[", "[lb]")
+			lines.append("✓ " + text_line)
 		for n in gs.case_state.board_notes:
 			lines.append("• " + str(n.get("text", "")).replace("[","[lb]"))
 	if lines.is_empty():

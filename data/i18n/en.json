@@ -1105,5 +1105,12 @@
   "carbon.hint_1": "Hint (1/3): Which room column actually changes temperature between 03:12 and 03:14?",
   "carbon.hint_2": "Hint (2/3): Check the second ledger sheet from the physician's office — both share the same punch holes.",
   "carbon.hint_3": "Hint (3/3): Rotate until the twin punch holes sit at top-left, then shift rows until the rings align.",
-  "deck.reset": "Reset Alignment"
+  "deck.reset": "Reset Alignment",
+  "journal.4b.signal_repeats": "Signal confirmed: the 02:58 test tape repeats independently of apartment mains power.",
+  "journal.4b.dealer_contradiction": "Dealer claim broken: the KS-78 mark was already present when the candlestick was sold.",
+  "journal.4b.service_gap": "Search gap noted: police inspected the roof water tank, not the adjacent service niche.",
+  "journal.k2.thermal_drop": "Carbon overlay confirmed: the hydrotherapy niche cooled 14°C before the fire started.",
+  "journal.k2.unlisted_crate": "Shipment discrepancy logged: the KS-78 crate left Ward 4 outside the sealed furniture lot.",
+  "journal.k3.split_return": "Tracks isolated: the 03:13 return channel carries a separate phrase beneath the 9-second loop.",
+  "journal.k3.live_answer": "Live rhythm confirmed: one line answered two new questions that could not exist on a tape."
 }

@@ -200,5 +200,132 @@ func _run() -> void:
 	rconsole.free()
 	await process_frame
 
+	# --- I1b: on_first_resolve one-shot journal insights ---
+	gs.start_case_by_id("case_01_4b")
+	var ob_rules := ObjectiveRules.new()
+	_check(ob_rules.load_rules(gs.case_state, i18n), "I1b-insights: case_01_4b rules load")
+	var bad_insights := ob_rules.rules.duplicate(true)
+	bad_insights[0]["on_first_resolve"] = ["missing.insight.key"]
+	_check(not ObjectiveRules.validate(bad_insights, gs.case_state, i18n), "I1b-insights: validate rejects unlocalized on_first_resolve key")
+	_check(ob_rules.has_method("sync_insights"), "I1b-insights: ObjectiveRules exposes sync_insights()")
+	if ob_rules.has_method("sync_insights"):
+		gs.dispatch({"type": "observe_source", "clue_id": "clue_radio_tape", "source": "radio_carrier"})
+		gs.dispatch({"type": "finish_tuning", "clue_id": "clue_radio_tape", "source": "radio_transcript", "tenths": 1047, "held_ms": 800})
+		gs.dispatch({"type": "set_radio_plug", "connected": false})
+		gs.case_state.radio_test.advance(9.1, "hallway", false)
+		var unlocked: Array = ob_rules.call("sync_insights", gs.case_state)
+		_check(unlocked.has("journal.4b.signal_repeats"), "I1b-insights: Resolving A03 unlocks journal.4b.signal_repeats once")
+		var replay_unlocked: Array = ob_rules.call("sync_insights", gs.case_state)
+		_check(replay_unlocked.is_empty(), "I1b-insights: Re-evaluating does not re-emit already unlocked insight")
+		var snap: Dictionary = gs.case_state.serialize()
+		var restored_ins := CaseState.new(gs.case_data)
+		_check(restored_ins.deserialize(snap), "I1b-insights: State with resolved_insights deserializes cleanly")
+		var post_load_unlocked: Array = ob_rules.call("sync_insights", restored_ins)
+		_check(post_load_unlocked.is_empty(), "I1b-insights: Save reload never replays on_first_resolve side effects")
+		var nb := FieldNotebookOverlay.new()
+		root.add_child(nb)
+		nb.open_notebook()
+		_check(nb._notes_log.get_parsed_text().contains(i18n.t("journal.4b.signal_repeats")), "I1b-insights: FieldNotebookOverlay displays unlocked journal insight")
+		nb.close_notebook()
+		nb.free()
+		await process_frame
+
+	# --- L1: Legacy profile migration (no campaign_id) ---
+	var sm_node := root.get_node("SaveManager")
+	_check(sm_node.has_method("migrate_legacy_profile"), "L1: SaveManager exposes migrate_legacy_profile()")
+	if sm_node.has_method("migrate_legacy_profile"):
+		var legacy_open: Dictionary = sm_node.call("migrate_legacy_profile", {
+			"ranks": {"case_01_4b": "A", "case_02_karasu": "S", "case_03_relay": "A"}
+		})
+		var eval_open := MetaBoardOverlay.evaluate_campaign_ending(legacy_open)
+		_check(not eval_open.unlocked and eval_open.solved_count == 3 and StoryRun.complete(eval_open.run), "L1: Legacy 3-rank profile without ending_id migrates cleanly for final review without auto-unlock")
+		var legacy_sealed: Dictionary = sm_node.call("migrate_legacy_profile", {
+			"ranks": {"case_01_4b": "S", "case_02_karasu": "S", "case_03_relay": "S"},
+			"ending_id": "true_ending_sealed"
+		})
+		var eval_sealed := MetaBoardOverlay.evaluate_campaign_ending(legacy_sealed)
+		_check(eval_sealed.unlocked and eval_sealed.ending_id == "true_ending_sealed" and eval_sealed.run.get("final_choice", "") == "seal_file", "L1: Legacy profile preserves existing true_ending_sealed")
+		var legacy_partial: Dictionary = sm_node.call("migrate_legacy_profile", {
+			"ranks": {"case_01_4b": "S", "case_02_karasu": "A"}
+		})
+		var eval_partial := MetaBoardOverlay.evaluate_campaign_ending(legacy_partial)
+		_check(not eval_partial.unlocked and eval_partial.solved_count == 0, "L1: Legacy 2-rank profile does not fabricate a complete campaign")
+
+	# --- M2 / STORY04: Early dispatch + R07 produces single dispatch & single confirmation ---
+	gs.start_case_by_id("case_03_relay")
+	gs.dispatch({"type": "discover_clue", "clue_id": CaseState.SLIP})
+	gs.dispatch({"type": "trace_call", "origin": "B-17"})
+	var d1: Dictionary = gs.dispatch({"type": "dispatch_team", "entrance": "adjacent"})
+	var d2: Dictionary = gs.dispatch({"type": "dispatch_team", "entrance": "adjacent"})
+	_check(bool(d1.get("ok", false)) and str(d1.get("request_id", "")) == str(d2.get("request_id", "")), "M2/STORY04: Repeat dispatch reuses the single dispatch request_id")
+	var conf1: Dictionary = gs.dispatch({"type": "operator_reply", "request_id": str(d1.get("request_id", ""))})
+	var d3: Dictionary = gs.dispatch({"type": "dispatch_team", "entrance": "adjacent"})
+	_check(bool(conf1.get("ok", false)) and gs.case_state.rescue == "confirmed" and str(d3.get("request_id", "")) == str(d1.get("request_id", "")), "M2/STORY04: Confirmation stays confirmed and single dispatch never downgrades")
+
+	# --- M2 / STORY05: Incomplete verdict / 2 reports / different slots never auto-unlocks ending ---
+	var two_case_run := StoryRun.begin()
+	two_case_run.solved_cases = ["case_01_4b", "case_02_karasu"]
+	two_case_run.custody = "sealed"
+	var prof_s5 := {"campaigns": {two_case_run.campaign_id: two_case_run}, "active_campaign": two_case_run.campaign_id}
+	var eval_s5 := MetaBoardOverlay.evaluate_campaign_ending(prof_s5)
+	_check(not eval_s5.unlocked and eval_s5.ending_id == "locked", "M2/STORY05: Two solved reports never auto-unlock ending")
+	var undecided_run := StoryRun.begin()
+	undecided_run.solved_cases = StoryRun.CASES.duplicate()
+	undecided_run.custody = "sampled"
+	var prof_s5b := {"campaigns": {undecided_run.campaign_id: undecided_run}, "active_campaign": undecided_run.campaign_id}
+	var eval_s5b := MetaBoardOverlay.evaluate_campaign_ending(prof_s5b)
+	_check(not eval_s5b.unlocked and eval_s5b.ending_id == "locked", "M2/STORY05: Three reports without explicit final choice never auto-reveal go_public")
+
+	# --- M2 / PUZ02: J4 scale independence & J6 silent completion ---
+	gs.start_case_by_id("case_02_karasu")
+	gs.dispatch({"type": "discover_clue", "clue_id": "clue_k2_inventory_ledger"})
+	var c_scaled := CarbonOverlay.new()
+	c_scaled.scale = Vector2(1.5, 1.5)
+	root.add_child(c_scaled)
+	c_scaled.refresh()
+	gs.dispatch({"type": "align_carbon", "command": "rotate"})
+	gs.dispatch({"type": "align_carbon", "command": "rotate"})
+	gs.dispatch({"type": "align_carbon", "command": "up"})
+	gs.dispatch({"type": "align_carbon", "command": "hydrotherapy"})
+	c_scaled.refresh()
+	_check(gs.case_state.carbon.verified, "M2/PUZ02: J4 CarbonSheet solves identically under non-1.0 UI scale")
+	c_scaled.free()
+	gs.start_case_by_id("case_03_relay")
+	var prev_master: float = float(gs.settings.get("master_volume", 0.85))
+	gs.settings["master_volume"] = 0.0
+	gs.dispatch({"type": "discover_clue", "clue_id": RelayTest.TAPE})
+	gs.dispatch({"type": "discover_clue", "clue_id": RelayTest.REEL})
+	gs.dispatch({"type": "relay_test", "command": "move", "row": 1, "offset": -15})
+	gs.dispatch({"type": "relay_test", "command": "move", "row": 2, "offset": 10})
+	gs.dispatch({"type": "relay_test", "command": "isolate"})
+	var q_silent: Array = gs.case_state.relay_test.options()
+	gs.dispatch({"type": "relay_test", "command": "send", "pattern": q_silent[0], "request_id": 1})
+	gs.dispatch({"type": "relay_test", "command": "send", "pattern": q_silent[1], "request_id": 2})
+	gs.dispatch({"type": "relay_test", "command": "identify", "channel": gs.case_state.relay_test.live_channel()})
+	_check(gs.case_state.relay_test.isolated and gs.case_state.relay_test.verified, "M2/PUZ02: J6 RelayConsole completes cleanly with audio muted")
+	gs.settings["master_volume"] = prev_master
+	await process_frame
+
+	# --- M2 / MOT01: Pre-contact & post-contact motion cancel leaves consistent state without duplicate events ---
+	gs.start_case_by_id("case_01_4b")
+	var pre_seq: int = gs.case_state.action_seq
+	gs.case_state.request_motion("door_study", "door", 0.4)
+	gs.case_state.request_motion("door_study", "door", 0.0)
+	_check(float(gs.case_state.mechanisms["door_study"]["target"]) == 0.0 and gs.case_state.action_seq == pre_seq, "M2/MOT01: Pre-contact cancel returns door target to 0 cleanly without bogus action_seq bump")
+	var p_off: Dictionary = gs.dispatch({"type": "set_radio_plug", "connected": false})
+	var p_dup: Dictionary = gs.dispatch({"type": "set_radio_plug", "connected": false})
+	_check(bool(p_off.get("changed", false)) and not bool(p_dup.get("changed", true)), "M2/MOT01: Post-contact plug release does not fire duplicate state change")
+
+	# --- M2 / MOT03: Scene switch during active radio power experiment never leaks into next case ---
+	gs.start_case_by_id("case_01_4b")
+	gs.dispatch({"type": "observe_source", "clue_id": "clue_radio_tape", "source": "radio_carrier"})
+	gs.dispatch({"type": "finish_tuning", "clue_id": "clue_radio_tape", "source": "radio_transcript", "tenths": 1047, "held_ms": 800})
+	gs.dispatch({"type": "set_radio_plug", "connected": false})
+	gs.case_state.radio_test.advance(4.0, "hallway", false)
+	var old_case_state: CaseState = gs.case_state
+	gs.start_case_by_id("case_02_karasu")
+	old_case_state.radio_test.advance(6.0, "hallway", false)
+	_check(gs.active_case_id == "case_02_karasu" and gs.case_state.radio_test.origin.is_empty() and gs.case_state.case_id == "case_02_karasu", "M2/MOT03: Advancing detached 4B experiment never mutates active Karasu case")
+
 	print("failures: %d" % _failures)
 	quit(1 if _failures > 0 else 0)

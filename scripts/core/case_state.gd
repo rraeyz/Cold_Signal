@@ -57,6 +57,7 @@ var board_cards: Dictionary = {}        # card_id -> {x: float, y: float, pinned
 const RELATIONS := ["", "signal", "mark", "statement"]
 var board_links: Array = []             # [{from: String, to: String}]
 var board_notes: Array = []             # [{id: String, text: String}]
+var resolved_insights: Array = []       # [i18n_key] recorded once on first objective resolution
 var report_answers: Dictionary = {}     # question_id -> {option: String, evidence: Array[String]}
 var report_submitted: bool = false
 var report_result: Dictionary = {}
@@ -952,6 +953,7 @@ func serialize() -> Dictionary:
 		"board_cards": cards_copy,
 		"board_links": links_copy,
 		"board_notes": notes_copy,
+		"resolved_insights": resolved_insights.duplicate(),
 		"report_answers": answers_copy,
 		"report_submitted": report_submitted,
 		"report_result": rr_copy,
@@ -1175,6 +1177,16 @@ func deserialize(data: Dictionary) -> bool:
 		link.relation = str(link.get("relation","")) if link.get("relation","") in RELATIONS else ""
 		link.note = str(link.get("note","")).left(240)
 	board_notes = (data.get("board_notes", []) as Array).duplicate(true)
+	var raw_insights: Variant = data.get("resolved_insights", [])
+	if not raw_insights is Array:
+		return false
+	var restored_insights: Array = []
+	for item in raw_insights:
+		if not item is String or str(item).is_empty():
+			return false
+		if not restored_insights.has(item):
+			restored_insights.append(item)
+	resolved_insights = restored_insights
 	report_answers = (data.get("report_answers", {}) as Dictionary).duplicate(true)
 	report_submitted = bool(data.get("report_submitted", false))
 	report_result = (data.get("report_result", {}) as Dictionary).duplicate(true)

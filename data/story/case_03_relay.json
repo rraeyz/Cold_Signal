@@ -27,6 +27,7 @@
     "id":"R03","title_key":"deck.need","optional":true,
     "show_if":{"all":["verified.clue_k3_relay_tape"]},
     "resolve_if":{"all":["relay.isolated"]},
+    "on_first_resolve":["journal.k3.split_return"],
     "hints":[{"when":{"all":["verified.clue_k3_projector_reel"]},"key":"deck.goal"}]
   },
   {
@@ -41,7 +42,8 @@
   {
     "id":"R06","title_key":"deck.live","optional":true,
     "show_if":{"all":["relay.isolated"]},
-    "resolve_if":{"all":["relay.live"]}
+    "resolve_if":{"all":["relay.live"]},
+    "on_first_resolve":["journal.k3.live_answer"]
   },
   {
     "id":"R08","title_key":"opening.report","optional":false,

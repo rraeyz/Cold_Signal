@@ -624,7 +624,9 @@ func _update_objective_tracker(i18n: Node, gs: Node, found: int, total: int) -> 
 		if _goals == null or _goals.loaded_case != state.case_id:
 			_goals = ObjectiveRules.new()
 			_goals.load_rules(state,i18n)
-		var leads: Array = _goals.evaluate(state).leads
+		var eval_res: Dictionary = _goals.evaluate(state)
+		_goals.sync_insights(state, eval_res)
+		var leads: Array = eval_res.leads
 		if not leads.is_empty() or state.case_id == "case_01_4b":
 			_objective_lbl.text = i18n.t(leads[0] if not leads.is_empty() else "opening.trace")
 			return

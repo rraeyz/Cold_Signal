@@ -58,17 +58,65 @@ func _read_json_dict_with_bak(path: String) -> Variant:
 	return null
 
 
+const LEGACY_CAMPAIGN_ID := "00000000000000000000000000000001"
+
+
+static func migrate_legacy_profile(profile: Dictionary) -> Dictionary:
+	var out: Dictionary = profile.duplicate(true)
+	if not out.has("ranks") or not out["ranks"] is Dictionary:
+		out["ranks"] = {}
+	if not out.has("achievements") or not out["achievements"] is Dictionary:
+		out["achievements"] = {}
+	if not out.has("speedruns") or not out["speedruns"] is Dictionary:
+		out["speedruns"] = {}
+	var campaigns: Dictionary = out.get("campaigns", {}) as Dictionary if out.get("campaigns") is Dictionary else {}
+	var has_valid_campaign := false
+	for cid in campaigns:
+		if StoryRun.valid(campaigns[cid]):
+			has_valid_campaign = true
+			break
+	if has_valid_campaign:
+		return out
+	var ranks: Dictionary = out["ranks"] as Dictionary
+	var all_solved := true
+	for case_id in StoryRun.CASES:
+		if str(ranks.get(case_id, "")).is_empty():
+			all_solved = false
+			break
+	if not all_solved:
+		return out
+	var legacy_ending := str(out.get("ending_id", ""))
+	var final_choice := ""
+	var epilogue_seen := false
+	if legacy_ending == "true_ending_public":
+		final_choice = "go_public"
+		epilogue_seen = true
+	elif legacy_ending == "true_ending_sealed":
+		final_choice = "seal_file"
+		epilogue_seen = true
+	var migrated_run := {
+		"campaign_id": LEGACY_CAMPAIGN_ID,
+		"solved_cases": StoryRun.CASES.duplicate(),
+		"custody": "sealed",
+		"rescue": "unresolved",
+		"dispatch_request_id": "",
+		"final_choice": final_choice,
+		"epilogue_seen": epilogue_seen,
+		"canon_revision": 1,
+		"attendant_cleared": false,
+		"legacy_migrated": true,
+	}
+	campaigns[LEGACY_CAMPAIGN_ID] = migrated_run
+	out["campaigns"] = campaigns
+	if str(out.get("active_campaign", "")).is_empty():
+		out["active_campaign"] = LEGACY_CAMPAIGN_ID
+	return out
+
+
 func load_profile(path: String = DEFAULT_PROFILE_PATH) -> Dictionary:
 	var parsed: Variant = _read_json_dict_with_bak(path)
 	if typeof(parsed) == TYPE_DICTIONARY:
-		var d := parsed as Dictionary
-		if not d.has("ranks"):
-			d["ranks"] = {}
-		if not d.has("achievements"):
-			d["achievements"] = {}
-		if not d.has("speedruns"):
-			d["speedruns"] = {}
-		return d
+		return migrate_legacy_profile(parsed as Dictionary)
 	return {"ranks": {}, "achievements": {}, "speedruns": {}}
 
 

@@ -1105,5 +1105,12 @@
   "carbon.hint_1": "İpucu (1/3): 03:12 ile 03:14 arasında hangi sütunun sıcaklığı değişiyor?",
   "carbon.hint_2": "İpucu (2/3): Hekim odasında aynı delik düzenini paylaşan bir nüsha daha var.",
   "carbon.hint_3": "İpucu (3/3): Çift deliği sol üste gelene dek döndür, ardından halkalar çakışana kadar satırı kaydır.",
-  "deck.reset": "Düzeni Sıfırla"
+  "deck.reset": "Düzeni Sıfırla",
+  "journal.4b.signal_repeats": "Sinyal doğrulandı: 02:58 deneme bandı daire elektriği kesikken de bağımsız olarak tekrarlanıyor.",
+  "journal.4b.dealer_contradiction": "Satıcı beyanı çürütüldü: KS-78 kodu şamdan satıldığında zaten üzerindeydi.",
+  "journal.4b.service_gap": "Arama boşluğu işlendi: polis çatı su deposuna baktı, yan merdivendeki servis nişini aramadı.",
+  "journal.k2.thermal_drop": "Karbon çakışması doğrulandı: hidroterapi nişi yangından önce 14°C ani soğuma yaşadı.",
+  "journal.k2.unlisted_crate": "Sevkiyat çelişkisi kaydedildi: KS-78 sandığı Koğuş 4'ten mühürlü mobilya ihalesi dışında çıkarıldı.",
+  "journal.k3.split_return": "Şeritler ayrıştırıldı: 03:13 dönüş hattı 9 saniyelik döngünün altında ayrı bir cümle taşıyor.",
+  "journal.k3.live_answer": "Canlı ritim doğrulandı: hatlardan biri bantta bulunmayan iki yeni soruya ayrı yanıt verdi."
 }

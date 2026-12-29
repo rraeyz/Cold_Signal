@@ -113,6 +113,13 @@ static func validate(entries: Variant, state: CaseState, i18n: Node) -> bool:
 		for hint in entry.get("hints",[]):
 			if not hint is Dictionary or not _localized(hint.get("key"),i18n) or not _valid_condition(hint.get("when"),known):
 				return false
+		if entry.has("on_first_resolve"):
+			var insights: Variant = entry.get("on_first_resolve")
+			if not insights is Array or insights.is_empty():
+				return false
+			for key in insights:
+				if not _localized(key, i18n):
+					return false
 	return true
 
 
@@ -148,3 +155,21 @@ func evaluate(state: CaseState) -> Dictionary:
 		else:
 			status[id] = "hidden"
 	return {"status":status,"leads":leads}
+
+
+func sync_insights(state: CaseState, eval_result: Dictionary = {}) -> Array[String]:
+	var newly_unlocked: Array[String] = []
+	if state == null or rules.is_empty():
+		return newly_unlocked
+	var res: Dictionary = eval_result if not eval_result.is_empty() else evaluate(state)
+	var status: Dictionary = res.get("status", {})
+	for entry in rules:
+		var id: String = str(entry.get("id", ""))
+		if status.get(id, "") != "resolved":
+			continue
+		for raw_key in entry.get("on_first_resolve", []):
+			var key := str(raw_key)
+			if not key.is_empty() and not state.resolved_insights.has(key):
+				state.resolved_insights.append(key)
+				newly_unlocked.append(key)
+	return newly_unlocked

@@ -13,6 +13,7 @@
     "id":"A03", "title_key":"goal.source", "optional":true,
     "show_if":{"any":["seen.radio_carrier","verified.clue_radio_tape"]},
     "resolve_if":{"all":["verified.clue_radio_tape","echo.located"]},
+    "on_first_resolve":["journal.4b.signal_repeats"],
     "hints":[
       {"when":{"all":["experiment.running"]},"key":"goal.listen"},
       {"when":{"all":["verified.clue_radio_tape","supply.connected"]},"key":"goal.disconnect"},
@@ -29,6 +30,7 @@
     "id":"A05", "title_key":"goal.statement", "optional":true,
     "show_if":{"any":["verified.clue_receipt","verified.clue_cursed_candle"]},
     "resolve_if":{"any":["testimony.k_s2","testimony.k_s3"]},
+    "on_first_resolve":["journal.4b.dealer_contradiction"],
     "hints":[
       {"when":{"all":["verified.clue_receipt"]},"key":"goal.signature"},
       {"when":{"all":["verified.clue_notebook","verified.clue_cursed_candle"]},"key":"goal.drawing"}
@@ -47,7 +49,8 @@
   {
     "id":"A06", "title_key":"goal.4b.service_note", "optional":true,
     "show_if":{"any":["verified.clue_eviction_note"]},
-    "resolve_if":{"any":["verified.clue_police_file","testimony.s_s2"]}
+    "resolve_if":{"any":["verified.clue_police_file","testimony.s_s2"]},
+    "on_first_resolve":["journal.4b.service_gap"]
   },
   {
     "id":"A01", "title_key":"opening.goal", "optional":false,
