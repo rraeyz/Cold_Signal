@@ -558,7 +558,8 @@ Tabloda destekler için clue_ öneki kısaltıldı. Farklı ikili kombinasyonlar
 
 - [x] Tek oturum saati, 90 sn koruma, kaynak başına tek artış, karanlık sınırı, sahanlık, 3 sn uyarı ve 8 sn yanıt. Fiş deneyi sürerken dalga bekler. Koğuşta kül yönü, kulede canlı dönüş de işaret verir. En çok iki dalga, en az 150 sn ara. Tek oyuncuda arayüz saati dondurur, aktif dalgaya dönüşte bir saniye ek süre vardır.
 - [x] Fener kapalı iki saniye dinleme veya X ile otomatik iki saniye kayıt. Geç kalan oyuncuya kısa parazit. Devre, RNG, yarım kalan kayıt ve örnekler saklanır. J ile ses ve yazılı karşılığı. Özgün efekt üretimi `tools/render_surge.py`. [Defter görüntüsü](docs/pacing/notebook.webp) Mesa yazılım çizimidir. `tests/pacing_probe.gd` bekleme, okuma, RNG, kesinti ve tekrar dinlemeyi sınar.
-- [ ] Basılı tutma seçeneği, ibre animasyonu, fısıltı, PsychDirector oda hafızası, ağda kişisel UI ve tüm ekip okuma davranışı açık. WorldEventPlayer şimdilik alıcı seslerini yönetiyor.
+- [x] E5 (`PsychDirector`) · Oda hafızası (`serialize`/`deserialize`), ardışık aynı mikro olayı önleme ve çalışma odasında kanıt çekmecesini koruyan `drawer_half_ajar` kalkanı (`scripts/core/psych_director.gd`, `tests/story_regression_probe.gd`).
+- [ ] Basılı tutma seçeneği, ibre animasyonu, fısıltı, ağda kişisel UI ve tüm ekip okuma davranışı açık. WorldEventPlayer şimdilik alıcı seslerini yönetiyor.
 
 1. TensionDirector zamanlama ve bütçeyi, PsychDirector oda hafızası ve aday listesini, yeni WorldEventPlayer yalnız görsel/ses uygulamasını yönetsin. scripts/core/case_state.gd içinde keşif artışını tekrar toplama. scripts/player/fps_controller.gd::_step_tension_director yerine tek oturum saati kullan. Host bir kez ilerletir. Menü ve UI koşulları merkezi.
 2. Başlangıç ayarı ilk 90 sn yalnız güvenli sesler, ilk doğrulanmış anomaliden önce büyük olay yok. Aydınlıkta −0,35/sn, sahanlıkta −1,5/sn, sadece karanlıkta bekleme en fazla 35'e çıkar. Araçla anomali doğrulama +8, beslemeyi ayırma +15, tam çelişki +10. Aynı kaynak bir kez. Eşik altı sakin, 35'te mikro olay, 65'te hazırlık, 80 veya açık hikâye işaretinde büyük dalga. Olay yaşanması çözüm şartı olmasın.
@@ -799,6 +800,9 @@ Dairede bir odanın çıkardığı sesle kayıt cihazının tekrarını ayırmay
 | Cemil Kaya | Acil yardım için bıraktığı hattın sonucuyla yüzleşir. | “Ana hattı kestim.” → tesisat krokisi → “Servis ucunu açık bıraktım. İçeride biri kalırsa diye.” |
 | Nermin Arslan | Kayıp insanlara ait sesleri arşivleme gerekçesiyle denetim hattını ve kendi yetkisini korur. | “1979'dan beri halka yayın yapılmıyor.” → 404 ve kart kaydı → “Dinledik. O sesleri silmeye yetkim yoktu.” |
 | Merkez görevlisi | Ekibi geri getirmek ister, yalnız 03:14 kaydını görür. | “İlk arama bu.” → 03:13 fişi → ayrı klasördeki görüşmeyi açar |
+
+- [x] H2 (Kemal beyanı & tek kaide itirazı) · Kemal'in kaynağı enkazdan bizzat çıkardığı eski cümle kaldırıldı; `k_s2` ifadesinde tek başına `clue_cursed_candle` sunulduğunda satış anını soran özel `interrog.kemal.pedestal_alone` yanıtı dönüyor (`scripts/core/case_state.gd`, TR/EN, `tests/story_regression_probe.gd`, `tests/interview_probe.gd`).
+- [ ] H2 (kalan) · Erişilemeyen tanık etiketi ("İlgili bölümü dinle") ve tüm tanıklar için `data/interrogations.json` tarih/gözlem şeması açık.
 
 Kemal'in eski itirafında enkazdan bizzat çıkardığını söyleyen cümleyi kaldır. Hakan'la aynı soyadı akrabalık kanıtı olmasın. Tek kaide fotoğrafı gösterilirse Kemal “Bugün var. Ben sattığımda var mıydı?” diye sorar. Satış anını fiş belirler. Selin'in kira tehdidi kapı arızasının arka planını açıklar, kaçırma suçunu kanıtlamaz.
 
@@ -1118,6 +1122,10 @@ Kabloyu Curve3D ile iki uç ve masa kenarı kılavuzuna bağla. Orta noktayı bo
 Roller hız ve okunabilirlik kazandırsın. Zorunlu delili tek role kilitleme. Aynı olayda bir oyuncu duvar darbesini, diğeri borudaki cevabı duyabilir. Aynı olay kimliği ve saat kullan. “Tekrar dinlet / işaretle / karşılaştır” sesli sohbetin yerini tutar. Host ayrılan oyuncunun kilidini serbest bırakır. Bir istemcinin geciken animasyonu görevi durdurmaz.
 
 ### [ ] L3 — Eğitim ve bağımsız operasyonlar
+
+- [x] L3 (eğitim E5 uyumu) · `case_00_tutorial.json` ve TR/EN `q1_tut_protocol` metinleri 4 sn zorunlu karanlık kuralı yerine E5'in "2 sn fener kapalı dinle veya `[X]` ile kaydet" kuralıyla uyumlu (`tests/story_regression_probe.gd`).
+- [x] L3 (`ColdCaseEngine` doğrulama & 1.000 tohum) · Kompleksin `complex_orhan_kaya` kaydı hikâyedeki `dr_orhan` anahtarından ayrıldı; `GENERATOR_VERSION = 2`, 20 denemelik tek-çözüm doğrulama/sabit yedek (`FALLBACK_SEED`), doğrulama + eleme yolları, rahat modda (`relaxed_mode`) sayaçsız tamamlama ve 1.000 tohumluk ulaşılabilir oda / tek suçlu / deterministik tekrar testi eklendi (`scripts/core/cold_case_engine.gd`, `data/cases/case_complex_karasu.json`, `tests/story_regression_probe.gd`).
+- [ ] L3 (kalan) · İkinci hikâye turunda Cemil'in yorum kanalı ve kaçırılmış ifadeler özeti açık.
 
 Eğitimdeki dört saniye zorunlu karanlık kuralı E5 ile çelişiyor. q1_tut_protocol, yanıtlar ve TR/EN metnini birlikte değiştir. UV ile işaretle, kayıt ve hedefi karşılaştır, örnek dalgada ışığı indir veya kayda devam et. İki kartla deneme raporu gönder. Başarısızlıkta yalnız ilgili istasyon yenilenir.
 

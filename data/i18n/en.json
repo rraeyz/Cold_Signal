@@ -1112,5 +1112,6 @@
   "journal.k2.thermal_drop": "Carbon overlay confirmed: the hydrotherapy niche cooled 14°C before the fire started.",
   "journal.k2.unlisted_crate": "Shipment discrepancy logged: the KS-78 crate left Ward 4 outside the sealed furniture lot.",
   "journal.k3.split_return": "Tracks isolated: the 03:13 return channel carries a separate phrase beneath the 9-second loop.",
-  "journal.k3.live_answer": "Live rhythm confirmed: one line answered two new questions that could not exist on a tape."
+  "journal.k3.live_answer": "Live rhythm confirmed: one line answered two new questions that could not exist on a tape.",
+  "interrog.kemal.pedestal_alone": "Kemal: \"That mark is there today. Was it there when I sold it? Show me a record from the time of sale.\""
 }

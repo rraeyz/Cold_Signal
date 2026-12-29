@@ -23,10 +23,15 @@ const GASLIGHT_SHIFTS: Array[String] = [
 	"drawer_half_ajar",
 ]
 
+const PROTECTED_SHIFT_ROOMS := {
+	"drawer_half_ajar": ["study", "apt_study"],
+}
+
 var room_visits: Dictionary = {}        # room_id -> int
 var room_shifts: Dictionary = {}        # room_id -> Array[String]
 var triggered_micro_events: Array[String] = []
 var _last_room_id: String = ""
+var _last_micro_event: String = ""
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -34,9 +39,15 @@ func _init(seed_val: int = 19780314) -> void:
 	_rng.seed = seed_val
 
 
+static func is_shift_safe_for_room(shift: String, room_id: String) -> bool:
+	var blocked: Array = PROTECTED_SHIFT_ROOMS.get(shift, [])
+	return not blocked.has(room_id)
+
+
 func record_room_entry(room_id: String, tension: float) -> Dictionary:
 	## Called whenever the player crosses into a room.
 	## Returns any subtle revisit environmental shift (gaslighting) if tension >= 60 and visit >= 2.
+	## Never applies decor shifts that would tamper with evidence containers (e.g. study receipt drawer).
 	if room_id.is_empty() or room_id == _last_room_id:
 		return {"changed": false, "shift": ""}
 	_last_room_id = room_id
@@ -47,7 +58,7 @@ func record_room_entry(room_id: String, tension: float) -> Dictionary:
 	if visits >= 2 and tension >= 60.0:
 		var existing: Array = room_shifts.get(room_id, []) as Array
 		for candidate in GASLIGHT_SHIFTS:
-			if not existing.has(candidate):
+			if not existing.has(candidate) and is_shift_safe_for_room(candidate, room_id):
 				existing.append(candidate)
 				room_shifts[room_id] = existing
 				applied_shift = candidate
@@ -62,6 +73,7 @@ func record_room_entry(room_id: String, tension: float) -> Dictionary:
 
 func pick_micro_event(tension: float, room_id: String) -> String:
 	## Picks a context-aware psychological micro-event based on tension & room.
+	## Avoids firing the exact same micro-event twice in a row.
 	if tension < 22.0:
 		return ""
 	var pool: Array[String] = []
@@ -74,7 +86,13 @@ func pick_micro_event(tension: float, room_id: String) -> String:
 	else:
 		pool = ["clock_chime_0314", "radio_bleed", "picture_tilt", "emf_ghost_spike"]
 
-	var chosen := pool[_rng.randi() % pool.size()]
+	var filtered: Array[String] = []
+	for ev in pool:
+		if ev != _last_micro_event:
+			filtered.append(ev)
+	var active_pool: Array[String] = filtered if not filtered.is_empty() else pool
+	var chosen := active_pool[_rng.randi() % active_pool.size()]
+	_last_micro_event = chosen
 	triggered_micro_events.append(chosen)
 	return chosen
 
@@ -87,5 +105,14 @@ func serialize() -> Dictionary:
 	return {
 		"room_visits": room_visits.duplicate(),
 		"room_shifts": room_shifts.duplicate(true),
+		"last_micro_event": _last_micro_event,
 		"triggered_count": triggered_micro_events.size(),
 	}
+
+
+func deserialize(data: Dictionary) -> void:
+	if data.get("room_visits") is Dictionary:
+		room_visits = (data["room_visits"] as Dictionary).duplicate()
+	if data.get("room_shifts") is Dictionary:
+		room_shifts = (data["room_shifts"] as Dictionary).duplicate(true)
+	_last_micro_event = str(data.get("last_micro_event", ""))

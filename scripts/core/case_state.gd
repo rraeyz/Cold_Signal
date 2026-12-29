@@ -355,7 +355,10 @@ func _challenge(action: Dictionary) -> Dictionary:
 		return result
 	if candidate:
 		testimony[line] = [cid]
-		result.message = "interrog.partial"
+		if line == "k_s2" and cid == "clue_cursed_candle":
+			result.message = "interrog.kemal.pedestal_alone"
+		else:
+			result.message = "interrog.partial"
 	elif cid == "clue_eviction_note" and line in ["k_s2","k_s3"]:
 		result.message = "interrog.date"
 	return result

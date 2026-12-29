@@ -327,5 +327,74 @@ func _run() -> void:
 	old_case_state.radio_test.advance(6.0, "hallway", false)
 	_check(gs.active_case_id == "case_02_karasu" and gs.case_state.radio_test.origin.is_empty() and gs.case_state.case_id == "case_02_karasu", "M2/MOT03: Advancing detached 4B experiment never mutates active Karasu case")
 
+	# --- L3: ColdCaseEngine distinct Complex Orhan key, 1000-seed uniqueness/determinism, relaxed mode & tutorial E5 sync ---
+	var has_story_orhan_collision := false
+	var has_complex_orhan := false
+	for sp in ColdCaseEngine.SUSPECT_POOL:
+		if str(sp.get("id", "")) == "dr_orhan":
+			has_story_orhan_collision = true
+		if str(sp.get("id", "")) == "complex_orhan_kaya":
+			has_complex_orhan = true
+	_check(not has_story_orhan_collision and has_complex_orhan, "L3: ColdCaseEngine uses complex_orhan_kaya distinct from story dr_orhan")
+	var eng_a := ColdCaseEngine.new()
+	var eng_b := ColdCaseEngine.new()
+	var br_a: Dictionary = eng_a.generate_operation("KARASU-0314")
+	var br_b: Dictionary = eng_b.generate_operation("KARASU-0314")
+	_check(int(br_a.get("generator_version", 0)) >= 2, "L3: ColdCaseEngine exports generator_version >= 2")
+	_check(br_a == br_b and not str(br_a.get("verification_path", "")).is_empty() and not str(br_a.get("elimination_path", "")).is_empty(), "L3: ColdCaseEngine produces deterministic briefing with verification and elimination paths")
+	var all_1000_valid := true
+	var bad_seed := ""
+	for i in range(1000):
+		var sc := "KARASU-%04d" % i
+		var e_seed := ColdCaseEngine.new()
+		var br_s: Dictionary = e_seed.generate_operation(sc)
+		if not ColdCaseEngine.CORE_ROOMS.has(str(br_s.get("core_room_id", ""))) or not e_seed.has_method("validate_unique_solution") or not bool(e_seed.call("validate_unique_solution")):
+			all_1000_valid = false
+			bad_seed = sc
+			break
+	_check(all_1000_valid, "L3: 1,000 ColdCaseEngine seeds all yield reachable core room & unique culprit (first bad=%s)" % bad_seed)
+	var eng_rel := ColdCaseEngine.new()
+	eng_rel.generate_operation("KARASU-0314", true)
+	var w_rel: Dictionary = eng_rel.lock_in_warrant(str(eng_rel.crime_scenario.get("id", "")), eng_rel.true_suspect_id, eng_rel.catalyst_id)
+	_check(bool(w_rel.get("accepted", false)) and eng_rel.containment_complete and eng_rel.containment_remaining == 0.0, "L3: Relaxed mode skips 45s containment countdown")
+	i18n.set_locale("tr")
+	var tut_tr: String = i18n.t("report.tut.q1.opt_correct")
+	i18n.set_locale("en")
+	var tut_en: String = i18n.t("report.tut.q1.opt_correct")
+	i18n.set_locale("tr")
+	_check(tut_tr.contains("2 sn") and tut_tr.contains("X") and tut_en.contains("2 seconds") and tut_en.contains("X"), "L3: Tutorial protocol matches E5 (2s light-off or X record, no 4s forced darkness)")
+
+	# --- E5: PsychDirector non-repetition, safe non-evidence decor guard & deserialize ---
+	var pd := PsychDirector.new(40314)
+	var repeated_micro := false
+	var prev_ev := ""
+	for _k in range(24):
+		var ev := pd.pick_micro_event(70.0, "living_room")
+		if ev == prev_ev and not ev.is_empty():
+			repeated_micro = true
+			break
+		prev_ev = ev
+	_check(not repeated_micro, "E5: PsychDirector never repeats the exact same micro-event back-to-back")
+	var study_shifts: Array = []
+	for visit_i in range(6):
+		pd.record_room_entry("hallway", 80.0)
+		var res_st := pd.record_room_entry("study", 80.0)
+		if not str(res_st.get("shift", "")).is_empty():
+			study_shifts.append(str(res_st["shift"]))
+	_check(not study_shifts.has("drawer_half_ajar"), "E5: PsychDirector never applies drawer_half_ajar in study (protects receipt drawer)")
+	_check(pd.has_method("deserialize"), "E5: PsychDirector exposes deserialize() for room memory persistence")
+	if pd.has_method("deserialize"):
+		var pd_copy := PsychDirector.new(1)
+		pd_copy.call("deserialize", pd.serialize())
+		_check(pd_copy.get_room_familiarity("study") == pd.get_room_familiarity("study"), "E5: PsychDirector room familiarity survives serialize/deserialize")
+
+	# --- H2: Kemal single-pedestal objection ("Was it there when I sold it?") ---
+	gs.start_case_by_id("case_01_4b")
+	gs.case_state._act_discover_clue({"clue_id": "clue_cursed_candle"})
+	gs.case_state.stamp_seen = true
+	var ped_res: Dictionary = gs.dispatch({"type": "present_evidence", "statement": "k_s2", "clue_id": "clue_cursed_candle"})
+	_check(bool(ped_res.get("ok", false)) and not bool(ped_res.get("exposed", true)) and str(ped_res.get("message", "")) == "interrog.kemal.pedestal_alone", "H2: Presenting candlestick alone to Kemal k_s2 returns specific sale-time objection (got %s)" % str(ped_res.get("message", "")))
+	_check(i18n.has_key("interrog.kemal.pedestal_alone", "tr") and i18n.has_key("interrog.kemal.pedestal_alone", "en"), "H2: interrog.kemal.pedestal_alone is localized in TR and EN")
+
 	print("failures: %d" % _failures)
 	quit(1 if _failures > 0 else 0)

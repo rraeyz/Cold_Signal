@@ -82,7 +82,7 @@ const SUSPECT_POOL: Array[Dictionary] = [
 		"forensic_trace": "access_badge_swipe",
 	},
 	{
-		"id": "dr_orhan",
+		"id": "complex_orhan_kaya",
 		"name": "Dr. Orhan Kaya",
 		"role": "Former 1978 Ward Chief",
 		"claimed_alibi": "Claims Ward 4 records were lost in the 1978 fire and never moved.",
@@ -115,14 +115,26 @@ const BONUS_OBJECTIVES_POOL: Array[Dictionary] = [
 ]
 
 const CONTAINMENT_DURATION_SEC := 45.0
+const GENERATOR_VERSION := 2
+const FALLBACK_SEED := "KARASU-0314"
+const MAX_GENERATION_ATTEMPTS := 20
+const INCIDENT_WINDOWS: Array[String] = [
+	"02:58-03:14", "03:05-03:14", "03:11-03:14", "03:13-03:14",
+]
 
 var seed_code: String = "KARASU-0314"
+var generator_version: int = GENERATOR_VERSION
+var relaxed_mode: bool = false
 var stage: int = Stage.STAGE_COMMAND_HUB
 var crime_scenario: Dictionary = {}
 var true_suspect_id: String = ""
 var red_herring_id: String = ""
 var core_room_id: String = ""
 var catalyst_id: String = ""
+var incident_time: String = ""
+var access_window: String = ""
+var verification_path: String = ""
+var elimination_path: String = ""
 var suspects: Array[Dictionary] = []
 var bonus_objectives: Array[Dictionary] = []
 var completed_objectives: Dictionary = {}
@@ -140,13 +152,9 @@ var containment_complete: bool = false
 var extracted: bool = false
 
 
-func generate_operation(custom_seed: String = "KARASU-0314") -> Dictionary:
-	seed_code = custom_seed.strip_edges().to_upper()
-	if seed_code.is_empty():
-		seed_code = "KARASU-0314"
-
+func _build_candidate(attempt_seed: String) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(seed_code)
+	rng.seed = hash(attempt_seed)
 
 	var crime_idx := rng.randi_range(0, CRIME_SCENARIOS.size() - 1)
 	crime_scenario = (CRIME_SCENARIOS[crime_idx] as Dictionary).duplicate(true)
@@ -154,8 +162,12 @@ func generate_operation(custom_seed: String = "KARASU-0314") -> Dictionary:
 
 	var s_idx := rng.randi_range(0, SUSPECT_POOL.size() - 1)
 	var rh_idx := (s_idx + 1 + rng.randi_range(0, SUSPECT_POOL.size() - 2)) % SUSPECT_POOL.size()
+	core_room_id = CORE_ROOMS[rng.randi_range(0, CORE_ROOMS.size() - 1)]
+	incident_time = INCIDENT_WINDOWS[rng.randi_range(0, INCIDENT_WINDOWS.size() - 1)]
+	access_window = "wing_access:%s@%s" % [core_room_id, incident_time]
 
 	suspects.clear()
+	var eliminated_names: Array[String] = []
 	for i in range(SUSPECT_POOL.size()):
 		var sd: Dictionary = (SUSPECT_POOL[i] as Dictionary).duplicate(true)
 		sd["is_culprit"] = (i == s_idx)
@@ -163,17 +175,23 @@ func generate_operation(custom_seed: String = "KARASU-0314") -> Dictionary:
 		if i == s_idx:
 			sd["verified_trace"] = str(crime_scenario["trace_type"])
 			sd["alibi_status"] = "CONTRADICTED"
+			sd["innocent_explanation"] = ""
 		elif i == rh_idx:
 			sd["verified_trace"] = "circumstantial_note"
 			sd["alibi_status"] = "SUSPICIOUS"
+			sd["innocent_explanation"] = "present_outside_incident_window"
+			eliminated_names.append(str(sd["id"]))
 		else:
 			sd["verified_trace"] = "none"
 			sd["alibi_status"] = "CORROBORATED"
+			sd["innocent_explanation"] = "corroborated_shift_log"
+			eliminated_names.append(str(sd["id"]))
 		suspects.append(sd)
 
 	true_suspect_id = str(suspects[s_idx]["id"])
 	red_herring_id = str(suspects[rh_idx]["id"])
-	core_room_id = CORE_ROOMS[rng.randi_range(0, CORE_ROOMS.size() - 1)]
+	verification_path = "%s->%s->%s" % [core_room_id, str(crime_scenario["trace_type"]), true_suspect_id]
+	elimination_path = "cleared:%s" % ",".join(eliminated_names)
 
 	# Pick 3 distinct bonus detective objectives deterministically.
 	var pool_copy: Array[Dictionary] = []
@@ -185,12 +203,58 @@ func generate_operation(custom_seed: String = "KARASU-0314") -> Dictionary:
 		bonus_objectives.append(pool_copy[pick])
 		pool_copy.remove_at(pick)
 
+
+func validate_unique_solution() -> bool:
+	if not CORE_ROOMS.has(core_room_id) or crime_scenario.is_empty():
+		return false
+	if verification_path.is_empty() or elimination_path.is_empty():
+		return false
+	var culprit_count := 0
+	var red_herring_count := 0
+	var cleared_count := 0
+	var target_trace := str(crime_scenario.get("trace_type", ""))
+	for sd in suspects:
+		var is_c := bool(sd.get("is_culprit", false))
+		var is_rh := bool(sd.get("is_red_herring", false))
+		if is_c:
+			culprit_count += 1
+			if str(sd.get("alibi_status", "")) != "CONTRADICTED" or str(sd.get("verified_trace", "")) != target_trace:
+				return false
+		else:
+			if str(sd.get("alibi_status", "")) == "CONTRADICTED" or str(sd.get("innocent_explanation", "")).is_empty():
+				return false
+			cleared_count += 1
+		if is_rh:
+			red_herring_count += 1
+			if is_c:
+				return false
+	return culprit_count == 1 and red_herring_count == 1 and cleared_count == suspects.size() - 1
+
+
+func generate_operation(custom_seed: String = "KARASU-0314", p_relaxed_mode: bool = false) -> Dictionary:
+	seed_code = custom_seed.strip_edges().to_upper()
+	if seed_code.is_empty():
+		seed_code = FALLBACK_SEED
+	generator_version = GENERATOR_VERSION
+	relaxed_mode = p_relaxed_mode
+
+	var accepted := false
+	for attempt in range(MAX_GENERATION_ATTEMPTS):
+		var attempt_seed := seed_code if attempt == 0 else "%s#%d" % [seed_code, attempt]
+		_build_candidate(attempt_seed)
+		if validate_unique_solution():
+			accepted = true
+			break
+	if not accepted:
+		seed_code = FALLBACK_SEED
+		_build_candidate(FALLBACK_SEED)
+
 	stage = Stage.STAGE_COMMAND_HUB
 	completed_objectives.clear()
 	matched_traces.clear()
 	warrant_submitted = false
 	warrant_correct = false
-	containment_remaining = CONTAINMENT_DURATION_SEC
+	containment_remaining = 0.0 if relaxed_mode else CONTAINMENT_DURATION_SEC
 	containment_active = false
 	containment_complete = false
 	extracted = false
@@ -242,19 +306,29 @@ func lock_in_warrant(crime_id: String, suspect_id: String, chosen_catalyst: Stri
 			"catalyst_ok": catalyst_ok,
 		}
 
-	# Correct Warrant -> Enter Stage 3: 45-second Evidence Containment & Extract!
+	# Correct Warrant -> Enter Stage 3: 45-second Evidence Containment (or instant in relaxed mode).
 	stage = Stage.STAGE_CONTAINMENT
-	containment_active = true
-	containment_remaining = CONTAINMENT_DURATION_SEC
-	containment_complete = false
+	if relaxed_mode:
+		containment_active = false
+		containment_remaining = 0.0
+		containment_complete = true
+	else:
+		containment_active = true
+		containment_remaining = CONTAINMENT_DURATION_SEC
+		containment_complete = false
 	return {
 		"accepted": true,
 		"stage": stage,
-		"containment_seconds": CONTAINMENT_DURATION_SEC,
+		"containment_seconds": 0.0 if relaxed_mode else CONTAINMENT_DURATION_SEC,
 	}
 
 
 func step_containment(delta: float) -> Dictionary:
+	if relaxed_mode and stage == Stage.STAGE_CONTAINMENT:
+		containment_active = false
+		containment_remaining = 0.0
+		containment_complete = true
+		return {"active": false, "remaining": 0.0, "complete": true}
 	if not containment_active or containment_complete:
 		return {"active": containment_active, "remaining": containment_remaining, "complete": containment_complete}
 	containment_remaining = maxf(0.0, containment_remaining - maxf(0.0, delta))
@@ -292,12 +366,18 @@ func extract_squad(difficulty_mult: float = 1.0) -> Dictionary:
 func export_briefing() -> Dictionary:
 	return {
 		"seed": seed_code,
+		"generator_version": generator_version,
+		"relaxed_mode": relaxed_mode,
 		"stage": stage,
 		"crime_id": str(crime_scenario.get("id", "")),
 		"crime_title_key": str(crime_scenario.get("title_key", "")),
 		"true_suspect_id": true_suspect_id,
 		"catalyst_id": catalyst_id,
 		"core_room_id": core_room_id,
+		"incident_time": incident_time,
+		"access_window": access_window,
+		"verification_path": verification_path,
+		"elimination_path": elimination_path,
 		"suspects": suspects.duplicate(true),
 		"bonus_objectives": bonus_objectives.duplicate(true),
 	}
