@@ -49,12 +49,13 @@ asset_id = "Sofa_01"
 expected_size_m = Vector3(2.10, 0.85, 0.95)
 
 [node name="throw_pillows_01" type="Node3D" parent="FixedProps/sofa_01"]
-position = Vector3(0.4, 0.44, 0.07)
+position = Vector3(0.32, 0.381, 0.02)
 rotation = Vector3(0.0, -0.2617994, 0.0)
 script = ExtResource("1_slot")
 placement_id = "living_room.sofa_01.throw_pillows_01"
 asset_id = "throw_pillows_01"
-expected_size_m = Vector3(0.45, 0.35, 0.24)
+expected_size_m = Vector3(0.42, 0.32, 0.24)
+fit_scale_to_expected = true
 generate_collision = false
 
 [node name="armchair_01" type="Node3D" parent="FixedProps"]
@@ -79,19 +80,20 @@ position = Vector3(4.87, 0.0, 1.73)
 script = ExtResource("1_slot")
 placement_id = "living_room.side_table_01"
 asset_id = "side_table_01"
-expected_size_m = Vector3(0.55, 0.62, 0.55)
+expected_size_m = Vector3(0.55, 0.55, 0.45)
 
 [node name="vintage_oil_lamp" type="Node3D" parent="FixedProps/side_table_01"]
-position = Vector3(0.0, 0.62, 0.0)
+position = Vector3(0.08, 0.551, 0.04)
 rotation = Vector3(0.0, 0.3490659, 0.0)
 script = ExtResource("1_slot")
 placement_id = "living_room.side_table_01.vintage_oil_lamp"
 asset_id = "vintage_oil_lamp"
 expected_size_m = Vector3(0.16, 0.28, 0.16)
+fit_scale_to_expected = true
 generate_collision = false
 
 [node name="standing_picture_frame_02" type="Node3D" parent="FixedProps/side_table_01"]
-position = Vector3(-0.1, 0.62, -0.16)
+position = Vector3(-0.10, 0.551, -0.04)
 rotation = Vector3(0.0, -2.6179939, 0.0)
 scale = Vector3(0.36, 0.36, 0.36)
 script = ExtResource("1_slot")
@@ -111,12 +113,13 @@ fit_footprint = true
 fit_scale_to_expected = true
 
 [node name="wine_bottles_01" type="Node3D" parent="FixedProps/coffee_table"]
-position = Vector3(0.21, 0.45, -0.11)
+position = Vector3(0.24, 0.45, -0.09)
 rotation = Vector3(0.0, -0.418879, 0.0)
 script = ExtResource("1_slot")
 placement_id = "living_room.coffee_table.wine_bottles_01"
 asset_id = "wine_bottles_01"
-expected_size_m = Vector3(0.24, 0.30, 0.20)
+expected_size_m = Vector3(0.10, 0.30, 0.10)
+fit_scale_to_expected = true
 generate_collision = false
 
 [node name="binder_notebook" type="Node3D" parent="FixedProps/coffee_table"]
@@ -129,7 +132,7 @@ expected_size_m = Vector3(0.24, 0.05, 0.30)
 generate_collision = false
 
 [node name="magnifying_glass_01" type="Node3D" parent="FixedProps/coffee_table"]
-position = Vector3(0.31, 0.47, 0.13)
+position = Vector3(0.26, 0.45, 0.12)
 rotation = Vector3(1.5707963, -0.6981317, 0.0)
 scale = Vector3(0.26, 0.26, 0.26)
 script = ExtResource("1_slot")
@@ -148,12 +151,12 @@ fit_footprint = true
 fit_scale_to_expected = true
 
 [node name="tv" type="Node3D" parent="FixedProps/vintage_cabinet_01"]
-position = Vector3(0, 0.76, 0)
-rotation = Vector3(0, 0.16, 0)
+position = Vector3(0, 0.76, 0.03)
+rotation = Vector3(0, 0.04, 0)
 script = ExtResource("1_slot")
 placement_id = "living_room.vintage_cabinet_01.tv"
 asset_id = "Television_01"
-expected_size_m = Vector3(0.68, 0.55, 0.48)
+expected_size_m = Vector3(0.66, 0.55, 0.42)
 fit_footprint = true
 fit_scale_to_expected = true
 
@@ -202,7 +205,7 @@ asset_id = "wooden_bookshelf_worn"
 expected_size_m = Vector3(1.05, 1.95, 0.38)
 
 [node name="book_encyclopedia_set_01" type="Node3D" parent="FixedProps/wooden_bookshelf_worn"]
-position = Vector3(-0.18, 0.38, 0.07)
+position = Vector3(-0.18, 0.392, 0.04)
 script = ExtResource("1_slot")
 placement_id = "living_room.wooden_bookshelf_worn.book_encyclopedia_set_01"
 asset_id = "book_encyclopedia_set_01"
@@ -210,7 +213,7 @@ expected_size_m = Vector3(0.45, 0.26, 0.22)
 generate_collision = false
 
 [node name="book_encyclopedia_set_01_35" type="Node3D" parent="FixedProps/wooden_bookshelf_worn"]
-position = Vector3(0.14, 0.74, 0.07)
+position = Vector3(0.14, 0.672, 0.04)
 script = ExtResource("1_slot")
 placement_id = "living_room.wooden_bookshelf_worn.book_encyclopedia_set_01_35"
 asset_id = "book_encyclopedia_set_01"
@@ -218,7 +221,7 @@ expected_size_m = Vector3(0.45, 0.26, 0.22)
 generate_collision = false
 
 [node name="book_encyclopedia_set_01_36" type="Node3D" parent="FixedProps/wooden_bookshelf_worn"]
-position = Vector3(-0.14, 1.12, 0.07)
+position = Vector3(-0.14, 0.961, 0.04)
 script = ExtResource("1_slot")
 placement_id = "living_room.wooden_bookshelf_worn.book_encyclopedia_set_01_36"
 asset_id = "book_encyclopedia_set_01"
@@ -226,7 +229,7 @@ expected_size_m = Vector3(0.45, 0.26, 0.22)
 generate_collision = false
 
 [node name="mantel_clock_01" type="Node3D" parent="FixedProps/wooden_bookshelf_worn"]
-position = Vector3(0.24, 1.12, 0.07)
+position = Vector3(0.24, 0.961, 0.04)
 script = ExtResource("1_slot")
 placement_id = "living_room.wooden_bookshelf_worn.mantel_clock_01"
 asset_id = "mantel_clock_01"
@@ -234,7 +237,7 @@ expected_size_m = Vector3(0.24, 0.24, 0.14)
 generate_collision = false
 
 [node name="book_encyclopedia_set_01_38" type="Node3D" parent="FixedProps/wooden_bookshelf_worn"]
-position = Vector3(0.06, 1.48, 0.07)
+position = Vector3(0.06, 1.277, 0.04)
 script = ExtResource("1_slot")
 placement_id = "living_room.wooden_bookshelf_worn.book_encyclopedia_set_01_38"
 asset_id = "book_encyclopedia_set_01"
@@ -242,12 +245,13 @@ expected_size_m = Vector3(0.45, 0.26, 0.22)
 generate_collision = false
 
 [node name="brass_vase_01" type="Node3D" parent="FixedProps/wooden_bookshelf_worn"]
-position = Vector3(-0.26, 1.48, 0.07)
+position = Vector3(-0.26, 1.277, 0.04)
 rotation = Vector3(0.0, 1.5707963, 0.0)
 script = ExtResource("1_slot")
 placement_id = "living_room.wooden_bookshelf_worn.brass_vase_01"
 asset_id = "brass_vase_01"
-expected_size_m = Vector3(0.16, 0.26, 0.16)
+expected_size_m = Vector3(0.14, 0.26, 0.14)
+fit_scale_to_expected = true
 generate_collision = false
 
 [node name="potted_plant_01" type="Node3D" parent="FixedProps"]

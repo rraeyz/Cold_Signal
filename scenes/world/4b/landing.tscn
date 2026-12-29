@@ -69,12 +69,13 @@ expected_size_m = Vector3(0.48, 0.36, 0.42)
 fit_scale_to_expected = true
 
 [node name="cardboard_box_01" type="Node3D" parent="FixedProps/wooden_crate_01"]
-position = Vector3(0.0, 0.36, 0.0)
-rotation = Vector3(0.0, -0.5585054, 0.0)
+position = Vector3(0.0, 0.348, 0.0)
+rotation = Vector3(0.0, -0.22, 0.0)
 script = ExtResource("1_slot")
 placement_id = "landing.wooden_crate_01.cardboard_box_01"
 asset_id = "cardboard_box_01"
-expected_size_m = Vector3(0.42, 0.32, 0.38)
+expected_size_m = Vector3(0.36, 0.30, 0.34)
+fit_scale_to_expected = true
 generate_collision = false
 
 [node name="vintage_suitcase" type="Node3D" parent="FixedProps"]

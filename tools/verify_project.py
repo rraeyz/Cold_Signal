@@ -129,7 +129,10 @@ def main() -> int:
     tex_present = sum(1 for t in asset_manifest["polyhaven_textures"] if (ROOT / "assets" / "textures" / t["id"]).exists())
     hdri_present = sum(1 for h in asset_manifest["polyhaven_hdri"] if (ROOT / "assets" / "hdri" / f'{h["id"]}_1k.hdr').exists())
     decals_present = sum(1 for d in asset_manifest["ambientcg_decals"] if (ROOT / "assets" / "textures" / "decals" / d["id"]).exists())
-    audio_present = sum(1 for a in audio_manifest["entries"] if (ROOT / a["path"]).exists())
+    req_audio = [a for a in audio_manifest["entries"] if not a.get("optional", False)]
+    opt_audio = [a for a in audio_manifest["entries"] if a.get("optional", False)]
+    req_audio_present = sum(1 for a in req_audio if (ROOT / a["path"]).exists())
+    opt_audio_present = sum(1 for a in opt_audio if (ROOT / a["path"]).exists())
 
     print("=== Cold Signal Project Verification ===")
     print(f"  I18n parity     : EN={len(en)} keys, TR={len(tr)} keys")
@@ -138,7 +141,7 @@ def main() -> int:
           f"textures {tex_present}/{len(asset_manifest['polyhaven_textures'])}, "
           f"hdri {hdri_present}/{len(asset_manifest['polyhaven_hdri'])}, "
           f"decals {decals_present}/{len(asset_manifest['ambientcg_decals'])}")
-    print(f"  Local CC0 audio : {audio_present}/{len(audio_manifest['entries'])} files present")
+    print(f"  Local CC0 audio : {req_audio_present}/{len(req_audio)} required, {opt_audio_present}/{len(opt_audio)} optional VO")
 
     if errors:
         print("\nERRORS FOUND:")

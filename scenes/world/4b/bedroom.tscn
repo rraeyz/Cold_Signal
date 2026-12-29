@@ -70,12 +70,13 @@ generate_collision = false
 [node name="Socket" type="Marker3D" parent="FixedProps/nightstand/alarm"]
 
 [node name="vintage_oil_lamp" type="Node3D" parent="FixedProps/nightstand"]
-position = Vector3(-0.2, 0.62, -0.07)
+position = Vector3(-0.16, 0.62, -0.04)
 rotation = Vector3(0.0, -0.1745329, 0.0)
 script = ExtResource("1_slot")
 placement_id = "bedroom.nightstand.vintage_oil_lamp"
 asset_id = "vintage_oil_lamp"
 expected_size_m = Vector3(0.15, 0.26, 0.15)
+fit_scale_to_expected = true
 generate_collision = false
 
 [node name="side_table_01" type="Node3D" parent="FixedProps"]
@@ -84,15 +85,16 @@ rotation = Vector3(0, -1.5707963, 0)
 script = ExtResource("1_slot")
 placement_id = "bedroom.side_table_01"
 asset_id = "side_table_01"
-expected_size_m = Vector3(0.52, 0.60, 0.52)
+expected_size_m = Vector3(0.55, 0.55, 0.45)
 
 [node name="portable_cassette_player" type="Node3D" parent="FixedProps/side_table_01"]
-position = Vector3(0.0, 0.6, 0.03)
+position = Vector3(0.0, 0.551, 0.0)
 rotation = Vector3(0.0, -0.4363323, 0.0)
 script = ExtResource("1_slot")
 placement_id = "bedroom.side_table_01.portable_cassette_player"
 asset_id = "portable_cassette_player"
 expected_size_m = Vector3(0.24, 0.14, 0.18)
+fit_scale_to_expected = true
 generate_collision = false
 
 [node name="gothiccabinet_01" type="Node3D" parent="FixedProps"]
@@ -106,12 +108,13 @@ fit_footprint = true
 fit_scale_to_expected = true
 
 [node name="brass_vase_01" type="Node3D" parent="FixedProps/gothiccabinet_01"]
-position = Vector3(-0.1, 1.95, 0.0)
+position = Vector3(-0.10, 1.948, 0.05)
 rotation = Vector3(0.0, -1.5707963, 0.0)
 script = ExtResource("1_slot")
 placement_id = "bedroom.gothiccabinet_01.brass_vase_01"
 asset_id = "brass_vase_01"
-expected_size_m = Vector3(0.16, 0.28, 0.16)
+expected_size_m = Vector3(0.14, 0.28, 0.14)
+fit_scale_to_expected = true
 generate_collision = false
 
 [node name="dining_chair_02" type="Node3D" parent="FixedProps"]

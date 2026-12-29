@@ -21,10 +21,12 @@ var _settings_panel: SettingsPanel = null
 var _controls_panel: PanelContainer = null
 var _controls_title: Label = null
 var _controls_body: Label = null
+var _controls_rebind_btn: Button = null
 var _controls_back_btn: Button = null
 
 
 func _ready() -> void:
+	BureauTheme.apply_to(self)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
 	_build_ui()
@@ -66,15 +68,9 @@ func _build_ui() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
-	# Main pause card.
+	# Main pause card (uses 1978 BureauTheme aged-dossier brass styling).
 	_main_box = PanelContainer.new()
-	_main_box.custom_minimum_size = Vector2(360, 390)
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.07, 0.09, 0.13, 0.96)
-	st.border_color = Color(0.32, 0.42, 0.56, 0.9)
-	st.set_border_width_all(2)
-	st.set_corner_radius_all(6)
-	_main_box.add_theme_stylebox_override("panel", st)
+	_main_box.custom_minimum_size = Vector2(380, 400)
 	center.add_child(_main_box)
 
 	var m := MarginContainer.new()
@@ -91,6 +87,7 @@ func _build_ui() -> void:
 	_title_lbl = Label.new()
 	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title_lbl.add_theme_font_size_override("font_size", 22)
+	_title_lbl.modulate = Color(0.96, 0.86, 0.62)
 	v.add_child(_title_lbl)
 	v.add_child(HSeparator.new())
 
@@ -135,9 +132,8 @@ func _build_ui() -> void:
 
 	# Controls subpanel.
 	_controls_panel = PanelContainer.new()
-	_controls_panel.custom_minimum_size = Vector2(560, 380)
+	_controls_panel.custom_minimum_size = Vector2(600, 410)
 	_controls_panel.visible = false
-	_controls_panel.add_theme_stylebox_override("panel", st)
 	center.add_child(_controls_panel)
 
 	var cm := MarginContainer.new()
@@ -153,6 +149,7 @@ func _build_ui() -> void:
 
 	_controls_title = Label.new()
 	_controls_title.add_theme_font_size_override("font_size", 22)
+	_controls_title.modulate = Color(0.96, 0.86, 0.62)
 	cv.add_child(_controls_title)
 	cv.add_child(HSeparator.new())
 
@@ -161,7 +158,19 @@ func _build_ui() -> void:
 	_controls_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cv.add_child(_controls_body)
 
-	_controls_back_btn = _make_btn(cv, func() -> void: _show_subpanel("main"))
+	var crow := HBoxContainer.new()
+	crow.add_theme_constant_override("separation", 10)
+	cv.add_child(crow)
+
+	_controls_rebind_btn = _make_btn(crow, func() -> void:
+		_settings_panel.open_tab(2)
+		_show_subpanel("settings")
+	)
+	_controls_rebind_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_controls_rebind_btn.modulate = Color(1.0, 0.90, 0.62)
+
+	_controls_back_btn = _make_btn(crow, func() -> void: _show_subpanel("main"))
+	_controls_back_btn.custom_minimum_size = Vector2(140, 38)
 
 
 func _make_btn(parent: Node, cb: Callable) -> Button:
@@ -193,6 +202,8 @@ func refresh_text() -> void:
 	_saved_lbl.text = i18n.t("menu.saved_toast")
 	_controls_title.text = i18n.t("controls.title")
 	_controls_body.text = i18n.t("controls.body")
+	if _controls_rebind_btn != null:
+		_controls_rebind_btn.text = i18n.t("controls.rebind_btn")
 	_controls_back_btn.text = i18n.t("menu.back")
 
 

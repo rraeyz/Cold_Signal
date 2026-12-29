@@ -6,7 +6,7 @@ extends StaticBody3D
 
 signal interacted(interactable: Interactable, result: Dictionary)
 
-@export_enum("clue", "door", "drawer", "breaker", "radio", "radio_plug", "faucet", "light_switch", "keypad_safe", "cassette", "command_hub", "dispatch") var kind: String = "clue"
+@export_enum("clue", "door", "drawer", "breaker", "radio", "radio_plug", "faucet", "light_switch", "keypad_safe", "cassette", "command_hub", "dispatch", "search_prop") var kind: String = "clue"
 @export var source_id := ""
 @export var target_id: String = ""
 @export var inspect_3d: bool = false
@@ -20,6 +20,7 @@ signal interacted(interactable: Interactable, result: Dictionary)
 
 var _is_open: bool = false
 var _is_peeking: bool = false
+var _searched: bool = false
 var _closed_transform: Transform3D = Transform3D.IDENTITY
 var _pivot_node: Node3D = null
 signal travel_changed(fraction: float)
@@ -154,6 +155,10 @@ func get_prompt_text() -> String:
 			return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.interact_cassette")})
 		"command_hub":
 			return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.interact_command_hub")})
+		"search_prop":
+			var label := str(i18n.t("search.%s.name" % target_id))
+			var action_key := "search.prompt_checked" if _searched else "search.prompt_open"
+			return i18n.t("hud.interact_prompt", {"action": i18n.t(action_key, {"name": label})})
 		_:
 			var title := target_id
 			if gs != null and gs.case_data != null:
@@ -176,6 +181,7 @@ func contact_distance() -> float:
 		"door": return 1.70
 		"drawer": return 1.35
 		"parcel": return 1.92
+		"search_prop": return 1.55
 		"clue": return 2.15 if target_id == "clue_salt_line" else 1.55
 		_: return 1.65
 
@@ -235,6 +241,17 @@ func interact(context: Dictionary = {}) -> Dictionary:
 			res = {"ok": true, "collect_cassette": target_id}
 		"command_hub":
 			res = {"ok": true, "open_command_hub": true}
+		"search_prop":
+			_searched = true
+			var note_key := "search.%s.note" % target_id
+			var i18n := get_node_or_null("/root/I18n")
+			if i18n != null:
+				gs.toast_requested.emit(str(i18n.t(note_key)), false)
+			if gs.load_audio_stream_safe("sfx_wood_knock") != null:
+				gs.play_ui_sound("sfx_wood_knock")
+			else:
+				gs.play_ui_sound("ui_click")
+			res = {"ok": true, "searched": true, "target_id": target_id, "note_key": note_key}
 		"parcel","clue":
 			if covered():
 				if _goal != 0:

@@ -88,6 +88,8 @@ func load_asset() -> bool:
 			"vintage_suitcase":"vintage_suitcase_01_*",
 			"office_notepads":"office_notepads_a4_stack",
 			"binder_notebook":"binder_notebook_closed",
+			"wine_bottles_01":"wine_bottles_01_bordeaux",
+			"throw_pillows_01":"throw_pillows_01_pillow01",
 		}.get(asset_id, "") as String
 		if not pattern.is_empty() and instance.find_child(pattern, true, false) != null:
 			for mesh in instance.find_children("*", "MeshInstance3D", true, false):

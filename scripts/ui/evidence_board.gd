@@ -16,6 +16,7 @@ signal document_requested(clue_id: String)
 var _title_lbl: Label = null
 var _tab_container: TabContainer = null
 var _interrog_btn: Button = null
+var _report_jump_btn: Button = null
 var _close_btn: Button = null
 
 # Corkboard tab widgets
@@ -85,6 +86,7 @@ var timeline_verified: bool = false
 
 
 func _ready() -> void:
+	BureauTheme.apply_to(self)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
 	_build_ui()
@@ -171,6 +173,15 @@ func _build_ui() -> void:
 		interrogation_requested.emit()
 	)
 	header.add_child(_interrog_btn)
+
+	_report_jump_btn = Button.new()
+	_report_jump_btn.name = "FinalReportJumpBtn"
+	_report_jump_btn.custom_minimum_size = Vector2(180, 36)
+	_report_jump_btn.pressed.connect(func() -> void:
+		if _tab_container != null and _tab_container.get_tab_count() > 2:
+			_tab_container.current_tab = 2
+	)
+	header.add_child(_report_jump_btn)
 	header.add_child(_review)
 	_review.pressed.connect(func() -> void: review_requested.emit())
 
@@ -272,10 +283,14 @@ func _build_corkboard_tab() -> void:
 
 	_empty_lbl = Label.new()
 	_empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_empty_lbl.modulate = Color(0.88, 0.80, 0.68, 0.85)
+	_empty_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_empty_lbl.add_theme_font_size_override("font_size", 16)
+	_empty_lbl.modulate = Color(0.94, 0.88, 0.74, 0.92)
 	_view.add_child(_empty_lbl)
 	_empty_lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_empty_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_empty_lbl.offset_left = 48
+	_empty_lbl.offset_right = -48
 
 	# Right dossier detail inspector pane.
 	var right_panel := PanelContainer.new()
@@ -711,12 +726,22 @@ func _refresh_static_labels() -> void:
 	if _interrog_btn != null:
 		_interrog_btn.visible = gs != null and gs.case_data != null and not gs.case_data.interviews.is_empty()
 		_interrog_btn.text = str(i18n.t("interrog.open_btn"))
+	var ready_for_report := false
+	var found_count := 0
+	var total_clues := 10
+	if gs != null and gs.case_data != null and gs.case_state != null:
+		found_count = gs.case_state.get_discovered_clue_count()
+		total_clues = gs.case_data.clues.size()
+		ready_for_report = not gs.case_state.report_submitted and DeductionEngine.is_ready_to_deduce(gs.case_data, gs.case_state)
+	if _report_jump_btn != null:
+		_report_jump_btn.text = i18n.t("board.report_jump_ready" if ready_for_report else "board.report_jump")
+		_report_jump_btn.modulate = Color(1.0, 0.88, 0.42) if ready_for_report else Color(0.88, 0.84, 0.76)
 	_review.visible = gs!=null and gs.active_case_id=="case_01_4b" and gs.case_state!=null and gs.case_state.report_submitted
 	_review.text = i18n.t("file.reopen")
 	_close_btn.text = i18n.t("board.close")
 	_tab_container.set_tab_title(0, i18n.t("board.tab_board"))
 	_tab_container.set_tab_title(1, i18n.t("board.tab_suspects"))
-	_tab_container.set_tab_title(2, i18n.t("board.tab_report"))
+	_tab_container.set_tab_title(2, ("★ " + i18n.t("board.tab_report")) if ready_for_report else i18n.t("board.tab_report"))
 	_tab_container.set_tab_title(3, i18n.t("board.tab_log"))
 	if _tab_container.get_tab_count() >= 5:
 		_tab_container.set_tab_hidden(4, gs == null or gs.case_data == null or gs.case_data.chronology.is_empty())
@@ -733,7 +758,7 @@ func _refresh_static_labels() -> void:
 	_delete_note.text = i18n.t("board.delete_note")
 	_next_card.text = i18n.t("board.next_card")
 	_add_note_btn.text = i18n.t("board.add_note")
-	_empty_lbl.text = i18n.t("board.no_clues")
+	_empty_lbl.text = i18n.t("board.empty_guide", {"found": found_count, "total": total_clues})
 	_submit_btn.text = i18n.t("report.submit")
 	_tip_btn.text = i18n.t("board.field_tip_btn")
 	_replay_btn.text = i18n.t("board.replay_radio")
@@ -1026,12 +1051,12 @@ func open_photo_lightbox(photo_rec: Dictionary) -> void:
 
 func _on_add_sticky_note() -> void:
 	var gs := get_node_or_null("/root/GameSession")
-	var i18n := get_node_or_null("/root/I18n")
 	if gs == null:
 		return
 	var txt := _note_input.text.strip_edges()
-	if txt.is_empty() and i18n != null:
-		txt = i18n.t("board.note_default")
+	if txt.is_empty():
+		_note_input.grab_focus()
+		return
 	var result: Dictionary = gs.dispatch({"type": "add_note", "text": txt})
 	if not result.get("ok", false):
 		return

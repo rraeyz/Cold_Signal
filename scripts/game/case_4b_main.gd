@@ -201,10 +201,21 @@ func _ready() -> void:
 		gs.ui_force_close_requested.connect(_on_force_close_ui)
 		gs.report_evaluated.connect(_on_report_evaluated)
 
+	var story_beats := StoryBeats.new()
+	story_beats.name = "StoryBeats"
+	add_child(story_beats)
+	story_beats.setup(hud, session)
+	set_meta("story_beats", story_beats)
+	if apartment is Apartment4B:
+		apartment.echo_located.connect(story_beats.on_echo_located)
+
 	if apartment is Apartment4B and session.start_reason == session.StartReason.NEW and not session.free_roam:
 		opening = OpeningCall.new()
 		add_child(opening)
+		opening.call_finished.connect(story_beats.on_arrival)
 		opening.begin(hud, player, apartment._socket("living_room.clock"))
+	elif session.start_reason == session.StartReason.NEW and not session.free_roam:
+		story_beats.on_arrival()
 	_wire_coop_net()
 	_sync_input_lock()
 	if session.recovered_backup:
@@ -488,6 +499,8 @@ func _process(delta: float) -> void:
 			var rid: String = player.room_id if apartment is Apartment4B else str(apartment.call("get_room_id_at", player.global_position))
 			var temp: float = float(apartment.call("get_ambient_temperature_c", player.global_position))
 			hud.update_room_and_temp(rid, temp)
+			if has_meta("story_beats"):
+				(get_meta("story_beats") as StoryBeats).on_room_entered(rid)
 			if apartment is Apartment4B:
 				apartment.advance_experiment(delta, rid, player.ui_locked)
 			if has_meta("blueprint_map"):
@@ -545,3 +558,20 @@ func _play_ending(run: Dictionary) -> void:
 			panel.show()
 	)
 	film.begin(apartment,run)
+
+
+func _exit_tree() -> void:
+	var gs := get_node_or_null("/root/GameSession")
+	if gs != null:
+		if gs.ui_force_close_requested.is_connected(_on_force_close_ui):
+			gs.ui_force_close_requested.disconnect(_on_force_close_ui)
+		if gs.report_evaluated.is_connected(_on_report_evaluated):
+			gs.report_evaluated.disconnect(_on_report_evaluated)
+	var cn := get_node_or_null("/root/CoopNet")
+	if cn != null:
+		if cn.squad_changed.is_connected(_on_coop_squad_changed):
+			cn.squad_changed.disconnect(_on_coop_squad_changed)
+		if cn.remote_pose_received.is_connected(_on_coop_remote_pose):
+			cn.remote_pose_received.disconnect(_on_coop_remote_pose)
+		if cn.ping_received.is_connected(_on_coop_ping_received):
+			cn.ping_received.disconnect(_on_coop_ping_received)

@@ -304,6 +304,18 @@ func apply_audio_settings() -> void:
 
 func load_audio_stream_safe(audio_id: String) -> AudioStream:
 	## Loads a genuine CC0 OGG/WAV file from disk if present; returns null cleanly otherwise.
+	var stream := _load_audio_entry(audio_id)
+	if stream != null:
+		return stream
+	if audio_id == "sfx_wood_knock":
+		for alt in ["sfx_door_slam", "sfx_footstep_wood_1"]:
+			var fb := _load_audio_entry(alt)
+			if fb != null:
+				return fb
+	return null
+
+
+func _load_audio_entry(audio_id: String) -> AudioStream:
 	var entry: Dictionary = _audio_entries_by_id.get(audio_id, {})
 	if entry.is_empty():
 		return null
@@ -358,6 +370,13 @@ func _exit_tree() -> void:
 			var ap := child as AudioStreamPlayer
 			ap.stop()
 			ap.stream = null
+	AssetSlot.clear_shared_cache()
+	PBRMaterialLoader.clear_cache()
+	BureauTheme.clear_cache()
+	UVRevealSurface.clear_cache()
+	case_data = null
+	case_state = null
+	_clock_state = null
 
 
 # The local investigator is the only source of movement context. Never run

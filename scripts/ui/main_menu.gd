@@ -40,6 +40,7 @@ var _credits_screen: CreditsScreen = null
 var _controls_panel: PanelContainer = null
 var _controls_title: Label = null
 var _controls_body: Label = null
+var _controls_rebind_btn: Button = null
 var _controls_back_btn: Button = null
 
 var _first_run_wizard: FirstRunWizard = null
@@ -287,16 +288,9 @@ func _build_ui() -> void:
 	_credits_screen.closed.connect(func() -> void: _show_panel("menu"))
 	center.add_child(_credits_screen)
 
-	var modal_style := StyleBoxFlat.new()
-	modal_style.bg_color = Color(0.04, 0.055, 0.085, 0.94)
-	modal_style.border_color = Color(0.35, 0.48, 0.65, 0.85)
-	modal_style.set_border_width_all(2)
-	modal_style.set_corner_radius_all(6)
-
 	_controls_panel = PanelContainer.new()
-	_controls_panel.custom_minimum_size = Vector2(600, 420)
+	_controls_panel.custom_minimum_size = Vector2(620, 440)
 	_controls_panel.visible = false
-	_controls_panel.add_theme_stylebox_override("panel", modal_style)
 	center.add_child(_controls_panel)
 
 	var cm := MarginContainer.new()
@@ -312,6 +306,7 @@ func _build_ui() -> void:
 
 	_controls_title = Label.new()
 	_controls_title.add_theme_font_size_override("font_size", 22)
+	_controls_title.modulate = Color(0.96, 0.86, 0.62)
 	cv.add_child(_controls_title)
 	cv.add_child(HSeparator.new())
 
@@ -320,10 +315,24 @@ func _build_ui() -> void:
 	_controls_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cv.add_child(_controls_body)
 
+	var crow := HBoxContainer.new()
+	crow.add_theme_constant_override("separation", 10)
+	cv.add_child(crow)
+
+	_controls_rebind_btn = Button.new()
+	_controls_rebind_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_controls_rebind_btn.custom_minimum_size = Vector2(0, 38)
+	_controls_rebind_btn.modulate = Color(1.0, 0.90, 0.62)
+	_controls_rebind_btn.pressed.connect(func() -> void:
+		_settings_panel.open_tab(2)
+		_show_panel("settings")
+	)
+	crow.add_child(_controls_rebind_btn)
+
 	_controls_back_btn = Button.new()
-	_controls_back_btn.custom_minimum_size = Vector2(0, 38)
+	_controls_back_btn.custom_minimum_size = Vector2(140, 38)
 	_controls_back_btn.pressed.connect(func() -> void: _show_panel("menu"))
-	cv.add_child(_controls_back_btn)
+	crow.add_child(_controls_back_btn)
 
 
 func _make_rail_btn(parent: Node, cb: Callable, is_primary: bool) -> Button:
@@ -455,6 +464,8 @@ func refresh_text() -> void:
 	_quit_btn.text = "   " + i18n.t("menu.quit")
 	_controls_title.text = i18n.t("controls.title")
 	_controls_body.text = i18n.t("controls.body")
+	if _controls_rebind_btn != null:
+		_controls_rebind_btn.text = i18n.t("controls.rebind_btn")
 	_controls_back_btn.text = i18n.t("menu.back")
 
 

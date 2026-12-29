@@ -109,6 +109,7 @@ func _run() -> void:
 	capsule.shape = shape
 	capsule.collision_mask = 1
 	_check_rooms()
+	_check_surface_contacts()
 	var cells := await _stage("closed")
 	report.real_slots = apt.asset_slots.filter(func(slot: AssetSlot) -> bool: return slot.loaded_real_asset).size()
 	print("Real 4B slots: ", report.real_slots, "/", apt.asset_slots.size())
@@ -231,3 +232,103 @@ func _check_rooms() -> void:
 			failures.append("detached " + str(attached[index].name))
 	desk.position = initial
 	print("Placement IDs: ", seen.size(), ", desk attachments: ", attached.size())
+
+
+static func _pt_in_tri_xz(p: Vector2, a: Vector2, b: Vector2, c: Vector2) -> bool:
+	var v0 := c - a
+	var v1 := b - a
+	var v2 := p - a
+	var dot00 := v0.dot(v0)
+	var dot01 := v0.dot(v1)
+	var dot02 := v0.dot(v2)
+	var dot11 := v1.dot(v1)
+	var dot12 := v1.dot(v2)
+	var denom := dot00 * dot11 - dot01 * dot01
+	if absf(denom) < 1e-9:
+		return false
+	var inv := 1.0 / denom
+	var u := (dot11 * dot02 - dot01 * dot12) * inv
+	var v := (dot00 * dot12 - dot01 * dot02) * inv
+	return u >= -0.01 and v >= -0.01 and (u + v) <= 1.01
+
+
+static func _slot_world_aabb(slot: AssetSlot) -> AABB:
+	var bounds := AABB()
+	if slot._content_root == null:
+		return bounds
+	for m in slot._content_root.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var box: AABB = mi.global_transform * mi.get_aabb()
+		if box.has_surface():
+			bounds = bounds.merge(box) if bounds.has_surface() else box
+	return bounds
+
+
+static func _parent_support_y(parent_root: Node3D, query_xz: Vector2, max_y_limit: float) -> float:
+	var best_y := -999.0
+	for m in parent_root.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var xf := mi.global_transform
+		var faces: PackedVector3Array = mi.mesh.get_faces()
+		for i in range(0, faces.size(), 3):
+			var a := xf * faces[i]
+			var b := xf * faces[i + 1]
+			var c := xf * faces[i + 2]
+			var n := (b - a).cross(c - a)
+			if n.length_squared() < 1e-10 or absf(n.normalized().y) < 0.7:
+				continue
+			var tri_y := (a.y + b.y + c.y) / 3.0
+			if tri_y > max_y_limit:
+				continue
+			var a2 := Vector2(a.x, a.z)
+			var b2 := Vector2(b.x, b.z)
+			var c2 := Vector2(c.x, c.z)
+			if _pt_in_tri_xz(query_xz, a2, b2, c2) or query_xz.distance_to((a2 + b2 + c2) / 3.0) <= 0.025:
+				if tri_y > best_y:
+					best_y = tri_y
+	return best_y
+
+
+func _check_surface_contacts() -> void:
+	for slot: AssetSlot in apt.asset_slots:
+		var parent := slot.get_parent()
+		if not (parent is AssetSlot):
+			continue
+		var pslot := parent as AssetSlot
+		if not slot.loaded_real_asset or not pslot.loaded_real_asset:
+			continue
+		var cb := _slot_world_aabb(slot)
+		var pb := _slot_world_aabb(pslot)
+		if not cb.has_surface() or not pb.has_surface():
+			continue
+		var over_x := maxf(0.0, maxf(pb.position.x - cb.position.x, cb.end.x - pb.end.x))
+		var over_z := maxf(0.0, maxf(pb.position.z - cb.position.z, cb.end.z - pb.end.z))
+		if over_x > 0.025 or over_z > 0.025:
+			failures.append("overhang %s (%.3f,%.3f)" % [slot.placement_id, over_x, over_z])
+		if true:
+			var center_xz := Vector2(cb.get_center().x, cb.get_center().z)
+			var ex := cb.size.x * 0.40
+			var ez := cb.size.z * 0.40
+			var pts: Array[Vector2] = [
+				center_xz,
+				center_xz + Vector2(-ex, -ez),
+				center_xz + Vector2(ex, -ez),
+				center_xz + Vector2(-ex, ez),
+				center_xz + Vector2(ex, ez),
+			]
+			var hits := 0
+			var sup_y := -999.0
+			for pt in pts:
+				var y := _parent_support_y(pslot._content_root, pt, cb.position.y + 0.04)
+				if y > -100.0:
+					hits += 1
+					if pt == center_xz or sup_y < -100.0:
+						sup_y = y
+			var gap := cb.position.y - sup_y if sup_y > -100.0 else 99.0
+			if hits < 4 or absf(gap) > 0.02:
+				failures.append("floating %s gap=%.3f hits=%d/5" % [slot.placement_id, gap, hits])
+

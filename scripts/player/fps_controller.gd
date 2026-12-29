@@ -701,14 +701,16 @@ func _pick_contact(for_photo := false) -> Interactable:
 		var target := hit.collider as Interactable
 		if target == null or (target.collision_layer & 2) == 0:
 			continue
+		if for_photo and target.kind == "search_prop":
+			continue
 		if not for_photo and origin.distance_to(hit.position) > target.contact_distance():
 			continue
 		# Each cast already returns its first surface. Never follow a ray past a blocker.
 		if target.target_id == "clue_receipt" and (candidate == null or candidate.kind == "drawer"):
 			return target
-		if candidate == null:
+		if candidate == null or (candidate.kind == "search_prop" and target.kind != "search_prop"):
 			candidate = target
-			if offset == Vector2.ZERO and target.kind != "drawer":
+			if offset == Vector2.ZERO and target.kind not in ["drawer", "search_prop"]:
 				break
 	return candidate
 

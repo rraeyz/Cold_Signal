@@ -40,12 +40,13 @@ static func _mist_mask() -> ImageTexture:
 	var image := Image.create(96,96,false,Image.FORMAT_RGBA8)
 	var noise := FastNoiseLite.new()
 	noise.seed = 314
-	noise.frequency = .064
+	noise.frequency = .072
 	for y in 96:
 		for x in 96:
 			var radius := Vector2(x-47.5,y-47.5).length()/47.5
-			var density := .6+.4*noise.get_noise_2d(x,y)
-			image.set_pixel(x,y,Color(1,1,1,density*(1.-smoothstep(.08,1.,radius))))
+			var radial := pow(1.0 - smoothstep(0.05, 1.0, radius), 2.1)
+			var density := clampf(0.45 + 0.55 * noise.get_noise_2d(x, y), 0.0, 1.0)
+			image.set_pixel(x, y, Color(1, 1, 1, density * radial))
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
 
@@ -92,39 +93,39 @@ func _build_particles() -> void:
 	_dust_particles.draw_pass_1 = dq
 	add_child(_dust_particles)
 
-	# Sub-zero cold-spot mist right over the cursed anomaly zone.
+	# Sub-zero cold-spot mist: low, wispy haze so parcel and brass remain readable.
 	_cold_particles = GPUParticles3D.new()
 	_cold_particles.name = "ColdSpotMistParticles"
 	_cold_particles.position = cold_spot_pos
-	_cold_particles.amount = 28
-	_cold_particles.lifetime = 4.5
+	_cold_particles.amount = 16
+	_cold_particles.lifetime = 5.2
 	_cold_particles.add_to_group("atmosphere_particles")
 
 	var cmat := ParticleProcessMaterial.new()
-	cmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	cmat.emission_sphere_radius = 0.85
-	cmat.gravity = Vector3(0.0, 0.04, 0.0)
-	cmat.initial_velocity_min = 0.02
-	cmat.initial_velocity_max = 0.06
-	cmat.scale_min = 0.12
-	cmat.scale_max = 0.28
-	cmat.color = Color(.77,.88,.96,.32)
+	cmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	cmat.emission_box_extents = Vector3(0.58, 0.16, 0.58)
+	cmat.gravity = Vector3(0.0, 0.018, 0.0)
+	cmat.initial_velocity_min = 0.01
+	cmat.initial_velocity_max = 0.035
+	cmat.scale_min = 0.22
+	cmat.scale_max = 0.44
+	cmat.color = Color(0.68, 0.83, 0.94, 0.16)
 	var fade := GradientTexture1D.new()
 	fade.gradient = Gradient.new()
-	fade.gradient.offsets = PackedFloat32Array([0.,.28,.55,1.])
+	fade.gradient.offsets = PackedFloat32Array([0.,.28,.60,1.])
 	fade.gradient.colors = PackedColorArray([Color(1,1,1,0),Color.WHITE,Color.WHITE,Color(1,1,1,0)])
 	cmat.color_ramp = fade
 	_cold_particles.process_material = cmat
 
 	var cq := QuadMesh.new()
-	cq.size = Vector2(1.36,.94)
+	cq.size = Vector2(0.76, 0.46)
 	var cq_mat := StandardMaterial3D.new()
 	cq_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	cq_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	cq_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	cq_mat.vertex_color_use_as_albedo = true
 	cq_mat.albedo_texture = _mist_mask()
-	cq_mat.albedo_color = Color(0.70, 0.86, 1.0, 0.28)
+	cq_mat.albedo_color = Color(0.66, 0.82, 0.95, 0.14)
 	cq.material = cq_mat
 	_cold_particles.draw_pass_1 = cq
 	add_child(_cold_particles)

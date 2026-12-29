@@ -3,6 +3,8 @@ extends Node
 ## A single, interruptible dispatch on the field unit. The final knock comes
 ## from the clock in the apartment and never goes through the field channel.
 
+signal call_finished()
+
 const WINDOWS := [
 	[.20, 2.95, "opening.call"],
 	[3.0, 12.0, "opening.record"],
@@ -40,9 +42,34 @@ func begin(hud: InvestigationHUD, player: FPSController, socket: Node3D) -> void
 	clock.base_volume_db = 0
 	socket.add_child(clock)
 	_build_caption()
-	get_node("/root/I18n").locale_changed.connect(func(_loc: String) -> void: _refresh())
-	_session.settings_changed.connect(func(_settings: Dictionary) -> void: _refresh())
+	var i18n := get_node_or_null("/root/I18n")
+	if i18n != null and not i18n.locale_changed.is_connected(_on_locale_changed):
+		i18n.locale_changed.connect(_on_locale_changed)
+	if _session != null and not _session.settings_changed.is_connected(_on_settings_changed):
+		_session.settings_changed.connect(_on_settings_changed)
 	_refresh()
+
+
+func _on_locale_changed(_loc: String) -> void:
+	_refresh()
+
+
+func _on_settings_changed(_settings: Dictionary) -> void:
+	_refresh()
+
+
+func _exit_tree() -> void:
+	var i18n := get_node_or_null("/root/I18n")
+	if i18n != null and i18n.locale_changed.is_connected(_on_locale_changed):
+		i18n.locale_changed.disconnect(_on_locale_changed)
+	if _session != null and is_instance_valid(_session) and _session.settings_changed.is_connected(_on_settings_changed):
+		_session.settings_changed.disconnect(_on_settings_changed)
+	var owned: Array = [_field, clock, _caption, _source, _line, _skip]
+	for n in owned:
+		if is_instance_valid(n):
+			var node := n as Node
+			if node != null and node.get_parent() == null:
+				node.free()
 
 
 func _build_caption() -> void:
@@ -139,3 +166,4 @@ func finish() -> void:
 	clock.stop()
 	_caption.hide()
 	_hud.set_opening_mode(false)
+	call_finished.emit()

@@ -38,7 +38,17 @@ var _radio_duration := 10.2
 var _radio_lines: Array = []
 
 var _goals: ObjectiveRules
+var _objective_card: PanelContainer = null
+var _objective_card_style: StyleBoxFlat = null
+var _objective_tag_lbl: Label = null
 var _objective_lbl: Label = null
+var _objective_report_lbl: Label = null
+var _narrative_panel: PanelContainer = null
+var _narrative_tag_lbl: Label = null
+var _narrative_lbl: Label = null
+var _narrative_timer: float = 0.0
+var _narrative_duration: float = 6.5
+var _narrative_queue: Array[Dictionary] = []
 var _opening_mode := false
 var _status_widgets: Array[Control] = []
 var _polaroid_panel: PanelContainer = null
@@ -67,7 +77,7 @@ func _build_hud() -> void:
 	var top_left_box := VBoxContainer.new()
 	top_left_box.anchor_left = 0.02
 	top_left_box.anchor_top = 0.025
-	top_left_box.anchor_right = 0.36
+	top_left_box.anchor_right = 0.38
 	top_left_box.anchor_bottom = 0.14
 	top_left_box.add_theme_constant_override("separation", 4)
 	root_ctl.add_child(top_left_box)
@@ -85,11 +95,61 @@ func _build_hud() -> void:
 	_cold_spot_lbl.visible = false
 	top_left_box.add_child(_cold_spot_lbl)
 
+	# Top-right High-Contrast Bureau Objective Card + Final Report CTA.
+	_objective_card = PanelContainer.new()
+	_objective_card.name = "ObjectiveTrackerCard"
+	_objective_card.anchor_left = 0.62
+	_objective_card.anchor_right = 0.98
+	_objective_card.anchor_top = 0.025
+	_objective_card.anchor_bottom = 0.025
+	_objective_card.grow_vertical = Control.GROW_DIRECTION_END
+	_objective_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_objective_card_style = StyleBoxFlat.new()
+	_objective_card_style.bg_color = Color(0.068, 0.060, 0.052, 0.86)
+	_objective_card_style.border_color = Color(0.76, 0.58, 0.28, 0.88)
+	_objective_card_style.set_border_width_all(1)
+	_objective_card_style.border_width_right = 3
+	_objective_card_style.set_corner_radius_all(3)
+	_objective_card_style.content_margin_left = 14
+	_objective_card_style.content_margin_right = 14
+	_objective_card_style.content_margin_top = 9
+	_objective_card_style.content_margin_bottom = 9
+	_objective_card.add_theme_stylebox_override("panel", _objective_card_style)
+	root_ctl.add_child(_objective_card)
+
+	var obj_v := VBoxContainer.new()
+	obj_v.add_theme_constant_override("separation", 4)
+	obj_v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_objective_card.add_child(obj_v)
+
+	_objective_tag_lbl = Label.new()
+	_objective_tag_lbl.name = "ObjectiveTagLabel"
+	_objective_tag_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_objective_tag_lbl.add_theme_font_size_override("font_size", 11)
+	_objective_tag_lbl.modulate = Color(0.90, 0.72, 0.38, 0.94)
+	_objective_tag_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	obj_v.add_child(_objective_tag_lbl)
+
 	_objective_lbl = Label.new()
 	_objective_lbl.name = "ObjectiveTrackerLabel"
-	_objective_lbl.add_theme_font_size_override("font_size", 13)
-	_objective_lbl.modulate = Color(0.95, 0.84, 0.50, 0.92)
-	top_left_box.add_child(_objective_lbl)
+	_objective_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_objective_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_objective_lbl.add_theme_font_size_override("font_size", 16)
+	_objective_lbl.add_theme_color_override("font_color", Color(0.98, 0.94, 0.84, 1.0))
+	_objective_lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.82))
+	_objective_lbl.add_theme_constant_override("shadow_offset_x", 1)
+	_objective_lbl.add_theme_constant_override("shadow_offset_y", 1)
+	_objective_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	obj_v.add_child(_objective_lbl)
+
+	_objective_report_lbl = Label.new()
+	_objective_report_lbl.name = "ObjectiveReportCTA"
+	_objective_report_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_objective_report_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_objective_report_lbl.add_theme_font_size_override("font_size", 12)
+	_objective_report_lbl.modulate = Color(0.76, 0.78, 0.72, 0.90)
+	_objective_report_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	obj_v.add_child(_objective_report_lbl)
 
 	# Bottom-right MADiSON-style 2.5s Polaroid Development Reveal card.
 	_polaroid_panel = PanelContainer.new()
@@ -190,6 +250,55 @@ func _build_hud() -> void:
 	_toast_lbl.modulate = Color(0.72, 0.95, 0.86)
 	_toast_lbl.visible = false
 	root_ctl.add_child(_toast_lbl)
+
+	# Center-screen dramatic narrative / inner-monologue banner (non-blocking).
+	_narrative_panel = PanelContainer.new()
+	_narrative_panel.name = "NarrativeBeatPanel"
+	_narrative_panel.anchor_left = 0.16
+	_narrative_panel.anchor_right = 0.84
+	_narrative_panel.anchor_top = 0.22
+	_narrative_panel.anchor_bottom = 0.22
+	_narrative_panel.grow_vertical = Control.GROW_DIRECTION_END
+	_narrative_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_narrative_panel.visible = false
+	var nb_style := StyleBoxFlat.new()
+	nb_style.bg_color = Color(0.042, 0.038, 0.033, 0.78)
+	nb_style.border_color = Color(0.84, 0.62, 0.28, 0.78)
+	nb_style.border_width_top = 2
+	nb_style.border_width_bottom = 2
+	nb_style.border_width_left = 0
+	nb_style.border_width_right = 0
+	nb_style.content_margin_left = 26
+	nb_style.content_margin_right = 26
+	nb_style.content_margin_top = 12
+	nb_style.content_margin_bottom = 14
+	_narrative_panel.add_theme_stylebox_override("panel", nb_style)
+	root_ctl.add_child(_narrative_panel)
+
+	var nb_v := VBoxContainer.new()
+	nb_v.add_theme_constant_override("separation", 5)
+	nb_v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_narrative_panel.add_child(nb_v)
+
+	_narrative_tag_lbl = Label.new()
+	_narrative_tag_lbl.name = "NarrativeBeatTag"
+	_narrative_tag_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_narrative_tag_lbl.add_theme_font_size_override("font_size", 12)
+	_narrative_tag_lbl.modulate = Color(0.92, 0.72, 0.36, 0.96)
+	_narrative_tag_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nb_v.add_child(_narrative_tag_lbl)
+
+	_narrative_lbl = Label.new()
+	_narrative_lbl.name = "NarrativeBeatBody"
+	_narrative_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_narrative_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_narrative_lbl.add_theme_font_size_override("font_size", 20)
+	_narrative_lbl.add_theme_color_override("font_color", Color(0.98, 0.95, 0.87, 1.0))
+	_narrative_lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.88))
+	_narrative_lbl.add_theme_constant_override("shadow_offset_x", 1)
+	_narrative_lbl.add_theme_constant_override("shadow_offset_y", 2)
+	_narrative_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nb_v.add_child(_narrative_lbl)
 
 	# Radio Transcript Subtitle Panel (bottom-center).
 	_subtitle_panel = PanelContainer.new()
@@ -359,6 +468,33 @@ func show_toast(msg: String, is_alert: bool = false) -> void:
 	_toast_timer = 4.2
 
 
+func show_narrative_beat(tag_text: String, body_text: String, duration: float = 6.5) -> void:
+	if _narrative_panel == null or body_text.is_empty():
+		return
+	var entry := {"tag": tag_text, "body": body_text, "duration": maxf(3.0, duration)}
+	if _narrative_timer > 0.0 and _narrative_panel.visible:
+		if _narrative_queue.size() < 2:
+			_narrative_queue.append(entry)
+		return
+	_start_narrative_entry(entry)
+
+
+func _start_narrative_entry(entry: Dictionary) -> void:
+	if _narrative_panel == null or _narrative_lbl == null:
+		return
+	var gs := get_node_or_null("/root/GameSession")
+	var large_sub: bool = gs != null and bool(gs.settings.get("large_subtitles", false))
+	_narrative_lbl.add_theme_font_size_override("font_size", 24 if large_sub else 20)
+	if _narrative_tag_lbl != null:
+		_narrative_tag_lbl.text = str(entry.get("tag", ""))
+		_narrative_tag_lbl.visible = not _narrative_tag_lbl.text.is_empty()
+	_narrative_lbl.text = str(entry.get("body", ""))
+	_narrative_duration = float(entry.get("duration", 6.5))
+	_narrative_timer = _narrative_duration
+	_narrative_panel.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	_narrative_panel.visible = true
+
+
 func update_room_and_temp(room_id: String, temp_c: float) -> void:
 	_current_room_id = room_id
 	_current_temp_c = temp_c
@@ -454,8 +590,34 @@ func _update_objective_tracker(i18n: Node, gs: Node, found: int, total: int) -> 
 	if gs != null:
 		show_obj = bool(gs.settings.get("show_objectives", true))
 	_objective_lbl.visible = show_obj
+	if _objective_card != null:
+		_objective_card.visible = show_obj
 	if not show_obj:
 		return
+	if _objective_tag_lbl != null:
+		_objective_tag_lbl.text = i18n.t("hud.objective_tag", {"found": found, "total": total})
+	var report_ready := false
+	var report_submitted := false
+	if gs != null and gs.case_data != null and gs.case_state != null:
+		report_submitted = bool(gs.case_state.report_submitted)
+		report_ready = not report_submitted and DeductionEngine.is_ready_to_deduce(gs.case_data, gs.case_state)
+	if _objective_report_lbl != null:
+		_objective_report_lbl.visible = not report_submitted and (not _opening_mode or report_ready)
+		if report_ready:
+			_objective_report_lbl.text = i18n.t("hud.report_cta_ready")
+			_objective_report_lbl.modulate = Color(1.0, 0.86, 0.42, 1.0)
+			if _objective_card_style != null:
+				_objective_card_style.border_color = Color(0.98, 0.78, 0.32, 1.0)
+		elif found >= 3:
+			_objective_report_lbl.text = i18n.t("hud.report_cta_progress", {"found": found, "total": total})
+			_objective_report_lbl.modulate = Color(0.92, 0.82, 0.56, 0.94)
+			if _objective_card_style != null:
+				_objective_card_style.border_color = Color(0.80, 0.62, 0.30, 0.90)
+		else:
+			_objective_report_lbl.text = i18n.t("hud.report_cta_early")
+			_objective_report_lbl.modulate = Color(0.76, 0.76, 0.70, 0.88)
+			if _objective_card_style != null:
+				_objective_card_style.border_color = Color(0.66, 0.52, 0.28, 0.82)
 	var p_on: bool = gs != null and gs.case_state != null and bool(gs.case_state.power_on)
 	if gs != null and gs.case_state != null and gs.active_case_id in ObjectiveRules.CASES:
 		var state: CaseState = gs.case_state
@@ -566,6 +728,25 @@ func _process(delta: float) -> void:
 		_toast_timer -= delta
 		if _toast_timer <= 0.0:
 			_toast_lbl.visible = false
+
+	if _narrative_timer > 0.0 and _narrative_panel != null:
+		_narrative_timer -= delta
+		if _surge_banner.visible:
+			_narrative_panel.visible = false
+		else:
+			_narrative_panel.visible = true
+			var elapsed_n := _narrative_duration - _narrative_timer
+			var alpha := 1.0
+			if elapsed_n < 0.35:
+				alpha = clampf(elapsed_n / 0.35, 0.0, 1.0)
+			elif _narrative_timer < 0.75:
+				alpha = clampf(_narrative_timer / 0.75, 0.0, 1.0)
+			_narrative_panel.modulate = Color(1.0, 1.0, 1.0, alpha)
+		if _narrative_timer <= 0.0:
+			_narrative_panel.visible = false
+			if not _narrative_queue.is_empty():
+				var next_entry: Dictionary = _narrative_queue.pop_front()
+				_start_narrative_entry(next_entry)
 
 	if _polaroid_timer > 0.0:
 		_polaroid_timer -= delta

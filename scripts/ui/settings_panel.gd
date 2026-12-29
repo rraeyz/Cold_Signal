@@ -12,6 +12,7 @@ extends PanelContainer
 
 signal closed()
 
+var _archive_lbl: Label = null
 var _title_lbl: Label = null
 var _tabs: TabContainer = null
 var _master_lbl: Label = null
@@ -75,22 +76,38 @@ func _ready() -> void:
 	refresh_text()
 
 
+func open_tab(tab_idx: int) -> void:
+	load_from_session()
+	if _tabs != null and tab_idx >= 0 and tab_idx < _tabs.get_tab_count():
+		_tabs.current_tab = tab_idx
+
+
 func _build_ui() -> void:
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 22)
-	margin.add_theme_constant_override("margin_right", 22)
-	margin.add_theme_constant_override("margin_top", 16)
-	margin.add_theme_constant_override("margin_bottom", 16)
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_top", 18)
+	margin.add_theme_constant_override("margin_bottom", 18)
 	add_child(margin)
 
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 10)
 	margin.add_child(vbox)
 
+	_archive_lbl = Label.new()
+	_archive_lbl.add_theme_font_size_override("font_size", 11)
+	_archive_lbl.modulate = Color(0.82, 0.64, 0.34, 0.88)
+	vbox.add_child(_archive_lbl)
+
 	_title_lbl = Label.new()
-	_title_lbl.add_theme_font_size_override("font_size", 22)
-	_title_lbl.modulate = Color(0.95, 0.80, 0.44)
+	_title_lbl.add_theme_font_size_override("font_size", 24)
+	_title_lbl.modulate = Color(0.96, 0.88, 0.70)
 	vbox.add_child(_title_lbl)
+
+	var rule := ColorRect.new()
+	rule.custom_minimum_size = Vector2(0, 2)
+	rule.color = Color(0.72, 0.52, 0.24, 0.72)
+	vbox.add_child(rule)
 
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -460,6 +477,8 @@ func refresh_text() -> void:
 	var i18n := get_node_or_null("/root/I18n")
 	if i18n == null:
 		return
+	if _archive_lbl != null:
+		_archive_lbl.text = i18n.t("settings.archive_banner")
 	_title_lbl.text = i18n.t("settings.title")
 	_tabs.set_tab_title(0, i18n.t("settings.tab_display"))
 	_tabs.set_tab_title(1, i18n.t("settings.tab_audio"))

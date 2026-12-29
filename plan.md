@@ -1229,28 +1229,29 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] **P0c — `Ctrl` eğilme, tam tuş atama ve Türkçe Ayarlar:** `InputRemapper` varsayılan çoklu tuşları (`crouch`: `C` + `Ctrl`) kaydetme/yükleme ve sıfırlama boyunca korur; `SettingsPanel` tüm 13 hareket/araç/eylem tuşunu listeler, anlık kaydeder ve %100 EN/TR yerelleştirildi (`tests/craft_probe.gd`).
 
 ### Öncelikli Açık İşler (Bulut Oturumu İçin Sıralı Liste)
-- [ ] **P1 — Havada duran sahne nesnelerini gerçek yüzeylere oturt:**
-  - Salon sehpasında (`scenes/world/4b/living_room.tscn`, `CoffeeTable_01` üstü) şişeler sehpa yüzeyinden yukarıda ve kenardan taşmış hâlde havada duruyor — gerçek AABB taban yüksekliğine ve sehpa izinin içine oturt.
-  - Yatak odası dolabı (`scenes/world/4b/bedroom.tscn`, `GothicCabinet_01` üstü) üzerindeki pirinç vazo dolabın üzerinde boşlukta yüzüyor — dolap üst yüzeyine sıfır oturt veya kaldır.
-  - Tüm 4B odalarında üst üste binen / havada kalan masaüstü eşyaları (`audit_room_layout.gd` ile) topluca tarayıp düzelt.
-- [ ] **P2 — Atmosfer, sis, speküler ve pencere görsel düzeltmeleri:**
-  - Yatak odası ayak ucundaki soğuk nokta sis efektinin yoğun beyaz bulut (blob) görüntüsünü yumuşat; bez paket ve şamdan okunabilir kalsın.
-  - Çalışma odası masasında elektrik kapalıyken oluşan aşırı beyaz speküler parlamayı düzelt.
-  - `shaders/rain_window.gdshader` içindeki arka plan şehir ışıklarını yakından bakıldığında büyük kare/piksel bloklar yerine yumuşak odak dışı bokeh/silüet olarak iyileştir.
-- [ ] **P3 — Ayarlar paneli görsel tasarımı (Atmosfere uygun yeniden tasarım):**
-  - Mevcut Ayarlar ekranı soğuk noir / 1978 Büro arşiv havasına uymuyor; [bureau_theme.gd](scripts/ui/bureau_theme.gd) ve [settings_panel.gd](scripts/ui/settings_panel.gd) dosyalarını 3B arşiv masası ve belge estetiğiyle uyumlu koyu eskitilmiş dosya/amber/pirinç çizgili tasarıma geçir.
-  - Ana menü ve Duraklat menüsündeki salt okunur "Kontroller" ekranından doğrudan Ayarlar -> Kontroller sekmesine geçiş veya tek ekran birleşimi ekle; kullanıcı tuş değiştirme yerini hemen görsün.
-- [ ] **P4 — Görev HUD konumu & Final Raporu görünürlüğü:**
-  - Görev metni sol üstte sönük kalıyor; yazı boyutunu ve kontrastını hafifçe büyütüp ekranın **sağ üst** bölgesine okunaklı ince şerit/kart olarak taşı.
-  - Oyunun temel amacı ve **Final Raporu** (`TAB -> Final Raporu`) ilk kez oynayan biri için fazla gizli kalıyor; soruşturma ilerledikçe (özellikle kanıtlar biriktikçe ve rapor hazır olduğunda) Final Raporu sekmesini ve nasıl kapanış yapılacağını net biçimde öne çıkar.
-  - Mantar Pano boşken (0 kanıt) iki özdeş sarı yapışkan notun kafa karıştırmasını temizle; toplanan kanıtları ve eksik kanıt yuvalarını anlaşılır kıl.
-- [ ] **P5 — Hikâye çekimi, ekran ortası anlatı anları ve sürükleyici tempo:**
-  - Serbest dolaşım ve keşif korunurken oyun oyuncuyu pasif gezintiye bırakmamalı; sahneye girişte, kritik odalara ilk adımda, ilk belge/deney anlarında ve şalter/radyo kırılımlarında **ekran ortası dramatik anlatı / iç ses metinleri** (oyuncu bu sunumu beğendi) ile hikâyeyi aktif biçimde taşı.
-  - Oyuncu "neden buradayım, Mert Kaya'ya ne oldu, saat 03:14 ve 104.7 MHz neden önemli, neyi kanıtlamalıyım" sorularının bağlamını oynarken doğal biçimde hissetmeli.
-  - Vaka akışı 10 dakikada aceleyle biten sığ bir checklist'e düşmeden, çok aşamalı keşif ve gerilim ritmini koruyarak derinleşmeli.
-- [ ] **P6 — Görev dışı mobilya etkileşimi (Keşif hissi — izole ve dikkatli adım):**
-  - Görevle ilgisi olmayan dolap kapakları, çekmeceler ve kutuların da açılıp aranabilmesi ("boş / kayda değer bir şey yok" hissiyle gerçekçi arama deneyimi).
-  - Mevcut çarpışma rotalarını (`tests/routes_4b.gd`, `tests/contact_probe.gd`), kapı/çekmece kayıtlarını ve görev mekanizmalarını bozma riski taşıdığından P1–P5 tamamlandıktan sonra ayrı, testli bir paket olarak uygula.
-- [ ] **P7 — Kalan küçük temizlikler:**
-  - Eksik 3 ses dosyası (`wood_knock.ogg`, `vo/en/radio_1047.ogg`, `vo/tr/radio_1047.ogg`), çıkışta raporlanan `28 ObjectDB instance` sızıntısı ve [README.md](README.md) içindeki eski `554/554` yerelleştirme sayısının güncellenmesi.
+- [x] **P1 — Havada duran sahne nesnelerini gerçek yüzeylere oturt:**
+  - Salon sehpasında (`scenes/world/4b/living_room.tscn`, `CoffeeTable_01` üstü) `wine_bottles_01` tek şişeye (`wine_bottles_01_bordeaux`) indirgenip merkeze ve gerçek üst yüzeye oturtuldu; büyüteç, yan sehpa, kanepe yastığı, TV ve kitaplık rafları gerçek AABB yüzeylerine oturtuldu.
+  - Yatak odası dolabı (`scenes/world/4b/bedroom.tscn`, `GothicCabinet_01` üstü) üzerindeki `brass_vase_01` gerçekçi 28 cm ölçeğe çekilip dolap üst tablasına sıfır oturtuldu; başucu lambası ve komodin/yan sehpa öğeleri düzeltildi.
+  - `tools/audit_room_layout.gd` ve `tests/craft_probe.gd` tüm 4B çocuk `AssetSlot` yüzey temaslarını ve XZ taşmalarını doğruluyor (28 -> 0 hata, ekran görüntüleriyle doğrulandı).
+- [x] **P2 — Atmosfer, sis, speküler ve pencere görsel düzeltmeleri:**
+  - Yatak odası ayak ucundaki soğuk nokta sisi (`scripts/world/atmosphere_fx.gd`, `apartment_4b.gd`) 16 parçacıklı, düşük opaklıklı, zemine yakın yumuşak buhar hâline getirildi; bez paket ve şamdan net okunuyor.
+  - Çalışma odası masasında elektrik kapalıyken oluşan aşırı beyaz speküler parlama (`MoonSpot_Study_N` `light_specular=0.22` + `study.desk` mat ahşap materyal ayarı) tamamen giderildi.
+  - `shaders/rain_window.gdshader` içindeki kare blok şehir ışıkları yumuşak odak dışı dairesel bokeh ve sisli silüetlerle değiştirildi (`craft_probe`, `weather_probe`, `desk_light_probe` 0 hata, 3/3 ekran görüntüsüyle doğrulandı).
+- [x] **P3 — Ayarlar paneli görsel tasarımı (Atmosfere uygun yeniden tasarım):**
+  - [bureau_theme.gd](scripts/ui/bureau_theme.gd) ve [settings_panel.gd](scripts/ui/settings_panel.gd) 3B arşiv masası ve 1978 Büro belgesi estetiğine uygun koyu eskitilmiş kömür-sepya, pirinç çizgili ve sıcak amber klasör sekmeli tasarıma geçirildi.
+  - [main_menu.gd](scripts/ui/main_menu.gd) ve [pause_menu.gd](scripts/ui/pause_menu.gd) içindeki Kontroller ekranına doğrudan Ayarlar -> Kontroller sekmesini (`SettingsPanel.open_tab(2)`) açan buton eklendi (`craft_probe`, `menu_probe`, `overlay_probe` 0 hata, ekran görüntüleriyle doğrulandı).
+- [x] **P4 — Görev HUD konumu & Final Raporu görünürlüğü:**
+  - Görev metni [hud.gd](scripts/ui/hud.gd) içinde 16px yüksek kontrastlı sıcak krem metin ve pirinç çerçeveli kart olarak ekranın **sağ üst** bölgesine taşındı (`ObjectiveTrackerCard`).
+  - Soruşturma ilerledikçe ve rapor hazır olduğunda hem HUD görev kartında (`★ FİNAL RAPORU HAZIR — [TAB] -> Final Raporu`) hem [evidence_board.gd](scripts/ui/evidence_board.gd) üst başlık butonunda ve sekmesinde belirgin altın vurguyla kapanış hedefi öne çıkarıldı.
+  - Boş panoda (`+ Yapışkan Not`) boş metinle özdeş varsayılan sarı yapışkan not üretimi engellendi ve 0 kanıt durumunda 3 adımlı okunaklı rehber eklendi (`craft_probe`, `objective_probe`, `scene_probe`, `overlay_probe` 0 hata, 4 ekran görüntüsüyle doğrulandı).
+- [x] **P5 — Hikâye çekimi, ekran ortası anlatı anları ve sürükleyici tempo:**
+  - Yeni [story_beats.gd](scripts/game/story_beats.gd) ve [hud.gd](scripts/ui/hud.gd) içindeki bloklamayan ekran ortası `NarrativeBeatPanel` ile sahneye girişte, 4B'deki kritik odalara ilk adımda (`hallway`, `living_room`, `study`, `bedroom`, `bathroom`), şalter/radyo/yankı ve şamdan/fiş kırılımlarında ve Final Raporu hazır olduğunda tek seferlik vurucu anlatı/iç ses metinleri eklendi (`beat.*`, 17 EN/TR anahtar).
+  - Kayıttan devamda tamamlanan eşikler önceden işaretlenerek eski metinlerin tekrarlanması engellendi (`craft_probe`, `opening_probe` 0 hata, ekran görüntüsüyle doğrulandı).
+- [x] **P6 — Görev dışı mobilya etkileşimi (Keşif hissi — izole ve dikkatli adım):**
+  - 4B'deki 7 görev dışı dolap, çekmece, raf ve kutu (`bedroom.gothiccabinet_01`, `bedroom.nightstand`, `living_room.vintage_cabinet_01`, `hallway.console`, `hallway.cardboard_box_01`, `living_room.side_table_01`, `study.bookshelf`) yalnızca Katman 2 etkileşim tetikleyicileriyle (`kind = "search_prop"`) aranabilir hâle getirildi (`scripts/world/interactable.gd`, `apartment_4b.gd`, `fps_controller.gd`).
+  - Görev delillerinden odak çalmaz, `CaseState.mechanisms`/kanıt durumunu değiştirmez, tam EN/TR yerelleştirildi ve `audit_room_layout.gd --strict` (`Layout: []`), `routes_4b.gd`, `contact_probe.gd` ve `craft_probe.gd` 0 hata ile geçti.
+- [x] **P7 — Kalan küçük temizlikler:**
+  - `data/audio_manifest.json` içinde `sfx_wood_knock` için Kenney Impact (`impactWood_medium_000.ogg`) ve anahtar kelime (`knock`) eşlemeleri + `GameSession.load_audio_stream_safe()` yedek zinciri eklendi; isteğe bağlı insan seslendirmesi (`vo/en/radio_1047.ogg`, `vo/tr/radio_1047.ogg`) `tools/verify_project.py` çıktısında zorunlu CC0 seslerden ayrıştırıldı (`ExperimentTape` yedekli çalışıyor).
+  - Çıkış bellek/nesne sızıntılarına karşı `PBRMaterialLoader.clear_cache()`, `UVRevealSurface.clear_cache()`, `GameSession._exit_tree()` toplu önbellek temizliği, `OpeningCall._exit_tree()` sahipsiz düğüm/sinyal temizliği ve `Case4BMain._exit_tree()` eklendi (`0 ObjectDB leak`, `0 orphan node`).
+  - [README.md](README.md) içindeki eski `554/554` yerelleştirme sayısı güncel `1097/1097` olarak güncellendi (`craft_probe` 0 hata).
 

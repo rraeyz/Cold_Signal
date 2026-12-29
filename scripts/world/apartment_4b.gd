@@ -81,14 +81,16 @@ func _ready() -> void:
 	preload("res://scripts/world/room_light_layers.gd").bind(self,_world_root,ROOMS)
 	WorldOptHelper.ensure_shadow_manager(_world_root, 3).priority_at = _shadow_priority
 
+	_matte_study_desk()
+
 	var atmo := AtmosphereFX.new()
 	atmo.storm = storm
-	atmo.cold_spot_pos = _socket("bedroom.candle").global_position + Vector3(0.00, 0.55, 0.00)
+	atmo.cold_spot_pos = _socket("bedroom.candle").global_position + Vector3(0.00, 0.28, 0.00)
 	atmo.center_pos = Vector3(1.5, 1.4, -1.8)
 	_world_root.add_child(atmo)
 	var holder := _socket("bedroom.candle")
 	interactables[EvidenceRules.BRASS].travel_changed.connect(func(_fraction: float) -> void:
-		atmo.move_cold_spot(holder.global_position+Vector3.UP*.55)
+		atmo.move_cold_spot(holder.global_position+Vector3.UP*.28)
 	)
 	AtmosphereFX.add_uv_footprint_trail(_world_root, [
 		Vector3(-0.35, 0.015, 0.65),
@@ -1070,6 +1072,42 @@ func _build_ten_clues_and_anomalies() -> void:
 		uv_candle.visible = value >= 1.
 	)
 	brass.bind_parcel(parcel)
+	_build_non_quest_search_props()
+
+
+func _build_non_quest_search_props() -> void:
+	# Layer-2-only non-quest storage inspection triggers wrapped 2 cm outside each furniture's
+	# Layer-1 SlotCollision XZ perimeter and sliced in Y below any tabletop clues so crosshair
+	# rays hit Layer 2 cleanly without adding Layer-1 blockers or stealing clue focus.
+	var defs := [
+		["bedroom.gothiccabinet_01", "search_bedroom_wardrobe", 0.14, 0.84],
+		["bedroom.nightstand", "search_bedroom_nightstand", 0.12, 0.70],
+		["living_room.vintage_cabinet_01", "search_living_tv_cabinet", 0.10, 0.82],
+		["hallway.console", "search_hallway_console", 0.48, 0.80],
+		["hallway.cardboard_box_01", "search_hallway_boxes", 0.10, 0.88],
+		["living_room.side_table_01", "search_living_side_table", 0.12, 0.76],
+		["study.bookshelf", "search_study_bookshelf", 0.22, 0.82],
+	]
+	for entry in defs:
+		var slot_key := str(entry[0])
+		if not placements.has(slot_key):
+			continue
+		var host := placements[slot_key] as AssetSlot
+		var center := Vector3(0.0, host.expected_size_m.y * 0.5, 0.0)
+		var sz := host.expected_size_m
+		var slot_col := host.get_node_or_null("SlotCollision") as StaticBody3D
+		if slot_col != null and slot_col.get_child_count() > 0:
+			var cs := slot_col.get_child(0) as CollisionShape3D
+			if cs != null and cs.shape is BoxShape3D:
+				center = cs.position
+				sz = (cs.shape as BoxShape3D).size
+		var y_base := center.y - sz.y * 0.5
+		var y0 := y_base + sz.y * float(entry[2])
+		var y1 := y_base + sz.y * float(entry[3])
+		var trig_pos := Vector3(center.x, (y0 + y1) * 0.5, center.z)
+		var trig_sz := Vector3(sz.x + 0.04, maxf(0.16, y1 - y0), sz.z + 0.04)
+		var inter := _add_clue_trigger(host, str(entry[1]), trig_pos, trig_sz, false, "search_prop")
+		inter.name = "SearchProp_%s" % str(entry[1])
 
 
 func _add_clue_trigger(parent: Node3D, clue_id: String, pos: Vector3, sz: Vector3, is_3d_inspect: bool, kind_name: String, reg_key: String = "") -> Interactable:
@@ -1146,12 +1184,32 @@ func _build_lighting_shadow_budgeted() -> void:
 	lights_root.add_child(sconce)
 
 
+func _matte_study_desk() -> void:
+	var desk := placements.get("study.desk") as AssetSlot
+	if desk == null or not desk.loaded_real_asset or desk._content_root == null:
+		return
+	for m in desk._content_root.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for s in range(mi.mesh.get_surface_count()):
+			var base_mat := mi.get_active_material(s)
+			if base_mat is StandardMaterial3D:
+				var mat := (base_mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+				mat.metallic = 0.0
+				mat.metallic_specular = 0.14
+				mat.roughness_texture = null
+				mat.roughness = 0.84
+				mi.set_surface_override_material(s, mat)
+
+
 func _add_moon_spot(parent: Node3D, l_name: String, pos: Vector3, look_target: Vector3, shadows: bool) -> void:
 	var spot := SpotLight3D.new()
 	spot.name = l_name
 	spot.position = pos
 	spot.light_color = Color("#82b0cd")
-	spot.light_energy = 4.2
+	spot.light_energy = 3.2
+	spot.light_specular = 0.22
 	storm.register_window(spot)
 	spot.light_size = .23
 	spot.shadow_blur = 2.8

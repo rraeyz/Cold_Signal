@@ -172,6 +172,10 @@ static func _draw_bitmap_string(img: Image, text: String, start_x: int, start_y:
 static var _soles: Dictionary = {}
 
 
+static func clear_cache() -> void:
+	_soles.clear()
+
+
 static func _sole_trace(left: bool) -> ImageTexture:
 	if _soles.has(left):
 		return _soles[left]

@@ -1,6 +1,6 @@
 # Credits & Third-Party Asset Licenses
 
-_Auto-generated from `data/asset_manifest.json` and `data/audio_manifest.json` (2026-12-27)._
+_Auto-generated from `data/asset_manifest.json` and `data/audio_manifest.json` (2026-12-29)._
 
 All 3D models, PBR materials, HDRIs, and leak decals listed below are **CC0 1.0 Universal (Public Domain)** and fetched on demand via `python3 tools/fetch_assets.py` (excluded from Git).
 
@@ -149,6 +149,7 @@ All 3D models, PBR materials, HDRIs, and leak decals listed below are **CC0 1.0 
 
 Source versions, sizes, SHA-256 digests and FFmpeg filters are in `data/audio_manifest.json` under `locked_sources`.
 
+- [WuxiaScrub](https://opengameart.org/content/rain-long-thunder) (CC0 1.0) — `amb_rain_window`, `sfx_thunder_distant`
 - [Kenney](https://opengameart.org/content/interface-sounds) (CC0 1.0) — `ui_click`, `sfx_flashlight_click`, `ui_pin_card`, `ui_report_error`, `ui_report_success`, `sfx_keypad_beep`, `sfx_cassette_click`, `sfx_ping_radio`, `sfx_breaker_switch`, `sfx_emf_beep`
 - [Ogrebane](https://opengameart.org/content/wood-and-metal-sound-effects-volume-2) (CC0 1.0) — `sfx_wood_knock`, `sfx_door_slam`
 - [bretbernhoft](https://opengameart.org/content/frequency-static-sound-effects) (CC0 1.0) — `sfx_radio_1047`, `sfx_tv_static`

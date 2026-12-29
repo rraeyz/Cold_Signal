@@ -54,13 +54,14 @@ asset_id = "cardboard_box_01"
 expected_size_m = Vector3(0.48, 0.38, 0.42)
 
 [node name="wooden_crate_01" type="Node3D" parent="FixedProps/cardboard_box_01"]
-position = Vector3(0.0, 0.38, 0.0)
-rotation = Vector3(0.0, -0.418879, 0.0)
+position = Vector3(0.0, 0.298, 0.0)
+rotation = Vector3(0.0, -0.15, 0.0)
 script = ExtResource("1_slot")
 placement_id = "hallway.cardboard_box_01.wooden_crate_01"
 asset_id = "wooden_crate_01"
-expected_size_m = Vector3(0.42, 0.32, 0.38)
+expected_size_m = Vector3(0.30, 0.24, 0.34)
 generate_collision = false
+fit_footprint = true
 fit_scale_to_expected = true
 
 [node name="metal_toolbox" type="Node3D" parent="FixedProps"]
@@ -87,6 +88,7 @@ script = ExtResource("1_slot")
 placement_id = "hallway.console.vintage_oil_lamp"
 asset_id = "vintage_oil_lamp"
 expected_size_m = Vector3(0.16, 0.28, 0.16)
+fit_scale_to_expected = true
 generate_collision = false
 
 [node name="notice" type="Node3D" parent="FixedProps/console"]

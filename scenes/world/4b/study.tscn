@@ -90,7 +90,7 @@ asset_id = "wooden_bookshelf_worn"
 expected_size_m = Vector3(1.05, 1.95, 0.38)
 
 [node name="book_encyclopedia_set_01" type="Node3D" parent="FixedProps/bookshelf"]
-position = Vector3(-0.2, 0.38, 0.06)
+position = Vector3(-0.2, 0.392, 0.04)
 script = ExtResource("1_slot")
 placement_id = "study.bookshelf.book_encyclopedia_set_01"
 asset_id = "book_encyclopedia_set_01"
@@ -98,7 +98,7 @@ expected_size_m = Vector3(0.48, 0.26, 0.22)
 generate_collision = false
 
 [node name="book_encyclopedia_set_01_53" type="Node3D" parent="FixedProps/bookshelf"]
-position = Vector3(0.15, 0.74, 0.06)
+position = Vector3(0.15, 0.672, 0.04)
 script = ExtResource("1_slot")
 placement_id = "study.bookshelf.book_encyclopedia_set_01_53"
 asset_id = "book_encyclopedia_set_01"
@@ -106,7 +106,7 @@ expected_size_m = Vector3(0.48, 0.26, 0.22)
 generate_collision = false
 
 [node name="book_encyclopedia_set_01_54" type="Node3D" parent="FixedProps/bookshelf"]
-position = Vector3(-0.1, 1.1, 0.06)
+position = Vector3(-0.1, 0.961, 0.04)
 script = ExtResource("1_slot")
 placement_id = "study.bookshelf.book_encyclopedia_set_01_54"
 asset_id = "book_encyclopedia_set_01"
@@ -114,7 +114,7 @@ expected_size_m = Vector3(0.48, 0.26, 0.22)
 generate_collision = false
 
 [node name="book_encyclopedia_set_01_55" type="Node3D" parent="FixedProps/bookshelf"]
-position = Vector3(0.13, 1.48, 0.06)
+position = Vector3(0.13, 1.277, 0.04)
 script = ExtResource("1_slot")
 placement_id = "study.bookshelf.book_encyclopedia_set_01_55"
 asset_id = "book_encyclopedia_set_01"
@@ -122,11 +122,12 @@ expected_size_m = Vector3(0.48, 0.26, 0.22)
 generate_collision = false
 
 [node name="portable_cassette_player" type="Node3D" parent="FixedProps/bookshelf"]
-position = Vector3(-0.3, 1.48, 0.06)
+position = Vector3(-0.3, 1.277, 0.04)
 script = ExtResource("1_slot")
 placement_id = "study.bookshelf.portable_cassette_player"
 asset_id = "portable_cassette_player"
 expected_size_m = Vector3(0.24, 0.14, 0.18)
+fit_scale_to_expected = true
 generate_collision = false
 
 [node name="lamp" type="Node3D" parent="FixedProps/desk"]
@@ -164,7 +165,7 @@ generate_collision = false
 [node name="Socket" type="Marker3D" parent="FixedProps/desk/notebook"]
 
 [node name="magnifier" type="Node3D" parent="FixedProps/desk"]
-position = Vector3(0.23, 0.78, 0.23)
+position = Vector3(0.20, 0.76, 0.16)
 rotation = Vector3(1.5707963, 0.4886922, 0.0)
 scale = Vector3(0.26, 0.26, 0.26)
 script = ExtResource("1_slot")
@@ -190,7 +191,7 @@ position = Vector3(0,0.0106,0)
 rotation = Vector3(-1.5707963,0,0)
 
 [node name="camera_01" type="Node3D" parent="Mechanisms/commode"]
-position = Vector3(0.25, 0.88, 0.04)
+position = Vector3(0.22, 0.88, -0.02)
 rotation = Vector3(0.0, 0.3490659, 0.0)
 script = ExtResource("1_slot")
 placement_id = "study.commode.camera_01"
