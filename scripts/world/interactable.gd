@@ -181,7 +181,7 @@ func contact_distance() -> float:
 		"door": return 1.70
 		"drawer": return 1.35
 		"parcel": return 1.92
-		"search_prop": return 1.55
+		"search_prop": return 1.75
 		"clue": return 2.15 if target_id == "clue_salt_line" else 1.55
 		_: return 1.65
 
