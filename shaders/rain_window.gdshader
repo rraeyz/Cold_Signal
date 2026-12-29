@@ -6,7 +6,10 @@ render_mode depth_draw_opaque, cull_back, specular_schlick_ggx;
 // Project the street at two distances behind the pane. Movement shifts
 // the nearest roofline faster than the misty blocks across the water.
 varying vec3 local_eye;
+uniform bool courtyard = false;
+varying vec3 pane_world;
 void vertex(){
+	pane_world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	local_eye = (inverse(MODEL_MATRIX)*vec4(CAMERA_POSITION_WORLD,1.)).xyz-VERTEX;
 }
 vec3 district(vec3 fog, vec2 p, float seed, float blur) {
@@ -34,6 +37,55 @@ vec3 district(vec3 fog, vec2 p, float seed, float blur) {
 	return mix(fog, facade + (bokeh + halo) * lamp_col, wall);
 }
 
+// Across the service courtyard. Project each plane from the player's eye,
+// sharing the same horizontal origin across both tall living-room windows.
+float under(float d, float width) {
+	return 1. - smoothstep(-width, width, d);
+}
+
+vec3 tenement(vec3 sky, vec2 p, float aa) {
+	vec2 bay = p/vec2(2.45,3.05);
+	vec2 id = floor(bay);
+	vec2 q = fract(bay)-.5;
+	vec2 d = abs(q);
+	float roof = 1. + floor(2.5*hash21(vec2(floor(id.x/4.),12.)));
+	float lit = hash21(id + vec2(41.,7.));
+	vec3 stucco = vec3(.027,.054,.071) * (.67+.36*hash21(vec2(id.x,5.)));
+	stucco *= .62+.38*smoothstep(-.5,-.28,q.y);
+	float lintel = under(max(d.x-.373,abs(q.y-.262)-.021), aa);
+	float recess = under(max(d.x-.325,d.y-.236),aa);
+	float pane = under(max(d.x-.30,d.y-.219),aa);
+	float mullions = under(min(abs(d.x-.105)-.012,abs(q.y-.087)-.016),aa);
+	float curtain = smoothstep(.07,.23,d.x+.046*sin(id.y+q.y*6.));
+	float folds = .8+.15*sin(61.*q.x+3.*q.y);
+	vec3 light = mix(vec3(.21,.47,.59),vec3(1.,.53,.195),step(.82,lit));
+	vec3 window = mix(vec3(.023,.059,.084),light*folds,step(.673,lit));
+	window *= 1.-.68*curtain;
+	window *= 1.-.88*mullions;
+	vec3 wall = mix(stucco + lintel*vec3(.035,.05,.066),vec3(.006,.014,.022),recess);
+	wall = mix(wall,window,pane);
+	wall += light*.19*exp(-dot(q,q)*10.)*step(.673,lit);
+	wall += sky_flash*vec3(.22,.29,.41)*(1.-recess);
+	return mix(sky, mix(wall,sky,.14),under(bay.y-roof,aa));
+}
+
+vec3 outside(vec2 ray, vec2 wet, vec3 sky) {
+	vec2 origin = vec2(pane_world.x+pane_world.z,pane_world.y);
+	vec2 slope = ray + wet*.14;
+	vec2 far_p = (origin+slope*67.)/3.1;
+	vec3 haze = district(sky,far_p+vec2(9.,-.5),19.,.85);
+	vec2 mid = origin+slope*16. + vec2(1.32,0.);
+	vec3 street = tenement(mix(haze,sky,.52),mid,clamp(fwidth(mid.x)*.18,.005,.065));
+	// Two drooping insulated lines and an overhead junction pole.
+	vec2 near = origin+slope*4.2;
+	float u = mod(near.x+7.,14.)-7.;
+	float h = near.y-1.87-.017*u*u;
+	float cable = min(abs(h)-.011,abs(h+.09+.003*u*u)-.009);
+	cable = min(cable,abs(abs(u)-6.91)-.055);
+	street = mix(street,vec3(.007,.013,.019),under(cable,max(.004,fwidth(h)*.6)));
+	return street;
+}
+
 void fragment() {
 	float t = TIME * rain_speed;
 	vec3 r1 = rain_layer(UV, t, rain_density);
@@ -50,8 +102,13 @@ void fragment() {
 	vec2 wet = offset * 2.2 + vec2(mask * 0.003);
 	vec3 sky = vec3(0.097, 0.198, 0.307) * clamp(1.0 - ray.y * 0.75, 0.32, 1.45);
 	sky += vec3(0.61, 0.78, 1.0) * sky_flash * 2.8;
-	vec3 far_street = district(sky, (pane + ray * 42.0) * 0.55 + wet + vec2(18.5, 1.2), 13.0, 0.85);
-	vec3 street = district(mix(far_street, sky, 0.45), (pane + ray * 16.0) * 0.65 + wet + vec2(5.4, 0.8), 27.0, 0.55 + condensation * 0.35);
+	vec3 street;
+	if (courtyard) {
+		street = outside(ray,wet,sky);
+	} else {
+		vec3 far_street = district(sky, (pane + ray * 42.0) * 0.55 + wet + vec2(18.5, 1.2), 13.0, 0.85);
+		street = district(mix(far_street, sky, 0.45), (pane + ray * 16.0) * 0.65 + wet + vec2(5.4, 0.8), 27.0, 0.55 + condensation * 0.35);
+	}
 	EMISSION = street + moonlight_color * (0.013 + mask * (0.105 + 0.92 * sky_flash));
 	ROUGHNESS = mix(0.24 + condensation * 0.42, 0.04, mask);
 	METALLIC = 0.05;

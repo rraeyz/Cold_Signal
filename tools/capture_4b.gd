@@ -9,6 +9,16 @@ const SHOTS := {
 	"bath": Vector3(-1.87, -1, PI / 2),
 	"wall": Vector3(0.84, 0.9, -PI / 2),
 }
+# Add the arrival route in a separate run, leaving the six reference poses intact.
+const ARRIVAL := {
+	"threshold": Vector3(0, 3.85, 0),
+	"entry": Vector3(0.08, 3.43, 0),
+	"hall": Vector3(0, 1.45, 0),
+	"passage": Vector3(0, 0.52, 0),
+	"workbench": Vector3(0, -2.85, 0),
+	"powered": Vector3(0, -2.85, 0),
+	"courtyard": Vector3(4.64, 0, -PI / 2),
+}
 const OUTPUT := "user://qa/4b/"
 const SEED := 3141978
 
@@ -45,8 +55,21 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(path)
 	print("Capture directory: ", path, " missing: ", missing)
 	var failed := not missing.is_empty() and "--strict" in OS.get_cmdline_user_args()
-	for id in SHOTS:
-		var shot: Vector3 = SHOTS[id]
+	var arrival := "--arrival" in OS.get_cmdline_user_args()
+	var shots := ARRIVAL if arrival else SHOTS
+	for id in shots:
+		var shot: Vector3 = shots[id]
+		if arrival:
+			if id == "entry":
+				game.apartment.interactables.door_entry_4b._apply_pose(1.0)
+			if id == "passage":
+				game.apartment.interactables.door_study._apply_pose(1.0)
+			if id == "powered":
+				gs.dispatch({"type":"set_power_on", "on":true})
+				game.apartment._circuit.advance(1.0, true)
+			player.flashlight_on = id not in ["powered", "courtyard"]
+			player._apply_flashlight_visuals()
+			await physics_frame
 		player.global_position = Vector3(shot.x, 0, shot.y)
 		player.rotation.y = shot.z
 		player.head.rotation.x = -0.15
@@ -65,7 +88,7 @@ func _run() -> void:
 		if id == "wall" and player._beam_gain > 0.3:
 			push_error("Wall missing from beam probe")
 			failed = true
-		for hud_on in [false, true]:
+		for hud_on in ([false] if arrival else [false, true]):
 			game.hud.visible = hud_on
 			await process_frame
 			await RenderingServer.frame_post_draw

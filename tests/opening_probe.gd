@@ -61,6 +61,32 @@ func _run() -> void:
 	root.push_input(skip, true)
 	check(call.finished and not call._caption.visible and not game.hud._opening_mode, "Skip did not restore HUD")
 	check(gs.case_state.discovered_clues.is_empty(), "Opening granted evidence")
+	var entry := game.apartment.interactables.door_entry_4b as Interactable
+	var hardware := entry.get_node("EntryFittings") as Node3D
+	var seal := entry.get_node("EvidenceSeal") as Node3D
+	var closed := hardware.global_transform
+	var relative := seal.global_transform.affine_inverse() * closed
+	for angle in [20.,88.,0.]:
+		entry._apply_pose(angle / absf(entry.open_angle_deg))
+		var moved := closed.origin.distance_to(hardware.global_position)
+		check(moved > .1 if angle > 0. else moved < .001, "Fittings detached from hinge")
+		check((seal.global_transform * relative).is_equal_approx(hardware.global_transform), "Seal drift")
+	var hall := game.apartment.get_node("GeneratedApartment/Rooms/hallway/HallJoinery")
+	var panels := hall.find_children("*","MultiMeshInstance3D",false,false)
+	check(panels.size() == 3, "Joinery must batch by finish")
+	for part: MultiMeshInstance3D in panels:
+		check(part.layers == (1 | preload("res://scripts/world/room_light_layers.gd").BITS.hallway), "Joinery received light from another room")
+	# The dummy renderer returns identity for MultiMesh readback. Test its source poses.
+	var layout := preload("res://scripts/world/hall_joinery.gd").new()
+	layout._layout()
+	var cube := BoxMesh.new().get_aabb()
+	var corridor := AABB(Vector3(-.55,0,-2.07),Vector3(1.1,2.04,4.14))
+	var doors := AABB(Vector3(-.42,0,-2.25),Vector3(.84,2.04,4.5))
+	for poses: Array in layout.batches.values():
+		for pose: Transform3D in poses:
+			var bounds := pose * cube
+			check(not bounds.intersects(corridor) and not bounds.intersects(doors),"Hall route obstructed")
+	layout.free()
 	game.free()
 	await create_timer(.35).timeout
 	print("Opening probe: ", failures, " failures")

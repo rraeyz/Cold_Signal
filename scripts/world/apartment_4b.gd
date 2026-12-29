@@ -450,32 +450,21 @@ func _build_doors_and_casings() -> void:
 	var mat_casing := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(0.85, 0.85), Color(0.15, 0.11, 0.08), 0.72, true, Color("#a38362"))
 	var mat_leaf := PBRMaterialLoader.get_pbr_material("old_wood_floor", Vector2(0.75, 0.55), Color(0.22, 0.16, 0.11), 0.68, true, Color("#ab8058"))
 
-	var petrol := mat_leaf.duplicate() as StandardMaterial3D
-	petrol.albedo_color = Color("408183")
+	var petrol := PBRMaterialLoader.get_pbr_material("blue_metal_plate",Vector2(.76,.76),
+		Color("215351"),.59,true,Color("56877c"),.48).duplicate() as StandardMaterial3D
+	petrol.metallic_texture = null
+	petrol.metallic = .12
+	petrol.roughness_texture = null
+	petrol.roughness = .64
+	petrol.metallic_specular = .24
 	var ebony := mat_casing.duplicate() as StandardMaterial3D
 	ebony.albedo_color = Color("485149")
 	_create_hinged_door(doors_root, "door_entry_4b", Vector3(0.0, 0.0, 2.25), false, -88.0, ebony, petrol)
 	if interactables.has("door_entry_4b"):
 		var entry_leaf := interactables["door_entry_4b"] as Interactable
-		var plaque := MeshInstance3D.new()
-		var pbm := BoxMesh.new()
-		pbm.size = Vector3(0.18, 0.10, 0.014)
-		plaque.mesh = pbm
-		plaque.position = Vector3(0.0, 0.66, 0.036)
-		var pmat := StandardMaterial3D.new()
-		pmat.albedo_color = Color(0.84, 0.68, 0.32)
-		pmat.metallic = 0.85
-		pmat.roughness = 0.28
-		plaque.material_override = pmat
-		entry_leaf.add_child(plaque)
-		var pl_lbl := Label3D.new()
-		pl_lbl.text = "4B"
-		pl_lbl.font_size = 52
-		pl_lbl.outline_size = 0
-		pl_lbl.pixel_size = 0.00175
-		pl_lbl.modulate = Color(0.10, 0.08, 0.04)
-		pl_lbl.position = Vector3(0.0, 0.66, 0.045)
-		entry_leaf.add_child(pl_lbl)
+		var fittings := (load("res://assets/original/entry_4b.glb") as PackedScene).instantiate()
+		fittings.name = "EntryFittings"
+		entry_leaf.add_child(fittings)
 		_mount_seal(entry_leaf)
 	_create_hinged_door(doors_root, "door_living", Vector3(1.25, 0.0, 0.0), true, 88.0, mat_casing, mat_leaf)
 	_create_hinged_door(doors_root, "door_bathroom", Vector3(-1.25, 0.0, -1.0), true, -88.0, mat_casing, mat_leaf)
@@ -663,6 +652,7 @@ func _build_rain_windows() -> void:
 	var rain_shader := load("res://shaders/rain_window.gdshader") as Shader
 	var mat_rain := ShaderMaterial.new()
 	mat_rain.shader = rain_shader
+	mat_rain.set_shader_parameter("courtyard", true)
 	var mat_frame := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(1.0, 1.0), Color(0.14, 0.12, 0.11), 0.75)
 
 	for side in [-1,1]:
@@ -728,16 +718,16 @@ func _create_window_unit(parent: Node3D, win_name: String, pos: Vector3, rot_deg
 		var slat := BoxMesh.new()
 		slat.size = Vector3(1.5,.005,.062)
 		blind.mesh = slat
-		blind.instance_count = 21
+		blind.instance_count = 13
 		for i in blind.instance_count:
-			var rot := Vector3(.54+.07*sin(i)+(.56 if i==18 else 0.),0,-.003*i)
+			var rot := Vector3(.28+.07*sin(i)+(.68 if i==11 else 0.),0,-.003*i)
 			blind.set_instance_transform(i, Transform3D(Basis.from_euler(rot),Vector3(0,.68-.041*i,.18)))
 		var rack := MultiMeshInstance3D.new()
 		rack.multimesh = blind
 		rack.material_override = mat_frame
 		unit.add_child(rack)
 		for side in [-1,1]:
-			_add_trim_box(unit,Vector3(side*.55,.27-side*.016,.212),Vector3(.013,.84+side*.032,.005),mat_frame)
+			_add_trim_box(unit,Vector3(side*.55,.435-side*.011,.212),Vector3(.013,.512+side*.022,.005),mat_frame)
 	elif win_name == "Window_Bed_N":
 		_add_trim_box(unit,Vector3(0,.86,.21),Vector3(2.25,.038,.043),mat_frame)
 		for side in [-1,1]:
@@ -909,6 +899,9 @@ func _build_furniture_and_props_asset_slots() -> void:
 
 func _build_architectural_depth_trim(parent: Node3D) -> void:
 	# Breaks "box wall" monotony: dark wood ceiling beams, wainscoting chair-rails & animated window drapes!
+	var joinery := preload("res://scripts/world/hall_joinery.gd").new()
+	joinery.name = "HallJoinery"
+	_world_root.get_node("Rooms/hallway").add_child(joinery)
 	var beam_mat := PBRMaterialLoader.get_pbr_material("wood_floor_worn", Vector2(2.0, 1.0), Color(0.15, 0.11, 0.08))
 	# Exposed ceiling wood beams across Living Room, Study, Hallway & Bedroom
 	for bx in [2.35, 3.75, 5.15]:
@@ -1174,13 +1167,24 @@ func _build_lighting_shadow_budgeted() -> void:
 	landing_light.set_meta("shadow_candidate", true)
 	landing_light.shadow_enabled = false
 	lights_root.add_child(landing_light)
+	# The stairwell circuit stays on even when the flat is isolated.
+	var fixture := placements["landing.industrial_wall_lamp"] as AssetSlot
+	if fixture.loaded_real_asset:
+		var body := fixture.find_child("industrial_wall_lamp",true,false) as MeshInstance3D
+		if body != null and body.mesh.get_surface_count() > 1:
+			var glass := body.get_active_material(1).duplicate() as StandardMaterial3D
+			glass.emission_enabled = true
+			glass.emission = Color("ffbc72")
+			glass.emission_energy_multiplier = 2.3
+			body.set_surface_override_material(1,glass)
 	var sconce := SpotLight3D.new()
-	sconce.position = Vector3(-.78,2.03,2.56)
+	sconce.position = fixture.position + Vector3(0,.1,.19)
 	sconce.light_color = Color("ffb96b")
 	sconce.spot_angle = 61
 	sconce.spot_range = 1.94
-	sconce.light_energy = 1.5
-	sconce.rotation_degrees.x = -82
+	sconce.light_energy = 1.95
+	sconce.light_specular = .28
+	sconce.basis = Basis.looking_at(Vector3(.34,-1,-.18))
 	lights_root.add_child(sconce)
 
 
