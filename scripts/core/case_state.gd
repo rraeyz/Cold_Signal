@@ -156,6 +156,7 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 			if case_id != "case_02_karasu" or ash_verified or not ash_views.has_all(ASH_VIEWS) or not is_clue_discovered("clue_k2_quarantine_line") or action.get("toward")!="intake":
 				return {"ok":false,"error":"unproven_direction"}
 			ash_verified = true
+			tension_director.mark(self,"ash_direction",0.,true,true)
 			return {"ok":true,"type":"match_ash","seq":action_seq}
 		"align_carbon":
 			if case_id != "case_02_karasu" or not is_clue_discovered("clue_k2_inventory_ledger") or not carbon.change(str(action.get("command",""))):
@@ -176,6 +177,8 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 		"relay_test":
 			if case_id!="case_03_relay" or not discovered_clues.has_all([RelayTest.TAPE,RelayTest.REEL]) or not relay_test.apply(action):
 				return {"ok":false,"error":"relay_mismatch"}
+			if relay_test.verified:
+				tension_director.mark(self,"live_return",0.,true,true)
 			return {"ok":true,"type":"relay_test","seq":action_seq}
 		"match_tower":
 			var sheet := str(action.get("sheet",""))
@@ -242,6 +245,8 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 			if case_id != "case_01_4b" or not plug is bool:
 				return {"ok":false, "error":"invalid_plug"}
 			var moved := radio_test.set_connected(plug, is_clue_discovered("clue_radio_tape"))
+			if moved and not plug:
+				tension_director.mark(self,"unplug",15.,false,true)
 			return {"ok":true, "type":"set_radio_plug", "changed":moved, "connected":plug, "seq":action_seq}
 		"set_power_on":
 			return _act_set_power_on(action)
@@ -264,6 +269,11 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 			return _act_submit_report()
 		"step_tension":
 			return _act_step_tension(action)
+		"record_surge":
+			if not surge_active or tension_director.recording:
+				return {"ok":false,"error":"no_signal"}
+			tension_director.recording = true
+			return {"ok":true,"type":action_type,"seq":action_seq}
 		"trigger_surge":
 			return _act_trigger_surge(action)
 		"resolve_surge":
@@ -335,6 +345,8 @@ func _challenge(action: Dictionary) -> Dictionary:
 			continue
 		testimony[line] = route.duplicate()
 		result.exposed = stmt.outcome == "contradiction"
+		if result.exposed:
+			tension_director.mark(self,line,10.)
 		result.message = "interrog.contradiction_hit" if result.exposed else stmt.get("confirmed_key","interrog.corroborated")
 		result.reply = stmt.reply
 		return result
@@ -455,11 +467,6 @@ func _act_discover_clue(action: Dictionary) -> Dictionary:
 		}
 		if not board_cards.has(cid):
 			board_cards[cid] = _free_board_cell()
-		# Bump tension during BUILD_UP on new discovery.
-		if tension_phase == TensionDirector.PHASE_BUILD_UP:
-			var bump := float(tension_director.config.get("clue_discovery_bump", 6.5))
-			tension = clampf(tension + bump, 0.0, 100.0)
-
 	var badge := str(action.get("badge", ""))
 	var badge_added := false
 	if not badge.is_empty():
@@ -474,6 +481,7 @@ func _act_discover_clue(action: Dictionary) -> Dictionary:
 			if not badges.has(badge):
 				badges.append(badge)
 				badge_added = true
+				tension_director.mark(self,cid,8.,true)
 
 	return {
 		"ok": true,
@@ -591,6 +599,8 @@ func _act_set_power_on(action: Dictionary) -> Dictionary:
 	# Breaker cannot stay on while Surge is actively peaking.
 	if on and surge_active:
 		return {"ok": false, "error": "power_locked_during_surge", "power_on": false, "seq": action_seq}
+	if surge_active:
+		tension_director.restore_power = false
 	power_on = on
 	return {"ok": true, "type": "set_power_on", "power_on": power_on, "seq": action_seq}
 
@@ -740,14 +750,9 @@ func _act_step_tension(action: Dictionary) -> Dictionary:
 
 
 func _act_trigger_surge(action: Dictionary) -> Dictionary:
-	tension_phase = TensionDirector.PHASE_SUSTAIN_PEAK
-	surge_active = true
-	power_on = false
-	tension = maxf(tension, 85.0)
-	surge_timer = float(tension_director.config.get("surge_duration_sec", 6.0))
-	surge_still_dark_time = 0.0
-	surge_lit_run_time = 0.0
-	surge_count += 1
+	if surge_active or surge_count>=TensionDirector.LIMIT:
+		return {"ok":false,"error":"surge_budget"}
+	tension_director.start(self)
 	return {
 		"ok": true,
 		"type": "trigger_surge",
@@ -759,6 +764,8 @@ func _act_trigger_surge(action: Dictionary) -> Dictionary:
 
 
 func _act_resolve_surge(action: Dictionary) -> Dictionary:
+	if not surge_active:
+		return {"ok":false,"error":"no_signal"}
 	var outcome := str(action.get("outcome", "survived"))
 	if outcome != "survived" and outcome != "blackout":
 		return {"ok": false, "error": "invalid_surge_outcome:%s" % outcome}
@@ -928,6 +935,7 @@ func serialize() -> Dictionary:
 		"report_submitted": report_submitted,
 		"report_result": rr_copy,
 		"tension": tension,
+		"pacing":tension_director.snapshot(),
 		"tension_phase": tension_phase,
 		"surge_active": surge_active,
 		"surge_timer": surge_timer,
@@ -1163,6 +1171,8 @@ func deserialize(data: Dictionary) -> bool:
 	surges_survived = int(data.get("surges_survived", 0))
 	blackout_count = int(data.get("blackout_count", 0))
 	elapsed_seconds = float(data.get("elapsed_seconds", 0.0))
+	if not tension_director.restore(data.get("pacing",{}),self):
+		return false
 
 	var pos: Array = data.get("player_pos", [0.0, 0.0, 1.4]) as Array
 	if pos.size() == 3:

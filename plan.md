@@ -555,7 +555,9 @@ Tabloda destekler için clue_ öneki kısaltıldı. Farklı ikili kombinasyonlar
 
 ### [ ] E5 — Gerilim sistemini yeniden tasarla
 
-Mevcut TensionDirector'da aydınlıkta bile +0,45/sn, karanlıkta +1,35/sn, keşifte +6,5. 6 saniye içinde 4 saniye hareketsiz ve karanlık kalmak isteniyor. Feneri açık tutup sabit kalmak koşulu karşılamıyor. Oyuncuya deneyi öğretecek vakit tanınmadan tekrar tekrar cezaya dönüşebiliyor. Ana değişim, olayların kaynağını oyuncu kararlarına bağlamak.
+- [x] Tek oturum saati, 90 sn koruma, kaynak başına tek artış, karanlık sınırı, sahanlık, 3 sn uyarı ve 8 sn yanıt. Fiş deneyi sürerken dalga bekler. Koğuşta kül yönü, kulede canlı dönüş de işaret verir. En çok iki dalga, en az 150 sn ara. Tek oyuncuda arayüz saati dondurur, aktif dalgaya dönüşte bir saniye ek süre vardır.
+- [x] Fener kapalı iki saniye dinleme veya X ile otomatik iki saniye kayıt. Geç kalan oyuncuya kısa parazit. Devre, RNG, yarım kalan kayıt ve örnekler saklanır. J ile ses ve yazılı karşılığı. Özgün efekt üretimi `tools/render_surge.py`. [Defter görüntüsü](docs/pacing/notebook.webp) Mesa yazılım çizimidir. `tests/pacing_probe.gd` bekleme, okuma, RNG, kesinti ve tekrar dinlemeyi sınar.
+- [ ] Basılı tutma seçeneği, ibre animasyonu, fısıltı, PsychDirector oda hafızası, ağda kişisel UI ve tüm ekip okuma davranışı açık. WorldEventPlayer şimdilik alıcı seslerini yönetiyor.
 
 1. TensionDirector zamanlama ve bütçeyi, PsychDirector oda hafızası ve aday listesini, yeni WorldEventPlayer yalnız görsel/ses uygulamasını yönetsin. scripts/core/case_state.gd içinde keşif artışını tekrar toplama. scripts/player/fps_controller.gd::_step_tension_director yerine tek oturum saati kullan. Host bir kez ilerletir. Menü ve UI koşulları merkezi.
 2. Başlangıç ayarı ilk 90 sn yalnız güvenli sesler, ilk doğrulanmış anomaliden önce büyük olay yok. Aydınlıkta −0,35/sn, sahanlıkta −1,5/sn, sadece karanlıkta bekleme en fazla 35'e çıkar. Araçla anomali doğrulama +8, beslemeyi ayırma +15, tam çelişki +10. Aynı kaynak bir kez. Eşik altı sakin, 35'te mikro olay, 65'te hazırlık, 80 veya açık hikâye işaretinde büyük dalga. Olay yaşanması çözüm şartı olmasın.

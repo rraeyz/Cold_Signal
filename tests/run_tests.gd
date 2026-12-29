@@ -139,7 +139,7 @@ func _test_tension_director_four_phase_cycle() -> void:
 	var st := CaseState.new(cd, 4242)
 	st.apply_action({"type": "set_power_on", "on": true})
 
-	# Board open slows buildup by 80% and prevents starting a Surge.
+	# Reading suspends the threat clock.
 	st.tension = 79.5
 	var board_step := st.apply_action({
 		"type": "step_tension",
@@ -148,20 +148,22 @@ func _test_tension_director_four_phase_cycle() -> void:
 		"board_open": true,
 	})
 	_assert(not st.surge_active and st.tension_phase == TensionDirector.PHASE_BUILD_UP, "Board open prevents new Surge from starting")
-	_assert(st.tension >= 80.0 and not bool(board_step["surge_triggered"]), "Tension still ticks slowly while board open")
+	_assert(st.tension == 79.5 and st.elapsed_seconds==0 and not bool(board_step["surge_triggered"]), "Reading suspends the clock")
 
-	# Closing board immediately lets tension >= 80 trigger Surge and trip breaker.
+	st.tension_director.mark(st,"verified_test",8.,true)
+	st.apply_action({"type":"step_tension","dt":90.,"in_darkness":true})
+	_assert(not st.surge_active and st.tension_phase==TensionDirector.PHASE_WARNING, "Three seconds of warning precede the surge")
 	var trig := st.apply_action({
 		"type": "step_tension",
-		"dt": 0.5,
+		"dt": 3.0,
 		"in_darkness": true,
 		"board_open": false,
 	})
-	_assert(bool(trig["surge_triggered"]) and st.surge_active, "Surge triggers in BUILD_UP at tension >= 80")
+	_assert(bool(trig["surge_triggered"]) and st.surge_active, "Verified signal triggers after warning")
 	_assert(not st.power_on, "Surge trips breaker (power_on == false)")
 	_assert(st.tension_phase == TensionDirector.PHASE_SUSTAIN_PEAK, "Phase enters SUSTAIN_PEAK")
 
-	# While Surge active, opening board requests forced UI close.
+	# While active, opening the board preserves the response interval.
 	var force_ui := st.apply_action({
 		"type": "step_tension",
 		"dt": 0.2,
@@ -169,7 +171,7 @@ func _test_tension_director_four_phase_cycle() -> void:
 		"flashlight_on": false,
 		"player_moving": false,
 	})
-	_assert(bool(force_ui["should_close_ui"]), "Active Surge forces evidence board / inspect UI closed")
+	_assert(not bool(force_ui["should_close_ui"]) and st.surge_timer==8., "Active surge preserves board and response time")
 
 	# Counterplay: turn flashlight OFF and stand still for 4.0s -> survive Surge!
 	var survived := false
@@ -184,16 +186,16 @@ func _test_tension_director_four_phase_cycle() -> void:
 		if str(s["surge_resolved_outcome"]) == "survived":
 			survived = true
 			break
-	_assert(survived and not st.surge_active, "Turning off flashlight & standing still 4s survives Surge")
+	_assert(survived and not st.surge_active, "Turning off flashlight & standing still 2s survives Surge")
 	_assert(is_equal_approx(st.tension, 45.0), "Surviving Surge resets tension to 45")
 	_assert(st.tension_phase == TensionDirector.PHASE_PEAK_FADE, "Enters PEAK_FADE after Surge")
 
 	# Step through PEAK_FADE -> RELAX -> BUILD_UP.
-	st.apply_action({"type": "step_tension", "dt": 3.5})
+	st.apply_action({"type": "step_tension", "dt": 4.0})
 	_assert(st.tension_phase == TensionDirector.PHASE_RELAX, "Enters RELAX after PEAK_FADE")
-	_assert(st.relax_timer >= 20.0 and st.relax_timer <= 35.0, "RELAX timer is within 20-35s window")
+	_assert(st.relax_timer >= 150.0 and st.relax_timer <= 180.0 and st.power_on, "Power returns and cooldown lasts 150-180 seconds")
 
-	st.apply_action({"type": "step_tension", "dt": 40.0})
+	st.apply_action({"type": "step_tension", "dt": 180.0})
 	_assert(st.tension_phase == TensionDirector.PHASE_BUILD_UP, "Returns to BUILD_UP after RELAX breather")
 
 	# Test blackout path: trigger Surge, keep flashlight ON & moving -> preserve position, heading and evidence.
@@ -201,7 +203,7 @@ func _test_tension_director_four_phase_cycle() -> void:
 	st.apply_action({"type": "set_player_pose", "pos": [4.5, 0.0, -3.2], "yaw": 1.2})
 	st.apply_action({"type": "trigger_surge", "reason": "test_blackout"})
 	var blacked_out := false
-	for _j in range(30):
+	for _j in range(33):
 		var s2 := st.apply_action({
 			"type": "step_tension",
 			"dt": 0.25,
@@ -430,11 +432,12 @@ func _test_m3_player_tools_and_photo_capture() -> void:
 	_assert(verify_img.load(saved_path) == OK and verify_img.get_width() > 0, "Captured photo PNG loads back cleanly as Image")
 	_assert(gs.case_state.is_clue_discovered("clue_mirror_uv") and gs.case_state.get_clue_badges("clue_mirror_uv").has("photo"), "Photo auto-discovered clue_mirror_uv with photo badge")
 
-	# 3D Inspect overlay opens and auto-closes cleanly when a Surge triggers!
+	# A signal must preserve an open inspection.
 	game.inspect_overlay.open_for_clue("clue_notebook")
 	_assert(game.inspect_overlay.is_open, "Inspect3DOverlay opens for clue_notebook")
 	gs.dispatch({"type": "trigger_surge", "reason": "m3_test"})
-	_assert(not game.inspect_overlay.is_open, "Inspect3DOverlay auto-closes when Surge triggers")
+	_assert(game.inspect_overlay.is_open, "Inspect3DOverlay survives a surge")
+	game.inspect_overlay.close_overlay()
 	gs.dispatch({"type": "resolve_surge", "outcome": "survived", "skip_fade": true})
 
 	# Clean up test photo file.
@@ -480,9 +483,10 @@ func _test_m4_menus_and_evidence_board_ui() -> void:
 	_assert(game.evidence_board.visible, "EvidenceBoardUI opens cleanly")
 	_assert((game.evidence_board as EvidenceBoardUI)._card_nodes.size() == 2, "EvidenceBoardUI renders 2 discovered clue cards on corkboard")
 
-	# Surge auto-closes open EvidenceBoardUI!
+	# A signal must preserve the evidence board.
 	gs.dispatch({"type": "trigger_surge", "reason": "m4_board_close"})
-	_assert(not game.evidence_board.visible, "Active Surge auto-closes EvidenceBoardUI")
+	_assert(game.evidence_board.visible, "Active surge preserves EvidenceBoardUI")
+	game.evidence_board.close_board()
 	gs.dispatch({"type": "resolve_surge", "outcome": "survived", "skip_fade": true})
 
 	# Pause menu toggles cleanly.
@@ -586,7 +590,8 @@ func _test_m5_full_case_playthrough_e2e() -> void:
 	_assert(board._card_nodes.size() == 12, "E2E: Evidence Board shows 10 clues + 2 real PNG photo cards (12 total)")
 
 	gs.dispatch({"type": "trigger_surge", "reason": "e2e_surge"})
-	_assert(not board.visible and not gs.case_state.power_on, "E2E: Surge auto-closed board and tripped breaker")
+	_assert(board.visible and not gs.case_state.power_on, "E2E: Surge preserves board and trips breaker")
+	board.close_board()
 
 	game.player.flashlight_on = false
 	for _s in range(22):

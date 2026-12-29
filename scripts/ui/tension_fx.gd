@@ -3,7 +3,7 @@ extends CanvasLayer
 
 ## Full-screen post-process driver for `shaders/film_post.gdshader`
 ## (film grain, vignette, tension chromatic aberration, surge flicker, camera viewfinder,
-## camera flash pop, and 2-second non-lethal blackout fade).
+## camera flash pop, and brief signal drop).
 
 var _post_rect: ColorRect = null
 var _shader_mat: ShaderMaterial = null
@@ -53,7 +53,7 @@ func trigger_flash() -> void:
 
 
 func trigger_blackout() -> void:
-	_blackout_timer = 2.0
+	_blackout_timer = 1.2
 
 
 func _process(delta: float) -> void:
@@ -63,6 +63,10 @@ func _process(delta: float) -> void:
 	if gs != null and gs.case_state != null:
 		target_tension = clampf(float(gs.case_state.tension) / 100.0, 0.0, 1.0)
 		target_surge = 1.0 if bool(gs.case_state.surge_active) else 0.0
+		if gs.case_state.tension_phase==TensionDirector.PHASE_PEAK_FADE:
+			target_surge = clampf(gs.case_state.peak_fade_timer/4.,0.,1.)
+		if gs.settings.get("steady_lights",false):
+			target_surge = 0.
 
 	_tension_factor = lerpf(_tension_factor, target_tension, clampf(delta * 3.0, 0.0, 1.0))
 	_surge_factor = lerpf(_surge_factor, target_surge, clampf(delta * 6.0, 0.0, 1.0))
@@ -79,7 +83,7 @@ func _process(delta: float) -> void:
 
 	if _blackout_timer > 0.0:
 		_blackout_timer = maxf(0.0, _blackout_timer - delta)
-		var alpha := 1.0 if _blackout_timer > 0.7 else clampf(_blackout_timer / 0.7, 0.0, 1.0)
+		var alpha := .55 * smoothstep(0.,1.2,_blackout_timer)
 		_blackout_rect.color = Color(0.0, 0.0, 0.0, alpha)
 	else:
 		_blackout_rect.color = Color(0.0, 0.0, 0.0, 0.0)

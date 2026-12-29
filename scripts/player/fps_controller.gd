@@ -82,7 +82,6 @@ var _camera_cooldown: float = 0.0
 var _flash_light_timer: float = 0.0
 var _uv_scan_timer: float = 0.0
 var _emf_scan_timer: float = 0.0
-var _tension_step_accum: float = 0.0
 
 var _capsule_col: CollisionShape3D = null
 var _capsule_shape: CapsuleShape3D = null
@@ -445,7 +444,6 @@ func _physics_process(delta: float) -> void:
 		try_interact(_requested_peek)
 	_requested_contact = null
 	_update_emf_meter(delta)
-	_step_tension_director(delta, moving)
 
 
 func _process_movement(delta: float) -> bool:
@@ -746,10 +744,6 @@ func try_interact(force_peek: bool = false) -> Dictionary:
 		"emf_active": active_tool == TOOL_EMF,
 		"peek_mode": peek,
 	})
-	if bool(res.get("loud", false)) and has_node("/root/GameSession"):
-		var gs := get_node("/root/GameSession")
-		if gs.case_state != null:
-			gs.case_state.tension = minf(100.0, gs.case_state.tension + 2.5)
 	if bool(res.get("play_radio", false)):
 		radio_transcript_requested.emit()
 	if bool(res.get("open_inspect_3d", false)):
@@ -939,28 +933,6 @@ func _generate_headless_evidence_png(clue_id: String, has_sil: bool) -> Image:
 	if not clue_id.is_empty():
 		img.set_pixel(0, 0, Color(0.3, 0.8, 0.6, 1.0))
 	return img
-
-
-func _step_tension_director(delta: float, moving: bool) -> void:
-	_tension_step_accum += delta
-	if _tension_step_accum < 0.2:
-		return
-	var step_dt := _tension_step_accum
-	_tension_step_accum = 0.0
-
-	var gs := get_node_or_null("/root/GameSession")
-	if gs == null or gs.case_state == null:
-		return
-	var in_darkness: bool = (not bool(gs.case_state.power_on)) and (not flashlight_on)
-	gs.dispatch({
-		"type": "step_tension",
-		"dt": step_dt,
-		"in_darkness": in_darkness,
-		"on_landing": room_id == "landing",
-		"board_open": board_or_inspect_open,
-		"flashlight_on": flashlight_on,
-		"player_moving": moving,
-	})
 
 
 func _on_surge_resolved(outcome: String) -> void:

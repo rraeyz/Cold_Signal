@@ -11,6 +11,8 @@ signal closed()
 var is_open: bool = false
 var current_hint_tier: int = 0
 
+var _samples := VBoxContainer.new()
+var _deck := AudioStreamPlayer.new()
 var _title_lbl: Label = null
 var _note_input: LineEdit = null
 var _add_btn: Button = null
@@ -77,6 +79,10 @@ func _build_ui() -> void:
 	_add_btn.pressed.connect(_on_add_note)
 	add_row.add_child(_add_btn)
 
+	v.add_child(_samples)
+	_deck.bus = &"Room_Dry"
+	_deck.volume_db = -5.
+	add_child(_deck)
 	v.add_child(_comparison)
 	_question.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_comparison.add_child(_question)
@@ -136,6 +142,7 @@ func open_notebook() -> void:
 func close_notebook() -> void:
 	if not is_open:
 		return
+	_deck.stop()
 	is_open = false
 	visible = false
 	closed.emit()
@@ -247,6 +254,7 @@ func refresh_notes() -> void:
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null and gs.case_state != null:
 		_show_trace(gs.case_state,i18n)
+		_show_samples(gs.case_state,i18n)
 		_comparison.visible = gs.case_state.can_time_seal()
 		_question.text = i18n.t("ward.interval")
 		_minutes.placeholder_text = i18n.t("ward.minutes")
@@ -290,3 +298,23 @@ func refresh_notes() -> void:
 	if lines.is_empty():
 		lines.append("[i]" + i18n.t("goal.empty") + "[/i]")
 	_notes_log.text = "\n".join(lines)
+
+
+func _show_samples(state: CaseState, i18n: Node) -> void:
+	for row in _samples.get_children():
+		_samples.remove_child(row)
+		row.queue_free()
+	var entries := state.tension_director.samples
+	_samples.visible = not entries.is_empty()
+	for idx in entries.size():
+		var kind: String = entries[idx]
+		var row := Button.new()
+		row.text = "▶  %02d    %s" % [idx+1,i18n.t("receiver."+kind)]
+		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.pressed.connect(_replay.bind(kind))
+		_samples.add_child(row)
+
+
+func _replay(kind: String) -> void:
+	_deck.stream = WorldEventPlayer.CLIPS[kind]
+	_deck.play()

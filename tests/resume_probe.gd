@@ -106,8 +106,8 @@ func _run() -> void:
 	check(game.player.global_position.is_equal_approx(game.apartment.get_spawn_position()), "New game spawn")
 	var before: float = gs.case_state.tension
 	game.player.flashlight_on = false
-	game.player._step_tension_director(5.0, false)
-	check(gs.case_state.tension == before and gs.case_state.elapsed_seconds >= 5.0, "Landing safety and time")
+	gs.advance_investigation(5.0,game.player)
+	check(gs.case_state.tension == maxf(0.,before-7.5) and gs.case_state.elapsed_seconds >= 5.0, "Landing safety and time")
 	await verify_motion(game, gs, scene, path)
 	game.free()
 	await process_frame

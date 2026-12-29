@@ -5,6 +5,7 @@ extends Node3D
 ## TensionFX, InvestigationHUD, Inspect3DOverlay, and (plugged in M4)
 ## EvidenceBoardUI, PauseMenu, and CaseClosureScreen.
 
+var receiver := WorldEventPlayer.new()
 var console: RelayConsole
 var opening: OpeningCall
 var apartment: Node3D = null
@@ -55,6 +56,7 @@ func _ready() -> void:
 	tension_fx = TensionFX.new()
 	tension_fx.name = "TensionFX"
 	add_child(tension_fx)
+	add_child(receiver)
 
 	# 4. Investigation HUD.
 	hud = InvestigationHUD.new()
@@ -403,6 +405,10 @@ func _on_report_evaluated(result: Dictionary) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_X and not player.ui_locked:
+		if get_node("/root/GameSession").dispatch({"type":"record_surge"}).ok:
+			get_viewport().set_input_as_handled()
+			return
 	if console!=null and console.visible:
 		if event.is_action_pressed("pause_menu"):
 			console.close_console()
@@ -500,6 +506,13 @@ func _unhandled_input(event: InputEvent) -> void:
 					comm_idx = 3
 				var ping_pos := player.global_position + (-player.global_transform.basis.z * 2.2) + Vector3(0.0, 1.0, 0.0)
 				cn.send_tactical_ping(ping_pos, comm_idx)
+
+
+func _physics_process(delta: float) -> void:
+	if player != null:
+		var session := get_node("/root/GameSession")
+		session.advance_investigation(delta,player)
+		receiver.sync(session.case_state,player.ui_locked or player.room_id=="landing")
 
 
 func _process(delta: float) -> void:

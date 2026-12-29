@@ -241,19 +241,11 @@
     }
   ],
   "tension_config": {
-    "tier_1_threshold": 22.0,
-    "tier_2_threshold": 52.0,
-    "surge_threshold": 78.0,
-    "darkness_rate_per_sec": 1.45,
-    "lit_rate_per_sec": 0.50,
-    "board_open_multiplier": 0.2,
-    "clue_discovery_bump": 7.0,
-    "surge_duration_sec": 6.0,
-    "surge_still_dark_goal_sec": 4.0,
-    "surge_lit_run_fail_sec": 3.5,
-    "peak_fade_sec": 3.0,
-    "relax_min_sec": 20.0,
-    "relax_max_sec": 32.0,
+    "tier_1_threshold": 35.0,
+    "tier_2_threshold": 65.0,
+    "surge_threshold": 80.0,
+    "darkness_rate_per_sec": 1.35,
+    "lit_rate_per_sec": -0.35,
     "survived_tension": 45.0,
     "blackout_tension": 35.0
   }

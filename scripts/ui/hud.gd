@@ -296,7 +296,7 @@ func _connect_signals() -> void:
 		var gs := get_node("/root/GameSession")
 		gs.toast_requested.connect(show_toast)
 		gs.state_changed.connect(func(action: String, result: Dictionary) -> void:
-			if action in ["relay_test","date_order","trace_call","dispatch_team","operator_reply","date_warning","trace_ash","match_ash","align_carbon","match_shipment","locate_fire","verify_ward_gap","set_radio_plug","present_evidence","set_door_open","load_case","submit_report"] or (action == "observe_source" and result.get("fresh", false)):
+			if action in ["match_tower","relay_test","date_order","trace_call","dispatch_team","operator_reply","date_warning","trace_ash","match_ash","align_carbon","match_shipment","locate_fire","verify_ward_gap","set_radio_plug","present_evidence","set_door_open","load_case","submit_report"] or (action == "observe_source" and result.get("fresh", false)):
 				refresh_all()
 		)
 		gs.clue_discovered.connect(_on_clue_discovered)
@@ -406,6 +406,8 @@ func set_opening_mode(enabled: bool) -> void:
 
 
 func refresh_all() -> void:
+	if not is_inside_tree():
+		return
 	var i18n := get_node_or_null("/root/I18n")
 	var gs := get_node_or_null("/root/GameSession")
 	if i18n == null:
@@ -550,6 +552,15 @@ func _on_surge_resolved(outcome: String) -> void:
 
 
 func _process(delta: float) -> void:
+	var session := get_node_or_null("/root/GameSession")
+	if session!=null and session.case_state!=null:
+		var st: CaseState = session.case_state
+		_surge_banner.visible = st.surge_active or st.tension_phase==TensionDirector.PHASE_WARNING
+		if _surge_banner.visible:
+			var key := "hud.surge_prepare" if not st.surge_active else "hud.surge_warning"
+			if st.tension_director.recording:
+				key = "hud.surge_record"
+			_surge_lbl.text = get_node("/root/I18n").t(key)+"    %02d" % ceili(st.surge_timer)
 	_watch_elapsed += delta
 	if _toast_timer > 0.0:
 		_toast_timer -= delta

@@ -118,7 +118,17 @@ func execute_command(cmd: String) -> String:
 		"reset_tension":
 			if gs != null and gs.case_state != null:
 				gs.case_state.tension = 0.0
-				gs.case_state.surge_active = false
+				var state: CaseState = gs.case_state
+				if state.tension_director.restore_power:
+					state.power_on = true
+					gs.power_changed.emit(true)
+				state.tension_director.restore_power = false
+				state.tension_director.recording = false
+				state.tension_director.recorded = 0.
+				state.tension_director.story_pending = false
+				state.surge_active = false
+				state.surge_timer = 0.
+				state.tension_phase = TensionDirector.PHASE_BUILD_UP
 				_log_lbl.text = "Tension reset to 0"
 		"dump_diag":
 			var res := ErrorReportManager.write_diagnostic_report({"source": "dev_console"})

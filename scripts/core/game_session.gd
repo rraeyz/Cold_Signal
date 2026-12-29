@@ -253,17 +253,15 @@ func dispatch(action: Dictionary) -> Dictionary:
 			if prev_power != case_state.power_on:
 				power_changed.emit(case_state.power_on)
 			surge_started.emit()
-			ui_force_close_requested.emit("surge")
 		"resolve_surge":
-			surge_resolved.emit(str(res.get("outcome", "survived")))
+			if prev_power != case_state.power_on:
+				power_changed.emit(case_state.power_on)
+			surge_resolved.emit(str(res.get("outcome","survived")))
 		"step_tension":
 			if prev_power != case_state.power_on:
 				power_changed.emit(case_state.power_on)
-			if bool(res.get("should_close_ui", false)):
-				ui_force_close_requested.emit("surge")
-			if bool(res.get("surge_triggered", false)):
+			if res.surge_triggered:
 				surge_started.emit()
-				ui_force_close_requested.emit("surge")
 			var resolved := str(res.get("surge_resolved_outcome", ""))
 			if not resolved.is_empty():
 				surge_resolved.emit(resolved)
@@ -360,3 +358,37 @@ func _exit_tree() -> void:
 			ap.stop()
 			ap.stream = null
 
+
+# The local investigator is the only source of movement context. Never run
+# another director on a network replica or consume time behind a solo modal.
+var _clock_state: CaseState
+var _clock_seconds := 0.
+var _resume_delay := 0.
+
+
+func advance_investigation(dt: float, actor: FPSController) -> void:
+	if _clock_state != case_state:
+		_clock_state = case_state
+		_clock_seconds = 0.
+		_resume_delay = 0.
+	var network := get_node_or_null("/root/CoopNet")
+	var online: bool = network != null and network.is_active
+	if case_state==null or free_roam or case_state.report_submitted or (online and not network.is_host):
+		return
+	if actor.ui_locked and not online:
+		if case_state.surge_active:
+			_resume_delay = 1.
+		return
+	if _resume_delay>0.:
+		_resume_delay = maxf(0.,_resume_delay-dt)
+		return
+	_clock_seconds += dt
+	if _clock_seconds < .1:
+		return
+	var step := _clock_seconds
+	_clock_seconds = 0.
+	dispatch({"type":"step_tension","dt":step,
+		"on_landing":actor.room_id=="landing",
+		"in_darkness":not case_state.power_on and not actor.flashlight_on,
+		"flashlight_on":actor.flashlight_on,
+		"player_moving":Vector2(actor.velocity.x,actor.velocity.z).length()>.12})
