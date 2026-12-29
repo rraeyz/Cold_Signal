@@ -488,6 +488,8 @@
   "briefing.clip_k2_01": "1978 FIRE REPORT: Basement Ward 4 burned at 03:14; hydrotherapy alcove walls scorched cold.",
   "briefing.clip_k2_02": "PERSONNEL FILE: Dr. Orhan Alkan signed sealed transfer orders the night before closure.",
   "briefing.clip_k2_03": "RECEIVER LOG: Maintenance recorded ghost numbers broadcasts on 104.7 MHz from the basement.",
+  "hud.cx_find_log": "Locked. Check the keycard log on the armory desk.",
+  "hud.cx_find_chart": "Locked. Check the 1978 discharge chart in the ward.",
   "hud.door_locked": "Locked Door",
   "hud.interact_faucet": "Toggle Sink Faucet",
   "hud.interact_light_switch": "Flip Wall Light Switch",

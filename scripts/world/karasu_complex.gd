@@ -87,9 +87,22 @@ func _ready() -> void:
 		var gs := get_node("/root/GameSession")
 		gs.ensure_active_case()
 		gs.power_changed.connect(_on_global_power_changed)
+		gs.clue_discovered.connect(_refresh_access)
+		_refresh_access()
 		_on_global_power_changed(bool(gs.case_state.power_on))
 	else:
 		_on_global_power_changed(false)
+
+
+func _refresh_access(_id := "", _new := false, _badge := "", _added := false) -> void:
+	var state: CaseState = get_node("/root/GameSession").case_state
+	# A legacy save can already be on the far side of either security door.
+	if state.is_clue_discovered("clue_cx_keycard_log") or state.is_clue_discovered("clue_cx_relay_log"):
+		for id in ["door_wing_gen","door_relay_vault"]:
+			interactables[id].is_locked = false
+	if state.is_clue_discovered("clue_cx_ward_chart"):
+		for id in shortcuts_unlocked:
+			unlock_shortcut(id)
 
 
 func get_spawn_position() -> Vector3:
@@ -306,6 +319,9 @@ func _build_doors_shortcuts_and_breakers() -> void:
 		pivot.name = "Pivot_%s" % str(ds["id"])
 		pivot.position = ds["pos"] as Vector3
 		pivot.rotation.y = float(ds["rot"])
+		# Keep the closed leaf centered, including both perpendicular shortcuts.
+		var hinge_offset := (DOOR_W - .08) * .5
+		pivot.position -= pivot.basis.x * hinge_offset
 		_world_root.add_child(pivot)
 
 		var leaf := Interactable.new()
@@ -314,6 +330,7 @@ func _build_doors_shortcuts_and_breakers() -> void:
 		leaf.target_id = str(ds["id"])
 		leaf.is_locked = bool(ds["locked"])
 		leaf.pivot_node_path = NodePath("..")
+		leaf.position.x = hinge_offset
 		var mi := MeshInstance3D.new()
 		var bm := BoxMesh.new()
 		bm.size = Vector3(DOOR_W - 0.08, DOOR_H - 0.04, 0.07)
@@ -328,6 +345,7 @@ func _build_doors_shortcuts_and_breakers() -> void:
 		cs.position = mi.position
 		leaf.add_child(cs)
 		pivot.add_child(leaf)
+		leaf.collision_layer = 1 | 2
 		interactables[str(ds["id"])] = leaf
 
 	# 3 Per-Wing Breakers (Apartment, Ward 1978, Generator)
@@ -470,7 +488,9 @@ func _build_complex_asset_slots() -> void:
 		{"id": "hanging_industrial_lamp", "pos": Vector3(-11.2, 2.55, 10.2), "rot": 0.0},
 		{"id": "Shelf_01", "pos": Vector3(-5.8, 0.0, 11.6), "rot": 0.0},
 		{"id": "steel_frame_shelves_01", "pos": Vector3(-4.2, 0.0, 12.2), "rot": 0.0},
-		{"id": "metal_toolbox", "pos": Vector3(-3.5, 0.0, 11.4), "rot": 0.3},
+		{"id": "metal_toolbox", "pos": Vector3(-5.0, 0.0, 11.4), "rot": 0.3},
+		{"id": "metal_office_desk", "pos": Vector3(-3.5, 0.0, 11.2), "rot": 0.0},
+		{"id": "clipboard", "pos": Vector3(-3.5, 0.789, 11.0), "rot": PI},
 		{"id": "medical_box", "pos": Vector3(-2.4, 0.0, 11.2), "rot": 0.0},
 		{"id": "potted_plant_01", "pos": Vector3(-1.2, 0.0, 12.1), "rot": 0.5},
 		{"id": "utility_box_01", "pos": Vector3(-0.2, 0.0, 11.5), "rot": PI},
@@ -561,7 +581,14 @@ func _build_complex_asset_slots() -> void:
 		slot.asset_id = aid
 		slot.position = p["pos"] as Vector3
 		slot.rotation.y = float(p["rot"])
-		if aid == "magnifying_glass_01":
+		if aid == "clipboard":
+			# Thin stationery must not intercept the clue selection ray.
+			slot.generate_collision = false
+			slot.expected_size_m = Vector3(.229,.042,.337)
+		elif aid == "steel_frame_shelves_01":
+			slot.fit_scale_to_expected = true
+			slot.expected_size_m = Vector3(1.15,2.24,.53)
+		elif aid == "magnifying_glass_01":
 			slot.scale = Vector3(0.26, 0.26, 0.26)
 			slot.rotation_degrees.x = 90.0
 			slot.position.y += 0.02
@@ -617,6 +644,24 @@ func _build_12_forensic_clues_and_hub_terminal() -> void:
 		var col := CollisionShape3D.new()
 		var box := BoxShape3D.new()
 		box.size = Vector3(0.75, 0.75, 0.75)
+		if it.target_id == "clue_cx_keycard_log":
+			it.position.y = .827
+			box.size = Vector3(.26,.07,.35)
+			var paper := MeshInstance3D.new()
+			var page := PlaneMesh.new()
+			page.size = Vector2(.205,.252)
+			paper.mesh = page
+			paper.position = Vector3(0,-.022,-.013)
+			it.add_child(paper)
+			var stamp := Label3D.new()
+			stamp.text = "KARASU   /   09\n_________________\n03:09    /    09\n_________________"
+			stamp.modulate = Color("30261f")
+			stamp.outline_size = 0
+			stamp.font_size = 48
+			stamp.pixel_size = .00039
+			stamp.rotation = Vector3(-PI*.5,PI,0)
+			stamp.position = Vector3(0,-.020,-.013)
+			it.add_child(stamp)
 		col.shape = box
 		it.add_child(col)
 		_world_root.add_child(it)

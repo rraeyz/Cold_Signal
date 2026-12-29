@@ -13,3 +13,17 @@ Oyuncu (0, 0, 0.45) konumunda (0, 1.65, -2.5) noktasına bakıyor. Eski duvar ar
 ![Komuta odasından daire kanadına bakış](complex.webp)
 
 Oyuncu (-11, 0, 8.4) konumunda (-12, 1.65, 5) noktasına bakıyor. Üç kanat, oda kodu ve hedef adıyla işaretlendi. Dairede kahverengi, koğuşta yeşil ve jeneratörde kırmızı çerçeve var.
+
+## Kanat açıklığı
+
+![Ortadan dönen eski kapı ve düzeltilmiş menteşe](hinges.webp)
+
+Üstte 413fbb7, altta kenar menteşeleri. Solda koğuş, sağda jeneratör. Her iki oyuncu kamerası da kapının merkezinden 25 cm sağda, 3 m geride. 600 × 338, 70° görüş. Pozlar doğrudan uygulandı. Bu görsel test anahtar ve kilit akışını sınamaz.
+
+![Türkçe kapalı ve İngilizce açık girişler](wings.webp)
+
+## Depo kart kaydı
+
+![Oyuncunun feneriyle depoda kart kaydı](armory.webp)
+
+Depo masası (−3.5, 0, 11.2) konumunda. Kayıt, oyuncu (−3.5, 0, 10.05) konumundan dosyaya bakarken doğrudan seçilebildi. Fizik sorgusu 0,862 m yükseklikte belgeyle kesişti. 640 × 360 çekimde küçük metni okumak zor. İnceleme metni iki dilde mevcut.

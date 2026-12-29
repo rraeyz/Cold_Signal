@@ -488,6 +488,8 @@
   "briefing.clip_k2_01": "1978 YANGIN RAPORU: Bodrum Koğuş 4 saat 03:14'te yandı; hidroterapi duvarları buz gibi kaldı.",
   "briefing.clip_k2_02": "PERSONEL DOSYASI: Dr. Orhan Alkan kapanıştan bir gece önce mühürlü nakil emri imzaladı.",
   "briefing.clip_k2_03": "ALICI KAYDI: Teknik ekip bodrumdan 104.7 MHz hayalet sayı yayını kaydetti.",
+  "hud.cx_find_log": "Kilitli. Depodaki masada kart kaydını incele.",
+  "hud.cx_find_chart": "Kilitli. Koğuşta 1978 taburcu defterini incele.",
   "hud.door_locked": "Kilitli Kapı",
   "hud.interact_faucet": "Lavabo Musluğunu Aç / Kapat",
   "hud.interact_light_switch": "Duvar Işık Anahtarını Çevir",

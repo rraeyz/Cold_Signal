@@ -1383,6 +1383,32 @@ func _test_m19_karasu_complex_and_cold_case_ops() -> void:
 	_assert(cx_game.apartment is KarasuComplex, "Case4BMain dynamically loads 16-Room KarasuComplex world")
 	var cx := cx_game.apartment as KarasuComplex
 	_assert(get_nodes_in_group("wing_portals").size() == 3, "Complex marks all three wing entrances")
+	var passage := PhysicsShapeQueryParameters3D.new()
+	var clearance := BoxShape3D.new()
+	clearance.size = Vector3(.80,1.82,.64)
+	passage.shape = clearance
+	# The player collides with the world. Layer 2 also includes non-solid UV evidence.
+	passage.collision_mask = 1
+	_assert(cx.interactables.door_wing_gen.is_locked and cx.interactables.door_relay_vault.is_locked, "Security doors start locked")
+	var armory_ray := PhysicsRayQueryParameters3D.create(Vector3(-3.5,1.66,10.05),Vector3(-3.5,.827,11.),3)
+	var contact := cx.get_world_3d().direct_space_state.intersect_ray(armory_ray)
+	_assert(contact.get("collider") == cx.interactables.clue_cx_keycard_log, "Armory log visible over desk with real and fallback assets")
+	gs.dispatch({"type":"discover_clue","clue_id":"clue_cx_keycard_log"})
+	_assert(not cx.interactables.door_wing_gen.is_locked and not cx.interactables.door_relay_vault.is_locked, "Armory card log releases both security doors")
+	gs.dispatch({"type":"discover_clue","clue_id":"clue_cx_ward_chart"})
+	_assert(not cx.interactables.shortcut_study_ward.is_locked and not cx.interactables.shortcut_bath_isolation.is_locked, "Ward chart releases both shortcuts")
+	var door_space := cx.get_world_3d().direct_space_state
+	for door_id in ["door_wing_apt","door_wing_ward","door_wing_gen","door_relay_vault","shortcut_bath_isolation","shortcut_study_ward"]:
+		var leaf: Interactable = cx.interactables[door_id]
+		var center := leaf.global_transform
+		passage.transform = center.translated(Vector3.UP)
+		_assert(not door_space.intersect_shape(passage).is_empty(), door_id + " blocks closed passage")
+		leaf._apply_pose(1.)
+		await physics_frame
+		_assert(door_space.intersect_shape(passage).is_empty(), door_id + " clears 80 cm when open")
+		leaf._apply_pose(0.)
+		await physics_frame
+		_assert(leaf.global_transform.is_equal_approx(center) and not door_space.intersect_shape(passage).is_empty(), door_id + " closes in place")
 	_assert(cx.occluder_count >= 25, "KarasuComplex builds BoxOccluder3D wall culling across all 4 wings (%d occluders)" % cx.occluder_count)
 	_assert(cx.reflection_probes.size() == 8 and cx.decals.size() == 8 and cx.asset_slots.size() >= 45, "KarasuComplex mounts 8 ReflectionProbes, 8 AmbientCG decals & %d verified Poly Haven AssetSlots" % cx.asset_slots.size())
 	_assert(cx.get_room_id_at(cx.get_spawn_position()) == "hub_command", "Player spawns safely inside Command Security Hub")

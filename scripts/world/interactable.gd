@@ -128,6 +128,10 @@ func get_prompt_text() -> String:
 	match kind:
 		"door":
 			if is_locked:
+				if target_id in ["door_wing_gen","door_relay_vault"]:
+					return i18n.t("hud.cx_find_log")
+				if target_id in ["shortcut_bath_isolation","shortcut_study_ward"]:
+					return i18n.t("hud.cx_find_chart")
 				return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.door_locked")})
 			var key := "hud.interact_close_door" if _is_open else "hud.interact_open_door"
 			return i18n.t("hud.interact_prompt", {"action": i18n.t(key)})
