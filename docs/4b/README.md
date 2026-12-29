@@ -76,3 +76,21 @@ Tuz tanelerinin kapıya doğru sürüklendiği yer ayakta, eğilerek ve UV altı
 Üstten aşağı iki ışık açıkken eski ve yeni masa, ardından yalnız masa lambası ve yalnız el feneri. Odanın diğer ışıkları açık kalıyor. 800 × 450 Mesa Compatibility, tests/desk_light_probe.gd. Dosya kapağında x=355…404 ve y=258…306 aralığında üç kanalı da en az 240 olan piksel oranı %82,5’ten %0’a indi.
 
 ![Dosya ve masa ışığı](dosya.webp)
+
+## 4B kapısından çalışma masasına
+
+Üstte 5b52bc0, altta c559fae. Aradaki diğer çalışmalardan gelen masa düzeni, malzeme ve ışık değişiklikleri de görünüyor. Godot 4.8, yüksek ayarlar, 960 × 540, 75° görüş, göz yüksekliği 1,66 m, sabit tohum 3141978. Linux üzerinde Mesa llvmpipe ve OpenGL Compatibility kullanıldı. İki çekimde de tüm model yuvaları dolu (93/93 ve 91/91). Son çekimde her konumda üç dünya ışığı gölge üretiyor. Bu kareler RTX performansını ölçmez.
+
+1. [Kapalı kapı ve mühür](arrival_threshold.webp)
+2. [Açık kapıdan ilk bakış](arrival_entry.webp)
+3. [Hol ve çalışma odası kapısı](arrival_hall.webp)
+4. [Açılan geçit](arrival_passage.webp)
+5. [Fenerle çalışma masası](arrival_workbench.webp)
+6. [Elektrik geldikten sonra aynı masa, fener kapalı](arrival_powered.webp)
+7. [Salon camlarından avlu](arrival_courtyard.webp)
+
+Gerçek varlıklar kurulu bir grafik oturumunda çekimi yinelemek için aşağıdaki komutu çalıştırın. Kapılar sabit açılara getirilir. Yürüme ve etkileşimler ayrıca `tests/routes_4b.gd` ile sınanır.
+
+```bash
+bash tools/capture_4b.sh --arrival --resolution 960x540 --rendering-method gl_compatibility
+```

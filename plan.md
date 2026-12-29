@@ -291,6 +291,7 @@ Bunlar birbirinden bağımsız kutu üretim koordinatları değildir. Ortak yüz
 ### [ ] C4 — Oda başına sanat ve hikâye düzeltmeleri
 
 - [x] 4B giriş rotası · Blender kaynağı `tools/model_4b_entry.py`, tek kanada bağlı kabartma 4B, dürbün, posta ağzı ve zorlanmış kilit. Merdiven apliği ortak devrede, ışık camı yalnız bu örneğe ait. İlk karedeki yansımayı azaltmak için kaplama pürüzlülüğü 0,64. Hol iç yüzündeki yelpaze baskısı sıva dokusuyla aşınıyor. İki kemer ve lambrinin 236 parçası üç MultiMesh içinde. `tests/opening_probe.gd` mührün 0/20/88° konumunu, hol ışık katmanını, 1,10 m merkez şeridini ve 84 cm kapı geçişini denetler. Headless sunucusu örnek dönüşleri için birim matris verdiğinden açıklık geometrinin üretildiği matrislerden hesaplanır.
+- [x] [Yedi sabit kamerada ilk dakika karşılaştırması](docs/4b/README.md#4b-kapısından-çalışma-masasına) · 5b52bc0 ve c559fae. Her iki çekimde de eksik model yok. Kapı açıldığında holün kenarları hâlâ çok koyu. Fener ve masa lambası ayrı kaydedildi. İki yürüyüş rotasında delillere ulaşıldı.
 - [x] D3 · Yağmurlu camda 4,2 m kablo, 16 m karşı cephe ve 67 m uzak yapı katmanları. Oyuncu konumuna göre izdüşüm, salonun iki kanadında ortak koordinat, fırtına ile aydınlanan sıva ve çalışma odasında 13 jaluzi kanadı. f65c8a7 içindeki uzak ışıkların bulanıklığı korunuyor. Dış cephe cam shader’ında, oynanabilir alan değişmedi.
 - [ ] Camı, kapı açıklıklarını ve yakın yüzey parlamasını hedef makinede Forward+ ile karşılaştır. Koğuş ve kuleye özgü dış cephe çalışması açık.
 
