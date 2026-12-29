@@ -15,6 +15,18 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var i18n := root.get_node("I18n")
+	for prefix in ["cx","tut"]:
+		var is_training: bool = prefix == "tut"
+		var case_id := "case_00_tutorial" if is_training else "case_complex_karasu"
+		var extra := CaseState.new(CaseData.load_from_file("res://data/cases/"+case_id+".json"))
+		var tracker := ObjectiveRules.new()
+		check(tracker.load_rules(extra,i18n), "Load "+case_id)
+		var route := ["brief","uv"] if is_training else ["keycard_log","ward_chart","relay_log","serial_manifest","cursed_relic"]
+		for step in route:
+			var leads: Array = tracker.evaluate(extra).leads
+			check(not leads.is_empty() and leads[0]=="goal."+prefix+"."+step, "Lead for "+step)
+			extra.apply_action({"type":"discover_clue","clue_id":"clue_"+prefix+"_"+step})
+		check(tracker.evaluate(extra).leads == ["opening.report"], "Report before optional evidence "+case_id)
 	var data := CaseData.load_from_file()
 	var state := CaseState.new(data)
 	var goals := ObjectiveRules.new()

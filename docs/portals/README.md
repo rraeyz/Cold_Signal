@@ -27,3 +27,17 @@ Oyuncu (-11, 0, 8.4) konumunda (-12, 1.65, 5) noktasına bakıyor. Üç kanat, o
 ![Oyuncunun feneriyle depoda kart kaydı](armory.webp)
 
 Depo masası (−3.5, 0, 11.2) konumunda. Kayıt, oyuncu (−3.5, 0, 10.05) konumundan dosyaya bakarken doğrudan seçilebildi. Fizik sorgusu 0,862 m yükseklikte belgeyle kesişti. 640 × 360 çekimde küçük metni okumak zor. İnceleme metni iki dilde mevcut.
+
+## Masadan kanıt panosuna
+
+Godot 4.8, Linux, Mesa llvmpipe, Compatibility, 960 × 540, 70° görüş. İlk iki bağlantıda üstte 69223ba, altta 93b941d. Her çiftte konum ve bakış noktası sabit. Depoda (−3.5, 0, 10.05), koğuşta (2.63, 0, −1.32) kullanıldı.
+
+- [Depo kart kaydı ve lamba](keycard_log.webp)
+- [Mikroskop ve açık defter](ward_chart.webp)
+
+Belge açıkken ikinci satırı seçip dili Türkçeden İngilizceye değiştirin. Sayfa, açıklama ve düğmeler aynı anda çevrilir. Bulduğunuz belgeyi kanıt panosundan tekrar açabilirsiniz. Satır işaretleri o okuma oturumuna aittir. Kilitler belgenin keşfedilmesiyle açılır.
+
+- [Kart okuyucu çıktısı, Türkçe ve İngilizce](reader_keycard_log.webp)
+- [Taburcu defteri, Türkçe ve İngilizce](reader_ward_chart.webp)
+
+Defteri yeniden üretmek için depo kökünde `blender -b -P tools/model_ward_register.py` çalıştırın. Ardından Godot ile kaynakları yeniden içe aktarın.

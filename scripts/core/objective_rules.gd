@@ -3,7 +3,7 @@ extends RefCounted
 ## Ordered by presentation priority only. A rule can read durable case facts,
 ## never another objective, so resolution cannot depend on traversal order.
 
-const CASES := ["case_01_4b","case_02_karasu","case_03_relay"]
+const CASES := ["case_01_4b","case_02_karasu","case_03_relay","case_complex_karasu","case_00_tutorial"]
 var loaded_case := ""
 var rules: Array = []
 
@@ -32,6 +32,8 @@ static func facts(state: CaseState) -> Dictionary:
 	}
 	for clue in state.case_data.get_all_clue_ids():
 		result["verified."+clue] = state.is_clue_discovered(clue)
+	if state.case_id in ["case_complex_karasu","case_00_tutorial"]:
+		return result
 	if state.case_id == "case_03_relay":
 		for sheet in CaseState.TOWER_PAIRS:
 			result[CaseState.TOWER_PAIRS[sheet].fact] = state.tower_matches.has(sheet)

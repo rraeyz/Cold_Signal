@@ -1,0 +1,65 @@
+[
+  {
+    "id": "TUT00",
+    "title_key": "opening.report",
+    "optional": false,
+    "show_if": {
+      "all": [
+        "report.ready"
+      ]
+    },
+    "resolve_if": {
+      "all": [
+        "report.accepted"
+      ]
+    }
+  },
+  {
+    "id": "TUT01",
+    "title_key": "goal.tut.brief",
+    "optional": true,
+    "show_if": {
+      "all": [
+        "case.started"
+      ]
+    },
+    "resolve_if": {
+      "any": [
+        "verified.clue_tut_brief",
+        "report.ready"
+      ]
+    }
+  },
+  {
+    "id": "TUT02",
+    "title_key": "goal.tut.uv",
+    "optional": true,
+    "show_if": {
+      "all": [
+        "case.started"
+      ]
+    },
+    "resolve_if": {
+      "any": [
+        "verified.clue_tut_uv",
+        "report.ready"
+      ]
+    }
+  },
+  {
+    "id": "TUT03",
+    "title_key": "goal.tut.camera",
+    "optional": true,
+    "show_if": {
+      "all": [
+        "case.started"
+      ]
+    },
+    "resolve_if": {
+      "any": [
+        "verified.clue_tut_camera",
+        "report.ready"
+      ]
+    }
+  }
+]

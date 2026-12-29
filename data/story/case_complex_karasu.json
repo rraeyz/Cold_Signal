@@ -1,0 +1,129 @@
+[
+  {
+    "id": "CX00",
+    "title_key": "opening.report",
+    "optional": false,
+    "show_if": {
+      "all": [
+        "report.ready"
+      ]
+    },
+    "resolve_if": {
+      "all": [
+        "report.accepted"
+      ]
+    }
+  },
+  {
+    "id": "CX01",
+    "title_key": "goal.cx.keycard_log",
+    "optional": true,
+    "show_if": {
+      "all": [
+        "case.started"
+      ]
+    },
+    "resolve_if": {
+      "any": [
+        "verified.clue_cx_keycard_log",
+        "report.ready"
+      ]
+    }
+  },
+  {
+    "id": "CX02",
+    "title_key": "goal.cx.ward_chart",
+    "optional": true,
+    "show_if": {
+      "all": [
+        "case.started"
+      ]
+    },
+    "resolve_if": {
+      "any": [
+        "verified.clue_cx_ward_chart",
+        "report.ready"
+      ]
+    }
+  },
+  {
+    "id": "CX03",
+    "title_key": "goal.cx.relay_log",
+    "optional": true,
+    "show_if": {
+      "all": [
+        "case.started"
+      ]
+    },
+    "resolve_if": {
+      "any": [
+        "verified.clue_cx_relay_log",
+        "report.ready"
+      ]
+    }
+  },
+  {
+    "id": "CX04",
+    "title_key": "goal.cx.serial_manifest",
+    "optional": true,
+    "show_if": {
+      "all": [
+        "case.started"
+      ]
+    },
+    "resolve_if": {
+      "any": [
+        "verified.clue_cx_serial_manifest",
+        "report.ready"
+      ]
+    }
+  },
+  {
+    "id": "CX05",
+    "title_key": "goal.cx.cursed_relic",
+    "optional": true,
+    "show_if": {
+      "all": [
+        "case.started"
+      ]
+    },
+    "resolve_if": {
+      "any": [
+        "verified.clue_cx_cursed_relic",
+        "report.ready"
+      ]
+    }
+  },
+  {
+    "id": "CX06",
+    "title_key": "goal.cx.mirror_echo",
+    "optional": true,
+    "show_if": {
+      "all": [
+        "case.started"
+      ]
+    },
+    "resolve_if": {
+      "any": [
+        "verified.clue_cx_mirror_echo",
+        "report.ready"
+      ]
+    }
+  },
+  {
+    "id": "CX07",
+    "title_key": "goal.cx.roof_antenna",
+    "optional": true,
+    "show_if": {
+      "all": [
+        "case.started"
+      ]
+    },
+    "resolve_if": {
+      "any": [
+        "verified.clue_cx_roof_antenna",
+        "report.ready"
+      ]
+    }
+  }
+]
