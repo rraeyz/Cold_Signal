@@ -242,12 +242,12 @@ func _run() -> void:
 
 	# --- G3 / SV02: 3 manual save slots keep separate photo_session IDs without cross-contamination ---
 	gs.start_case_by_id("case_01_4b")
-	gs.dispatch({"type": "record_photo", "session": "slot1_sess", "photo_id": "slot1_ph", "path": "user://photos/s1.png", "clue_id": "clue_mirror_uv", "has_silhouette": true})
+	gs.dispatch({"type": "record_photo", "photo_session": "a1b2c3d4e5f6012345678901", "photo_id": "slot1_ph", "path": "user://photos/s1.png", "clue_id": "clue_mirror_uv", "has_silhouette": true})
 	gs.case_state.request_motion("door_study", "door", 0.35)
 	sm.save_slot(gs.case_state, "case_01_4b", 1)
 	var sess1: String = gs.case_state.photo_session
 	gs.start_case_by_id("case_01_4b")
-	gs.dispatch({"type": "record_photo", "session": "slot2_sess", "photo_id": "slot2_ph", "path": "user://photos/s2.png", "clue_id": "clue_stopped_clocks", "has_silhouette": false})
+	gs.dispatch({"type": "record_photo", "photo_session": "b1b2c3d4e5f6012345678902", "photo_id": "slot2_ph", "path": "user://photos/s2.png", "clue_id": "clue_stopped_clocks", "has_silhouette": false})
 	sm.save_slot(gs.case_state, "case_01_4b", 2)
 	var loaded_s1: CaseState = sm.load_slot(gs.case_data, "case_01_4b", 1)
 	var loaded_s2: CaseState = sm.load_slot(gs.case_data, "case_01_4b", 2)
