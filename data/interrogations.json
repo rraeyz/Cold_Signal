@@ -109,6 +109,86 @@
     }
   },
   "documents": {
+    "clue_cx_keycard_log": {
+      "header_key": "clue.cx.keycard_log.title",
+      "body_key": "clue.cx.keycard_log.summary",
+      "code": "KARASU    /    09     ·     03:09",
+      "hotspots": [
+        {
+          "id": "cx.keycard_log.0",
+          "label_key": "cx.keycard_log.0",
+          "note_key": "cx.keycard_log.0.note",
+          "rect": [
+            0.08,
+            0.325,
+            0.84,
+            0.12
+          ]
+        },
+        {
+          "id": "cx.keycard_log.1",
+          "label_key": "cx.keycard_log.1",
+          "note_key": "cx.keycard_log.1.note",
+          "rect": [
+            0.08,
+            0.475,
+            0.84,
+            0.12
+          ]
+        },
+        {
+          "id": "cx.keycard_log.2",
+          "label_key": "cx.keycard_log.2",
+          "note_key": "cx.keycard_log.2.note",
+          "rect": [
+            0.08,
+            0.625,
+            0.84,
+            0.12
+          ]
+        }
+      ]
+    },
+    "clue_cx_ward_chart": {
+      "header_key": "clue.cx.ward_chart.title",
+      "body_key": "clue.cx.ward_chart.summary",
+      "code": "KARASU    /    04     ·     14 XI 1978",
+      "hotspots": [
+        {
+          "id": "cx.ward_chart.0",
+          "label_key": "cx.ward_chart.0",
+          "note_key": "cx.ward_chart.0.note",
+          "rect": [
+            0.08,
+            0.325,
+            0.84,
+            0.12
+          ]
+        },
+        {
+          "id": "cx.ward_chart.1",
+          "label_key": "cx.ward_chart.1",
+          "note_key": "cx.ward_chart.1.note",
+          "rect": [
+            0.08,
+            0.475,
+            0.84,
+            0.12
+          ]
+        },
+        {
+          "id": "cx.ward_chart.2",
+          "label_key": "cx.ward_chart.2",
+          "note_key": "cx.ward_chart.2.note",
+          "rect": [
+            0.08,
+            0.625,
+            0.84,
+            0.12
+          ]
+        }
+      ]
+    },
     "clue_k3_dispatch_order": {
       "header_key": "clue.k3_dispatch.title",
       "body_key": "relay.circuit.question",

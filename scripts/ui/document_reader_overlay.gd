@@ -23,6 +23,7 @@ var _drag := false
 var _start := Vector2.ZERO
 var _origin := Vector2.ZERO
 var _hover := ""
+var _record_note := ""
 var _buttons := {}
 var _dispatch := VBoxContainer.new()
 var _wait_token := 0
@@ -43,6 +44,7 @@ const PLAN := {
 const REPORT := "clue_k2_fire_report"
 const MANIFEST := "clue_k2_salvage_manifest"
 const SURVEYS := [REPORT,"clue_k2_doctor_notes","clue_k2_obs_mirror"]
+const COMPLEX_DOCUMENTS := ["clue_cx_keycard_log","clue_cx_ward_chart"]
 const WARD_DOCUMENTS := SURVEYS + CaseState.SHIPPING_RECORDS
 
 
@@ -69,6 +71,8 @@ func _on_locale_changed(_loc: String) -> void:
 		return
 	var doc: Dictionary = _docs_data[active_clue_id]
 	_header.text = _t(doc.header_key)
+	if not _record_note.is_empty():
+		_note.text = _t(_record_note)
 	_help.text = _t("doc.help")
 	_light.text = _t("doc.tools")
 	_close.text = _t("menu.back")
@@ -97,6 +101,7 @@ func open_document(cid: String) -> bool:
 	if visible and cid != active_clue_id:
 		return false
 	active_clue_id = cid
+	_record_note = ""
 	_dispatch.hide()
 	_wait_token += 1
 	_shift.hide()
@@ -121,7 +126,7 @@ func open_document(cid: String) -> bool:
 	_buttons.clear()
 	for hs in doc.hotspots:
 		var key := str(hs.id)
-		if st.observations.has(key) or (not CaseState.TOWER_PAIRS.has(cid) and cid != CaseState.SLIP and cid not in WARD_DOCUMENTS and st.is_clue_discovered(cid)):
+		if st.observations.has(key) or (not CaseState.TOWER_PAIRS.has(cid) and cid != CaseState.SLIP and cid not in WARD_DOCUMENTS and cid not in COMPLEX_DOCUMENTS and st.is_clue_discovered(cid)):
 			verified_hotspots[key] = true
 		var btn := Button.new()
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -210,6 +215,8 @@ func click_hotspot(key: String) -> bool:
 			return false
 	for hs in _docs_data[active_clue_id].hotspots:
 		if hs.id == key:
+			if active_clue_id in COMPLEX_DOCUMENTS:
+				_record_note = hs.note_key
 			_note.text = _t(hs.note_key)
 			if not verified_hotspots.has(key):
 				verified_hotspots[key] = true
@@ -459,6 +466,8 @@ func _draw_page() -> void:
 	var red := Color("883b2a")
 	match active_clue_id:
 		"clue_burnt_clipping": paper = Color("b9a481")
+		"clue_cx_keycard_log": paper = Color("d6e0d7")
+		"clue_cx_ward_chart": paper = Color("e5ce9f")
 		"clue_receipt": paper = Color("ebe3c9")
 		"clue_notebook": paper = Color("c6d1c9")
 	_paper.draw_rect(page, paper)
@@ -470,6 +479,26 @@ func _draw_page() -> void:
 	for i in 120:
 		var start := Vector2(x + w * fmod(i * 0.618, .97), y + h * fmod(i * 0.387, .99))
 		_paper.draw_line(start, start + Vector2(w*.013, h*.0008), Color("65473214"), _zoom)
+	if active_clue_id in COMPLEX_DOCUMENTS:
+		var log_page := active_clue_id == "clue_cx_keycard_log"
+		for i in 18:
+			if log_page:
+				for edge in [.054,.946]:
+					_paper.draw_circle(Vector2(x+w*edge,y+h*(.08+.049*i)),w*.009,Color("574d42"))
+			else:
+				var row := y+h*(.315+i*.033)
+				_paper.draw_line(Vector2(x+w*.045,row),Vector2(x+w*.955,row),Color("6547322c"),1.)
+		if log_page:
+			for i in 63:
+				_paper.draw_rect(Rect2(x+w*(.09+i*.008),y+h*.849,w*(.002+.004*absf(sin(i*43.))),h*.061),ink)
+		else:
+			for radius in [.089,.078]:
+				_paper.draw_arc(Vector2(x+w*.78,y+h*.85),w*radius,0,TAU,64,red,1.5*_zoom,true)
+			_ink("1978",Rect2(x+w*.724,y+h*.823,w*.12,h*.055),int(h*.032),red)
+			for i in 64:
+				var a := Vector2(x+w*(.10+.008*i),y+h*(.86+.036*sin(i*.84)*cos(i*.37)))
+				var b := Vector2(x+w*(.10+.008*(i+1)),y+h*(.86+.036*sin((i+1)*.84)*cos((i+1)*.37)))
+				_paper.draw_line(a,b,Color("253e58"),1.4*_zoom,true)
 	if active_clue_id == "clue_receipt":
 		for i in 38:
 			_paper.draw_line(Vector2(x+w*(.08+i*.022), y+h*.82),Vector2(x+w*(.093+i*.022), y+h*.82),ink,_zoom)

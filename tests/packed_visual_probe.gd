@@ -27,7 +27,7 @@ func _run() -> void:
 		check(FileAccess.file_exists("res://data/%s.json" % name), "Missing JSON: " + name)
 	var contact := load("res://assets/story/contact_09.ogg") as AudioStream
 	check(contact!=null and absf(contact.get_length()-9.)<.01,"Missing sample")
-	for item in ["custody","custody_brass","entry_4b"]:
+	for item in ["custody","custody_brass","entry_4b","ward_register"]:
 		check(load("res://assets/original/"+item+".glb") is PackedScene,"Missing kit "+item)
 	var tape := load("res://assets/story/experiment_0258.ogg") as AudioStream
 	check(tape != null and absf(tape.get_length()-9.0)<.01, "Missing 02:58 tape")

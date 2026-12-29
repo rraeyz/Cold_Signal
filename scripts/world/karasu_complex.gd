@@ -490,6 +490,8 @@ func _build_complex_asset_slots() -> void:
 		{"id": "steel_frame_shelves_01", "pos": Vector3(-4.2, 0.0, 12.2), "rot": 0.0},
 		{"id": "metal_toolbox", "pos": Vector3(-5.0, 0.0, 11.4), "rot": 0.3},
 		{"id": "metal_office_desk", "pos": Vector3(-3.5, 0.0, 11.2), "rot": 0.0},
+		{"id": "desk_lamp_arm_01", "pos": Vector3(-2.79, 0.789, 11.42), "rot": -1.1},
+		{"id": "office_notepads", "pos": Vector3(-4.04, 0.789, 11.2), "rot": 0.2},
 		{"id": "clipboard", "pos": Vector3(-3.5, 0.789, 11.0), "rot": PI},
 		{"id": "medical_box", "pos": Vector3(-2.4, 0.0, 11.2), "rot": 0.0},
 		{"id": "potted_plant_01", "pos": Vector3(-1.2, 0.0, 12.1), "rot": 0.5},
@@ -546,10 +548,10 @@ func _build_complex_asset_slots() -> void:
 		{"id": "GothicCabinet_01", "pos": Vector3(0.4, 0.0, -2.5), "rot": PI * 0.5},
 		{"id": "Shelf_01", "pos": Vector3(0.4, 0.0, -4.0), "rot": PI * 0.5},
 		{"id": "medical_box", "pos": Vector3(0.4, 1.08, -4.0), "rot": PI * 0.5},
-		{"id": "vintage_microscope", "pos": Vector3(2.2, 0.78, -2.5), "rot": 0.0},
-		{"id": "WoodenTable_01", "pos": Vector3(2.2, 0.0, -2.5), "rot": 0.0},
+		{"id": "vintage_microscope", "pos": Vector3(1.88, 0.78, -2.51), "rot": 0.0},
+		{"id": "WoodenTable_01", "pos": Vector3(2.2, 0.0, -2.5), "rot": 0.0, "register_desk": true},
 		{"id": "dining_chair_02", "pos": Vector3(2.2, 0.0, -1.6), "rot": PI},
-		{"id": "office_notepads", "pos": Vector3(2.6, 0.78, -2.4), "rot": -0.3},
+		{"id": "office_notepads", "pos": Vector3(1.56, 0.78, -2.5), "rot": -0.3},
 		{"id": "medical_tape", "pos": Vector3(6.8, 0.0, -2.5), "rot": 0.4},
 		{"id": "cardboard_box_01", "pos": Vector3(1.2, 0.0, -11.5), "rot": 0.2},
 		{"id": "old_military_crate", "pos": Vector3(7.2, 0.0, -11.4), "rot": -0.3},
@@ -581,7 +583,11 @@ func _build_complex_asset_slots() -> void:
 		slot.asset_id = aid
 		slot.position = p["pos"] as Vector3
 		slot.rotation.y = float(p["rot"])
-		if aid == "clipboard":
+		if p.get("register_desk",false):
+			slot.fit_scale_to_expected = true
+			slot.fit_footprint = true
+			slot.expected_size_m = Vector3(1.80,.78,.66)
+		elif aid == "clipboard":
 			# Thin stationery must not intercept the clue selection ray.
 			slot.generate_collision = false
 			slot.expected_size_m = Vector3(.229,.042,.337)
@@ -628,7 +634,7 @@ func _build_12_forensic_clues_and_hub_terminal() -> void:
 		{"id": "clue_cx_serial_manifest", "pos": Vector3(-12.5, 0.9, -3.5), "kind": "clue", "i3d": true},
 		{"id": "clue_cx_cursed_relic", "pos": Vector3(-5.5, 0.35, -3.2), "kind": "clue", "i3d": false},
 		{"id": "clue_cx_mirror_echo", "pos": Vector3(-8.0, 1.45, -12.6), "kind": "clue", "i3d": false},
-		{"id": "clue_cx_ward_chart", "pos": Vector3(2.2, 0.9, -2.5), "kind": "clue", "i3d": false},
+		{"id": "clue_cx_ward_chart", "pos": Vector3(2.55, 0.805, -2.47), "kind": "clue", "i3d": false},
 		{"id": "clue_cx_hydro_scorch", "pos": Vector3(6.8, 0.45, -2.5), "kind": "clue", "i3d": false},
 		{"id": "clue_cx_turbine_fuel", "pos": Vector3(10.6, 0.55, -3.2), "kind": "clue", "i3d": false},
 		{"id": "clue_cx_relay_log", "pos": Vector3(12.2, 0.95, -7.2), "kind": "radio", "i3d": false},
@@ -644,6 +650,22 @@ func _build_12_forensic_clues_and_hub_terminal() -> void:
 		var col := CollisionShape3D.new()
 		var box := BoxShape3D.new()
 		box.size = Vector3(0.75, 0.75, 0.75)
+		if it.target_id == "clue_cx_ward_chart":
+			box.size = Vector3(.46,.056,.33)
+			var register := preload("res://assets/original/ward_register.glb").instantiate() as Node3D
+			register.name = "DischargeRegister"
+			register.position.y = -.025
+			it.add_child(register)
+			for side in [-1,1]:
+				var title := Label3D.new()
+				title.text = "KARASU  /  04" if side < 0 else "14 XI 1978"
+				title.position = Vector3(.115*side,.0045,-.123)
+				title.rotation.x = -PI*.5
+				title.font_size = 56
+				title.pixel_size = .00033
+				title.modulate = Color("442422")
+				title.outline_size = 0
+				it.add_child(title)
 		if it.target_id == "clue_cx_keycard_log":
 			it.position.y = .827
 			box.size = Vector3(.26,.07,.35)
@@ -654,11 +676,11 @@ func _build_12_forensic_clues_and_hub_terminal() -> void:
 			paper.position = Vector3(0,-.022,-.013)
 			it.add_child(paper)
 			var stamp := Label3D.new()
-			stamp.text = "KARASU   /   09\n_________________\n03:09    /    09\n_________________"
-			stamp.modulate = Color("30261f")
+			stamp.text = "KARASU\n03:09"
+			stamp.modulate = Color("701f15")
 			stamp.outline_size = 0
 			stamp.font_size = 48
-			stamp.pixel_size = .00039
+			stamp.pixel_size = .00088
 			stamp.rotation = Vector3(-PI*.5,PI,0)
 			stamp.position = Vector3(0,-.020,-.013)
 			it.add_child(stamp)

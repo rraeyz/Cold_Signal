@@ -1393,9 +1393,29 @@ func _test_m19_karasu_complex_and_cold_case_ops() -> void:
 	var armory_ray := PhysicsRayQueryParameters3D.create(Vector3(-3.5,1.66,10.05),Vector3(-3.5,.827,11.),3)
 	var contact := cx.get_world_3d().direct_space_state.intersect_ray(armory_ray)
 	_assert(contact.get("collider") == cx.interactables.clue_cx_keycard_log, "Armory log visible over desk with real and fallback assets")
-	gs.dispatch({"type":"discover_clue","clue_id":"clue_cx_keycard_log"})
+	var records := cx_game.get_meta("document_reader") as DocumentReaderOverlay
+	_assert(not records.open_document("clue_cx_ward_chart"), "Hidden register cannot be opened early")
+	cx.interactables.clue_cx_keycard_log.interact()
+	_assert(records.visible and records.active_clue_id == "clue_cx_keycard_log", "Armory desk opens its log")
+	records.close_document()
 	_assert(not cx.interactables.door_wing_gen.is_locked and not cx.interactables.door_relay_vault.is_locked, "Armory card log releases both security doors")
-	gs.dispatch({"type":"discover_clue","clue_id":"clue_cx_ward_chart"})
+	var chart_ray := PhysicsRayQueryParameters3D.create(Vector3(2.63,1.66,-1.32),Vector3(2.55,.805,-2.47),3)
+	var chart_hit := cx.get_world_3d().direct_space_state.intersect_ray(chart_ray)
+	_assert(chart_hit.get("collider") == cx.interactables.clue_cx_ward_chart, "Chart is reachable beside the microscope")
+	cx.interactables.clue_cx_ward_chart.interact()
+	_assert(records.visible and records.active_clue_id == "clue_cx_ward_chart", "Open register presents discharge record")
+	records.close_document()
+	var board := cx_game.evidence_board as EvidenceBoardUI
+	board.open_board()
+	for record_id in DocumentReaderOverlay.COMPLEX_DOCUMENTS:
+		board._show_card_detail(record_id)
+		_assert(board._open_doc_btn.visible, "Board offers " + record_id)
+		board._open_doc_btn.pressed.emit()
+		_assert(records.visible and records.active_clue_id == record_id, "Board reopens " + record_id)
+		for line in records._docs_data[record_id].hotspots:
+			_assert(records.click_hotspot(line.id) and records._note.text != line.note_key, "Inspect " + line.id)
+		records.close_document()
+	board.close_board()
 	_assert(not cx.interactables.shortcut_study_ward.is_locked and not cx.interactables.shortcut_bath_isolation.is_locked, "Ward chart releases both shortcuts")
 	var door_space := cx.get_world_3d().direct_space_state
 	for door_id in ["door_wing_apt","door_wing_ward","door_wing_gen","door_relay_vault","shortcut_bath_isolation","shortcut_study_ward"]:
