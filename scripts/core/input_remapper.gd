@@ -133,3 +133,15 @@ static func ensure_gamepad_mappings() -> int:
 			InputMap.action_add_event("primary_action", jm)
 			added += 1
 	return added
+
+
+static func conflicts(action: String, key: int) -> bool:
+	if key in [KEY_I,KEY_J,KEY_K,KEY_M,KEY_H,KEY_Q,KEY_X,KEY_V,KEY_G,KEY_R,KEY_SPACE,KEY_F1,KEY_F2,KEY_F3,KEY_F4,KEY_F9]:
+		return true
+	for other in InputMap.get_actions():
+		if other==action or other.begins_with("ui_"):
+			continue
+		for event in InputMap.action_get_events(other):
+			if event is InputEventKey and key in [event.physical_keycode,event.keycode]:
+				return true
+	return false

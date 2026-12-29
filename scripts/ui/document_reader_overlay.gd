@@ -665,3 +665,15 @@ func _draw_pair(page: Rect2) -> void:
 					_paper.draw_arc(center+Vector2((turn-3.5)*w*.022,0),.049*w,0,TAU,32,accent,stroke,true)
 	var label := _t(pair.fact+".source" if st.is_clue_discovered(pair.source) else pair.fact+".need")
 	_ink(label,Rect2(origin+Vector2(.036*w,.20*h),Vector2(.77*w,.072*h)),int(h*.028),accent)
+
+
+func back() -> void:
+	if _zoom>1.:
+		_zoom = 1.
+		_pan = Vector2.ZERO
+		_drag = false
+		_paper.queue_redraw()
+	elif _survey:
+		_set_survey(false)
+	else:
+		close_document()

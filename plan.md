@@ -587,8 +587,9 @@ Tabloda destekler için clue_ öneki kısaltıldı. Farklı ikili kombinasyonlar
 
 ### [ ] F1 — Tek giriş ve ekran yönetimi
 
-- scripts/game/case_4b_main.gd::_sync_input_lock uzun bir görünürlük listesi kullanıyor. briefing_overlay oluşturuluyor ama son any_ui listesinde yok. Bir pencere kapandığında arkasındaki açık belgeye rağmen oyuncu kontrolü geri gelebilir. Yeni scripts/ui/overlay_router.gd içinde yığın tut. Her kayıt id, control, previous_focus, blocks_motion, captures_mouse, pauses_threat ve close_policy içerir.
-- Tabloyu uygula. Her eylemi tek yerde tüket. get_viewport().set_input_as_handled ile ikinci dinleyiciye geçmesini önle. Oyuncu _unhandled_input ile yalnız serbest dünyada çalışır. Açılışı tetikleyen E, aynı karede pencere içindeki varsayılan düğmeyi tetiklemez. event.echo yok. Fare yakalama politikasını paneller kendi başına değiştirmesin.
+- [x] OverlayRouter ekran sırasını, alttaki girişleri, fare engelini ve önceki odağı yönetiyor. Brifing, defter, pano ve alt belgeler hareketi kilitler. Belge büyütmesinden önce tam sayfaya sonra panoya dönülür. Tuş atamasında çakışma reddedilir. Odak kaybında tek kişilik oyun duraklar. Dönüş karesindeki fare hareketi atılır.
+- [x] `tests/overlay_probe.gd` 50 fotoğraf → belge → not → dünya döngüsünde ekran sayısını, sinyali, odağı, hareketi, saati ve grafik modunda fare yakalamayı doğrular. [Belge ve pano](docs/pacing/board_document.webp). 5 vakada iki dilde pano sınandı.
+- [ ] Fiziksel gamepad, pencere değiştirirken basılı koşma ve çevrimiçi odak kaybı elle sınanmalı. Alt ekranların kendi sürükleme ve tuş işlemleri duruyor. Tüm menülerde serbest tuş atama ve gamepad odağı açık.
 
 | Üst ekran | TAB | ESC | Fare ve klavye |
 |---|---|---|---|

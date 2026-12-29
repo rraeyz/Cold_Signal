@@ -32,6 +32,7 @@ var flashlight_on: bool = true
 var uv_mode: bool = false
 var is_crouching: bool = false
 var is_zooming: bool = false
+var _unlock_frame := -1
 var ui_locked: bool = false
 var board_or_inspect_open: bool = false
 var current_emf_level: int = 1
@@ -255,6 +256,8 @@ func _on_settings_changed(s: Dictionary) -> void:
 
 
 func set_ui_locked(locked: bool, is_board_or_inspect: bool = false) -> void:
+	if ui_locked and not locked:
+		_unlock_frame = Engine.get_process_frames()
 	ui_locked = locked
 	board_or_inspect_open = is_board_or_inspect
 	if locked:
@@ -279,6 +282,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventMouseMotion:
+		if Engine.get_process_frames()==_unlock_frame:
+			return
 		var mm := event as InputEventMouseMotion
 		var sens := 0.0024
 		var gs := get_node_or_null("/root/GameSession")

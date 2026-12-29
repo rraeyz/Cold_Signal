@@ -5,6 +5,7 @@ extends Node3D
 ## TensionFX, InvestigationHUD, Inspect3DOverlay, and (plugged in M4)
 ## EvidenceBoardUI, PauseMenu, and CaseClosureScreen.
 
+var router := OverlayRouter.new()
 var receiver := WorldEventPlayer.new()
 var console: RelayConsole
 var opening: OpeningCall
@@ -161,6 +162,27 @@ func _ready() -> void:
 	set_meta("psych_director", PsychDirector.new())
 
 	_mount_optional_ui_screens()
+	add_child(router)
+	router.mount(_ui_layer)
+	router.changed.connect(_sync_input_lock)
+	router.register(inspect_overlay,inspect_overlay.close_overlay)
+	router.register(radio_tuner,radio_tuner.close_tuner)
+	router.register(briefing,briefing.close_briefing)
+	router.register(breaker_panel,breaker_panel.close_panel)
+	router.register(keypad,keypad.close_keypad)
+	router.register(bmap,bmap.close_map,KEY_M,false)
+	router.register(nb,nb.close_notebook,KEY_J,false)
+	router.register(cmd_hub,cmd_hub.close_monitor,KEY_K,false)
+	router.register(dev_con,dev_con.close_console,KEY_F9,false)
+	router.register(get_meta("interrogation_overlay"),get_meta("interrogation_overlay").close_interrogation,KEY_I)
+	router.register(get_meta("document_reader"),get_meta("document_reader").back)
+	if console!=null:
+		router.register(console,console.close_console)
+	if evidence_board!=null:
+		router.register(evidence_board,evidence_board.close_board)
+	if pause_menu!=null:
+		router.register(pause_menu,pause_menu.back)
+	router.register(closure_screen,Callable())
 
 	# Wire player events -> FX, HUD, Inspect, Analog Radio Tuner.
 	player.tool_changed.connect(func(tid: int) -> void:
@@ -405,107 +427,44 @@ func _on_report_evaluated(result: Dictionary) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_X and not player.ui_locked:
-		if get_node("/root/GameSession").dispatch({"type":"record_surge"}).ok:
-			get_viewport().set_input_as_handled()
-			return
-	if console!=null and console.visible:
-		if event.is_action_pressed("pause_menu"):
-			console.close_console()
-			get_viewport().set_input_as_handled()
+	if not router.stack.is_empty() or not event.is_pressed() or event.is_echo():
 		return
-	if opening != null and not opening.finished and not player.ui_locked and event is InputEventKey:
-		if event.keycode == KEY_SPACE and event.pressed and not event.echo:
-			opening.finish()
-			get_viewport().set_input_as_handled()
-			return
-	if has_meta("interrogation_overlay") and get_meta("interrogation_overlay").visible:
-		if event.is_action_pressed("pause_menu") or (event is InputEventKey and event.keycode == KEY_I and event.pressed and not event.echo):
-			get_meta("interrogation_overlay").close_interrogation()
-			get_viewport().set_input_as_handled()
+	var kc: int = event.keycode if event is InputEventKey else KEY_NONE
+	if event.is_action_pressed("evidence_board"):
+		evidence_board.open_board()
+	elif event.is_action_pressed("pause_menu"):
+		pause_menu.open_pause()
+	elif kc == KEY_X and get_node("/root/GameSession").case_state.surge_active:
+		get_node("/root/GameSession").dispatch({"type":"record_surge"})
+	elif kc == KEY_SPACE and opening!=null and not opening.finished:
+		opening.finish()
+	elif kc == KEY_M:
+		get_meta("blueprint_map").open_map()
+	elif kc == KEY_J:
+		get_meta("field_notebook").open_notebook()
+	elif kc == KEY_K:
+		get_meta("command_hub_monitor").open_monitor()
+	elif kc == KEY_I:
+		get_meta("interrogation_overlay").open_interrogation()
+	elif kc == KEY_H:
+		request_dispatch_hint()
+	elif kc == KEY_F9:
+		get_meta("dev_console").toggle_console()
+	elif kc == KEY_Q or kc == KEY_F1 or kc == KEY_F2 or kc == KEY_F3 or kc == KEY_F4:
+		var cn := get_node_or_null("/root/CoopNet")
+		if cn != null and player != null:
+			var comm_idx := 0
+			if kc == KEY_F2:
+				comm_idx = 1
+			elif kc == KEY_F3:
+				comm_idx = 2
+			elif kc == KEY_F4:
+				comm_idx = 3
+			var ping_pos := player.global_position + (-player.global_transform.basis.z * 2.2) + Vector3(0.0, 1.0, 0.0)
+			cn.send_tactical_ping(ping_pos, comm_idx)
+	else:
 		return
-	if has_meta("document_reader") and get_meta("document_reader").visible:
-		if event.is_action_pressed("pause_menu"):
-			get_meta("document_reader").close_document()
-			get_viewport().set_input_as_handled()
-		return
-	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
-		var kc: int = (event as InputEventKey).keycode
-		if event.is_action_pressed("evidence_board"):
-			if closure_screen != null and closure_screen.visible:
-				return
-			if pause_menu != null and pause_menu.visible:
-				return
-			if inspect_overlay != null and inspect_overlay.is_open:
-				inspect_overlay.close_overlay()
-			if radio_tuner != null and radio_tuner.is_open:
-				radio_tuner.close_tuner()
-			if evidence_board != null and evidence_board.has_method("toggle_board"):
-				evidence_board.call("toggle_board")
-				_sync_input_lock()
-		elif event.is_action_pressed("pause_menu"):
-			if closure_screen != null and closure_screen.visible:
-				return
-			if inspect_overlay != null and inspect_overlay.is_open:
-				inspect_overlay.close_overlay()
-				_sync_input_lock()
-				return
-			if radio_tuner != null and radio_tuner.is_open:
-				radio_tuner.close_tuner()
-				_sync_input_lock()
-				return
-			if evidence_board != null and evidence_board.visible and evidence_board.has_method("close_board"):
-				evidence_board.call("close_board")
-				_sync_input_lock()
-				return
-			if pause_menu != null and pause_menu.has_method("toggle_pause"):
-				pause_menu.call("toggle_pause")
-				_sync_input_lock()
-		elif kc == KEY_M:
-			if has_meta("blueprint_map"):
-				var bm: BlueprintMapOverlay = get_meta("blueprint_map") as BlueprintMapOverlay
-				bm.toggle_map()
-				_sync_input_lock()
-		elif kc == KEY_J:
-			if has_meta("field_notebook"):
-				var nb: FieldNotebookOverlay = get_meta("field_notebook") as FieldNotebookOverlay
-				nb.toggle_notebook()
-				_sync_input_lock()
-		elif kc == KEY_K:
-			if has_meta("command_hub_monitor"):
-				var chm: CommandHubMonitor = get_meta("command_hub_monitor") as CommandHubMonitor
-				if chm.is_open:
-					chm.close_monitor()
-				else:
-					chm.open_monitor()
-				_sync_input_lock()
-		elif kc == KEY_I:
-			if has_meta("interrogation_overlay"):
-				var io: InterrogationOverlay = get_meta("interrogation_overlay") as InterrogationOverlay
-				if io.visible:
-					io.close_interrogation()
-				else:
-					io.open_interrogation()
-				_sync_input_lock()
-		elif kc == KEY_H:
-			request_dispatch_hint()
-		elif kc == KEY_F9:
-			if has_meta("dev_console"):
-				var dc: DevConsoleOverlay = get_meta("dev_console") as DevConsoleOverlay
-				dc.toggle_console()
-				_sync_input_lock()
-		elif kc == KEY_Q or kc == KEY_F1 or kc == KEY_F2 or kc == KEY_F3 or kc == KEY_F4:
-			var cn := get_node_or_null("/root/CoopNet")
-			if cn != null and player != null:
-				var comm_idx := 0
-				if kc == KEY_F2:
-					comm_idx = 1
-				elif kc == KEY_F3:
-					comm_idx = 2
-				elif kc == KEY_F4:
-					comm_idx = 3
-				var ping_pos := player.global_position + (-player.global_transform.basis.z * 2.2) + Vector3(0.0, 1.0, 0.0)
-				cn.send_tactical_ping(ping_pos, comm_idx)
+	get_viewport().set_input_as_handled()
 
 
 func _physics_process(delta: float) -> void:
@@ -551,21 +510,17 @@ func _process(delta: float) -> void:
 
 
 func _sync_input_lock() -> void:
-	var inspect_open := inspect_overlay != null and inspect_overlay.is_open
-	var tuner_open := radio_tuner != null and radio_tuner.is_open
-	var board_open := evidence_board != null and evidence_board.visible
-	var pause_open := pause_menu != null and pause_menu.visible
-	var closure_open := closure_screen != null and closure_screen.visible
-	var interrog_open := has_meta("interrogation_overlay") and (get_meta("interrogation_overlay") as InterrogationOverlay).visible
-	var doc_open := (console!=null and console.visible) or (has_meta("document_reader") and (get_meta("document_reader") as DocumentReaderOverlay).visible)
-	var map_open := has_meta("blueprint_map") and (get_meta("blueprint_map") as BlueprintMapOverlay).is_open
-	var nb_open := has_meta("field_notebook") and (get_meta("field_notebook") as FieldNotebookOverlay).is_open
-	var bp_open := has_meta("breaker_panel") and (get_meta("breaker_panel") as BreakerPanelOverlay).is_open
-	var kp_open := has_meta("keypad_overlay") and (get_meta("keypad_overlay") as KeypadOverlay).is_open
-	var hub_open := has_meta("command_hub_monitor") and (get_meta("command_hub_monitor") as CommandHubMonitor).is_open
-	var dev_open := has_meta("dev_console") and (get_meta("dev_console") as DevConsoleOverlay).is_open
-	var any_ui := inspect_open or tuner_open or board_open or pause_open or closure_open or interrog_open or doc_open or map_open or nb_open or bp_open or kp_open or hub_open or dev_open
+	var locked := not router.stack.is_empty()
 	if player != null:
-		player.set_ui_locked(any_ui, kp_open or inspect_open or tuner_open or board_open or interrog_open or doc_open or map_open or nb_open or hub_open or dev_open)
+		player.set_ui_locked(locked,locked)
 	if hud != null:
-		hud.visible = not (kp_open or board_open or pause_open or closure_open or interrog_open or doc_open)
+		hud.visible = not router.hides_hud()
+
+
+func _notification(what: int) -> void:
+	if what!=NOTIFICATION_WM_WINDOW_FOCUS_OUT or not is_node_ready() or not is_inside_tree():
+		return
+	Input.action_release("sprint")
+	var coop := get_node_or_null("/root/CoopNet")
+	if pause_menu!=null and not pause_menu.visible and not closure_screen.visible and (coop==null or not coop.is_active):
+		pause_menu.open_pause()

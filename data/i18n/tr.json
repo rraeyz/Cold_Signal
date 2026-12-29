@@ -105,6 +105,8 @@
   "hud.clue_discovered": "KANIT KEŞFEDİLDİ: {title}",
   "hud.badge_unlocked": "DOĞRULAMA ROZETİ +{badge}: {title}",
   "receiver.recorded": "Kayıt  ·  İki vuruş, sonra uzaktan bir tane",
+  "bind.listen": "Bir tuşa bas",
+  "bind.busy": "Kullanımda",
   "receiver.heard": "Duyulan  ·  İki kısa vuruş",
   "receiver.static": "Parazit  ·  Tek kesik vuruş",
   "hud.surge_prepare": "104,7  /  Uğultu inceliyor. Dinlemeye hazırlan.",

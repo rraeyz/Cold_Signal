@@ -310,7 +310,6 @@ func _build_corkboard_tab() -> void:
 	_open_doc_btn.modulate = Color(0.96, 0.84, 0.56)
 	_open_doc_btn.pressed.connect(func() -> void:
 		if not _selected_detail_clue.is_empty():
-			close_board()
 			document_requested.emit(_selected_detail_clue)
 	)
 	rv.add_child(_open_doc_btn)
@@ -1626,7 +1625,7 @@ func _input(event: InputEvent) -> void:
 			_on_toggle_link_mode()
 		else:
 			close_board()
-	elif event.is_action_pressed("evidence_board") and not _note_input.has_focus():
+	elif event.is_action_pressed("evidence_board") and not _note_input.has_focus() and not _lightbox_root.visible:
 		close_board()
 	elif not _view.is_visible_in_tree() or _lightbox_root.visible:
 		return

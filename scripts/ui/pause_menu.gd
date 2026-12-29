@@ -194,3 +194,16 @@ func refresh_text() -> void:
 	_controls_title.text = i18n.t("controls.title")
 	_controls_body.text = i18n.t("controls.body")
 	_controls_back_btn.text = i18n.t("menu.back")
+
+
+func back() -> void:
+	if _slots.is_open:
+		_slots.close_picker()
+	elif not _main_box.visible:
+		_show_subpanel("main")
+	else:
+		close_pause()
+
+
+func capturing_key() -> bool:
+	return _settings_panel.visible and not _settings_panel._rebinding_action.is_empty()

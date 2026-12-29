@@ -278,7 +278,7 @@ func _build_controls_tab() -> void:
 		btn.custom_minimum_size = Vector2(120, 28)
 		btn.pressed.connect(func() -> void:
 			_rebinding_action = act
-			btn.text = "[Press Key...]"
+			btn.text = get_node("/root/I18n").t("bind.listen")
 		)
 		kb_grid.add_child(btn)
 		_keybind_btns[act] = btn
@@ -336,18 +336,30 @@ func _make_chk(parent: Node, label_text: String) -> CheckBox:
 	return cb
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	if _rebinding_action.is_empty():
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT or (what==NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree()):
+		if not _rebinding_action.is_empty():
+			_rebinding_action = ""
+			_refresh_keybind_labels()
+
+
+func _input(event: InputEvent) -> void:
+	if _rebinding_action.is_empty() or not is_visible_in_tree() or not event is InputEventKey:
 		return
-	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
-		var kc: int = int((event as InputEventKey).physical_keycode)
-		if kc == 0:
-			kc = int((event as InputEventKey).keycode)
-		if kc != KEY_ESCAPE:
-			InputRemapper.rebind_action_key(_rebinding_action, kc)
-		_rebinding_action = ""
-		_refresh_keybind_labels()
-		get_viewport().set_input_as_handled()
+	get_viewport().set_input_as_handled()
+	if not event.pressed or event.echo:
+		return
+	var key: int = event.physical_keycode if event.physical_keycode!=0 else event.keycode
+	var action := _rebinding_action
+	_rebinding_action = ""
+	_refresh_keybind_labels()
+	if key==KEY_ESCAPE:
+		return
+	if InputRemapper.conflicts(action,key):
+		_keybind_btns[action].text = get_node("/root/I18n").t("bind.busy")+" "+OS.get_keycode_string(key)
+		return
+	InputRemapper.rebind_action_key(action,key)
+	_refresh_keybind_labels()
 
 
 func _refresh_keybind_labels() -> void:

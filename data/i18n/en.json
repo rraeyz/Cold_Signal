@@ -105,6 +105,8 @@
   "hud.clue_discovered": "CLUE DISCOVERED: {title}",
   "hud.badge_unlocked": "VERIFICATION BADGE +{badge}: {title}",
   "receiver.recorded": "Tape  ·  Two knocks, then one distant reply",
+  "bind.listen": "Press a key",
+  "bind.busy": "In use",
   "receiver.heard": "Heard  ·  Two short knocks",
   "receiver.static": "Static  ·  One broken knock",
   "hud.surge_prepare": "104.7  /  The hum is thinning. Prepare to listen.",
