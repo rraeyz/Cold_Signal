@@ -206,6 +206,7 @@ func _build_five_industrial_rooms() -> void:
 	mast.rotation.y = -PI*.5
 	arch.add_child(mast)
 	var marker := OmniLight3D.new()
+	marker.name = "AerialPilot"
 	marker.position = Vector3(7.84,2.38,-5.53)
 	marker.light_color = Color("ff3419")
 	marker.omni_range = 2.7

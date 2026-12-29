@@ -367,6 +367,7 @@ func _mount_optional_ui_screens() -> void:
 		closure_screen = clos_scr.new() as Control
 		closure_screen.name = "CaseClosureScreen"
 		_ui_layer.add_child(closure_screen)
+		closure_screen.ending_committed.connect(_play_ending)
 
 	# Atmospheric Bureau Arrival Radio Dispatch intro toast on entering a scene!
 	if hud != null and has_node("/root/I18n") and not DisplayServer.get_name().to_lower().contains("headless"):
@@ -524,3 +525,18 @@ func _notification(what: int) -> void:
 	var coop := get_node_or_null("/root/CoopNet")
 	if pause_menu!=null and not pause_menu.visible and not closure_screen.visible and (coop==null or not coop.is_active):
 		pause_menu.open_pause()
+
+
+func _play_ending(run: Dictionary) -> void:
+	if not apartment is KarasuRelay:
+		return
+	var film := RelayFinale.new()
+	var panels := closure_screen.get_children()
+	for panel in panels:
+		panel.hide()
+	closure_screen.add_child(film)
+	film.finished.connect(func() -> void:
+		for panel in panels:
+			panel.show()
+	)
+	film.begin(apartment,run)

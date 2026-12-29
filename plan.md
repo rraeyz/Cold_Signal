@@ -1067,7 +1067,8 @@ Kabloyu Curve3D ile iki uç ve masa kenarı kılavuzuna bağla. Orta noktayı bo
 ### [ ] L1 — Üç kararı birbirinden ayır
 
 - [x] Sıralı kampanya geçmişi StoryRun ve SaveManager.campaigns altında campaign_id ile saklanır. Rütbe ve eski oylar karar vermez. Vaka seçimi → Karasu dosya arşivi, eksik son kararı tamamlama, bitmiş sonuçları açma ve eski kontrol noktasından ayrı sonuç üretme. K06, kurtarma, yayın kararı ve yerel çıktı bağlandı. tests/campaign_probe.gd dört metin sonunu sınar. docs/relay/arsiv.webp.
-- [ ] Sahne içi final kamera ve sesleri, bağlantı kesilmesi ve ortak oyun, kimliksiz eski profillerde tamamlanmış üç raporu güvenilir biçimde taşıma. Eski ending_id korunur.
+- [x] Kulede karar güvenle kaydedildikten sonra 9 sn canlı kamera. [Kanal A](docs/relay/end_coil.webp) ve [B-17](docs/relay/end_team.webp) öncesi 1,5 sn sessizlik. Teyit, bekleme ve arama için farklı altyazı, yalnız teyitte üçüncü vuruş. [Yayın](docs/relay/end_go_public.webp) ve [mühür](docs/relay/end_seal_file.webp) anten işaretini farklı etkiler. ESC veya boşluk özet ekranına döner. tests/finale_probe.gd ve tests/campaign_probe.gd. Yağmur testinde sabit 100 değerinin oturum saati tarafından değiştirilmesini önlemek için testin fizik adımı kapalı.
+- [ ] Bağlantı kesilmesi ve ortak oyun, kimliksiz eski profillerde tamamlanmış üç raporu güvenilir biçimde taşıma. Eski ending_id korunur.
 
 **Eşya** A08 için custody = sealed veya sampled. Mühür numarası K05'te sevk satırını kolaylaştırır. Kayıt R03'te ilk çentiği otomatik işaretler. Eksik yardım elle tamamlanır. Yerel mühür uzak kuleyi kapatmaz.
 

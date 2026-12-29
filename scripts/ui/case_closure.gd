@@ -3,6 +3,8 @@ extends Control
 
 ## Official Case 4B Closure & S/A/B Evaluation Rank screen.
 
+signal ending_committed(run: Dictionary)
+
 var _title_lbl: Label = null
 var _rank_lbl: Label = null
 var _summary_lbl: Label = null
@@ -165,6 +167,7 @@ func _choose(id: String) -> void:
 		get_tree().change_scene_to_file("res://scenes/game/case_4b_main.tscn")
 	elif gs.active_case_id=="case_03_relay" and gs.finalize_story(id):
 		show_result(_last_result)
+		ending_committed.emit(gs.case_state.story)
 	else:
 		_summary_lbl.text = get_node("/root/I18n").t("save.fail")
 

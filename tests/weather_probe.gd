@@ -28,6 +28,7 @@ func _run() -> void:
 	var game: Case4BMain = load("res://scenes/game/case_4b_main.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
+	game.set_physics_process(false) # Hold the injected tension at exactly 100 during rendering.
 	game.hud.hide()
 	var actor := game.player
 	actor.set_physics_process(false)

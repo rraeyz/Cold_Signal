@@ -76,9 +76,8 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	# Board owns its lightbox, link and drag cancellation. Keypad consumes digits.
-	if top is EvidenceBoardUI or top is KeypadOverlay:
+	if top is EvidenceBoardUI or top is KeypadOverlay or not policy.back.is_valid():
 		return
 	if event.is_action_pressed("pause_menu") or (event is InputEventKey and policy.key!=KEY_NONE and event.keycode==policy.key):
 		get_viewport().set_input_as_handled()
-		if policy.back.is_valid():
-			policy.back.call()
+		policy.back.call()
