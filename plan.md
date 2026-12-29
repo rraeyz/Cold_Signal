@@ -533,7 +533,8 @@ Süreler olay tetikleyicisi değildir. Oyuncu ilk önce yatak odasına giderse p
 - [x] H ve J için eksik soru ve kısmi gözlem öncelikli üç aşamalı yardım, ilerlemeyle sıfırlama. Yeterli destek varsa tüm daireyi toplatmadan rapora yönlendirir.
 - [x] tests/reason_probe.gd 27 farklı geçerli destek kombinasyonu, her biri için beş olumsuz senaryo, eski çizgi ve TR/EN seçimleri. Bunlar veri ve arayüz denetimleri.
 - [x] tests/routes_4b.gd çözüm A (24,8 m, 6 kanıt) ve B (22,4 m, 5 kanıt). Koridordan kapanışa Jolt hareketi, kamera seçimi ve gerçek rapor formuyla geçildi. Yürüyüş ve nişan betikle kontrol ediliyor. 33 cm mimari tarama payı ile oyuncunun 30 cm yarıçapı ayrı tutulur. Varlıksız testte çekmece hareketini engellerse oyuncu geri adım atar. CI ve sürüm iş akışına eklendi.
-- [ ] Klavye ile ilişki notu düzenleme ve serbest notun bağlantıda gösterimi. Oyuncu deneyimiyle gerekçelerin zorluğunu ayrıca ölç.
+- [x] Klavye ile ilişki notu düzenleme ve serbest notun bağlantıda gösterimi (`CaseState` `set_link_note`, `EvidenceBoardUI` `N` kısayolu + `Enter` kaydı, bağlantı orta noktası rozeti, kayıt/yükleme uyumlu; `tests/story_regression_probe.gd`).
+- [ ] Oyuncu deneyimiyle gerekçelerin zorluğunu ayrıca ölç.
 
 - [x] Zaman çizelgesinde yalnız doğrulanmış kaynağın metni ve tarihi açılır. Dört kaynak olmadan sıralama kabul edilmez. Sıra ve doğrulama kayıtta korunur. Pilot ifadeleri ve çizelgesi diğer vakalardan ayrıldı.
 
@@ -817,7 +818,8 @@ data/interrogations.json içinde her claim_id için kaynak tarihi, açılış ko
 ### [ ] I1 — Akış ve görev verisi
 
 - [x] I1a · data/story/case_01_4b.json içinde A01, A02, A03, A04, A05, A07 için mevcut eylemleri okuyan altı takip kuralı. ObjectiveRules önce çözümü değerlendirir. Sadece üretilen gerçekler okunur, görevden göreve referans kabul edilmez. HUD tek soru, J defteri en fazla iki yan iz. tests/objective_probe.gd boş any, üretici, dil, tekrar, erken fiş, kayıt yükleme, ifade sırası, ayar ve UI sınar. PCK 89 model, 21 efekt ve görev JSON kontrolü geçti.
-- [ ] I1b · İlk çözüm günlük etkileri, A06 ve A08, diğer vakaların kuralları, eksik alternatif yollar açık. Altı takip kuralı altı tamamlanmış görev anlamına gelmez.
+- [x] I1b (kural verisi) · `data/story/case_01_4b.json` içine `A06` (ihtar/polis kaydı izi) ve `A08` (4B teslim şekli) eklendi; üç hikâye vakasının görev kuralları (`case_01_4b`, `case_02_karasu`, `case_03_relay`) `ObjectiveRules.validate()` ile doğrulandı (`tests/story_regression_probe.gd`, `tests/objective_probe.gd`).
+- [ ] I1b (kalan) · İlk çözüm tek seferlik günlük yan etkileri (`on_first_resolve`) ve eksik alternatif yollar açık.
 
 Hikâye sırası Daire → Koğuş → Röle → Son değerlendirme. Vaka arşivinden tek bölüm seçilebilir. Önceki vakaların 20 saniyelik atlanabilir özeti delil vermez. Eğitim 3–5 dk, ayrı Kompleks operasyonu 15–25 dk. Ana hikâyede Daire 20–30, Koğuş 25–35, Röle 25–35, kapanış 4–7 dk. Toplam 74–107 dk bir tasarım hedefidir. Süre doldurmak için bekleme ekleme.
 
@@ -961,6 +963,9 @@ Tek bir değerlendirici final, kısmi doğrulama, ipucu ve ağ kararını ürets
 - “Lamba ve cihaz birlikte mi sönüyor?” → “Çalışma odasını besleyen dalı izle” → “Fişi ve yedek gücü ayır, saha cihazını açık tut.” Dört boolean'ın 16 birleşimini test et. İzole olma ayrı, fişi fiziksel olarak çekme gözlemi ayrı.
 
 ### [ ] J2 — İmza mı stok kodu mu?
+
+- [x] J2 (okuyucu & metin) · `doc.hs.ks78.note` iki dilde satış fişi ve satıcı beyanına yönlendirildi; `DocumentReaderOverlay` dil değişiminde (`I18n.locale_changed`) doğrulanmış hotspot işaretlerini korur ve başlık/etiketleri anında yeniler (`tests/story_regression_probe.gd`, `tests/document_probe.gd`).
+- [ ] J2 (fiziksel kâğıt) · Eğik ışık kabartma gölgesi, arka yüz karbon izi ve “yalnız 78” ara yanıtı açık.
 
 Fişin önünde satış satırı, kenarında KS-78 ve kaşe, arkasında karbon izi. Eğik ışığı kaydırınca kabartma gölgesi yön değiştirir. İmza ile kodu ayrı işaretle. Kaideyi çevirip yan yana getir veya defter çizimini kullan. Yalnız 78 seçilirse “Harfler de aynı mı?” de. doc.hs.ks78.note cevabını “Kod satış fişinde de var. Satıcı ne demişti?” olarak değiştir. Okuyucu içinde ölçekten bağımsız UV koordinatlarını kullan. Dil değişimi işaretlemeyi silmez. Klavyeyle ön, arka ve kenar arasında gezilebilir.
 
@@ -1198,6 +1203,9 @@ Karanlık sahnede hareketi okunur yapmak için önce gölge ve yansıma silüeti
 **Yayın öncesi gözlem yöntemi** İlk katılımcıya kapının yönünü söyleme. Aralık verdikten sonra “Tam açarsan sence nereye gidecek?” diye sor. İşaret ettiği tarafla gerçek hareketi karşılaştır. İkinci katılımcıdan fişi çekmesini ve ışık davranışını anlatmasını iste. Üçüncü katılımcının sesi kapalı olsun. Sonradan hangi yüzeyle etkileşime geçtiğini ve hangi sesin başka odadan geldiğini açıklayabiliyor mu bak. Sorun çıkarsa giriş kaydı, hedef kimliği, mekanik ilerleme, ses olayı ve ekran görüntüsünü aynı zaman referansıyla kaydet. Böylece tasarım yanılgısı, hatalı input ve fizik uyuşmazlığı birbirinden ayrılır.
 
 ### [ ] M2 — Anlatı ve hareket regresyonları
+
+- [x] M2 (otomatik anlatı/bulmaca regresyonları) · `tests/story_regression_probe.gd` ile `STORY01`, `STORY02`, `STORY03`, `PUZ01`, `PUZ03`, `END01` (12 kombinasyon) ve `END02` otomatikleştirilip CI iş akışına bağlandı (0 hata).
+- [ ] M2 (kalan) · `MOT02` ağdan ayrılma ve insan testi soruları açık.
 
 | ID | Deneme | Beklenti |
 |---|---|---|

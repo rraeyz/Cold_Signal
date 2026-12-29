@@ -53,6 +53,27 @@ func _ready() -> void:
 	_docs_data = data.documents
 	_build_ui()
 	get_node("/root/GameSession").ui_force_close_requested.connect(func(_reason: String) -> void: close_document())
+	var i18n := get_node_or_null("/root/I18n")
+	if i18n != null and not i18n.locale_changed.is_connected(_on_locale_changed):
+		i18n.locale_changed.connect(_on_locale_changed)
+
+
+func _exit_tree() -> void:
+	var i18n := get_node_or_null("/root/I18n")
+	if i18n != null and i18n.locale_changed.is_connected(_on_locale_changed):
+		i18n.locale_changed.disconnect(_on_locale_changed)
+
+
+func _on_locale_changed(_loc: String) -> void:
+	if not visible or active_clue_id.is_empty() or not _docs_data.has(active_clue_id):
+		return
+	var doc: Dictionary = _docs_data[active_clue_id]
+	_header.text = _t(doc.header_key)
+	_help.text = _t("doc.help")
+	_light.text = _t("doc.tools")
+	_close.text = _t("menu.back")
+	_compare.text = _t("cargo.match" if active_clue_id == MANIFEST else "doc.clock")
+	_update_marks()
 
 
 func has_document(clue_id: String) -> bool:

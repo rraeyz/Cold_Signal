@@ -37,6 +37,11 @@ var _empty_lbl: Label = null
 var _detail_title: Label = null
 var _detail_body: RichTextLabel = null
 var _open_doc_btn: Button = null
+var _link_note_box: VBoxContainer = null
+var _link_note_lbl: Label = null
+var _link_select: OptionButton = null
+var _link_note_input: LineEdit = null
+var _link_note_save_btn: Button = null
 var _selected_detail_clue: String = ""
 var _card_nodes: Dictionary = {} # card_id -> Control
 var _relation := OptionButton.new()
@@ -342,6 +347,29 @@ func _build_corkboard_tab() -> void:
 			_rebuild_corkboard_cards()
 	)
 	rv.add_child(_delete_note)
+	_link_note_box = VBoxContainer.new()
+	_link_note_box.name = "LinkNoteEditor"
+	_link_note_box.visible = false
+	_link_note_box.add_theme_constant_override("separation", 6)
+	rv.add_child(_link_note_box)
+	_link_note_box.add_child(HSeparator.new())
+	_link_note_lbl = Label.new()
+	_link_note_lbl.add_theme_font_size_override("font_size", 13)
+	_link_note_lbl.modulate = Color(0.92, 0.78, 0.46)
+	_link_note_box.add_child(_link_note_lbl)
+	_link_select = OptionButton.new()
+	_link_select.fit_to_longest_item = false
+	_link_select.item_selected.connect(_on_link_select_changed)
+	_link_note_box.add_child(_link_select)
+	_link_note_input = LineEdit.new()
+	_link_note_input.max_length = 240
+	_link_note_input.text_submitted.connect(func(_t: String) -> void: _save_selected_link_note())
+	_link_note_box.add_child(_link_note_input)
+	_link_note_save_btn = Button.new()
+	_link_note_save_btn.custom_minimum_size = Vector2(0, 32)
+	_link_note_save_btn.pressed.connect(_save_selected_link_note)
+	_link_note_box.add_child(_link_note_save_btn)
+
 	_next_card = Button.new()
 	_next_card.pressed.connect(_focus_next_card)
 	rv.add_child(_next_card)
@@ -756,6 +784,12 @@ func _refresh_static_labels() -> void:
 	_arrange_btn.text = i18n.t("board.auto_arrange")
 	_note_input.placeholder_text = i18n.t("board.note_placeholder")
 	_delete_note.text = i18n.t("board.delete_note")
+	if _link_note_lbl != null:
+		_link_note_lbl.text = i18n.t("board.link_note_label")
+	if _link_note_input != null:
+		_link_note_input.placeholder_text = i18n.t("board.link_note_placeholder")
+	if _link_note_save_btn != null:
+		_link_note_save_btn.text = i18n.t("board.link_note_save")
 	_next_card.text = i18n.t("board.next_card")
 	_add_note_btn.text = i18n.t("board.add_note")
 	_empty_lbl.text = i18n.t("board.empty_guide", {"found": found_count, "total": total_clues})
@@ -1112,6 +1146,7 @@ func _handle_link_click(card_id: String) -> void:
 		_rebuild_report_form()
 		gs.play_ui_sound("ui_pin_card")
 	_link_first_card = ""
+	_refresh_selected_card_links(card_id)
 	_cork_canvas.queue_redraw()
 
 
@@ -1121,10 +1156,88 @@ func _on_toggle_link_mode() -> void:
 	_refresh_static_labels()
 
 
+func get_link_badge_text(link: Dictionary) -> String:
+	var free_note := str(link.get("note", "")).strip_edges()
+	if not free_note.is_empty():
+		return free_note if free_note.length() <= 34 else (free_note.left(33) + "…")
+	var rel := str(link.get("relation", ""))
+	if not rel.is_empty() and has_node("/root/I18n"):
+		return str(get_node("/root/I18n").t("board.rel." + rel))
+	return ""
+
+
+func _card_short_label(card_id: String) -> String:
+	var gs := get_node_or_null("/root/GameSession")
+	var i18n := get_node_or_null("/root/I18n")
+	if gs != null and gs.case_data != null and i18n != null:
+		var cdef: Dictionary = gs.case_data.get_clue(card_id)
+		if not cdef.is_empty():
+			return str(i18n.t(str(cdef.get("title_key", card_id))))
+	return card_id
+
+
+func _refresh_selected_card_links(card_id: String) -> void:
+	if _link_note_box == null or _link_select == null or _link_note_input == null:
+		return
+	var gs := get_node_or_null("/root/GameSession")
+	if gs == null or gs.case_state == null or card_id.is_empty():
+		_link_note_box.visible = false
+		return
+	_link_select.clear()
+	for link_v in gs.case_state.board_links:
+		var link: Dictionary = link_v as Dictionary
+		var a := str(link.get("from", ""))
+		var b := str(link.get("to", ""))
+		if a == card_id or b == card_id:
+			var other := b if a == card_id else a
+			var idx := _link_select.item_count
+			_link_select.add_item("↔ " + _card_short_label(other))
+			_link_select.set_item_metadata(idx, {"from": a, "to": b})
+	_link_note_box.visible = _link_select.item_count > 0
+	if _link_note_box.visible:
+		_link_select.select(0)
+		_on_link_select_changed(0)
+
+
+func _on_link_select_changed(index: int) -> void:
+	if _link_select == null or _link_note_input == null or index < 0 or index >= _link_select.item_count:
+		return
+	var meta: Dictionary = _link_select.get_item_metadata(index) as Dictionary
+	var gs := get_node_or_null("/root/GameSession")
+	if gs == null or gs.case_state == null:
+		return
+	for link_v in gs.case_state.board_links:
+		var link: Dictionary = link_v as Dictionary
+		if str(link.get("from", "")) == str(meta.get("from", "")) and str(link.get("to", "")) == str(meta.get("to", "")):
+			_link_note_input.text = str(link.get("note", ""))
+			return
+	_link_note_input.text = ""
+
+
+func _save_selected_link_note() -> void:
+	if _link_select == null or _link_note_input == null or _link_select.item_count <= 0:
+		return
+	var idx := maxi(0, _link_select.selected)
+	var meta: Dictionary = _link_select.get_item_metadata(idx) as Dictionary
+	var gs := get_node_or_null("/root/GameSession")
+	if gs == null or meta.is_empty():
+		return
+	var res: Dictionary = gs.dispatch({
+		"type": "set_link_note",
+		"from": str(meta.get("from", "")),
+		"to": str(meta.get("to", "")),
+		"note": _link_note_input.text,
+	})
+	if bool(res.get("ok", false)):
+		gs.play_ui_sound("ui_pin_card")
+		_cork_canvas.queue_redraw()
+
+
 func _on_cork_draw() -> void:
 	var gs := get_node_or_null("/root/GameSession")
 	if gs == null or gs.case_state == null:
 		return
+	var font := get_theme_default_font()
 	for link in gs.case_state.board_links:
 		var a := str(link.get("from", ""))
 		var b := str(link.get("to", ""))
@@ -1137,6 +1250,16 @@ func _on_cork_draw() -> void:
 			_cork_canvas.draw_line(pa, pb, tint, 2.5, true)
 			_cork_canvas.draw_circle(pa, 5.0, Color(0.95, 0.22, 0.20))
 			_cork_canvas.draw_circle(pb, 5.0, Color(0.95, 0.22, 0.20))
+			var badge := get_link_badge_text(link)
+			if not badge.is_empty() and font != null:
+				var fsize := 12
+				var tsz := font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize)
+				var mid := (pa + pb) * 0.5
+				var pad := Vector2(8.0, 4.0)
+				var rect := Rect2(mid - (tsz + pad * 2.0) * 0.5, tsz + pad * 2.0)
+				_cork_canvas.draw_rect(rect, Color(0.06, 0.055, 0.048, 0.92), true)
+				_cork_canvas.draw_rect(rect, tint, false, 1.2)
+				_cork_canvas.draw_string(font, Vector2(rect.position.x + pad.x, rect.position.y + pad.y + font.get_ascent(fsize)), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Color(0.95, 0.91, 0.80))
 
 
 func _show_card_detail(card_id: String, photo_rec: Dictionary = {}) -> void:
@@ -1145,6 +1268,7 @@ func _show_card_detail(card_id: String, photo_rec: Dictionary = {}) -> void:
 	_delete_note.visible = card_id.begins_with("note:")
 	if _card_nodes.has(card_id):
 		_card_nodes[card_id].self_modulate = Color(1.0, 0.86, 0.63)
+	_refresh_selected_card_links(card_id)
 	var gs := get_node_or_null("/root/GameSession")
 	var i18n := get_node_or_null("/root/I18n")
 	if gs == null or gs.case_data == null or i18n == null:
@@ -1647,9 +1771,12 @@ func _notification(what: int) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
+	var editing_link_note := _link_note_input != null and _link_note_input.has_focus()
 	if event.is_action_pressed("pause_menu"):
 		if _lightbox_root.visible:
 			_lightbox_root.hide()
+		elif editing_link_note:
+			_link_note_input.release_focus()
 		elif _note_input.has_focus():
 			_note_input.release_focus()
 		elif _panning or not _dragging_card_id.is_empty():
@@ -1658,10 +1785,13 @@ func _input(event: InputEvent) -> void:
 			_on_toggle_link_mode()
 		else:
 			close_board()
-	elif event.is_action_pressed("evidence_board") and not _note_input.has_focus() and not _lightbox_root.visible:
+	elif event.is_action_pressed("evidence_board") and not _note_input.has_focus() and not editing_link_note and not _lightbox_root.visible:
 		close_board()
 	elif not _view.is_visible_in_tree() or _lightbox_root.visible:
 		return
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).keycode == KEY_N and not _note_input.has_focus() and not editing_link_note and _link_note_box != null and _link_note_box.visible:
+		_link_note_input.grab_focus()
+		_link_note_input.select_all()
 	elif event is InputEventMouseMotion and _panning:
 		_cork_canvas.position = _view.get_global_transform_with_canvas().affine_inverse() * event.position - _pan_origin
 		_limit_pan()

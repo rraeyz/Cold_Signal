@@ -28,6 +28,7 @@ static func facts(state: CaseState) -> Dictionary:
 		"case.started": true,
 		"report.ready": DeductionEngine.is_ready_to_deduce(state.case_data,state),
 		"report.accepted": state.report_submitted,
+		"story.custody_chosen": str(state.story.get("custody", "")) in ["sealed", "sampled"],
 	}
 	for clue in state.case_data.get_all_clue_ids():
 		result["verified."+clue] = state.is_clue_discovered(clue)

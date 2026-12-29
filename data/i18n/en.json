@@ -978,7 +978,7 @@
   "doc.hs.kemal": "K. Demir    “There was no stamp.”",
   "doc.hs.kemal.note": "Signed statement. Check the sales slip.",
   "doc.hs.ks78": "Margin note     K S — 7 8",
-  "doc.hs.ks78.note": "KS-78 in blue ink. Same colour as the signature.",
+  "doc.hs.ks78.note": "KS-78 in blue ink — the same code is on the sales receipt too. What did the antiquarian claim?",
   "doc.hs.nov09": "Date: Nov 09",
   "doc.hs.nov09.note": "Purchased five days before Mert Kaya vanished.",
   "doc.hs.nov12": "12 November    /    Selin Aksoy",
@@ -1095,5 +1095,10 @@
   "search.search_living_side_table.name": "Side Table Shelf",
   "search.search_living_side_table.note": "A damp matchbook and teacup rings. Nothing hidden underneath.",
   "search.search_study_bookshelf.name": "Bookshelf",
-  "search.search_study_bookshelf.note": "Circuit handbooks and acoustics textbooks — no loose notes tucked between the pages."
+  "search.search_study_bookshelf.note": "Circuit handbooks and acoustics textbooks — no loose notes tucked between the pages.",
+  "board.link_note_label": "LINK NOTE [N]:",
+  "board.link_note_placeholder": "Write why these two cards connect...",
+  "board.link_note_save": "Save Link Note [Enter]",
+  "goal.4b.service_note": "Check the notice against the police search record — was anywhere missed?",
+  "goal.4b.custody": "Choose how to hand off the 4B evidence (Seal Room or Isolate Sample)."
 }

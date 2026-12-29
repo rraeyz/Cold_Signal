@@ -978,7 +978,7 @@
   "doc.hs.kemal": "K. Demir    “Üzerinde damga yoktu.”",
   "doc.hs.kemal.note": "İfadenin altı imzalı. Satış belgesini kontrol et.",
   "doc.hs.ks78": "Kenar notu     K S — 7 8",
-  "doc.hs.ks78.note": "KS-78 mavi kalemle eklenmiş. İmzayla aynı renk.",
+  "doc.hs.ks78.note": "Kod satış fişinde de var. Satıcı ne demişti?",
   "doc.hs.nov09": "Tarih: 9 Kasım",
   "doc.hs.nov09.note": "Mert Kaya kaybolmadan beş gün önce satın alınmış.",
   "doc.hs.nov12": "12 Kasım    /    Selin Aksoy",
@@ -1095,5 +1095,10 @@
   "search.search_living_side_table.name": "Yan Sehpa Rafı",
   "search.search_living_side_table.note": "Nemli bir kibrit kutusu ve bardak izleri. Alt raf boş.",
   "search.search_study_bookshelf.name": "Kitaplık",
-  "search.search_study_bookshelf.note": "Devre el kitapları ve akustik ders kitapları — sayfaların arasında saklı not yok."
+  "search.search_study_bookshelf.note": "Devre el kitapları ve akustik ders kitapları — sayfaların arasında saklı not yok.",
+  "board.link_note_label": "BAĞLANTI NOTU [N]:",
+  "board.link_note_placeholder": "Bu iki kartın neden bağlandığını yaz...",
+  "board.link_note_save": "Bağlantı Notunu Kaydet [Enter]",
+  "goal.4b.service_note": "İhtardaki notu polis arama kaydıyla karşılaştır — aranmayan bir yer var mı?",
+  "goal.4b.custody": "4B kanıt teslim şeklini seç (Mühürle veya İzole Kayıt Al)."
 }

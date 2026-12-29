@@ -5,6 +5,11 @@
     "resolve_if":{"all":["report.accepted"]}
   },
   {
+    "id":"A08", "title_key":"goal.4b.custody", "optional":false,
+    "show_if":{"all":["report.accepted"]},
+    "resolve_if":{"all":["story.custody_chosen"]}
+  },
+  {
     "id":"A03", "title_key":"goal.source", "optional":true,
     "show_if":{"any":["seen.radio_carrier","verified.clue_radio_tape"]},
     "resolve_if":{"all":["verified.clue_radio_tape","echo.located"]},
@@ -38,6 +43,11 @@
       {"when":{"all":["seen.brass_seen","brass.pending"]},"key":"goal.stamp"},
       {"when":{"all":["verified.clue_mirror_uv","radio.pending"]},"key":"goal.frequency"}
     ]
+  },
+  {
+    "id":"A06", "title_key":"goal.4b.service_note", "optional":true,
+    "show_if":{"any":["verified.clue_eviction_note"]},
+    "resolve_if":{"any":["verified.clue_police_file","testimony.s_s2"]}
   },
   {
     "id":"A01", "title_key":"opening.goal", "optional":false,

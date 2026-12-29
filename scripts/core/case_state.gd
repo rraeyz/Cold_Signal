@@ -254,6 +254,8 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 			return _act_pin_card(action)
 		"toggle_link":
 			return _act_toggle_link(action)
+		"set_link_note":
+			return _act_set_link_note(action)
 		"clear_links":
 			board_links.clear()
 			return {"ok": true, "type": "clear_links", "seq": action_seq}
@@ -639,6 +641,22 @@ func _act_toggle_link(action: Dictionary) -> Dictionary:
 			return {"ok": true, "type": "toggle_link", "added": false, "from": first, "to": second, "seq": action_seq}
 	board_links.append({"from":first,"to":second,"relation":relation,"note":note})
 	return {"ok": true, "type": "toggle_link", "added": true, "from": first, "to": second, "seq": action_seq}
+
+
+func _act_set_link_note(action: Dictionary) -> Dictionary:
+	var a := str(action.get("from", ""))
+	var b := str(action.get("to", ""))
+	if a.is_empty() or b.is_empty() or a == b:
+		return {"ok": false, "error": "invalid_link_endpoints"}
+	var first := a if a < b else b
+	var second := b if a < b else a
+	var note := str(action.get("note", "")).strip_edges().left(240)
+	for link_v in board_links:
+		var link: Dictionary = link_v as Dictionary
+		if str(link.get("from", "")) == first and str(link.get("to", "")) == second:
+			link["note"] = note
+			return {"ok": true, "type": "set_link_note", "from": first, "to": second, "note": note, "seq": action_seq}
+	return {"ok": false, "error": "link_not_found"}
 
 
 func _act_add_note(action: Dictionary) -> Dictionary:
