@@ -94,3 +94,13 @@ Gerçek varlıklar kurulu bir grafik oturumunda çekimi yinelemek için aşağı
 ```bash
 bash tools/capture_4b.sh --arrival --resolution 960x540 --rendering-method gl_compatibility
 ```
+
+### Sabit kamera performans ölçümü
+
+```bash
+bash tools/capture_4b.sh --arrival --profile-views --resolution 1920x1080 --rendering-method forward_plus
+```
+
+Konsolda yazılan çekim klasöründeki `report.json` dosyasında GPU, çizim yöntemi, çözünürlük, kalite, 3B ölçek ve VSync modunu kontrol edin. Araç FPS sınırını kaldırır ve sürücüden VSync kapatmasını ister. Her konumda 30 hazırlık karesinden sonra 180 kare aralığını ölçer. PNG kaydı ölçümün dışındadır.
+
+`profile.views` içinde ortalama FPS, kare sürelerinin 95. ve 99. yüzdelikleri (ms) ile 1/60 saniyeyi aşan kare sayısı (`over_60hz`) bulunur. Örneğin yüksek ortalamaya rağmen p95 değeri 16,67 ms üstündeyse o açıdaki yavaş kareleri araştırın. Bu süreler ardışık çizimlerin arasındaki gerçek zamanı gösterir. GPU süresi ayrı ölçülmez. Oyun mantığı ve oyuncu hareketi dondurulduğundan sonuçları canlı oynanışla doğrulayın.

@@ -56,6 +56,12 @@ func _run() -> void:
 	print("Capture directory: ", path, " missing: ", missing)
 	var failed := not missing.is_empty() and "--strict" in OS.get_cmdline_user_args()
 	var arrival := "--arrival" in OS.get_cmdline_user_args()
+	var profile := "--profile-views" in OS.get_cmdline_user_args()
+	if profile:
+		Engine.max_fps = 0
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		report["profile"] = {"os":OS.get_name(), "vsync_mode":DisplayServer.window_get_vsync_mode(),
+			"scale_3d":root.scaling_3d_scale, "views":{}}
 	var shots := ARRIVAL if arrival else SHOTS
 	for id in shots:
 		var shot: Vector3 = shots[id]
@@ -88,6 +94,10 @@ func _run() -> void:
 		if id == "wall" and player._beam_gain > 0.3:
 			push_error("Wall missing from beam probe")
 			failed = true
+		if profile:
+			game.hud.hide()
+			report.profile.views[id] = await _measure_view()
+			print("Static view ", id, " ", report.profile.views[id])
 		for hud_on in ([false] if arrival else [false, true]):
 			game.hud.visible = hud_on
 			await process_frame
@@ -113,6 +123,29 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	quit(int(failed))
+
+
+# Wall-clock intervals between rendered frames. Keep PNG readback outside the sample.
+func _measure_view() -> Dictionary:
+	for warmup in 30:
+		await RenderingServer.frame_post_draw
+	var intervals: Array[float] = []
+	var start := Time.get_ticks_usec()
+	var previous := start
+	for sample in 180:
+		await RenderingServer.frame_post_draw
+		var now := Time.get_ticks_usec()
+		intervals.append((now - previous) / 1000.0)
+		previous = now
+	return _summarize_frames(intervals, previous - start)
+
+
+func _summarize_frames(intervals: Array[float], elapsed_us: int) -> Dictionary:
+	intervals.sort()
+	var n := intervals.size()
+	return {"frames":n, "mean_fps":n * 1000000.0 / maxi(1, elapsed_us),
+		"p95_ms":intervals[ceili(n * 0.95) - 1], "p99_ms":intervals[ceili(n * 0.99) - 1],
+		"over_60hz":intervals.filter(func(ms: float) -> bool: return ms > 1000.0 / 60.0).size()}
 
 
 func _sample_wall(frame: Image) -> Dictionary:

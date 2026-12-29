@@ -10,6 +10,10 @@ if [[ "${1:-}" == --arrival ]]; then
     shots=7
     shift
 fi
+if [[ "${1:-}" == --profile-views ]]; then
+    mode+=(--profile-views)
+    shift
+fi
 export XDG_DATA_HOME="$out/data" XDG_CONFIG_HOME="$out/config"
 export GITHUB_SHA="$(git rev-parse HEAD)"
 if ! git diff --quiet HEAD; then GITHUB_SHA+="-dirty"; fi
