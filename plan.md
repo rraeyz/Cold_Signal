@@ -579,9 +579,10 @@ Tabloda destekler için clue_ öneki kısaltıldı. Farklı ikili kombinasyonlar
 
 ### [ ] E6 — Final ve yeniden oynama
 
-- scripts/ui/case_closure.gd üç bölüm sunsun. Doğrulananlar, açıklanamayanlar, oyuncunun aldığı tedbir. Oyuncunun seçtiği gerçek fotoğraf ve iki ilişkiyi özetle. Eksik fotoğrafta yazılı kaynak kullan. Fotoğraf çekmeyeni düşük rütbeyle cezalandırma.
+- [x] [Kapanış dosyası](docs/pacing/review.webp) · Kabul edilmiş yanıtlardan iki kanıt çifti, açık soru ve tedbir. Fotoğraf seçimi raporda saklanır, ek kimliği dışa aktarılır. Dosya yoksa yazılı döküm kullanılır. Fotoğraf sayısı ve fotoğraf rozetleri dereceyi etkilemez. Mert’in yankı tarafından götürüldüğünü iddia eden yanıt düzeltildi. tests/photo_probe.gd iki çekim, dil ve kayıt değişimi, eksik dosya. tests/report_probe.gd gerçek 4B kamerası, daireye dönüş ve panodan yeniden açma.
 - [x] A08 fiziksel teslim · [Masadan şamdanı al](docs/pacing/kit_open.webp), [B4 / 017 mühürle](docs/pacing/kit_sealed.webp) veya [mikrofonu sabitle](docs/pacing/kit_sampled.webp). Son onaya kadar geri dönülebilir. Blender gövde, menteşeli kapak, hareketli ibre ve çevrimdışı şamdan için tools/model_custody.py. tools/render_custody.py dokuz saniyelik özgün kaydı ve ibre zamanlarını birlikte üretir. tests/custody_probe.gd duvar açıklığını, süreyi, dokuz darbeyi, mühür ve geri dönüşü sınar.
-- [ ] Raporu kaybetmeden odaya dönüp isteğe bağlı eksik delili araştırma ve el animasyonları.
+- [x] 4B raporunu koruyarak isteğe bağlı delil aramak için daireye dönme ve panodan dosyayı açma.
+- [ ] Kutu ve mikrofon için el animasyonları.
 - Aynı vaka ikinci kez açıldığında yalnız ses varyantı, küçük olay sırası ve önceden doğrulanmış dekor yuvaları değişsin. Zorunlu nesnelerin mantığı, imza ve doğru cevaplar rastgele yer değiştirmesin. Hız yarışı, puan çarpanı ve yeni para birimi ekleme.
 
 ## 7. F — Arayüz, erişilebilirlik ve ortak oyun

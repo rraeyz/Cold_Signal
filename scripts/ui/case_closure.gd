@@ -6,6 +6,8 @@ extends Control
 signal ending_committed(run: Dictionary)
 
 var bench: CustodyBench
+var _exhibit := ReportExhibit.new()
+var _return := Button.new()
 var _report: CenterContainer
 var _title_lbl: Label = null
 var _rank_lbl: Label = null
@@ -43,15 +45,19 @@ func _build_ui() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
+	var spread := HBoxContainer.new()
+	spread.add_theme_constant_override("separation",0)
+	center.add_child(spread)
+	spread.add_child(_exhibit)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(620, 380)
 	var st := StyleBoxFlat.new()
 	st.bg_color = Color(0.08, 0.10, 0.14, 0.98)
 	st.border_color = Color(0.75, 0.62, 0.34, 0.95)
-	st.set_border_width_all(2)
-	st.set_corner_radius_all(6)
+	st.border_width_top = 5
+	st.set_corner_radius_all(0)
 	panel.add_theme_stylebox_override("panel", st)
-	center.add_child(panel)
+	spread.add_child(panel)
 
 	var m := MarginContainer.new()
 	m.add_theme_constant_override("margin_left", 32)
@@ -61,7 +67,7 @@ func _build_ui() -> void:
 	panel.add_child(m)
 
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 16)
+	v.add_theme_constant_override("separation", 11)
 	m.add_child(v)
 
 	_title_lbl = Label.new()
@@ -71,7 +77,7 @@ func _build_ui() -> void:
 
 	_rank_lbl = Label.new()
 	_rank_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_rank_lbl.add_theme_font_size_override("font_size", 36)
+	_rank_lbl.add_theme_font_size_override("font_size", 22)
 	v.add_child(_rank_lbl)
 
 	_summary_lbl = Label.new()
@@ -107,6 +113,8 @@ func _build_ui() -> void:
 	_export_btn.pressed.connect(_export_report)
 	v.add_child(_export_btn)
 
+	v.add_child(_return)
+	_return.pressed.connect(hide)
 	var btn_row := HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	btn_row.add_theme_constant_override("separation", 16)
@@ -199,6 +207,11 @@ func show_result(result: Dictionary) -> void:
 	if i18n == null:
 		return
 
+	_return.visible = gs!=null and gs.active_case_id=="case_01_4b" and gs.case_state.report_submitted
+	_return.text = i18n.t("file.return")
+	_exhibit.visible = gs!=null and gs.case_state!=null and gs.case_state.report_submitted
+	if _exhibit.visible:
+		_exhibit.populate(gs.case_state)
 	var rank := str(result.get("rank", "B"))
 	if gs != null and gs.case_data != null and not gs.case_data.title_key.is_empty():
 		_title_lbl.text = i18n.t(gs.case_data.title_key)

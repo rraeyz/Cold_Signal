@@ -731,6 +731,8 @@ func _act_submit_report() -> Dictionary:
 	var res := DeductionEngine.evaluate(case_data, self)
 	if bool(res.get("accepted", false)):
 		report_submitted = true
+		if report_result.has("exhibit"):
+			res.exhibit = report_result.exhibit
 		report_result = res
 	return {
 		"ok": true,
@@ -882,6 +884,7 @@ func serialize() -> Dictionary:
 	var rr_copy: Dictionary = {}
 	if not report_result.is_empty():
 		rr_copy = {
+			"exhibit":str(report_result.get("exhibit","")),
 			"accepted": bool(report_result.get("accepted", false)),
 			"badges_earned": int(report_result.get("badges_earned", 0)),
 			"clues_found": int(report_result.get("clues_found", 0)),

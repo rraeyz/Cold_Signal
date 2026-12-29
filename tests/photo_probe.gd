@@ -91,6 +91,34 @@ func _run() -> void:
 	check(restored.photo_session == gs.case_state.photo_session and restored.photos.size() == 2, "Session records missing")
 	if saved.size() == 2:
 		check(saved[0].path != saved[1].path and saved[0].id != saved[1].id, "File collision")
+		for cid in gs.case_data.get_all_clue_ids():
+			preload("res://tests/report_fixture.gd").collect(gs.case_state,cid)
+		for q in gs.case_data.final_questions:
+			gs.dispatch({"type":"set_answer","question_id":q.id,"option":q.correct_option,"relation":q.get("relation",""),"evidence":q.supporting_clues})
+		var result: Dictionary = gs.dispatch({"type":"submit_report"}).result
+		check(result.accepted,"No report")
+		var closure := CaseClosureScreen.new()
+		root.add_child(closure)
+		closure.show_result(result)
+		var page := closure._exhibit
+		check(page._select.item_count==2 and page._image.visible,"No exhibit")
+		page._select.select(1)
+		page._select.item_selected.emit(1)
+		check(gs.case_state.report_result.exhibit==saved[1].id,"Wrong plate")
+		var copy := CaseState.new(gs.case_data)
+		check(copy.deserialize(JSON.parse_string(JSON.stringify(gs.case_state.serialize()))) and copy.report_result.exhibit==saved[1].id,"Lost exhibit")
+		for locale in ["en","tr"]:
+			root.get_node("I18n").set_locale(locale)
+			await process_frame
+			await RenderingServer.frame_post_draw
+			check(page._select.selected==1 and page._pairs.text.contains("\n\n"),"Lost photo or links")
+			check(page.get_global_rect().end.y<=root.get_visible_rect().end.y,"Report clipped")
+			root.get_texture().get_image().save_png("user://exhibit_"+locale+".png")
+		for photo in saved:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(photo.path))
+		closure.show_result(result)
+		check(page._source.visible and not page._image.visible and not page._select.visible,"Missing files did not fall back to text")
+		closure.free()
 	var stale := {"state":gs.case_state, "case":gs.active_case_id}
 	var old_session: String = gs.case_state.photo_session
 	gs.start_case_by_id("case_01_4b")

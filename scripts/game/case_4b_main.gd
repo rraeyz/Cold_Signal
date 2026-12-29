@@ -341,6 +341,11 @@ func _mount_optional_ui_screens() -> void:
 		evidence_board = board_scr.new() as Control
 		evidence_board.name = "EvidenceBoardUI"
 		_ui_layer.add_child(evidence_board)
+		evidence_board.review_requested.connect(func() -> void:
+			var st: CaseState = get_node("/root/GameSession").case_state
+			if st.report_submitted:
+				_on_report_evaluated(st.report_result)
+		)
 		if evidence_board.has_signal("closed"):
 			evidence_board.connect("closed", _sync_input_lock)
 		if evidence_board.has_signal("interrogation_requested"):

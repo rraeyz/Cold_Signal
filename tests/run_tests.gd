@@ -257,6 +257,8 @@ func _test_deduction_engine_rejection_and_ranks() -> void:
 	# Discover final clue + all remaining badges + photo -> S-Rank!
 	_collect_for_report(st, "clue_eviction_note")
 	st.apply_action({"type": "discover_clue", "clue_id": "clue_cursed_candle", "badge": "uv"})
+	var no_camera := DeductionEngine.evaluate(cd,st)
+	_assert(st.photos.is_empty() and no_camera.rank=="S" and no_camera.score==100,"Complete fieldwork earns S without photography")
 	st.apply_action({"type": "record_photo", "photo_id": "p_mirror", "path": "user://photos/p_mirror.png", "clue_id": "clue_mirror_uv", "has_silhouette": true, "framing_quality":"CLEAR"})
 	st.apply_action({"type": "record_photo", "photo_id": "p_candle", "path": "user://photos/p_candle.png", "clue_id": "clue_cursed_candle", "has_silhouette": true, "framing_quality":"CLEAR"})
 	var r_s := DeductionEngine.evaluate(cd, st)

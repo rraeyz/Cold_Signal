@@ -7,6 +7,9 @@ extends Control
 ## progressive verification badges (UV/EMF/PHOTO), Bureau Field Tips, and live EN/TR i18n.
 
 signal closed()
+signal review_requested()
+
+var _review := Button.new()
 signal interrogation_requested()
 signal document_requested(clue_id: String)
 
@@ -168,6 +171,8 @@ func _build_ui() -> void:
 		interrogation_requested.emit()
 	)
 	header.add_child(_interrog_btn)
+	header.add_child(_review)
+	_review.pressed.connect(func() -> void: review_requested.emit())
 
 	_close_btn = Button.new()
 	_close_btn.custom_minimum_size = Vector2(130, 36)
@@ -706,6 +711,8 @@ func _refresh_static_labels() -> void:
 	if _interrog_btn != null:
 		_interrog_btn.visible = gs != null and gs.case_data != null and not gs.case_data.interviews.is_empty()
 		_interrog_btn.text = str(i18n.t("interrog.open_btn"))
+	_review.visible = gs!=null and gs.active_case_id=="case_01_4b" and gs.case_state!=null and gs.case_state.report_submitted
+	_review.text = i18n.t("file.reopen")
 	_close_btn.text = i18n.t("board.close")
 	_tab_container.set_tab_title(0, i18n.t("board.tab_board"))
 	_tab_container.set_tab_title(1, i18n.t("board.tab_suspects"))
@@ -1409,7 +1416,8 @@ func get_bureau_field_tip() -> String:
 			var rdef: Dictionary = gs.case_data.get_room(str(c.get("room", "")))
 			var rname: String = i18n.t(str(rdef.get("name_key", ""))) if rdef.has("name_key") else str(c.get("room", ""))
 			return i18n.t("board.field_tip_next", {"room": rname})
-	if gs.case_state.get_total_badges_earned() < gs.case_data.get_total_bonus_badges():
+	var tools := DeductionEngine.field_tools(gs.case_data,gs.case_state)
+	if tools.x<tools.y:
 		return i18n.t("board.field_tip_badges")
 	return i18n.t("board.field_tip_all_found")
 

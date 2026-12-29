@@ -20,6 +20,11 @@ static func export_case_dossier(state: CaseState, case_data: CaseData, decision:
 	var time_str := "%02d:%02d" % [mins, secs]
 
 	var findings: Array[String] = []
+	for photo in state.photos:
+		var id := str(photo.get("id",""))
+		if not id.is_empty() and id==state.report_result.get("exhibit",""):
+			findings.append("Selected exhibit "+id.validate_filename()+".")
+			break
 	if state.case_id == "case_02_karasu" and state.report_submitted:
 		findings.append("Tower access authorized. Return circuit 09.")
 		if state.ward_dates == {"fire":"1978","shipment":"1984"}:

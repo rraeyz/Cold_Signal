@@ -126,16 +126,17 @@ static func evaluate(case_data: CaseData, state: CaseState) -> Dictionary:
 	var badges_earned := state.get_total_badges_earned()
 	var photos_taken := state.photos.size()
 
-	# Base 60 for valid report + up to 25 for clues + up to 15 for badges.
+	# Keep the full archive counts, but grade only non-photographic observations.
+	var tools := field_tools(case_data,state)
 	var clue_pts := int(round(25.0 * (float(clues_found) / float(maxi(1, total_clues)))))
-	var badge_pts := int(round(15.0 * (float(badges_earned) / float(maxi(1, total_badges)))))
+	var badge_pts := int(round(15.0 * (float(tools.x) / float(maxi(1,tools.y)))))
 	var score := clampi(60 + clue_pts + badge_pts, 60, 100)
 
 	var rank := "B"
-	if clues_found >= total_clues and badges_earned >= total_badges and photos_taken >= 1:
+	if clues_found >= total_clues and tools.x>=tools.y:
 		rank = "S"
 		score = 100
-	elif clues_found >= maxi(1, total_clues - 2) and badges_earned >= int(ceil(float(total_badges) * 0.5)):
+	elif clues_found >= maxi(1, total_clues - 2) and tools.x*2>=tools.y:
 		rank = "A"
 
 	return {
@@ -220,3 +221,14 @@ static func verify_timeline_order(submitted_order: Array, expected_order: Array)
 		"total": total,
 		"solved": total > 0 and correct == total,
 	}
+
+
+static func field_tools(data: CaseData, state: CaseState) -> Vector2i:
+	var tally := Vector2i.ZERO
+	for clue in data.clues:
+		for badge in clue.get("bonus_badges",[]):
+			if badge!="photo":
+				tally.y += 1
+				if badge in state.get_clue_badges(clue.id):
+					tally.x += 1
+	return tally
