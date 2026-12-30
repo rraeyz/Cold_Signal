@@ -154,6 +154,9 @@ jobs:
       - name: Verify surface cache and transparent masks
         run: godot --headless --script res://tests/material_probe.gd
 
+      - name: Verify unlocked archive footage, controls and localization
+        run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/film_probe.gd
+
       - name: Exercise evidence board in all cases and both languages
         run: |
           set -o pipefail

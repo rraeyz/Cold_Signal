@@ -1315,3 +1315,10 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] [Erken rapor](docs/firstlook/early.webp) görevler açıkken saha hedefini gösteriyor. [Yeterli kanıt](docs/firstlook/ready.webp) sonrası pano tuşu doğrudan [Final Raporunu](docs/firstlook/file.webp) açıyor. Sekmeler kullanılabilir, gönderim oyuncuya ait. Eğitimde iki kanıt test için oyun durumuna eklendi.
 - [x] Godot 4.8 ile objective_probe, scene_probe, craft_probe, overlay_probe, campaign_probe, 474 ana kontrol ve iki oyunculu rapor testi geçti. TR ve EN için beşer pano örneği ve değiştirilmiş pano tuşu denendi. Görüntüler Compatibility ve llvmpipe ile alındı.
 - [ ] İlk kez oynayanların yardımsız ilk kanıtı bulma, sıradaki hedefi anlama ve raporu gönderme adımlarını izle. Forward+ donanımında okunurluğu ve karanlık sahneleri tekrar değerlendir. Koğuş, Röle ve Kompleks için oda içi anlatı yoğunluğunu 4B ile karşılaştır.
+
+### Saha arşivi ve 8 mm projektör
+
+- [x] [Kayıtların kaynakları ve oyun içi görüntüler](docs/film/README.md) eklendi. Beş vakada yedi delil görüntü açıyor. 4B ilk çağrıya dış çekim, eğitim ve komplekse referans fotoğrafı, yangın dosyalarına kaydırmalı karşılaştırma bağlandı.
+- [x] Röle 09'da fiziksel projektörün inceleme ekranından oynatma, iki ses işareti, güvenlik kamerası, duraklatma ve tekrar oynatma tamamlandı. Kanıt olmadan ilgili görüntü açılmıyor. Pano ve saha arasında kontrol geri veriliyor.
+- [x] Godot 4.8 yerel 3B sahnede projektör, ses ve tekrar oynatma denendi. Film arşivi testinde yedi bağlantı, dil değişimi, karşılaştırma sınırları ve geri tuşu denetlendi. Türkçe ve İngilizce pano testi on örnekte geçti. Yeni kontroller CI iş akışına eklendi.
+- [ ] Gerçek oyuncuların kaydırıcıyı ve filmdeki iki vuruşu yardımsız fark edip etmediğini ölç. Kalan üç Seedance, bir Kling ve 35,25 kredi bu sürümde harcanmadı.

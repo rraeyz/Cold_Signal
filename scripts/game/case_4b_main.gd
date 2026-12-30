@@ -359,6 +359,14 @@ func _mount_optional_ui_screens() -> void:
 		evidence_board = board_scr.new() as Control
 		evidence_board.name = "EvidenceBoardUI"
 		_ui_layer.add_child(evidence_board)
+		var show_archive := func(id: String) -> void:
+			inspect_overlay.close_overlay()
+			doc_reader.close_document()
+			evidence_board.open_board()
+			evidence_board._films.present(id)
+			_sync_input_lock()
+		inspect_overlay.film_requested.connect(show_archive)
+		doc_reader.archive_requested.connect(show_archive)
 		evidence_board.review_requested.connect(func() -> void:
 			var st: CaseState = get_node("/root/GameSession").case_state
 			if st.report_submitted:

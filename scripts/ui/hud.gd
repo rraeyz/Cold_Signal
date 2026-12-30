@@ -684,7 +684,10 @@ func _on_clue_discovered(clue_id: String, newly_discovered: bool, badge: String,
 	var cdef: Dictionary = gs.case_data.get_clue(clue_id)
 	var title: String = i18n.t(str(cdef.get("title_key", clue_id)))
 	if newly_discovered:
-		show_toast(i18n.t("hud.clue_discovered", {"title": title}), false)
+		if preload("res://scripts/ui/film_archive.gd").available(clue_id):
+			show_toast(i18n.t("film.found", {"title": title, "board": InputRemapper.get_action_key_label("evidence_board")}), false)
+		else:
+			show_toast(i18n.t("hud.clue_discovered", {"title": title}), false)
 	elif badge_added:
 		show_toast(i18n.t("hud.badge_unlocked", {"badge": badge.to_upper(), "title": title}), false)
 

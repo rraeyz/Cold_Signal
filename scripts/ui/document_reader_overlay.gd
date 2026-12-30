@@ -15,6 +15,8 @@ var _note := Label.new()
 var _progress := Label.new()
 var _help := Label.new()
 var _light := CheckButton.new()
+signal archive_requested(id: String)
+var _archive := Button.new()
 var _close := Button.new()
 var _actions := VBoxContainer.new()
 var _zoom := 1.0
@@ -278,6 +280,8 @@ func _date_warning(time: String) -> void:
 
 func _update_marks() -> void:
 	var st: CaseState = get_node("/root/GameSession").case_state
+	_archive.visible = st.is_clue_discovered(active_clue_id) and preload("res://scripts/ui/film_archive.gd").available(active_clue_id)
+	_archive.text = _t("film.open")
 	_compare.visible = (active_clue_id == "clue_police_file" and st.can_compare_call()) or (active_clue_id == MANIFEST and st.can_match_shipment())
 	if active_clue_id == MANIFEST and not st.shipment_proof.is_empty():
 		verified_hotspots[st.shipment_proof] = true
@@ -368,9 +372,10 @@ func _build_ui() -> void:
 		if on:
 			_buttons.values()[0].grab_focus()
 	)
-	for item in [_header, _progress, _actions, _compare, _turn, _rooms, _carbon, _note, _shift, _dispatch, _light, _help, _close]:
+	for item in [_header, _progress, _actions, _compare, _turn, _rooms, _carbon, _note, _shift, _dispatch, _light, _help, _archive, _close]:
 		side.add_child(item)
 	_light.toggled.connect(func(_v: bool) -> void: _paper.queue_redraw())
+	_archive.pressed.connect(func() -> void: archive_requested.emit(active_clue_id))
 	_close.pressed.connect(close_document)
 
 

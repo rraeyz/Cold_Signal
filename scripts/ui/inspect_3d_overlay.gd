@@ -5,6 +5,9 @@ extends Control
 ## AssetSlot preview, mouse drag rotation, scroll zoom, and bilingual clue dossier text.
 
 signal closed()
+signal film_requested(id: String)
+
+var film_btn := Button.new()
 
 var is_open: bool = false
 var hotspot_btn := Button.new()
@@ -158,6 +161,10 @@ func _build_ui() -> void:
 	hotspot_btn.custom_minimum_size = Vector2(0, 34)
 	hotspot_btn.pressed.connect(align_base)
 	vbox.add_child(hotspot_btn)
+	film_btn.hide()
+	film_btn.custom_minimum_size.y = 38
+	film_btn.pressed.connect(func() -> void: film_requested.emit(_current_clue_id))
+	vbox.add_child(film_btn)
 
 	_close_btn = Button.new()
 	_close_btn.name = "CloseInspectBtn"
@@ -316,6 +323,8 @@ func _refresh_text() -> void:
 		return
 	hotspot_btn.visible = _current_clue_id == "clue_cursed_candle"
 	hotspot_btn.text = i18n.t("inspect.base")
+	film_btn.visible = _current_clue_id == RelayTest.REEL and gs != null and gs.case_state != null and gs.case_state.is_clue_discovered(_current_clue_id) and preload("res://scripts/ui/film_archive.gd").available(_current_clue_id)
+	film_btn.text = i18n.t("film.project")
 	_hint_lbl.text = i18n.t("inspect.hint")
 	if _close_btn != null:
 		_close_btn.text = i18n.t("menu.back")

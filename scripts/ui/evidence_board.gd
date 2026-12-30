@@ -14,6 +14,9 @@ signal interrogation_requested()
 signal document_requested(clue_id: String)
 
 var _title_lbl: Label = null
+const FilmArchive := preload("res://scripts/ui/film_archive.gd")
+var _films := FilmArchive.new()
+var _films_btn := Button.new()
 var _tab_container: TabContainer = null
 var _interrog_btn: Button = null
 var _report_jump_btn: Button = null
@@ -153,6 +156,8 @@ func open_board(from_field := false) -> void:
 
 
 func close_board() -> void:
+	if _films.visible:
+		_films.dismiss()
 	if not visible:
 		return
 	_cancel_drag()
@@ -202,6 +207,8 @@ func _build_ui() -> void:
 		interrogation_requested.emit()
 	)
 	header.add_child(_interrog_btn)
+	header.add_child(_films_btn)
+	_films_btn.pressed.connect(_films.present)
 
 	_report_jump_btn = Button.new()
 	_report_jump_btn.name = "FinalReportJumpBtn"
@@ -230,6 +237,8 @@ func _build_ui() -> void:
 	_build_field_log_tab()
 	_build_timeline_tab()
 	_build_photo_lightbox()
+	add_child(_films)
+	_films.visibility_changed.connect(func() -> void: margin.visible = not _films.visible)
 	_refresh_static_labels()
 
 
@@ -881,6 +890,7 @@ func _rebuild_timeline() -> void:
 
 
 func _refresh_static_labels() -> void:
+	_films.sync(_films_btn)
 	var i18n := get_node_or_null("/root/I18n")
 	var gs := get_node_or_null("/root/GameSession")
 	if i18n == null:
@@ -2119,6 +2129,11 @@ func _notification(what: int) -> void:
 
 func _input(event: InputEvent) -> void:
 	if not visible:
+		return
+	if _films.visible:
+		if event.is_action_pressed("pause_menu") or event.is_action_pressed("evidence_board"):
+			_films.dismiss()
+			get_viewport().set_input_as_handled()
 		return
 	var editing_link_note := _link_note_input != null and _link_note_input.has_focus()
 	var editing_search := _search_input != null and _search_input.has_focus()

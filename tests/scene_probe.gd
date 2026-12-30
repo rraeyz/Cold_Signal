@@ -54,6 +54,18 @@ func _run() -> void:
 		var state := gs.case_state as CaseState
 		for cid in gs.case_data.get_all_clue_ids():
 			state._act_discover_clue({"clue_id":cid})
+		if id == "case_03_relay":
+			game._open_inspect_3d(RelayTest.REEL)
+			check(game.inspect_overlay.film_btn.is_visible_in_tree(), "Projector action missing")
+			game.inspect_overlay.film_btn.pressed.emit()
+			await settle()
+			check(board._films.is_visible_in_tree() and board._films._current == RelayTest.REEL, "Wrong film from projector")
+			key(KEY_ESCAPE)
+			await settle()
+			check(board.visible and game.player.ui_locked and not board._films.visible, "Archive lost board focus")
+			board.close_board()
+			await settle()
+			check(not game.player.ui_locked, "Projector trapped input")
 		for locale in ["tr", "en"]:
 			lang.set_locale(locale)
 			key(KEY_TAB)

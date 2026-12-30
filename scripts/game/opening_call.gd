@@ -20,6 +20,7 @@ var clock := OccludedAudioPlayer3D.new()
 var _player: FPSController
 var _session: Node
 var _caption := PanelContainer.new()
+var _photo: TextureRect
 var _source := Label.new()
 var _line := Label.new()
 var _skip := Label.new()
@@ -89,8 +90,20 @@ func _build_caption() -> void:
 	_caption.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud.add_child(_caption)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	_caption.add_child(row)
+	_photo = TextureRect.new()
+	_photo.texture = load("res://assets/films/house.webp")
+	_photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_photo.custom_minimum_size = Vector2(144,81)
+	_photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_photo)
 	var rows := VBoxContainer.new()
-	_caption.add_child(rows)
+	rows.alignment = BoxContainer.ALIGNMENT_CENTER
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(rows)
 	var top := HBoxContainer.new()
 	rows.add_child(top)
 	_source.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -112,6 +125,7 @@ func _refresh() -> void:
 	_skip.text = loc.t("opening.skip")
 	if _phase < 0:
 		return
+	_photo.visible = _phase == 0
 	var from_clock := _phase == 2
 	_source.modulate = Color("f7bd80") if from_clock else Color("92d2dc")
 	_source.text = loc.t("opening.room" if from_clock else "opening.dispatch")
