@@ -457,6 +457,14 @@ func _build_complex_asset_slots() -> void:
 	cx_mirror.position = Vector3(-8.0, 1.50, -12.74)
 	cx_mirror.rotation_degrees = Vector3(0.0, 0.0, 0.0)
 	_world_root.add_child(cx_mirror)
+	var pa := PhotoAnomalySilhouette.new()
+	pa.name = "PhotoEcho_Mirror"
+	pa.clue_id = "clue_cx_mirror_echo"
+	pa.silhouette_size = Vector2(.29,.54)
+	# Keep the photographic layer just in front of the live glass surface.
+	pa.position = Vector3.BACK * .01
+	cx_mirror.add_child(pa)
+	(pa.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
 
 	# 100% Verified Poly Haven CC0 AssetSlots across all 16 rooms (zero box/cylinder furniture!).
 	var props := [
@@ -723,14 +731,6 @@ func _build_12_forensic_clues_and_hub_terminal() -> void:
 	emf.detect_radius_m = 5.0
 	emf.position = Vector3(-5.5, 0.35, -2.8)
 	_world_root.add_child(emf)
-
-	var pa := PhotoAnomalySilhouette.new()
-	pa.name = "PhotoEcho_Mirror"
-	pa.clue_id = "clue_cx_mirror_echo"
-	pa.silhouette_size = Vector2(.29,.54)
-	pa.position = Vector3(-8.0, 1.45, -12.785)
-	_world_root.add_child(pa)
-	(pa.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
 
 	var uv := UVRevealSurface.new()
 	uv.name = "UV_SaltThreshold"

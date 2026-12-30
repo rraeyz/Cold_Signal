@@ -61,3 +61,5 @@ Aynı kameralardan önceki sürüm (1498859, üstte) ve yeni düzen (altta). God
 - [Anten bağlantısı](route_roof.webp)
 
 Anten modelini yeniden üretmek için `blender -b -P tools/model_antenna_bridge.py` çalıştırın.
+
+[Ayna fotoğrafı](route_mirror.webp) oyuncunun iki ayrı 640 × 360 kamera kaydıdır. Üstte cam silüeti örtüyor. Altta aynı noktadan çekilen karede silüet görünüyor. Bu karşılaştırmada iki kayıt da silüet bilgisi içerir. Headless test fotoğraf dosyasındaki pikselleri doğrulamaz.
