@@ -110,12 +110,18 @@ jobs:
           ! grep -E "SCRIPT ERROR|^ERROR:" /tmp/complex.log || exit 1
           grep -F 'clues 12 failures: []' /tmp/complex.log
 
-      - name: Walk the three story chapters and reload both transfers
+      - name: Walk both campaigns through reloads, rescue and the final decision
         run: |
           set -eo pipefail
-          XDG_DATA_HOME="$(mktemp -d)" timeout 240 godot --headless --script res://tests/routes_story.gd 2>&1 | tee /tmp/story.log
-          ! grep -E "SCRIPT ERROR|^ERROR:" /tmp/story.log || exit 1
-          grep -F 'Story failures: []' /tmp/story.log
+          for ending in public rescue; do
+            args=()
+            if [[ "$ending" == rescue ]]; then args=(-- --rescue); fi
+            log="/tmp/story-$ending.log"
+            XDG_DATA_HOME="$(mktemp -d)" timeout 240 godot --headless --script res://tests/routes_story.gd "${args[@]}" 2>&1 | tee "$log"
+            if grep -E "SCRIPT ERROR|^ERROR:" "$log"; then exit 1; fi
+            grep -F 'Story failures: []' "$log"
+            if [[ "$ending" == rescue ]]; then grep -F 'Rescue confirmed' "$log"; fi
+          done
 
       - name: Verify independent receiver power and timed echo
         run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/supply_probe.gd

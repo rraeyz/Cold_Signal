@@ -5,7 +5,8 @@ const WARD := ["clue_k2_evac_order","clue_k2_quarantine_line","door_hydro","clue
 	"door_obs","clue_k2_melted_clock","clue_k2_obs_mirror","door_archive","clue_k2_fire_report","clue_k2_salvage_manifest"]
 const TOWER := ["clue_k3_dispatch_order","clue_k3_generator_log","door_relay_ctrl","clue_k3_relay_tape",
 	"drawer_relay","clue_k3_safe_manifest","door_transmitter","clue_k3_copper_coil","clue_k3_mirror_cctv",
-	"door_archive_vault","clue_k3_projector_reel","door_stairwell","clue_k3_burned_badge"]
+	"door_archive_vault","clue_k3_projector_reel","door_stairwell"]
+var rescue := OS.get_cmdline_user_args().has("--rescue")
 
 
 func _chapter(route: Array, index: int) -> bool:
@@ -35,7 +36,7 @@ func _chapter(route: Array, index: int) -> bool:
 				return false
 	print(gs.active_case_id," walked ",metres," m")
 	if index==0:
-		return _submit(0)
+		return _submit(int(rescue))
 	var board := game.evidence_board as EvidenceBoardUI
 	board.open_board()
 	for q in gs.case_data.final_questions:
@@ -49,12 +50,27 @@ func _chapter(route: Array, index: int) -> bool:
 				return false
 			widgets.checks[key].button_pressed = true
 	board._on_submit_report()
+	if index==2 and board._rescue_review.visible==rescue:
+		return false
 	if board._rescue_review.visible:
 		board._on_submit_report(true)
 	return gs.case_state.report_submitted and game.closure_screen.visible
 
 
 func _stop_at(key: String) -> bool:
+	if key=="dispatch_adjacent":
+		var button: Interactable = apt.interactables[key]
+		if not _walk_to(button) or not actor.try_interact().ok:
+			return false
+		if gs.case_state.rescue!="team_sent":
+			return false
+		var request: String = gs.case_state.dispatch_request_id
+		await create_timer(.3).timeout
+		if actor._pick_contact()!=button or not actor.try_interact().ok:
+			return false
+		await create_timer(3.4).timeout
+		print("Rescue ",gs.case_state.rescue)
+		return gs.case_state.rescue=="confirmed" and gs.case_state.dispatch_request_id==request
 	if key=="clue_k3_burned_badge":
 		var foot := Vector2i(-30,16)
 		if not _reachable(actor.position).has(foot) or not _follow(foot,actor.position):
@@ -91,6 +107,8 @@ func _stop_at(key: String) -> bool:
 		return false
 	var ok := await _visit(key)
 	var doc: DocumentReaderOverlay = game.get_meta("document_reader")
+	if key==CaseState.SLIP and (not doc.visible or not doc.click_hotspot("B-17")):
+		return false
 	if doc.visible:
 		doc.close_document()
 	return ok
@@ -100,7 +118,12 @@ func _run() -> void:
 	gs = root.get_node("GameSession")
 	capsule.collision_mask = 1
 	var ids := StoryRun.CASES
-	var routes := [paths[0],WARD,TOWER]
+	var tower := TOWER.duplicate()
+	if rescue:
+		tower.append_array([CaseState.SLIP,"dispatch_adjacent"])
+	tower.append("clue_k3_burned_badge")
+	var routes := [paths[int(rescue)],WARD,tower]
+	var custody := "sampled" if rescue else "sealed"
 	gs.start_case_by_id(ids[0])
 	for i in 3:
 		var ok := await _chapter(routes[i],i)
@@ -111,14 +134,14 @@ func _run() -> void:
 			failures.append(ids[i])
 			break
 		if i==2:
-			if not gs.finalize_story("go_public") or not gs.case_state.story.epilogue_seen:
+			if not gs.finalize_story("seal_file" if rescue else "go_public") or not gs.case_state.story.epilogue_seen:
 				failures.append("Ending")
 			break
-		if not gs.advance_story("sealed" if i==0 else "") or not gs.save_current_case() or not gs.continue_case_by_id(ids[i+1]):
+		if not gs.advance_story(custody if i==0 else "") or not gs.save_current_case() or not gs.continue_case_by_id(ids[i+1]):
 			failures.append("Transfer "+ids[i])
 			break
 		var history: Dictionary = gs.case_state.story
-		if not StoryRun.valid(history) or history.campaign_id!=campaign or history.custody!="sealed" or (i==1 and not history.attendant_cleared):
+		if not StoryRun.valid(history) or history.campaign_id!=campaign or history.custody!=custody or (i==1 and not history.attendant_cleared):
 			failures.append("History "+ids[i])
 			break
 	print("Story failures: ",failures)

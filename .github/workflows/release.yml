@@ -70,6 +70,7 @@ jobs:
           XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/routes_4b.gd
           XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/routes_complex.gd
           XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/routes_story.gd
+          XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/routes_story.gd -- --rescue
           bash tools/test_packed_visuals.sh
 
       - name: Export Windows (.exe) & Linux x86_64 Packages

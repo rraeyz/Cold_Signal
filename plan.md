@@ -892,7 +892,8 @@ Eşyayı görmeden raporu çözen oyuncuya “Odayı mühürle / Odadan kayıt a
 - [x] A08 · Mühür veya izole kayıt seçerek Koğuş’a geç. Mühür 17, K05 sevk belgesi açıldığında görünür. Seçim kule kaydına taşınır.
 - [x] A08 izole kayıt R03 merkez şeridinin ilk çentiğini işaretler.
 - [x] tests/routes_story.gd ile tek kampanya, mühürlü teslim, 03.13 düzeltmesi ve yayımlama kararı. Godot 4.8 oyuncu gövdesiyle 4B (27,7 m), Koğuş (23,15 m), Kule (38,11 m). Bölüm geçişlerinde kayıt yeniden yükleniyor. Konsol ilk belgeyi örtmüyor. İlk kareden önce alınan kule kaydı artık geçerli girişte başlıyor. Eski varsayılan konum kurtarılırken sahanlık kaydı korunuyor.
-- [ ] Aynı yürüyüşü izole kayıt ve kurtarma seçeneğiyle, ardından gerçek oyuncularla tempo ve yön bulma için sına.
+- [x] İzole kayıt ve kurtarma rotası · B-17 fişi, yan giriş düğmesi, aynı istek için ekip teyidi, sahanlık rozeti ve dosyayı mühürleme. İndirilen modellerle ve yedek geometriyle üç bölüm tamamlandı. [İki test komutu](docs/relay/README.md).
+- [ ] İki rotayı gerçek oyuncularla tempo ve yön bulma açısından sına.
 
 - [x] Gözlem odası · 04 numaralı tekerlekli karyola, serum şişesi, yastık, çizgili örtü ve çarpışmaları. Havada duran çerçeve kaldırıldı. İki B4 penceresine parmaklıklı kanat ve tek fırtına denetleyicisi. tests/ward_probe.gd koridor açıklığını ve yatak çarpışmasını denetler. docs/ward4/gozlem.webp ve pencere.webp Mesa görüntüleri. 427 test geçti.
 

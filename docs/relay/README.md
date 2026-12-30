@@ -102,3 +102,16 @@ Aynı açıdan normal görüş, UV ve 640×360 delil kamerası. Şimşek ve penc
 ![Verici katı, aynı konumda eski ve yeni cam](gol.webp)
 
 Üstte 32acaac camı, altta göl. Aynı sahnede cam malzemesi değiştirildi. 720 × 405, Compatibility, 70°, fener kapalı. Oyuncu (4.96, 0, -5.38) konumundan (4.55, 1.76, -6.66) noktasına bakıyor. Kıyı ve ağaçlar kuzey camlarında ortak izdüşüm kullanıyor. Doğudaki anten ve fotoğraf sahnesi saydam camın arkasında kalıyor.
+
+## Tek kayıtta iki final rotası
+
+Her komut ayrı bir geçici profil oluşturur. İki rotada da 4B ve Koğuş raporlarından sonra oyun kaydedilir ve sıradaki bölüm diskten yüklenir. Test kampanya kimliğini, teslim seçimini ve görevlinin 03.13 uyarısını denetler.
+
+```sh
+XDG_DATA_HOME="$(mktemp -d)" godot --headless --script tests/routes_story.gd
+XDG_DATA_HOME="$(mktemp -d)" godot --headless --script tests/routes_story.gd -- --rescue
+```
+
+İlk rota mühürlü teslimle başlayıp kurtarma teyidi olmadan kapanış uyarısını kabul eder ve dosyayı yayımlar. İkinci rota izole kaydı taşır. Ankesör fişindeki B-17'yi seçer, kontrol odasındaki yan giriş düğmesinden ekip yollar ve aynı düğmeyle yanıtı dinler. İstek numarası eşleşince merdiveni çıkıp rozeti alır ve dosyayı mühürler.
+
+Yürüyüş ve kamera betikle yönetilir. Koğuş tarihleri ve son karar oyun komutlarıyla verilir. Raporlar kanıt panosundan gönderilir. Testler oyuncuların ipuçlarını kendi başlarına bulma süresini ölçmez.
