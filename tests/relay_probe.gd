@@ -26,6 +26,13 @@ func shot(camera: Camera3D, eye: Vector3, focus: Vector3, name: String) -> void:
 func _run() -> void:
 	var gs := root.get_node("GameSession")
 	gs.start_case_by_id("case_03_relay")
+	var checkpoint: Dictionary = gs.case_state.serialize()
+	check(checkpoint.player_pos == CaseState.RELAY_ENTRY,"Tower save before first frame")
+	var restored := CaseState.new(gs.case_data)
+	checkpoint.player_pos = [0.0,0.0,1.4]
+	check(restored.deserialize(checkpoint) and restored.player_pos == CaseState.RELAY_ENTRY,"Legacy tower spawn")
+	checkpoint.player_pos = [-3.0,1.87,6.31]
+	check(restored.deserialize(checkpoint) and restored.player_pos == checkpoint.player_pos,"Saved landing changed")
 	var world: KarasuRelay = load("res://scenes/world/karasu_relay.tscn").instantiate()
 	root.add_child(world)
 	var camera := Camera3D.new()

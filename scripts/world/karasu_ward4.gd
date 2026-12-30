@@ -663,7 +663,7 @@ func _spawn_slot(parent: Node3D, aid: String, pos: Vector3, yaw_deg: float, sz: 
 	slot.name = "Slot_%s_%d" % [aid, asset_slots.size()]
 	slot.asset_id = aid
 	slot.expected_size_m = sz
-	if aid in ["WoodenTable_01","GothicCommode_01"]:
+	if aid in ["WoodenTable_01","GothicCommode_01","ClassicConsole_01"]:
 		slot.fit_scale_to_expected = true
 		slot.fit_footprint = true
 	slot.generate_collision = collide

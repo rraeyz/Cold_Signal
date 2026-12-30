@@ -77,6 +77,7 @@ var surges_survived: int = 0
 var blackout_count: int = 0
 var elapsed_seconds: float = 0.0
 
+const RELAY_ENTRY := [-0.25, 0.02, 2.29]
 var player_pos: Array = [0.0, 0.0, 1.4]
 var player_pitch := 0.0
 var player_crouched := false
@@ -88,6 +89,8 @@ func _init(p_case_data: CaseData = null, seed_value: int = 3141978) -> void:
 	case_data = p_case_data
 	if case_data != null:
 		case_id = case_data.case_id
+		if case_id == "case_03_relay":
+			player_pos = RELAY_ENTRY.duplicate()
 		tension_director = TensionDirector.new(case_data.tension_config, seed_value)
 	else:
 		tension_director = TensionDirector.new({}, seed_value)
@@ -1273,6 +1276,9 @@ func deserialize(data: Dictionary) -> bool:
 	var pos: Array = data.get("player_pos", [0.0, 0.0, 1.4]) as Array
 	if pos.size() == 3:
 		player_pos = [float(pos[0]), float(pos[1]), float(pos[2])]
+		# Pre-entry checkpoints used the shared default inside the tower furniture.
+		if case_id == "case_03_relay" and player_pos == [0.0, 0.0, 1.4]:
+			player_pos = RELAY_ENTRY.duplicate()
 	player_yaw = float(data.get("player_yaw", 0.0))
 	player_pitch = clampf(float(data.get("player_pitch", 0.0)), -deg_to_rad(85.0), deg_to_rad(85.0))
 	player_crouched = data.get("player_crouched", false)

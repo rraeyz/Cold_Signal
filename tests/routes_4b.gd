@@ -39,6 +39,17 @@ func _walk_to(target: Interactable) -> bool:
 	if destination == null:
 		print("No standing route from ",origin," to ",aim," cells ",cells.size())
 		return false
+	if not _follow(destination,origin):
+		return false
+	actor.camera.look_at(aim)
+	actor.current_interactable = actor._pick_contact()
+	if actor.current_interactable != target:
+		print("Contact mismatch ",actor.current_interactable," locked=",actor.ui_locked)
+		return false
+	return true
+
+
+func _follow(destination: Vector2i, origin: Vector3) -> bool:
 	var route: Array[Vector2i] = [destination]
 	while predecessors.has(route.back()):
 		route.append(predecessors[route.back()])
@@ -56,11 +67,6 @@ func _walk_to(target: Interactable) -> bool:
 			print("Physical obstruction ",actor.global_position," to ",next)
 			return false
 		metres += move.length()
-	actor.camera.look_at(aim)
-	actor.current_interactable = actor._pick_contact()
-	if actor.current_interactable != target:
-		print("Contact mismatch ",actor.current_interactable," locked=",actor.ui_locked)
-		return false
 	return true
 
 

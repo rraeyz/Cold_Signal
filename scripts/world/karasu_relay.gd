@@ -462,7 +462,7 @@ func _center_crate(slot: AssetSlot, width: float) -> float:
 
 
 func get_spawn_position() -> Vector3:
-	return Vector3(-.25,.02,2.29)
+	return Vector3(CaseState.RELAY_ENTRY[0],CaseState.RELAY_ENTRY[1],CaseState.RELAY_ENTRY[2])
 
 
 func _build_ten_clues_and_anomalies() -> void:

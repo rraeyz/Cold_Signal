@@ -69,6 +69,7 @@ jobs:
           ! grep -E "SCRIPT ERROR|Parse Error|^ERROR:" /tmp/room.log
           XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/routes_4b.gd
           XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/routes_complex.gd
+          XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/routes_story.gd
           bash tools/test_packed_visuals.sh
 
       - name: Export Windows (.exe) & Linux x86_64 Packages
