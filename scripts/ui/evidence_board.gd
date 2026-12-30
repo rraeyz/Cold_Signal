@@ -141,11 +141,15 @@ func toggle_board() -> void:
 		open_board()
 
 
-func open_board() -> void:
+func open_board(from_field := false) -> void:
 	visible = true
 	if _lightbox_root != null:
 		_lightbox_root.visible = false
 	rebuild_all()
+	var gs := get_node_or_null("/root/GameSession")
+	if from_field and gs != null and gs.case_state != null and not gs.case_state.report_submitted:
+		if DeductionEngine.is_ready_to_deduce(gs.case_data, gs.case_state):
+			_tab_container.current_tab = 2
 
 
 func close_board() -> void:
@@ -185,6 +189,7 @@ func _build_ui() -> void:
 	root_vbox.add_child(header)
 
 	_title_lbl = Label.new()
+	_title_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_title_lbl.add_theme_font_size_override("font_size", 22)
 	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title_lbl)
@@ -881,6 +886,7 @@ func _refresh_static_labels() -> void:
 	if i18n == null:
 		return
 	var case_title: String = str(i18n.t(gs.case_data.title_key)) if (gs != null and gs.case_data != null and not gs.case_data.title_key.is_empty()) else str(i18n.t("board.title"))
+	_title_lbl.tooltip_text = case_title
 	_title_lbl.text = "%s — %s" % [i18n.t("board.tab_board").to_upper(), case_title]
 	if _interrog_btn != null:
 		_interrog_btn.visible = gs != null and gs.case_data != null and not gs.case_data.interviews.is_empty()
@@ -897,7 +903,7 @@ func _refresh_static_labels() -> void:
 		_report_jump_btn.modulate = Color(1.0, 0.88, 0.42) if ready_for_report else Color(0.88, 0.84, 0.76)
 	_review.visible = gs!=null and gs.active_case_id=="case_01_4b" and gs.case_state!=null and gs.case_state.report_submitted
 	_review.text = i18n.t("file.reopen")
-	_close_btn.text = i18n.t("board.close")
+	_close_btn.text = i18n.t("board.close", {"board": InputRemapper.get_action_key_label("evidence_board").to_upper()})
 	_tab_container.set_tab_title(0, i18n.t("board.tab_board"))
 	_tab_container.set_tab_title(1, i18n.t("board.tab_suspects"))
 	_tab_container.set_tab_title(2, ("★ " + i18n.t("board.tab_report")) if ready_for_report else i18n.t("board.tab_report"))
@@ -1588,6 +1594,17 @@ func _rebuild_report_form() -> void:
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.add_theme_font_size_override("font_size", 16)
 	_report_scroll_box.add_child(title)
+	if gs.settings.get("show_objectives", true) and not gs.case_state.report_submitted and not DeductionEngine.is_ready_to_deduce(gs.case_data, gs.case_state):
+		var tracker := ObjectiveRules.new()
+		if tracker.load_rules(gs.case_state, i18n):
+			var leads: Array = tracker.evaluate(gs.case_state).leads
+			if not leads.is_empty():
+				var next := Label.new()
+				next.name = "NextLead"
+				next.text = i18n.t("report.next", {"lead": i18n.t(leads.front())})
+				next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				next.modulate = Color(1.0, 0.86, 0.48)
+				_report_scroll_box.add_child(next)
 	if gs.case_data.case_id == "case_02_karasu":
 		_build_ward_timeline(gs,i18n)
 	if gs.active_case_id=="case_03_relay" and gs.case_state.discovered_clues.has_all(["clue_k3_safe_manifest","clue_k3_burned_badge"]):

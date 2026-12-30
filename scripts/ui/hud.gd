@@ -211,6 +211,8 @@ func _build_hud() -> void:
 	_prompt_lbl.anchor_top = 0.56
 	_prompt_lbl.anchor_bottom = 0.62
 	_prompt_lbl.add_theme_font_size_override("font_size", 18)
+	_prompt_lbl.add_theme_constant_override("outline_size", 5)
+	_prompt_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.02, 0.95))
 	_prompt_lbl.modulate = Color(0.95, 0.92, 0.80)
 	_prompt_lbl.visible = false
 	root_ctl.add_child(_prompt_lbl)
@@ -244,7 +246,8 @@ func _build_hud() -> void:
 	_toast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_lbl.anchor_left = 0.15
 	_toast_lbl.anchor_right = 0.85
-	_toast_lbl.anchor_top = 0.13
+	_toast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_toast_lbl.anchor_top = 0.18
 	_toast_lbl.anchor_bottom = 0.19
 	_toast_lbl.add_theme_font_size_override("font_size", 17)
 	_toast_lbl.modulate = Color(0.72, 0.95, 0.86)
@@ -262,7 +265,7 @@ func _build_hud() -> void:
 	_narrative_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_narrative_panel.visible = false
 	var nb_style := StyleBoxFlat.new()
-	nb_style.bg_color = Color(0.042, 0.038, 0.033, 0.78)
+	nb_style.bg_color = Color(0.042, 0.038, 0.033, 0.92)
 	nb_style.border_color = Color(0.84, 0.62, 0.28, 0.78)
 	nb_style.border_width_top = 2
 	nb_style.border_width_bottom = 2
@@ -567,7 +570,7 @@ func refresh_all() -> void:
 	var found: int = gs.case_state.get_discovered_clue_count() if (gs != null and gs.case_state != null) else 0
 	var total: int = gs.case_data.clues.size() if (gs != null and gs.case_data != null) else 10
 	_clues_lbl.text = i18n.t("hud.clues_count", {"found": found, "total": total})
-	_board_hint_lbl.text = i18n.t("hud.board_hint")
+	_board_hint_lbl.text = i18n.t("hud.board_hint", {"board": InputRemapper.get_action_key_label("evidence_board").to_upper()})
 
 	var keys := ["hud.tool_inspect", "hud.tool_camera", "hud.tool_emf"]
 	for i in range(3):
@@ -602,19 +605,24 @@ func _update_objective_tracker(i18n: Node, gs: Node, found: int, total: int) -> 
 		report_submitted = bool(gs.case_state.report_submitted)
 		report_ready = not report_submitted and DeductionEngine.is_ready_to_deduce(gs.case_data, gs.case_state)
 	if _objective_report_lbl != null:
+		var bindings := {
+			"board": InputRemapper.get_action_key_label("evidence_board").to_upper(),
+			"inspect": InputRemapper.get_action_key_label("interact"),
+			"uv": InputRemapper.get_action_key_label("uv_toggle"),
+		}
 		_objective_report_lbl.visible = not report_submitted and (not _opening_mode or report_ready)
 		if report_ready:
-			_objective_report_lbl.text = i18n.t("hud.report_cta_ready")
+			_objective_report_lbl.text = i18n.t("hud.report_cta_ready", bindings)
 			_objective_report_lbl.modulate = Color(1.0, 0.86, 0.42, 1.0)
 			if _objective_card_style != null:
 				_objective_card_style.border_color = Color(0.98, 0.78, 0.32, 1.0)
 		elif found >= 3:
-			_objective_report_lbl.text = i18n.t("hud.report_cta_progress", {"found": found, "total": total})
+			_objective_report_lbl.text = i18n.t("hud.report_cta_progress", bindings)
 			_objective_report_lbl.modulate = Color(0.92, 0.82, 0.56, 0.94)
 			if _objective_card_style != null:
 				_objective_card_style.border_color = Color(0.80, 0.62, 0.30, 0.90)
 		else:
-			_objective_report_lbl.text = i18n.t("hud.report_cta_early")
+			_objective_report_lbl.text = i18n.t("hud.report_cta_early", bindings)
 			_objective_report_lbl.modulate = Color(0.76, 0.76, 0.70, 0.88)
 			if _objective_card_style != null:
 				_objective_card_style.border_color = Color(0.66, 0.52, 0.28, 0.82)

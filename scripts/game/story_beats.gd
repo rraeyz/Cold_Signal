@@ -65,7 +65,11 @@ func _fire(beat_id: String, tag_key: String, body_key: String, duration: float =
 
 
 func on_arrival() -> void:
-	if _case_id == "case_01_4b":
+	if _case_id == "case_00_tutorial":
+		_fire("arrival", "beat.tag.case", "beat.tut.arrival")
+	elif _case_id == "case_complex_karasu":
+		_fire("arrival", "beat.tag.case", "beat.cx.arrival")
+	elif _case_id == "case_01_4b":
 		_fire("arrival", "beat.tag.case", "beat.4b.arrival", 7.4)
 	elif _case_id == "case_02_karasu":
 		_fire("arrival", "beat.tag.case", "beat.k2.arrival", 7.2)
@@ -104,4 +108,4 @@ func on_clue_discovered(clue_id: String, newly_discovered: bool, _badge: String,
 			_fire("brass_found", "beat.tag.room", "beat.4b.brass_found", 6.8)
 	if _session != null and _session.case_data != null and _session.case_state != null:
 		if not _session.case_state.report_submitted and DeductionEngine.is_ready_to_deduce(_session.case_data, _session.case_state):
-			_fire("report_ready", "beat.tag.closure", "beat.4b.report_ready", 7.6)
+			_fire("report_ready", "beat.tag.closure", "beat.4b.report_ready" if _case_id == "case_01_4b" else "beat.report_ready", 7.6)

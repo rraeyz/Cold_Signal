@@ -392,13 +392,6 @@ func _mount_optional_ui_screens() -> void:
 		_ui_layer.add_child(closure_screen)
 		closure_screen.ending_committed.connect(_play_ending)
 
-	# Atmospheric Bureau Arrival Radio Dispatch intro toast on entering a scene!
-	if hud != null and has_node("/root/I18n") and not DisplayServer.get_name().to_lower().contains("headless"):
-		var gs := get_node_or_null("/root/GameSession")
-		var cid := str(gs.active_case_id) if gs != null else "case_01_4b"
-		if cid != "case_01_4b":
-			hud.show_toast(str(get_node("/root/I18n").t("dispatch.arrival_generic")), false)
-
 
 func request_dispatch_hint() -> String:
 	var gs := get_node_or_null("/root/GameSession")
@@ -455,7 +448,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var kc: int = event.keycode if event is InputEventKey else KEY_NONE
 	if event.is_action_pressed("evidence_board"):
-		evidence_board.open_board()
+		evidence_board.open_board(true)
 	elif event.is_action_pressed("pause_menu"):
 		pause_menu.open_pause()
 	elif kc == KEY_X and get_node("/root/GameSession").case_state.surge_active:

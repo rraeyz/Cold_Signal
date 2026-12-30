@@ -1307,3 +1307,11 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
   - Çıkış bellek/nesne sızıntılarına karşı `PBRMaterialLoader.clear_cache()`, `UVRevealSurface.clear_cache()`, `GameSession._exit_tree()` toplu önbellek temizliği, `OpeningCall._exit_tree()` sahipsiz düğüm/sinyal temizliği ve `Case4BMain._exit_tree()` eklendi (`0 ObjectDB leak`, `0 orphan node`).
   - [README.md](README.md) içindeki eski `554/554` yerelleştirme sayısı güncel `1097/1097` olarak güncellendi (`craft_probe` 0 hata).
 
+
+### İlk yönlendirme ve rapor erişimi
+
+- [x] [Eğitim](docs/firstlook/training.webp) başlangıcında bakış ve temas ışını el kitabında. Masa üzerindeki nesneler ayrıldı. Kayıt yüklenirken oyuncunun bakışı korunuyor.
+- [x] [4B](docs/firstlook/case_01_4b.webp), [Koğuş](docs/firstlook/case_02_karasu.webp), [Röle](docs/firstlook/case_03_relay.webp) ve [Kompleks](docs/firstlook/case_complex_karasu.webp) açılışlarında hedef ve anlatı kontrol edildi. Diğer dosyalardaki 4B başlığı, yanlış kapanış metni ve hedefin üstüne taşan telsiz bildirimi kaldırıldı.
+- [x] [Erken rapor](docs/firstlook/early.webp) görevler açıkken saha hedefini gösteriyor. [Yeterli kanıt](docs/firstlook/ready.webp) sonrası pano tuşu doğrudan [Final Raporunu](docs/firstlook/file.webp) açıyor. Sekmeler kullanılabilir, gönderim oyuncuya ait. Eğitimde iki kanıt test için oyun durumuna eklendi.
+- [x] Godot 4.8 ile objective_probe, scene_probe, craft_probe, overlay_probe, campaign_probe, 474 ana kontrol ve iki oyunculu rapor testi geçti. TR ve EN için beşer pano örneği ve değiştirilmiş pano tuşu denendi. Görüntüler Compatibility ve llvmpipe ile alındı.
+- [ ] İlk kez oynayanların yardımsız ilk kanıtı bulma, sıradaki hedefi anlama ve raporu gönderme adımlarını izle. Forward+ donanımında okunurluğu ve karanlık sahneleri tekrar değerlendir. Koğuş, Röle ve Kompleks için oda içi anlatı yoğunluğunu 4B ile karşılaştır.

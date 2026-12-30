@@ -192,13 +192,15 @@ func get_progressive_hint(tier: int) -> String:
 		return "Explore rooms and inspect clues with [E]."
 	if gs.case_data.rules_version == 2:
 		return i18n.t(DispatchHintService.get_next_hint(gs.case_data,gs.case_state,Vector3.ZERO,tier).key)
+	if DeductionEngine.is_ready_to_deduce(gs.case_data, gs.case_state):
+		return i18n.t("hint.ready_for_report")
 	var missing_clue: Dictionary = {}
 	for c in gs.case_data.clues:
 		if not gs.case_state.is_clue_discovered(str(c["id"])):
 			missing_clue = c as Dictionary
 			break
 	if missing_clue.is_empty():
-		return str(i18n.call("t", "hint.ready_for_report")) if i18n != null else "[TIER %d] All clues found! Open Evidence Board [Tab] and lock your Final Report." % tier
+		return i18n.t(DispatchHintService.get_next_hint(gs.case_data, gs.case_state).key)
 
 	var room := str(missing_clue.get("room", "hallway"))
 	var method := str(missing_clue.get("method", "inspect"))

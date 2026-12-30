@@ -126,5 +126,41 @@ func _run() -> void:
 	notes.free()
 	hud.free()
 	await process_frame
+	await check_report_route(gs, i18n)
 	print("Objective failures: ",errors)
 	quit(int(errors>0))
+
+
+func check_report_route(gs: Node, i18n: Node) -> void:
+	gs.settings.show_objectives = true
+	for locale in ["tr", "en"]:
+		i18n.set_locale(locale)
+		for cid in ObjectiveRules.CASES:
+			gs.start_case_by_id(cid)
+			InputRemapper.rebind_action_key("evidence_board", KEY_B)
+			var board := EvidenceBoardUI.new()
+			var hud := InvestigationHUD.new()
+			root.add_child(board)
+			root.add_child(hud)
+			board.open_board(true)
+			check(board._tab_container.current_tab == 0, "Premature report "+cid)
+			board._report_jump_btn.pressed.emit()
+			check(board._tab_container.current_tab == 2, "Report shortcut "+cid)
+			var next := board._report_scroll_box.get_node_or_null("NextLead") as Label
+			check(next != null and next.text.contains(hud._objective_lbl.text) and not hud._objective_lbl.text.is_empty(), "Missing field lead "+cid)
+			board._tab_container.current_tab = 0
+			board.close_board()
+			for clue in gs.case_data.get_all_clue_ids():
+				preload("res://tests/report_fixture.gd").collect(gs.case_state, clue)
+				if cid == "case_00_tutorial" and gs.case_state.get_discovered_clue_count() == 2:
+					break
+			if cid == "case_02_karasu":
+				gs.dispatch({"type":"verify_ward_gap","minutes":56})
+			hud.refresh_all()
+			board.open_board(true)
+			await process_frame
+			check(board._tab_container.current_tab == 2, "Direct report "+cid)
+			check(board._report_scroll_box.get_node_or_null("NextLead") == null, "Obsolete lead "+cid)
+			check(hud._objective_report_lbl.text.contains("[B]") and board._close_btn.text.contains("[B]"), "Rebound shortcut "+cid)
+			board.free()
+			hud.free()

@@ -47,6 +47,9 @@ func _run() -> void:
 		root.add_child(game)
 		await physics_frame
 		await physics_frame
+		if id == "case_00_tutorial":
+			var contact: Interactable = game.player._pick_contact()
+			check(contact != null and contact.target_id == "clue_tut_brief", "Manual out of reach on arrival")
 		var board := game.evidence_board as EvidenceBoardUI
 		var state := gs.case_state as CaseState
 		for cid in gs.case_data.get_all_clue_ids():
@@ -56,6 +59,10 @@ func _run() -> void:
 			key(KEY_TAB)
 			await settle()
 			check(board.visible and game.player.ui_locked, "TAB: " + id)
+			if DeductionEngine.is_ready_to_deduce(gs.case_data, state):
+				check(board._tab_container.current_tab == 2, "TAB missed ready report " + id)
+				board._tab_container.current_tab = 0
+				await settle()
 			var world := board._cork_canvas
 			var sample := {"case":id, "locale":locale, "cards":board._card_nodes.size()}
 			var node: Node = world

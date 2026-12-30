@@ -157,12 +157,12 @@ func _build_slots_and_clues() -> void:
 
 	_place_slot("metal_office_desk", Vector3(-1.4, 0.0, 0.2), Vector3(1.5, 0.78, 0.78))
 	_place_slot("modern_arm_chair_01", Vector3(-1.4, 0.0, 1.1), Vector3(0.68, 0.88, 0.68), true, 180.0)
-	_place_slot("classic_laptop", Vector3(-1.45, 0.78, 0.05), Vector3(0.36, 0.24, 0.28), false, 10.0)
-	_place_slot("desk_lamp_arm_01", Vector3(-2.0, 0.78, 0.10), Vector3(0.24, 0.52, 0.34), false, 45.0)
-	_place_slot("Camera_01", Vector3(-1.85, 0.78, 0.42), Vector3(0.16, 0.12, 0.14), false, -25.0)
-	_place_slot("clipboard", Vector3(-1.6, 0.78, 0.2), Vector3(0.24, 0.03, 0.32), false)
-	_place_slot("office_notepads", Vector3(-1.2, 0.78, 0.35), Vector3(0.28, 0.06, 0.22), false)
-	_place_slot("vintage_radio_transceiver", Vector3(-0.9, 0.78, 0.1), Vector3(0.42, 0.24, 0.28), false)
+	_place_slot("classic_laptop", Vector3(-1.54, 0.789, -0.055), Vector3(0.36, 0.24, 0.28), false, 10.0)
+	_place_slot("desk_lamp_arm_01", Vector3(-2.1, 0.789, 0.03), Vector3(0.24, 0.52, 0.34), false, 45.0)
+	_place_slot("Camera_01", Vector3(-1.85, 0.789, 0.42), Vector3(0.16, 0.12, 0.14), false, -25.0)
+	_place_slot("clipboard", Vector3(-1.52, 0.789, 0.39), Vector3(0.24, 0.03, 0.32), false)
+	_place_slot("office_notepads", Vector3(-1.17, 0.789, 0.42), Vector3(0.28, 0.06, 0.22), false)
+	_place_slot("vintage_radio_transceiver", Vector3(-0.85, 0.789, -0.02), Vector3(0.42, 0.24, 0.28), false)
 	_place_slot("steel_frame_shelves_01", Vector3(-3.0, 0.0, -1.2), Vector3(0.95, 1.75, 0.42), true, 90.0)
 	_place_slot("steel_frame_shelves_02", Vector3(2.9, 0.0, -1.2), Vector3(0.95, 1.75, 0.42), true, -90.0)
 	_place_slot("metal_tool_chest", Vector3(2.8, 0.0, 1.8), Vector3(0.65, 0.48, 0.36), true, -90.0)
@@ -185,7 +185,7 @@ func _build_slots_and_clues() -> void:
 	interactables["breaker_main"] = brk
 
 	# 5 Calibration Clues
-	interactables["clue_tut_brief"] = _add_inter("clue", "clue_tut_brief", Vector3(-1.6, 0.85, 0.2), Vector3(0.4, 0.25, 0.4))
+	interactables["clue_tut_brief"] = _add_inter("clue", "clue_tut_brief", Vector3(-1.52, 0.82, 0.39), Vector3(0.29, 0.14, 0.34))
 	interactables["clue_tut_uv"] = _add_inter("clue", "clue_tut_uv", Vector3(1.5, 1.2, -2.35), Vector3(0.6, 0.5, 0.25))
 	interactables["clue_tut_camera"] = _add_inter("clue", "clue_tut_camera", Vector3(0.0, 1.45, -6.25), Vector3(0.75, 0.95, 0.25))
 	interactables["clue_tut_emf"] = _add_inter("clue", "clue_tut_emf", Vector3(1.8, 0.25, -4.6), Vector3(0.5, 0.5, 0.5), true)
@@ -211,6 +211,7 @@ func _build_slots_and_clues() -> void:
 func _place_slot(aid: String, pos: Vector3, sz: Vector3, col: bool = true, yaw_deg: float = 0.0) -> AssetSlot:
 	var s := AssetSlot.new()
 	s.asset_id = aid
+	s.fit_scale_to_expected = aid in ["classic_laptop", "vintage_radio_transceiver"]
 	s.expected_size_m = sz
 	s.generate_collision = col
 	s.position = pos

@@ -90,7 +90,12 @@ func _init(p_case_data: CaseData = null, seed_value: int = 3141978) -> void:
 	case_data = p_case_data
 	if case_data != null:
 		case_id = case_data.case_id
-		if case_id == "case_03_relay":
+		if case_id == "case_00_tutorial":
+			# Face the field manual within inspection range on a fresh deployment.
+			player_pos = [-0.55, 0.0, 1.30]
+			player_yaw = deg_to_rad(47.0)
+			player_pitch = deg_to_rad(-32.0)
+		elif case_id == "case_03_relay":
 			player_pos = RELAY_ENTRY.duplicate()
 		elif case_id == "case_complex_karasu":
 			player_pos = COMPLEX_ENTRY.duplicate()
