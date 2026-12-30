@@ -1128,6 +1128,7 @@ Kabloyu Curve3D ile iki uç ve masa kenarı kılavuzuna bağla. Orta noktayı bo
 Önce kurtarma, sonra raporun akıbeti, son olarak K06 düzeltmesi. Üçten fazla metin kartı yok. Oyun dışına veri gönderme. DossierExporter'a gerçek kararı geçir. SaveManager profilinde campaign_id altında solved_cases, custody, rescue, dispatch_request_id, final_choice, epilogue_seen ve canon_revision sakla. Rütbe ayrı. Farklı yuvalardaki çözümler tek finali açmaz.
 
 ### [ ] L2 — Birlikte araştırma
+- [x] Ekip raporu · Karasu ve eğitimde iki Godot süreciyle `bash tools/test_coop.sh --report` geçti. Konuk taslağa itiraz edip geri çekebiliyor. Yanıt değişirse onay ve itirazlar sıfırlanıyor. Ayrılan oyuncu beklenmiyor. Oda sahibi ayrı bir düğmeyle son kararı veriyor. Kabul edilen sonuç bağlı konuğa ulaşıyor.
 
 | An | Ekip | Yalnız oyuncu veya ayrılan ekip arkadaşı |
 |---|---|---|
@@ -1146,7 +1147,7 @@ Roller hız ve okunabilirlik kazandırsın. Zorunlu delili tek role kilitleme. A
   - [x] Oda sahibi ekip kaydını açabilmeli. Tek kişilik kayıt yolu değişmemeli. CX01, TUT01 ve TUT02 doğru oyuncularda çözülmeli.
   - [x] tools/test_coop.sh iki ayrı profille gerçek localhost ENet bağlantısında çalıştı. Kart ve kestirme kilitleri, kayıt yükleme, oda sahibinin ayrılması ve eğitim hedefleri sınandı. CI adımı eklendi.
   - [x] İki 3B oyuncu, yerel ENet · Oda sahibi kart ve koğuş belgesini topladı. Konuk açılan dört kilidi doğruladı, jeneratör ve röle kapılarından yürüdü. İki panoda aynı beş delil kaydedildi. Tekrar için `bash tools/test_coop.sh --world`.
-  - [ ] Ayrı bilgisayarlarla gecikme ve ani internet kesintisi, fiziksel erişim kontrolü, ortak rapor onayı ve fotoğraf dosyası aktarımı açık.
+  - [ ] Ayrı bilgisayarlarla gecikme ve ani internet kesintisi, fiziksel erişim kontrolü ve fotoğraf dosyası aktarımı açık.
 - [x] Kompleks kayıtları · Blender kaynağı tools/model_ward_register.py. 55 cm masa 78 cm yüksekliğe oturtuldu, mikroskop ile defterin seçim alanları ayrıldı. Oyuncu ışını iki masada da belgeyi seçiyor. Kart kaydı ve 1978 defterinin üçer satırı iki dilde okunabiliyor. Panodan açma, erken erişim yasağı ve kilitler tests/run_tests.gd ile sınandı. Yerel ana paket 474/474.
 - [x] Eğitim karanlık odası ve kompleksin üç ana kanadında numaralı çelik girişler. Çerçeve başına bir MultiMesh ve bir Label3D. Dil değişince hedef yazısı güncellenir. Eğitim geçidi 1 × 2,28 m. Kompleks kapılarına çarpışma eklenmedi. tests/run_tests.gd ve [sabit kamera karşılaştırmaları](docs/portals/README.md).
 - [x] Kompleksin koğuş ve jeneratör girişleri Türkçe kapalı, İngilizce açık çekildi. Altı kapı ortadan dönerek yolu bölüyordu. Menteşe kenara taşındı. [Önce ve sonra](docs/portals/hinges.webp). tests/run_tests.gd kapalı, 88° ve yeniden kapalı konumları 80 cm genişlikte fizik sorgusuyla sınar.

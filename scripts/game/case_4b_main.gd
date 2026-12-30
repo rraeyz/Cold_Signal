@@ -217,6 +217,9 @@ func _ready() -> void:
 	elif session.start_reason == session.StartReason.NEW and not session.free_roam:
 		story_beats.on_arrival()
 	_wire_coop_net()
+	if session.squad_save and session.case_state.report_submitted:
+		get_meta("briefing_overlay").close_briefing()
+		_on_report_evaluated(session.case_state.report_result)
 	_sync_input_lock()
 	if session.recovered_backup:
 		session.toast_requested.emit(get_node("/root/I18n").t("save.backup"), false)

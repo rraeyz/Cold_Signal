@@ -9,6 +9,7 @@ extends Node
 ## - 4 Specialist Co-op Roles (Signal Analyst, Forensic Photographer, Field Technician, Bureau Lead)
 ## - 3D Tactical Pings & Quick Radio Comms (`Q` / `F1-F4`)
 
+signal review_changed
 signal deployed
 signal squad_changed(peers: Dictionary)
 signal lan_rooms_updated(rooms: Array)
@@ -94,6 +95,9 @@ const TRAINING := "case_00_tutorial"
 var selected_case := COMPLEX
 const DOORS := ["door_wing_apt","door_wing_ward","door_wing_gen","door_relay_vault",
 	"shortcut_bath_isolation","shortcut_study_ward"]
+var review_revision := 0
+var review_answers := {}
+var objections := {}
 var deployed_state: CaseState
 var _receiving := false
 @onready var _session := get_node("/root/GameSession")
@@ -103,6 +107,8 @@ func _ready() -> void:
 	_session.clue_discovered.connect(_share_clue)
 	_session.door_changed.connect(_share_door)
 	_session.state_changed.connect(_share_power)
+	_session.state_changed.connect(_answer_changed)
+	_session.report_evaluated.connect(_send_verdict)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
@@ -166,6 +172,10 @@ func disconnect_session() -> void:
 	is_host = false
 	squad_peers.clear()
 	deployed_state = null
+	review_revision = 0
+	review_answers.clear()
+	objections.clear()
+	review_changed.emit()
 	squad_changed.emit({})
 	connection_status_changed.emit("offline")
 
@@ -307,6 +317,8 @@ func _on_peer_connected(peer_id: int) -> void:
 func _on_peer_disconnected(peer_id: int) -> void:
 	if squad_peers.has(peer_id):
 		squad_peers.erase(peer_id)
+		if is_host and objections.erase(peer_id):
+			_publish_review()
 		if is_host:
 			_rpc_sync_squad.rpc(squad_peers,selected_case)
 		squad_changed.emit(squad_peers.duplicate(true))
@@ -386,6 +398,10 @@ func _send_deployment(peer: int) -> void:
 		if deployed_state.is_door_open(id):
 			opened.append(id)
 	_rpc_deploy.rpc_id(peer,deployed_state.case_id,clues,opened,deployed_state.power_on)
+	if deployed_state.report_submitted:
+		_rpc_verdict.rpc_id(peer,deployed_state.report_answers,deployed_state.report_result)
+	elif not review_answers.is_empty():
+		_rpc_review.rpc_id(peer,review_revision,review_answers,objections)
 
 
 @rpc("authority","reliable")
@@ -404,6 +420,91 @@ func _rpc_deploy(id_case: String, clues: Dictionary, opened: Array, power: bool)
 	for id in opened:
 		_apply_door(id,true)
 	deployed.emit()
+
+
+# Reviews are transient. Only the accepted answers and result enter a save.
+func propose_report() -> bool:
+	if not _in_case() or not is_host or deployed_state.report_submitted:
+		return false
+	if not DeductionEngine.evaluate(deployed_state.case_data,deployed_state).accepted:
+		return false
+	review_revision += 1
+	review_answers = deployed_state.report_answers.duplicate(true)
+	objections.clear()
+	_publish_review()
+	return true
+
+
+func _answer_changed(kind: String, _result: Dictionary) -> void:
+	if kind=="set_answer" and is_host and _in_case() and not review_answers.is_empty() and review_answers!=deployed_state.report_answers:
+		review_answers.clear()
+		objections.clear()
+		review_revision += 1
+		_publish_review()
+
+
+func _publish_review() -> void:
+	_rpc_review.rpc(review_revision,review_answers,objections)
+	review_changed.emit()
+
+
+@rpc("authority","reliable")
+func _rpc_review(revision: int, answers: Dictionary, dissent: Dictionary) -> void:
+	if not _in_case() or deployed_state.report_submitted or revision<review_revision:
+		return
+	var announce := revision!=review_revision and not answers.is_empty()
+	review_revision = revision
+	review_answers = answers
+	objections = dissent
+	review_changed.emit()
+	if announce:
+		_session.toast_requested.emit(get_node("/root/I18n").t("coop.review_notice"),false)
+
+
+func toggle_objection() -> void:
+	if _in_case() and not is_host and not review_answers.is_empty():
+		_rpc_object.rpc_id(1,review_revision,not objections.has(multiplayer.get_unique_id()))
+
+
+@rpc("any_peer","reliable")
+func _rpc_object(revision: int, raised: bool) -> void:
+	var peer := multiplayer.get_remote_sender_id()
+	if not is_host or not _in_case() or not squad_peers.has(peer) or revision!=review_revision:
+		return
+	if review_answers.is_empty() or deployed_state.report_submitted:
+		return
+	if raised:
+		objections[peer] = squad_peers[peer].name
+	else:
+		objections.erase(peer)
+	_publish_review()
+
+
+func can_confirm(revision: int) -> bool:
+	return is_host and _in_case() and not deployed_state.report_submitted and revision==review_revision and not review_answers.is_empty() and review_answers==deployed_state.report_answers
+
+
+func _send_verdict(result: Dictionary) -> void:
+	if is_host and _in_case() and result.get("accepted",false):
+		_rpc_verdict.rpc(deployed_state.report_answers,result)
+		review_answers.clear()
+		objections.clear()
+		review_changed.emit()
+
+
+@rpc("authority","reliable")
+func _rpc_verdict(answers: Dictionary, result: Dictionary) -> void:
+	if not _in_case() or is_host or deployed_state.report_submitted or not result.get("accepted",false):
+		return
+	deployed_state.report_answers = answers.duplicate(true)
+	deployed_state.report_submitted = true
+	deployed_state.report_result = result.duplicate(true)
+	review_answers.clear()
+	objections.clear()
+	review_changed.emit()
+	_session.state_changed.emit("submit_report",{"ok":true,"result":result})
+	_session.ui_force_close_requested.emit("squad_report")
+	_session.report_evaluated.emit(result)
 
 
 func _share_clue(id: String, fresh: bool, badge: String, added: bool) -> void:

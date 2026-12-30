@@ -53,6 +53,8 @@ jobs:
 
       - name: Check squad deployment, save isolation and live ENet reconnection
         run: bash tools/test_coop.sh
+      - name: Verify squad review, withdrawal and host-only confirmation
+        run: bash tools/test_coop.sh --report
 
       - name: Verify independent support pairs and progressive hints
         run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/reason_probe.gd

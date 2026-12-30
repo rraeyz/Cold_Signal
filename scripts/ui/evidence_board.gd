@@ -90,6 +90,8 @@ var _review_text := Label.new()
 var _review_route := Button.new()
 var _review_finish := Button.new()
 var _submit_btn: Button = null
+var _squad_note := Label.new()
+var _confirm_squad := Button.new()
 var _question_widgets: Dictionary = {}
 
 # Field Log tab widgets
@@ -555,7 +557,16 @@ func _build_report_tab() -> void:
 	_submit_btn.name = "SubmitReportBtn"
 	_submit_btn.custom_minimum_size = Vector2(0, 44)
 	_submit_btn.pressed.connect(_on_submit_report)
+	_squad_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_squad_note.modulate = Color("e4c28c")
+	_squad_note.hide()
+	outer.add_child(_squad_note)
 	outer.add_child(_submit_btn)
+	_confirm_squad.custom_minimum_size.y = 44
+	_confirm_squad.hide()
+	_confirm_squad.pressed.connect(_on_submit_report.bind(false,true))
+	outer.add_child(_confirm_squad)
+	get_node("/root/CoopNet").review_changed.connect(_refresh_squad_report)
 
 
 func _build_field_log_tab() -> void:
@@ -932,7 +943,7 @@ func _refresh_static_labels() -> void:
 	_next_card.text = i18n.t("board.next_card")
 	_add_note_btn.text = i18n.t("board.add_note")
 	_empty_lbl.text = i18n.t("board.empty_guide", {"found": found_count, "total": total_clues})
-	_submit_btn.text = i18n.t("report.submit")
+	_refresh_squad_report()
 	_tip_btn.text = i18n.t("board.field_tip_btn")
 	_replay_btn.text = i18n.t("board.replay_radio")
 	var fkeys := ["board.photo_enhance", "board.photo_enhance_on", "board.photo_filter_neg", "board.photo_filter_uv"]
@@ -1898,10 +1909,53 @@ func _return_to_search() -> void:
 		document_requested.emit(CaseState.SLIP)
 
 
-func _on_submit_report(close_unconfirmed := false) -> void:
+func _refresh_squad_report() -> void:
+	var net := get_node("/root/CoopNet") as CoopNetwork
+	var i18n := get_node("/root/I18n")
+	_squad_note.hide()
+	_confirm_squad.hide()
+	_submit_btn.disabled = false
+	_submit_btn.text = i18n.t("report.submit")
+	if not net._in_case():
+		return
+	var pending := not net.review_answers.is_empty()
+	var lines: Array[String] = []
+	if net.deployed_state.report_submitted:
+		_submit_btn.disabled = true
+		return
+	if net.is_host:
+		_submit_btn.text = i18n.t("coop.propose")
+		_submit_btn.disabled = pending
+		_confirm_squad.visible = pending
+		_confirm_squad.text = i18n.t("coop.override" if not net.objections.is_empty() else "coop.confirm")
+	else:
+		_submit_btn.disabled = not pending
+		_submit_btn.text = i18n.t("coop.wait")
+		if pending:
+			_submit_btn.text = i18n.t("coop.withdraw" if net.objections.has(multiplayer.get_unique_id()) else "coop.object")
+			lines.append(i18n.t("coop.proposal"))
+			for question in net.deployed_state.case_data.final_questions:
+				var answer: Dictionary = net.review_answers.get(question.id,{})
+				for option in question.options:
+					if option.id==answer.get("option",""):
+						lines.append("• "+i18n.t(option.label_key))
+	if pending:
+		var names := ", ".join(net.objections.values())
+		lines.append(i18n.t("coop.dissent",{"names":names}) if not names.is_empty() else i18n.t("coop.no_dissent"))
+	_squad_note.text = "\n".join(lines)
+	_squad_note.visible = not lines.is_empty()
+
+
+func _on_submit_report(close_unconfirmed := false, confirm_squad := false) -> void:
 	var gs := get_node_or_null("/root/GameSession")
 	var i18n := get_node_or_null("/root/I18n")
 	if gs == null:
+		return
+	var net := get_node("/root/CoopNet") as CoopNetwork
+	if confirm_squad and not net._in_case():
+		return
+	if net._in_case() and not net.is_host:
+		net.toggle_objection()
 		return
 	for qid in _question_widgets.keys():
 		_sync_question_to_state(str(qid))
@@ -1935,7 +1989,19 @@ func _on_submit_report(close_unconfirmed := false) -> void:
 				_rescue_review.show()
 				_review_route.grab_focus()
 				return
-	var res: Dictionary = gs.dispatch({"type": "submit_report"})
+	var action := {"type":"submit_report"}
+	if net._in_case():
+		if confirm_squad:
+			if not net.can_confirm(net.review_revision):
+				return
+			action.review_revision = net.review_revision
+		elif net.propose_report():
+			_report_error_box.hide()
+			return
+		else:
+			# Show ordinary deduction hints without submitting an unreviewed report.
+			action.clear()
+	var res: Dictionary = gs.dispatch(action) if not action.is_empty() else {"result":DeductionEngine.evaluate(gs.case_data,gs.case_state)}
 	var eval: Dictionary = res.get("result", {}) as Dictionary
 	if bool(eval.get("accepted", false)):
 		gs.play_ui_sound("ui_report_success")

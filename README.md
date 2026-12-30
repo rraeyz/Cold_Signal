@@ -1,6 +1,6 @@
 # Cold Signal — Paranormal Forensic Detective (Godot 4.8)
 
-**Cold Signal** is a first-person **3D Forensic Paranormal Detective + 2D Corkboard Deduction** thriller built in **Godot 4.8 (Standard, GDScript, Forward+, Jolt Physics)** for **1–4 players** (zero-cost Host Listen-Server Co-op over LAN / Radmin VPN / ZeroTier / IP), fully localized in **English & Turkish (1170/1170 keys)**.
+**Cold Signal** is a first-person **3D Forensic Paranormal Detective + 2D Corkboard Deduction** thriller built in **Godot 4.8 (Standard, GDScript, Forward+, Jolt Physics)** for **1–4 players** (zero-cost Host Listen-Server Co-op over LAN / Radmin VPN / ZeroTier / IP), fully localized in **English & Turkish (1180/1180 keys)**.
 
 ## Playable Content (5 Complete 3D Worlds)
 1. **Case 00 — Bureau Field Training** (*3-min interactive onboarding & calibration room*)
@@ -15,6 +15,7 @@
 - **Zero-Cost 1–4 Player Co-op:** `ENetMultiplayerPeer` Host = Server, UDP LAN/Virtual-LAN auto-discovery, 4 Specialist Roles (*Bureau Lead*, *Signal Analyst*, *Forensic Photographer*, *Field Technician*), non-human 4-color remote avatars, `Q` / `F1–F4` 3D pings.
   - The host selects Bureau Training or Karasu Complex and deploys the squad. A returning guest joins the active mission with shared clues, badges, door targets and power. Notes and photo files stay on the local machine.
   - Choose **Save squad progress** in the pause menu. Host the same mission and select **Resume squad** to load it. Squad quicksaves are separate from solo saves.
+  - The host shares a draft on the evidence board. Guests can object or withdraw their objection. Editing an answer resets the review. The host confirms closure separately, even when objections remain. Run `bash tools/test_coop.sh --report` to exercise the review with two peers.
   - Run `bash tools/test_coop.sh` for two local ENet processes or `bash tools/test_coop.sh --world` for both players walking the 3D complex. Both commands use temporary profiles.
 - **Tactile Forensic Toolkit:** Normal/UV Flashlight, SLR Camera (captures Layer 2 `PhotoOnly` silhouettes + Polaroid Reveal + Darkroom Gallery), 5-LED EMF Meter, Point IR Thermometer (`V`), Crime Markers (`G`), 4s EVP Recorder (`R`), Analog Radio Decryptor, 4-Circuit Breaker Panel, Seeded Safe Keypad, `Tab` Evidence Board (zoom, 3-color strings, suspect profiling, timeline, Obra Dinn partial lock-in), `M` Blueprint Map, `J` Field Notebook, HTML/MD Dossier Exporter.
 - **Full Settings, Accessibility & QA:** First-Run Gamma Wizard, 4-Tab Settings (Live Gamma, 5 Audio Buses, Keybind Remapping, Gamepad, Closed Captions, Colorblind EMF, 3 Difficulties, 5 Mutators), Atomic `.tmp`/`.bak` SaveManager + 3 Manual Slots, 12 Achievements, Speedrun Timer, `F9` Dev Console, and a headless regression suite.
@@ -25,7 +26,7 @@ Use Godot 4.8-stable (Standard) and matching 4.8-stable export templates for Win
 python3 tools/fetch_assets.py        # Fetch visual assets (gitignored)
 python3 tools/verify_visual_assets.py # Verify pinned CC0 source sizes and SHA-256
 python3 tools/fetch_audio.py --locked # 21 verified CC0 effects, requires ffmpeg with libvorbis
-python3 tools/verify_project.py      # Verify manifests, 1170/1170 EN/TR parity & red lines
+python3 tools/verify_project.py      # Verify manifests, 1180/1180 EN/TR parity & red lines
 python3 tools/lint_gdscript.py       # Static GDScript quality & red-line linter
 python3 tools/analyze_cases.py       # Graph-theory zero-soft-lock verification across all 5 cases
 godot --headless --script tools/pack_decals.gd

@@ -218,6 +218,10 @@ var free_roam: bool = false
 func dispatch(action: Dictionary) -> Dictionary:
 	ensure_active_case()
 	var act_type_pre := str(action.get("type", ""))
+	if act_type_pre=="submit_report":
+		var squad := get_node("/root/CoopNet") as CoopNetwork
+		if squad._in_case() and not squad.can_confirm(int(action.get("review_revision",-1))):
+			return {"ok":false,"error":"squad_confirmation_required"}
 	if free_roam and act_type_pre == "trigger_surge":
 		return {"ok": true, "suppressed_by_free_roam": true}
 	var prev_power := case_state.power_on

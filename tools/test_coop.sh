@@ -6,6 +6,10 @@ missions=(complex training)
 script=tests/coop_rejoin.gd
 label=rejoin
 limit=45
+if [[ ${1:-} == --report ]]; then
+  script=tests/coop_report.gd
+  label=report
+fi
 if [[ ${1:-} == --world ]]; then
   missions=(complex)
   script=tests/coop_world.gd
