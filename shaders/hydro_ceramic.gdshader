@@ -1,11 +1,12 @@
 shader_type spatial;
 uniform sampler2D weather : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform vec3 heat_origin = vec3(-3.35,0.,-.65);
 uniform bool plinth = false;
 varying vec3 local;
 varying vec2 tile;
 
 void vertex() {
-	local = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz - vec3(-3.35,0.,-.65);
+	local = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz - heat_origin;
 	tile = abs(NORMAL.y)>.5 ? local.zx : vec2(abs(NORMAL.x)>.5 ? local.z : local.x, local.y);
 }
 
@@ -21,7 +22,7 @@ void fragment() {
 	float h = local.y;
 	// A hot column rises from the tray, widening until the lintel.
 	float rise = max(0.,h-.72);
-	float lateral = abs(local.z+.05*sin(rise*5.)+.13*n.r);
+	float lateral = abs(tile.x+.05*sin(rise*5.)+.13*n.r);
 	float width = .14+.24*rise+.23*smoothstep(1.25,1.6,rise);
 	float heat = 1.-smoothstep(width*.45,width+.23,lateral);
 	heat *= smoothstep(.49,.82,h)*(1.-smoothstep(2.24,2.27,h));

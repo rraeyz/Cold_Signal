@@ -41,3 +41,23 @@ Belge açıkken ikinci satırı seçip dili Türkçeden İngilizceye değiştiri
 - [Taburcu defteri, Türkçe ve İngilizce](reader_ward_chart.webp)
 
 Defteri yeniden üretmek için depo kökünde `blender -b -P tools/model_ward_register.py` çalıştırın. Ardından Godot ile kaynakları yeniden içe aktarın.
+
+## Karasu Kompleksi yürüyüş testi
+
+Godot 4.8 ile kaynakları içe aktardıktan sonra depo kökünde çalıştırın.
+
+```sh
+XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/routes_complex.gd
+```
+
+Test başlangıç noktasından itibaren 20 cm adımlarla zemini ve oyuncu kapsülünü denetler. Her hedefi oyuncu kamerasından seçer ve dört kapının açılmasını bekler. Tuzda UV rozeti, aynada silüetli fotoğraf, toplam 12 delil ve panoda kabul edilen rapor gerekir. Test cevapları vaka verisinden okur. Çözümün zorluğunu ölçmez. İndirilen modellerin yerine yedek geometriler kullanıldığında yol uzunluğu değişebilir.
+
+Aynı kameralardan önceki sürüm (1498859, üstte) ve yeni düzen (altta). Godot 4.8, Compatibility, Mesa llvmpipe, 800 × 450, 70° görüş açısı ve açık el feneri.
+
+- [Komuta masası](route_brief.webp)
+- [KS-78 sevk belgesi](route_manifest.webp)
+- [Yanık izi](route_hydro.webp)
+- [Telsiz masası](route_radio.webp)
+- [Anten bağlantısı](route_roof.webp)
+
+Anten modelini yeniden üretmek için `blender -b -P tools/model_antenna_bridge.py` çalıştırın.

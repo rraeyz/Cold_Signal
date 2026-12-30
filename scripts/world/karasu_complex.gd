@@ -79,7 +79,7 @@ func _ready() -> void:
 	WorldOptHelper.ensure_shadow_manager(_world_root, 4)
 
 	var atmo := AtmosphereFX.new()
-	atmo.cold_spot_pos = Vector3(6.5, 0.5, -2.5)
+	atmo.cold_spot_pos = Vector3(6.8, 0.5, -2.5)
 	atmo.center_pos = Vector3(0.0, 1.8, 0.0)
 	_world_root.add_child(atmo)
 
@@ -465,20 +465,20 @@ func _build_complex_asset_slots() -> void:
 		{"id": "modern_arm_chair_01", "pos": Vector3(-11.5, 0.0, 10.1), "rot": PI},
 		{"id": "classic_laptop", "pos": Vector3(-11.5, 0.78, 11.15), "rot": 0.05},
 		{"id": "desk_lamp_arm_01", "pos": Vector3(-12.25, 0.78, 11.30), "rot": 0.45},
-		{"id": "vintage_radio_transceiver", "pos": Vector3(-10.85, 0.78, 11.25), "rot": -0.18},
+		{"id": "vintage_radio_transceiver", "pos": Vector3(-13.8, .789, 8.78), "rot": -0.18},
 		{"id": "office_notepads", "pos": Vector3(-11.95, 0.78, 10.98), "rot": 0.2},
-		{"id": "clipboard", "pos": Vector3(-11.10, 0.78, 10.95), "rot": -0.25},
+		{"id": "clipboard", "pos": Vector3(-12.26, .789, 10.98), "rot": -0.25},
 		{"id": "magnifying_glass_01", "pos": Vector3(-11.30, 0.78, 10.92), "rot": 0.4},
 		{"id": "metal_office_desk", "pos": Vector3(-13.8, 0.0, 9.4), "rot": PI * 0.5},
 		{"id": "metal_stool_01", "pos": Vector3(-12.85, 0.0, 9.4), "rot": 0.0},
-		{"id": "vintage_video_camera", "pos": Vector3(-13.8, 0.78, 9.1), "rot": 1.2},
-		{"id": "portable_cassette_player", "pos": Vector3(-13.8, 0.78, 9.75), "rot": 1.6},
+		{"id": "vintage_video_camera", "pos": Vector3(-13.8, .789, 9.38), "rot": 1.2},
+		{"id": "portable_cassette_player", "pos": Vector3(-13.8, .789, 10.05), "rot": 1.6},
 		{"id": "steel_frame_shelves_01", "pos": Vector3(-14.3, 0.0, 12.1), "rot": 0.0},
 		{"id": "steel_frame_shelves_02", "pos": Vector3(-8.4, 0.0, 12.2), "rot": 0.0},
 		{"id": "metal_tool_chest", "pos": Vector3(-9.7, 0.0, 12.1), "rot": 0.0},
 		{"id": "old_military_crate", "pos": Vector3(-13.4, 0.0, 11.9), "rot": 0.25},
 		{"id": "wooden_crate_01", "pos": Vector3(-13.4, 0.42, 11.9), "rot": -0.15},
-		{"id": "metal_trash_can", "pos": Vector3(-10.2, 0.0, 11.2), "rot": 0.0},
+		{"id": "metal_trash_can", "pos": Vector3(-9.8, 0.0, 11.2), "rot": 0.0},
 		{"id": "modular_electric_cables", "pos": Vector3(-11.2, 0.0, 11.8), "rot": 0.5},
 		{"id": "modular_pipes", "pos": Vector3(-14.8, 2.2, 10.5), "rot": PI * 0.5},
 		{"id": "industrial_wall_lamp", "pos": Vector3(-11.5, 2.15, 12.84), "rot": PI},
@@ -514,26 +514,26 @@ func _build_complex_asset_slots() -> void:
 		{"id": "ArmChair_01", "pos": Vector3(-2.5, 0.0, 2.4), "rot": -PI * 0.5},
 		{"id": "Rockingchair_01", "pos": Vector3(-7.4, 0.0, 2.2), "rot": 0.9},
 		{"id": "CoffeeTable_01", "pos": Vector3(-5.0, 0.0, 2.2), "rot": 0.0},
-		{"id": "antique_ceramic_vase_01", "pos": Vector3(-5.2, 0.45, 2.2), "rot": 0.3},
-		{"id": "wine_bottles_01", "pos": Vector3(-4.7, 0.45, 2.15), "rot": -0.4},
-		{"id": "Television_01", "pos": Vector3(-5.0, 0.0, 0.6), "rot": 0.0},
+		{"id": "antique_ceramic_vase_01", "pos": Vector3(-5.2, 0.524, 2.2), "rot": 0.3},
+		{"id": "wine_bottles_01", "pos": Vector3(-4.7, 0.524, 2.15), "rot": -0.4},
+		{"id": "Television_01", "pos": Vector3(-3.35, 0.0, 0.55), "rot": 0.0},
 		{"id": "vintage_grandfather_clock_01", "pos": Vector3(-1.6, 0.0, 4.3), "rot": -PI * 0.5},
 		{"id": "Chandelier_01", "pos": Vector3(-5.0, 2.18, 2.2), "rot": 0.0},
 		{"id": "WoodenTable_01", "pos": Vector3(-12.5, 0.0, -3.5), "rot": 0.0},
 		{"id": "dining_chair_02", "pos": Vector3(-12.5, 0.0, -2.5), "rot": PI},
-		{"id": "desk_lamp_arm_01", "pos": Vector3(-13.0, 0.78, -3.6), "rot": 0.5},
+		{"id": "desk_lamp_arm_01", "pos": Vector3(-13.12, 0.78, -3.70), "rot": 0.5},
 		{"id": "wooden_bookshelf_worn", "pos": Vector3(-14.4, 0.0, -5.0), "rot": PI * 0.5},
 		{"id": "book_encyclopedia_set_01", "pos": Vector3(-14.32, 0.74, -5.0), "rot": PI * 0.5},
 		{"id": "book_encyclopedia_set_01", "pos": Vector3(-14.32, 1.12, -5.0), "rot": PI * 0.5},
-		{"id": "book_encyclopedia_set_01", "pos": Vector3(-12.1, 0.78, -3.5), "rot": 0.2},
-		{"id": "binder_notebook", "pos": Vector3(-12.9, 0.78, -3.4), "rot": -0.2},
-		{"id": "GothicBed_01", "pos": Vector3(-5.5, 0.0, -4.5), "rot": 0.0},
-		{"id": "throw_pillows_01", "pos": Vector3(-5.5, 0.68, -5.2), "rot": 0.2},
+		{"id": "book_encyclopedia_set_01", "pos": Vector3(-11.93, 0.78, -3.5), "rot": 0.2},
+		{"id": "binder_notebook", "pos": Vector3(-13.08, 0.78, -3.36), "rot": -0.2},
+		{"id": "GothicBed_01", "pos": Vector3(-5.5, 0.0, -4.95), "rot": 0.0},
+		{"id": "throw_pillows_01", "pos": Vector3(-5.5, 0.68, -5.65), "rot": 0.2},
 		{"id": "ClassicNightstand_01", "pos": Vector3(-3.3, 0.0, -5.2), "rot": 0.0},
 		{"id": "alarm_clock_01", "pos": Vector3(-3.3, 0.62, -5.2), "rot": 0.2},
 		{"id": "vintage_oil_lamp", "pos": Vector3(-3.1, 0.62, -5.3), "rot": -0.2},
-		{"id": "brass_candleholders", "pos": Vector3(-5.5, 0.0, -3.2), "rot": 0.5},
-		{"id": "ornate_mirror_01", "pos": Vector3(-8.0, 1.45, -12.82), "rot": 0.0},
+		{"id": "brass_candleholders", "pos": Vector3(-5.5, 0.0, -2.8), "rot": 0.5},
+		{"id": "ornate_mirror_01", "pos": Vector3(-8.0, 1.08, -12.82), "rot": 0.0},
 		{"id": "industrial_wall_lamp", "pos": Vector3(-8.0, 2.05, -12.80), "rot": 0.0},
 		{"id": "GothicCommode_01", "pos": Vector3(-12.5, 0.0, -11.2), "rot": 0.0},
 		{"id": "brass_vase_01", "pos": Vector3(-12.5, 0.88, -11.2), "rot": 0.0},
@@ -549,10 +549,10 @@ func _build_complex_asset_slots() -> void:
 		{"id": "Shelf_01", "pos": Vector3(0.4, 0.0, -4.0), "rot": PI * 0.5},
 		{"id": "medical_box", "pos": Vector3(0.4, 1.08, -4.0), "rot": PI * 0.5},
 		{"id": "vintage_microscope", "pos": Vector3(1.88, 0.78, -2.51), "rot": 0.0},
-		{"id": "WoodenTable_01", "pos": Vector3(2.2, 0.0, -2.5), "rot": 0.0, "register_desk": true},
+		{"id": "WoodenTable_01", "pos": Vector3(2.2, 0.0, -2.5), "rot": 0.0},
 		{"id": "dining_chair_02", "pos": Vector3(2.2, 0.0, -1.6), "rot": PI},
 		{"id": "office_notepads", "pos": Vector3(1.56, 0.78, -2.5), "rot": -0.3},
-		{"id": "medical_tape", "pos": Vector3(6.8, 0.0, -2.5), "rot": 0.4},
+		{"id": "medical_tape", "pos": Vector3(7.20, .724, -2.48), "rot": 0.4},
 		{"id": "cardboard_box_01", "pos": Vector3(1.2, 0.0, -11.5), "rot": 0.2},
 		{"id": "old_military_crate", "pos": Vector3(7.2, 0.0, -11.4), "rot": -0.3},
 		{"id": "korean_fire_extinguisher_01", "pos": Vector3(8.3, 0.0, 4.2), "rot": 0.0},
@@ -569,9 +569,9 @@ func _build_complex_asset_slots() -> void:
 		{"id": "vintage_radio_transceiver", "pos": Vector3(12.2, 0.78, -7.2), "rot": 0.0},
 		{"id": "classic_laptop", "pos": Vector3(12.75, 0.78, -7.15), "rot": -0.25},
 		{"id": "WoodenTable_01", "pos": Vector3(12.2, 0.0, -7.2), "rot": 0.0},
-		{"id": "metal_stool_01", "pos": Vector3(12.2, 0.0, -6.2), "rot": 0.0},
-		{"id": "filmstrip_projector_8mm", "pos": Vector3(11.3, 0.78, -7.2), "rot": 0.2},
-		{"id": "modular_electric_cables", "pos": Vector3(12.5, 0.0, -11.2), "rot": 0.3},
+		{"id": "metal_stool_01", "pos": Vector3(13.53, 0.0, -6.65), "rot": 0.0},
+		{"id": "filmstrip_projector_8mm", "pos": Vector3(11.54, 0.78, -7.2), "rot": 0.2},
+		{"id": "modular_electric_cables", "pos": Vector3(12.5, 0.0, -12.24), "rot": 0.3},
 		{"id": "modular_pipes", "pos": Vector3(14.7, 2.3, -4.5), "rot": -PI * 0.5},
 		{"id": "hanging_industrial_lamp", "pos": Vector3(12.2, 2.55, -7.0), "rot": 0.0},
 	]
@@ -583,10 +583,23 @@ func _build_complex_asset_slots() -> void:
 		slot.asset_id = aid
 		slot.position = p["pos"] as Vector3
 		slot.rotation.y = float(p["rot"])
-		if p.get("register_desk",false):
+		if aid == "WoodenTable_01":
 			slot.fit_scale_to_expected = true
 			slot.fit_footprint = true
 			slot.expected_size_m = Vector3(1.80,.78,.66)
+		elif aid == "ornate_mirror_01":
+			# The generic collision fallback is deeper than the entire mirror.
+			slot.expected_size_m = Vector3(.487,.744,.027)
+		elif aid == "vintage_radio_transceiver":
+			# Keep the offline guide behind the tuning face just like the real radio.
+			slot.expected_size_m = Vector3(.618,.434,.418)
+		elif aid == "classic_laptop":
+			slot.expected_size_m = Vector3(.39,.31,.35)
+		elif aid == "filmstrip_projector_8mm":
+			slot.expected_size_m = Vector3(.38,.40,.32)
+		elif aid in ["modular_electric_cables","medical_tape","office_notepads","binder_notebook"]:
+			# Loose cables and papers use the supporting surface for collision.
+			slot.generate_collision = false
 		elif aid == "clipboard":
 			# Thin stationery must not intercept the clue selection ray.
 			slot.generate_collision = false
@@ -602,6 +615,9 @@ func _build_complex_asset_slots() -> void:
 			slot.scale = Vector3(0.44, 0.44, 0.44)
 		_world_root.add_child(slot)
 		asset_slots.append(slot)
+		if aid in ["vintage_grandfather_clock_01","alarm_clock_01"] and slot.loaded_real_asset:
+			var dial := preload("res://scripts/world/stopped_dials.gd")
+			dial._set_reading(slot,dial.CLOCKS["living_room.clock" if aid=="vintage_grandfather_clock_01" else "bedroom.nightstand.alarm"])
 		if aid == "Rockingchair_01":
 			anim.register_rocking_chair(slot)
 		elif aid == "Chandelier_01" or aid == "hanging_industrial_lamp":
@@ -627,18 +643,18 @@ func _build_12_forensic_clues_and_hub_terminal() -> void:
 
 	# 12 Forensic Clues distributed across all 4 wings (zero soft-lock!).
 	var clue_specs := [
-		{"id": "clue_cx_hub_brief", "pos": Vector3(-10.0, 0.9, 11.2), "kind": "clue", "i3d": false},
+		{"id": "clue_cx_hub_brief", "pos": Vector3(-10.76, .806, 11.08), "kind": "clue", "i3d": false},
 		{"id": "clue_cx_keycard_log", "pos": Vector3(-3.5, 0.9, 11.0), "kind": "clue", "i3d": false},
 		{"id": "clue_cx_salt_threshold", "pos": Vector3(-12.0, 0.15, 4.4), "kind": "clue", "i3d": false},
 		{"id": "clue_cx_stopped_clock", "pos": Vector3(-1.8, 1.2, 4.2), "kind": "clue", "i3d": false},
-		{"id": "clue_cx_serial_manifest", "pos": Vector3(-12.5, 0.9, -3.5), "kind": "clue", "i3d": true},
-		{"id": "clue_cx_cursed_relic", "pos": Vector3(-5.5, 0.35, -3.2), "kind": "clue", "i3d": false},
+		{"id": "clue_cx_serial_manifest", "pos": Vector3(-12.5, .798, -3.46), "kind": "clue", "i3d": true},
+		{"id": "clue_cx_cursed_relic", "pos": Vector3(-5.5, 0.35, -2.8), "kind": "clue", "i3d": false},
 		{"id": "clue_cx_mirror_echo", "pos": Vector3(-8.0, 1.45, -12.6), "kind": "clue", "i3d": false},
 		{"id": "clue_cx_ward_chart", "pos": Vector3(2.55, 0.805, -2.47), "kind": "clue", "i3d": false},
-		{"id": "clue_cx_hydro_scorch", "pos": Vector3(6.8, 0.45, -2.5), "kind": "clue", "i3d": false},
+		{"id": "clue_cx_hydro_scorch", "pos": Vector3(6.8, .81, -2.5), "kind": "clue", "i3d": false},
 		{"id": "clue_cx_turbine_fuel", "pos": Vector3(10.6, 0.55, -3.2), "kind": "clue", "i3d": false},
 		{"id": "clue_cx_relay_log", "pos": Vector3(12.2, 0.95, -7.2), "kind": "radio", "i3d": false},
-		{"id": "clue_cx_roof_antenna", "pos": Vector3(12.5, 0.65, -11.2), "kind": "clue", "i3d": false},
+		{"id": "clue_cx_roof_antenna", "pos": Vector3(12.5,1.09,-11.38), "kind": "clue", "i3d": false},
 	]
 	for cs in clue_specs:
 		var it := Interactable.new()
@@ -650,6 +666,16 @@ func _build_12_forensic_clues_and_hub_terminal() -> void:
 		var col := CollisionShape3D.new()
 		var box := BoxShape3D.new()
 		box.size = Vector3(0.75, 0.75, 0.75)
+		match it.target_id:
+			"clue_cx_hub_brief", "clue_cx_serial_manifest":
+				box.size = Vector3(.32,.055,.39)
+				_file(it,it.target_id=="clue_cx_hub_brief")
+			"clue_cx_hydro_scorch":
+				box.size = Vector3(.54,.21,.44)
+				_hydro_station()
+			"clue_cx_roof_antenna":
+				box.size = Vector3(.87,.82,.29)
+				_antenna()
 		if it.target_id == "clue_cx_ward_chart":
 			box.size = Vector3(.46,.056,.33)
 			var register := preload("res://assets/original/ward_register.glb").instantiate() as Node3D
@@ -695,14 +721,16 @@ func _build_12_forensic_clues_and_hub_terminal() -> void:
 	emf.clue_id = "clue_cx_cursed_relic"
 	emf.max_level = 5
 	emf.detect_radius_m = 5.0
-	emf.position = Vector3(-5.5, 0.35, -3.2)
+	emf.position = Vector3(-5.5, 0.35, -2.8)
 	_world_root.add_child(emf)
 
 	var pa := PhotoAnomalySilhouette.new()
 	pa.name = "PhotoEcho_Mirror"
 	pa.clue_id = "clue_cx_mirror_echo"
-	pa.position = Vector3(-8.0, 1.45, -12.55)
+	pa.silhouette_size = Vector2(.29,.54)
+	pa.position = Vector3(-8.0, 1.45, -12.785)
 	_world_root.add_child(pa)
+	(pa.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
 
 	var uv := UVRevealSurface.new()
 	uv.name = "UV_SaltThreshold"
@@ -710,6 +738,10 @@ func _build_12_forensic_clues_and_hub_terminal() -> void:
 	uv.pattern_kind = "salt_line"
 	uv.position = Vector3(-12.0, 0.02, 4.4)
 	_world_root.add_child(uv)
+	var salt := Node3D.new()
+	salt.position = Vector3(-12,.002,4.4)
+	_world_root.add_child(salt)
+	preload("res://scripts/world/salt_trace.gd").scatter(salt)
 
 
 func _build_lights_and_reverb() -> void:
@@ -764,9 +796,70 @@ func get_room_id_at(pos: Vector3) -> String:
 
 
 func get_ambient_temperature_c(pos: Vector3) -> float:
-	var dist_hydro := pos.distance_to(Vector3(6.5, pos.y, -2.5))
-	var dist_relic := pos.distance_to(Vector3(-5.5, pos.y, -3.2))
+	var dist_hydro := pos.distance_to(Vector3(6.8, pos.y, -2.5))
+	var dist_relic := pos.distance_to(Vector3(-5.5, pos.y, -2.8))
 	var d := minf(dist_hydro, dist_relic)
 	if d < 2.8:
 		return lerpf(-2.4, 8.5, d / 2.8)
 	return 15.8 if pos.z > 5.0 else 11.4
+
+func _hydro_station() -> void:
+	var station := preload("res://assets/original/karasu_hydro.glb").instantiate() as Node3D
+	station.position = Vector3(6.8,0,-3.06)
+	station.scale.y = .97
+	_world_root.add_child(station)
+	var tiles := ShaderMaterial.new()
+	tiles.shader = preload("res://shaders/hydro_ceramic.gdshader")
+	tiles.set_shader_parameter("weather",preload("res://assets/original/hydro_noise.png"))
+	tiles.set_shader_parameter("heat_origin",Vector3(6.8,0,-2.5))
+	_add_slab(_world_root,"TreatmentScreen",Vector3(6.8,1.5,-3.15),Vector3(2.4,3,.18),tiles,"tile",false)
+	var base := tiles.duplicate() as ShaderMaterial
+	base.set_shader_parameter("plinth",true)
+	_add_slab(_world_root,"BurntBath",Vector3(6.8,.35,-2.5),Vector3(1.08,.70,.68),base,"tile",false)
+
+
+func _antenna() -> void:
+	var fixture := preload("res://assets/original/antenna_bridge.glb").instantiate() as Node3D
+	fixture.position = Vector3(12.5,0,-11.7)
+	_world_root.add_child(fixture)
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var hull := BoxShape3D.new()
+	hull.size = Vector3(.8,2.98,.43)
+	shape.shape = hull
+	shape.position = Vector3(0,1.49,0)
+	body.add_child(shape)
+	fixture.add_child(body)
+	var band := Label3D.new()
+	band.text = "104.7"
+	band.position = Vector3(0,1.088,.234)
+	band.pixel_size = .0011
+	band.font_size = 72
+	band.outline_size = 0
+	band.modulate = Color("2c1511")
+	fixture.add_child(band)
+
+
+func _file(item: Interactable, brief: bool) -> void:
+	var folder := Node3D.new()
+	folder.rotation.y = PI-.12 if brief else .14
+	item.add_child(folder)
+	for layer in 3:
+		var sheet := MeshInstance3D.new()
+		var page := BoxMesh.new()
+		page.size = [Vector3(.286,.012,.354),Vector3(.246,.006,.313),Vector3(.026,.003,.346)][layer]
+		sheet.mesh = page
+		var paper := StandardMaterial3D.new()
+		paper.albedo_color = [Color("81432e"),Color("ddc9a3"),Color("34342b")][layer]
+		sheet.material_override = paper
+		sheet.position = [Vector3(0,-.012,0),Vector3(0,-.003,0),Vector3(-.128,.001,0)][layer]
+		folder.add_child(sheet)
+	var stamp := Label3D.new()
+	stamp.text = "KARASU\n03:14\n━━━━━━\n04   /   09" if brief else "KS–78\n━━━━━━\n1978\nK. DEMİR"
+	stamp.position.y = .002
+	stamp.rotation.x = -PI*.5
+	stamp.pixel_size = .00077
+	stamp.font_size = 56
+	stamp.outline_size = 0
+	stamp.modulate = Color("681c13")
+	folder.add_child(stamp)
