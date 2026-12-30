@@ -77,6 +77,7 @@ var surges_survived: int = 0
 var blackout_count: int = 0
 var elapsed_seconds: float = 0.0
 
+const COMPLEX_ENTRY := [-11.0,0.0,9.0]
 const RELAY_ENTRY := [-0.25, 0.02, 2.29]
 var player_pos: Array = [0.0, 0.0, 1.4]
 var player_pitch := 0.0
@@ -91,6 +92,8 @@ func _init(p_case_data: CaseData = null, seed_value: int = 3141978) -> void:
 		case_id = case_data.case_id
 		if case_id == "case_03_relay":
 			player_pos = RELAY_ENTRY.duplicate()
+		elif case_id == "case_complex_karasu":
+			player_pos = COMPLEX_ENTRY.duplicate()
 		tension_director = TensionDirector.new(case_data.tension_config, seed_value)
 	else:
 		tension_director = TensionDirector.new({}, seed_value)

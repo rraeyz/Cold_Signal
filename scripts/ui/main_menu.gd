@@ -50,6 +50,8 @@ var _loading_screen: LoadingScreen = null
 
 
 func _ready() -> void:
+	if get_node("/root/CoopNet").is_active:
+		get_node("/root/CoopNet").disconnect_session()
 	BureauTheme.apply_to(self)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if not DisplayServer.get_name().to_lower().contains("headless"):
@@ -286,7 +288,9 @@ func _build_ui() -> void:
 	_coop_lobby = CoopLobbyOverlay.new()
 	_coop_lobby.visible = false
 	_coop_lobby.closed.connect(func() -> void: _show_panel("menu"))
-	_coop_lobby.launch_requested.connect(_on_new_case)
+	_coop_lobby.launch_requested.connect(func() -> void:
+		_ensure_loading_screen().start_threaded_load("res://scenes/game/case_4b_main.tscn")
+	)
 	center.add_child(_coop_lobby)
 
 	_credits_screen = CreditsScreen.new()

@@ -106,7 +106,7 @@ func _refresh_access(_id := "", _new := false, _badge := "", _added := false) ->
 
 
 func get_spawn_position() -> Vector3:
-	return Vector3(-11.0, 0.0, 9.0)
+	return Vector3(CaseState.COMPLEX_ENTRY[0],0,CaseState.COMPLEX_ENTRY[2])
 
 
 func set_wing_breaker(wing_key: String, on: bool) -> void:

@@ -23,6 +23,8 @@ var _lan_box: VBoxContainer = null
 var _host_btn: Button = null
 var _join_btn: Button = null
 var _launch_btn: Button = null
+var _mission := OptionButton.new()
+var _resume := Button.new()
 var _close_btn: Button = null
 
 
@@ -122,10 +124,26 @@ func _build_ui() -> void:
 	_lan_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(_lan_box)
 
+	var actions := HBoxContainer.new()
+	v.add_child(actions)
+	_mission.add_item("Karasu")
+	_mission.add_item("Training")
+	_mission.item_selected.connect(_select_mission)
+	_mission.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(_mission)
+	_resume.disabled = true
+	_resume.pressed.connect(func() -> void:
+		if not get_node("/root/CoopNet").deploy(true):
+			_status_lbl.text = get_node("/root/I18n").t("coop.load_error")
+	)
+	actions.add_child(_resume)
 	_launch_btn = Button.new()
 	_launch_btn.custom_minimum_size = Vector2(0, 42)
-	_launch_btn.pressed.connect(func() -> void: launch_requested.emit())
-	v.add_child(_launch_btn)
+	_launch_btn.disabled = true
+	_launch_btn.pressed.connect(func() -> void: get_node("/root/CoopNet").deploy())
+	get_node("/root/CoopNet").deployed.connect(_deploy)
+	get_node("/root/CoopNet").connection_status_changed.connect(_connection)
+	actions.add_child(_launch_btn)
 
 
 func open_lobby() -> void:
@@ -138,8 +156,26 @@ func open_lobby() -> void:
 		if not cn.lan_rooms_updated.is_connected(_refresh_lan_rooms):
 			cn.lan_rooms_updated.connect(_refresh_lan_rooms)
 		cn.start_lan_discovery_listener()
+		_select_mission(_mission.selected)
 		_refresh_roster(cn.squad_peers)
 	_refresh_labels()
+
+
+func _select_mission(index: int) -> void:
+	var cn := get_node("/root/CoopNet")
+	cn.choose_mission(CoopNetwork.COMPLEX if index==0 else CoopNetwork.TRAINING)
+
+
+func _connection(status: String) -> void:
+	if is_open and status in ["failed","connected","disconnected"]:
+		_status_lbl.text = get_node("/root/I18n").t("coop."+status)
+
+
+func _deploy() -> void:
+	if is_open:
+		is_open = false
+		visible = false
+		launch_requested.emit()
 
 
 func close_lobby() -> void:
@@ -147,11 +183,15 @@ func close_lobby() -> void:
 		return
 	is_open = false
 	visible = false
+	get_node("/root/CoopNet").disconnect_session()
 	closed.emit()
 
 
 func _refresh_labels() -> void:
 	var i18n := get_node_or_null("/root/I18n")
+	_mission.set_item_text(0,i18n.t("coop.complex"))
+	_mission.set_item_text(1,i18n.t("coop.training"))
+	_resume.text = i18n.t("coop.resume")
 	_title_lbl.text = str(i18n.call("t", "coop.title")) if i18n != null else "4-PLAYER CO-OP LOBBY (HOST = SERVER)"
 	_host_btn.text = str(i18n.call("t", "coop.host_btn")) if i18n != null else "Host Room (Max 4)"
 	_join_btn.text = str(i18n.call("t", "coop.join_btn")) if i18n != null else "Join IP"
@@ -180,11 +220,16 @@ func _on_join_pressed() -> void:
 
 
 func _refresh_roster(peers: Dictionary) -> void:
+	var cn := get_node("/root/CoopNet")
+	_launch_btn.disabled = not cn.is_host
+	_mission.disabled = cn.is_active and not cn.is_host
+	_mission.select(1 if cn.selected_case==CoopNetwork.TRAINING else 0)
+	_resume.disabled = not cn.is_host or not get_node("/root/SaveManager").has_save(get_node("/root/GameSession").squad_path(cn.selected_case))
 	var lines: Array[String] = ["[b]Squad Roster (%d / %d):[/b]" % [peers.size(), CoopNetwork.MAX_PLAYERS]]
 	for pid in peers.keys():
 		var p: Dictionary = peers[pid]
 		var tag := " [HOST]" if int(pid) == 1 else ""
-		lines.append("• %s%s — Role: [color=#f2c265]%s[/color]" % [str(p.get("name", "Agent")), tag, str(p.get("role", "standard"))])
+		lines.append("• %s%s — Role: [color=#f2c265]%s[/color]" % [str(p.get("name", "Agent")).replace("[","[lb]"), tag, str(p.get("role", "standard"))])
 	_roster_lbl.text = "\n".join(lines)
 
 

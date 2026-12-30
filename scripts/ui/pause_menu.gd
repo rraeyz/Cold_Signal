@@ -194,7 +194,8 @@ func refresh_text() -> void:
 	_title_lbl.text = i18n.t("menu.paused")
 	_resume_btn.text = i18n.t("menu.resume")
 	_slots_btn.text = i18n.t("save.slots_title")
-	_save_btn.text = i18n.t("menu.save_now")
+	_slots_btn.disabled = get_node("/root/CoopNet").is_active
+	_save_btn.text = i18n.t("coop.save" if get_node("/root/GameSession").squad_save else "menu.save_now")
 	_lang_btn.text = i18n.t("menu.language")
 	_settings_btn.text = i18n.t("menu.settings")
 	_controls_btn.text = i18n.t("menu.controls")

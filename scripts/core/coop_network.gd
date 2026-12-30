@@ -5,10 +5,11 @@ extends Node
 ## 1 Host + up to 3 Clients = 4 Players Max (no dedicated server rental needed!).
 ## Supports:
 ## - UDP LAN / Virtual-LAN (Radmin VPN / ZeroTier) Auto-Discovery on port 40315
-## - Host-Authoritative CaseState RPC replication + SHA-256 parity + Late-Join full snapshots
+## - Karasu evidence, badge and door replication with late-join recovery
 ## - 4 Specialist Co-op Roles (Signal Analyst, Forensic Photographer, Field Technician, Bureau Lead)
 ## - 3D Tactical Pings & Quick Radio Comms (`Q` / `F1-F4`)
 
+signal deployed
 signal squad_changed(peers: Dictionary)
 signal lan_rooms_updated(rooms: Array)
 signal ping_received(peer_id: int, world_pos: Vector3, message: String, color: Color)
@@ -88,10 +89,20 @@ var _enet_peer: ENetMultiplayerPeer = null
 var _udp_broadcaster: PacketPeerUDP = null
 var _udp_listener: PacketPeerUDP = null
 var _lan_timer: float = 0.0
-var _sync_bridge: CoopSyncBridge = null
+const COMPLEX := "case_complex_karasu"
+const TRAINING := "case_00_tutorial"
+var selected_case := COMPLEX
+const DOORS := ["door_wing_apt","door_wing_ward","door_wing_gen","door_relay_vault",
+	"shortcut_bath_isolation","shortcut_study_ward"]
+var deployed_state: CaseState
+var _receiving := false
+@onready var _session := get_node("/root/GameSession")
 
 
 func _ready() -> void:
+	_session.clue_discovered.connect(_share_clue)
+	_session.door_changed.connect(_share_door)
+	_session.state_changed.connect(_share_power)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
@@ -121,7 +132,6 @@ func host_listen_server(port: int = DEFAULT_PORT, host_display_name: String = "H
 		"color_idx": 0,
 		"ready": true,
 	}
-	_init_sync_bridge(true)
 	_start_lan_broadcast()
 	squad_changed.emit(squad_peers.duplicate(true))
 	connection_status_changed.emit("hosting:%d" % port)
@@ -141,7 +151,6 @@ func join_listen_server(ip: String, port: int = DEFAULT_PORT, player_name: Strin
 	active_port = port
 	local_name = player_name
 	local_role = role if SPECIALIST_ROLES.has(role) else "signal_analyst"
-	_init_sync_bridge(false)
 	connection_status_changed.emit("connecting:%s:%d" % [ip, port])
 	return OK
 
@@ -156,16 +165,9 @@ func disconnect_session() -> void:
 	is_active = false
 	is_host = false
 	squad_peers.clear()
-	_sync_bridge = null
+	deployed_state = null
+	squad_changed.emit({})
 	connection_status_changed.emit("offline")
-
-
-func _init_sync_bridge(host_flag: bool) -> void:
-	var gs := get_node_or_null("/root/GameSession")
-	if gs != null:
-		gs.ensure_active_case()
-		if gs.case_state != null:
-			_sync_bridge = CoopSyncBridge.new(gs.case_state, host_flag)
 
 
 func get_role_perks(role_id: String = "") -> Dictionary:
@@ -185,23 +187,16 @@ func set_local_role(role_id: String) -> void:
 	local_role = role_id
 	if not is_active:
 		return
+	if _enet_peer.get_connection_status()!=MultiplayerPeer.CONNECTION_CONNECTED:
+		return
 	var my_id := multiplayer.get_unique_id()
 	if is_host:
 		if squad_peers.has(my_id):
 			squad_peers[my_id]["role"] = role_id
-			_rpc_sync_squad.rpc(squad_peers)
+			_rpc_sync_squad.rpc(squad_peers,selected_case)
 			squad_changed.emit(squad_peers.duplicate(true))
 	else:
 		_rpc_register_client.rpc_id(1, local_name, local_role)
-
-
-func broadcast_game_action(action: Dictionary) -> void:
-	if not is_active:
-		return
-	if is_host:
-		_host_process_action(1, action)
-	else:
-		_rpc_client_submit_action.rpc_id(1, action)
 
 
 func send_tactical_ping(world_pos: Vector3, comm_idx: int = 0) -> void:
@@ -255,8 +250,7 @@ func _process(delta: float) -> void:
 		_lan_timer += delta
 		if _lan_timer >= 1.5:
 			_lan_timer = 0.0
-			var gs := get_node_or_null("/root/GameSession")
-			var cid: String = str(gs.active_case_id) if gs != null else "case_01_4b"
+			var cid := selected_case
 			var payload := JSON.stringify({
 				"game": "cold_signal",
 				"host_name": local_name,
@@ -292,7 +286,11 @@ func _process(delta: float) -> void:
 func _on_peer_connected(peer_id: int) -> void:
 	if not is_host:
 		return
-	var color_idx := squad_peers.size() % PLAYER_COLORS.size()
+	var color_idx := 0
+	for idx in PLAYER_COLORS.size():
+		if not squad_peers.values().any(func(member: Dictionary) -> bool: return member.color_idx==idx):
+			color_idx = idx
+			break
 	squad_peers[peer_id] = {
 		"peer_id": peer_id,
 		"name": "Agent-%d" % (squad_peers.size() + 1),
@@ -300,18 +298,17 @@ func _on_peer_connected(peer_id: int) -> void:
 		"color_idx": color_idx,
 		"ready": true,
 	}
-	_rpc_sync_squad.rpc(squad_peers)
+	_rpc_sync_squad.rpc(squad_peers,selected_case)
 	squad_changed.emit(squad_peers.duplicate(true))
-	# Late-Join / Reconnect full authoritative snapshot sync!
-	if _sync_bridge != null:
-		_rpc_apply_full_snapshot.rpc_id(peer_id, _sync_bridge.export_full_snapshot())
+	if _in_case():
+		_send_deployment(peer_id)
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	if squad_peers.has(peer_id):
 		squad_peers.erase(peer_id)
 		if is_host:
-			_rpc_sync_squad.rpc(squad_peers)
+			_rpc_sync_squad.rpc(squad_peers,selected_case)
 		squad_changed.emit(squad_peers.duplicate(true))
 
 
@@ -338,51 +335,172 @@ func _rpc_register_client(pname: String, prole: String) -> void:
 	if squad_peers.has(sender):
 		squad_peers[sender]["name"] = pname
 		squad_peers[sender]["role"] = prole if SPECIALIST_ROLES.has(prole) else "signal_analyst"
-		_rpc_sync_squad.rpc(squad_peers)
+		_rpc_sync_squad.rpc(squad_peers,selected_case)
 		squad_changed.emit(squad_peers.duplicate(true))
 
 
 @rpc("authority", "reliable")
-func _rpc_sync_squad(peers: Dictionary) -> void:
+func _rpc_sync_squad(peers: Dictionary, mission: String) -> void:
+	selected_case = mission
 	squad_peers = peers.duplicate(true)
 	squad_changed.emit(squad_peers.duplicate(true))
 
 
-@rpc("any_peer", "reliable")
-func _rpc_client_submit_action(action: Dictionary) -> void:
-	if not is_host:
+func _in_case() -> bool:
+	return is_active and deployed_state != null and deployed_state == _session.case_state
+
+
+func choose_mission(mission: String) -> void:
+	if mission not in [COMPLEX,TRAINING] or (is_active and not is_host) or _in_case():
 		return
-	_host_process_action(multiplayer.get_remote_sender_id(), action)
+	selected_case = mission
+	if is_host:
+		_rpc_sync_squad.rpc(squad_peers,selected_case)
+	squad_changed.emit(squad_peers.duplicate(true))
 
 
-func _host_process_action(sender_peer: int, action: Dictionary) -> void:
-	if _sync_bridge == null:
+func deploy(resume := false) -> bool:
+	if not is_host or _in_case() or selected_case not in [COMPLEX,TRAINING]:
+		return false
+	if resume:
+		if not _session.resume_squad(selected_case):
+			return false
+	elif not _session.start_case_by_id(selected_case):
+		return false
+	_session.squad_save = true
+	deployed_state = _session.case_state
+	for peer in squad_peers:
+		if peer != 1:
+			_send_deployment(peer)
+	deployed.emit()
+	return true
+
+
+# Only share investigation progress. Pose, photo paths and private notes stay local.
+func _send_deployment(peer: int) -> void:
+	var clues := {}
+	for id in deployed_state.discovered_clues:
+		clues[id] = deployed_state.get_clue_badges(id).duplicate()
+	var opened: Array[String] = []
+	for id in DOORS:
+		if deployed_state.is_door_open(id):
+			opened.append(id)
+	_rpc_deploy.rpc_id(peer,deployed_state.case_id,clues,opened,deployed_state.power_on)
+
+
+@rpc("authority","reliable")
+func _rpc_deploy(id_case: String, clues: Dictionary, opened: Array, power: bool) -> void:
+	if is_host or not is_active or _in_case() or id_case not in [COMPLEX,TRAINING]:
 		return
-	var res := _sync_bridge.submit_host_action(sender_peer, action)
-	if bool(res.get("ok", false)):
-		_rpc_apply_action_packet.rpc(res["packet"] as Dictionary)
-
-
-@rpc("authority", "reliable")
-func _rpc_apply_action_packet(packet: Dictionary) -> void:
-	if is_host or _sync_bridge == null:
+	if not _session.start_case_by_id(id_case):
 		return
-	var res := _sync_bridge.apply_remote_packet(packet)
-	if bool(res.get("needs_snapshot", false)):
-		_rpc_request_snapshot.rpc_id(1)
+	deployed_state = _session.case_state
+	_session.squad_save = true
+	_apply_power(power)
+	for id in clues:
+		_apply_clue(id,"")
+		for badge in clues[id]:
+			_apply_clue(id,badge)
+	for id in opened:
+		_apply_door(id,true)
+	deployed.emit()
 
 
-@rpc("any_peer", "reliable")
-func _rpc_request_snapshot() -> void:
-	if is_host and _sync_bridge != null:
-		var sender := multiplayer.get_remote_sender_id()
-		_rpc_apply_full_snapshot.rpc_id(sender, _sync_bridge.export_full_snapshot())
+func _share_clue(id: String, fresh: bool, badge: String, added: bool) -> void:
+	if not _in_case() or _receiving or not (fresh or added):
+		return
+	if is_host:
+		_rpc_clue.rpc(id,badge if added else "")
+	else:
+		_rpc_request_clue.rpc_id(1,id,badge if added else "")
 
 
-@rpc("authority", "reliable")
-func _rpc_apply_full_snapshot(snap: Dictionary) -> void:
-	if not is_host and _sync_bridge != null:
-		_sync_bridge.apply_full_snapshot(snap)
+func _apply_clue(id: String, badge: String) -> void:
+	if not _in_case() or not deployed_state.case_data.has_clue(id):
+		return
+	if deployed_state.is_clue_discovered(id) and (badge.is_empty() or badge in deployed_state.get_clue_badges(id)):
+		return
+	_receiving = true
+	var result: Dictionary = _session.dispatch({"type":"discover_clue","clue_id":id,"badge":badge})
+	_receiving = false
+	if is_host and result.ok:
+		_share_clue(id,result.newly_discovered,badge,result.badge_added)
+
+
+@rpc("any_peer","reliable")
+func _rpc_request_clue(id: String, badge: String) -> void:
+	if is_host and squad_peers.has(multiplayer.get_remote_sender_id()):
+		_apply_clue(id,badge)
+
+
+@rpc("authority","reliable")
+func _rpc_clue(id: String, badge: String) -> void:
+	_apply_clue(id,badge)
+
+
+func _share_power(kind: String, result: Dictionary) -> void:
+	if kind!="set_power_on" or not _in_case() or _receiving:
+		return
+	if is_host:
+		_rpc_power.rpc(result.power_on)
+	else:
+		_rpc_request_power.rpc_id(1,result.power_on)
+
+
+func _apply_power(on: bool) -> void:
+	if not _in_case() or deployed_state.power_on==on:
+		return
+	_receiving = true
+	_session.dispatch({"type":"set_power_on","on":on})
+	_receiving = false
+
+
+@rpc("any_peer","reliable")
+func _rpc_request_power(on: bool) -> void:
+	if is_host and _in_case() and squad_peers.has(multiplayer.get_remote_sender_id()):
+		_apply_power(on)
+		_rpc_power.rpc(deployed_state.power_on)
+
+
+@rpc("authority","reliable")
+func _rpc_power(on: bool) -> void:
+	_apply_power(on)
+
+
+func _share_door(id: String, opened: bool) -> void:
+	if not _in_case() or _receiving or deployed_state.case_id!=COMPLEX or id not in DOORS:
+		return
+	if is_host:
+		_rpc_door.rpc(id,opened)
+	else:
+		_rpc_request_door.rpc_id(1,id,opened)
+
+
+func _apply_door(id: String, opened: bool) -> void:
+	if not _in_case() or deployed_state.case_id!=COMPLEX or id not in DOORS or deployed_state.is_door_open(id)==opened:
+		return
+	_receiving = true
+	_session.dispatch({"type":"set_door_open","door_id":id,"open":opened})
+	_receiving = false
+
+
+@rpc("any_peer","reliable")
+func _rpc_request_door(id: String, opened: bool) -> void:
+	if not is_host or not _in_case() or deployed_state.case_id!=COMPLEX or id not in DOORS or not squad_peers.has(multiplayer.get_remote_sender_id()):
+		return
+	var allowed := true
+	if id in ["door_wing_gen","door_relay_vault"]:
+		allowed = deployed_state.is_clue_discovered("clue_cx_keycard_log") or deployed_state.is_clue_discovered("clue_cx_relay_log")
+	elif id.begins_with("shortcut_"):
+		allowed = deployed_state.is_clue_discovered("clue_cx_ward_chart")
+	if allowed:
+		_apply_door(id,opened)
+	_rpc_door.rpc(id,deployed_state.is_door_open(id))
+
+
+@rpc("authority","reliable")
+func _rpc_door(id: String, opened: bool) -> void:
+	_apply_door(id,opened)
 
 
 @rpc("any_peer", "call_remote", "reliable")

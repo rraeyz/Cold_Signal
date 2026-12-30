@@ -22,6 +22,7 @@ var case_data: CaseData = null
 var case_state: CaseState = null
 enum StartReason { NEW, CONTINUE, MANUAL_SLOT, NETWORK_SNAPSHOT }
 var start_reason := StartReason.NEW
+var squad_save := false
 var load_error := ""
 var recovered_backup := false
 var active_case_id: String = "case_01_4b"
@@ -138,6 +139,7 @@ func start_new_case(case_path: String = CaseData.DEFAULT_CASE_PATH, history := {
 	if not case_data.is_valid():
 		return false
 	active_case_id = case_data.case_id
+	squad_save = false
 	start_reason = StartReason.NEW
 	load_error = ""
 	recovered_backup = false
@@ -154,6 +156,22 @@ func continue_saved_case(case_path: String = CaseData.DEFAULT_CASE_PATH, slot :=
 		load_error = "wrong_case"
 		return false
 	var path := sm.get_slot_path(cd.case_id, slot) if slot else sm.get_save_path_for_case(cd.case_id)
+	return _restore_case(cd,path,slot,false)
+
+
+func resume_squad(cid: String) -> bool:
+	var cd := CaseData.load_from_file(get_case_entry(cid).data_path)
+	if not cd.is_valid() or cd.case_id!=cid:
+		return false
+	return _restore_case(cd,squad_path(cid),0,true)
+
+
+func squad_path(cid: String) -> String:
+	return "user://squad_%s.json" % cid
+
+
+func _restore_case(cd: CaseData, path: String, slot: int, squad: bool) -> bool:
+	var sm := get_node("/root/SaveManager") as SaveManagerService
 	var result := sm.read_case(cd, path)
 	load_error = result.get("error", "")
 	if not load_error.is_empty():
@@ -161,6 +179,7 @@ func continue_saved_case(case_path: String = CaseData.DEFAULT_CASE_PATH, slot :=
 	case_data = cd
 	active_case_id = cd.case_id
 	case_state = result.state
+	squad_save = squad
 	recovered_backup = result.source != path
 	start_reason = StartReason.MANUAL_SLOT if slot else StartReason.CONTINUE
 	state_changed.emit("load_case", {"ok":true, "backup":recovered_backup, "slot":slot})
@@ -188,6 +207,8 @@ func save_current_case() -> bool:
 	var sm := get_node("/root/SaveManager")
 	capture_pose()
 	var save_path: String = str(sm.get_save_path_for_case(case_state.case_id))
+	if squad_save:
+		save_path = squad_path(case_state.case_id)
 	return bool(sm.save_state(case_state, save_path))
 
 
