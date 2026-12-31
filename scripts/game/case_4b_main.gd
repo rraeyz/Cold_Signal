@@ -66,6 +66,11 @@ func _ready() -> void:
 	hud.name = "InvestigationHUD"
 	add_child(hud)
 	hud.bind_player(player)
+	if apartment is KarasuWard4:
+		var reconstruction := preload("res://scripts/world/ward_walk.gd").new()
+		reconstruction.name = "WardWalk"
+		reconstruction.actor = player
+		apartment.add_child(reconstruction)
 	bearing.actor = player
 	bearing.world = apartment
 	hud.add_child(bearing)

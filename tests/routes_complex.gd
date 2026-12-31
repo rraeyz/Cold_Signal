@@ -129,11 +129,17 @@ func _visit(key: String) -> bool:
 	if key == "relay_log":
 		if not game.review.visible or gs.case_state.is_clue_discovered(id):
 			return false
-		game.review._dial.value = 4
+		var trace = game.review.trace
+		for index in [0,1,3]:
+			trace.select(index)
+		if trace.verdict()!="field.dead":
+			return false
 		game.review.confirm()
 		if gs.case_state.is_clue_discovered(id):
 			return false
-		game.review._dial.value = 5
+		trace.select(1)
+		trace.select(2)
+		trace.select(4)
 		game.review.confirm()
 	if game.radio_tuner.is_open:
 		game.radio_tuner.close_tuner()

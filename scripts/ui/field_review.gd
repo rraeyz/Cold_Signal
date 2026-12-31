@@ -8,7 +8,7 @@ var _title := Label.new()
 var _instruction := Label.new()
 var _bar := HBoxContainer.new()
 var _counter := Label.new()
-var _dial := HSlider.new()
+var trace := preload("res://scripts/ui/access_trace.gd").new()
 var _marker := ColorRect.new()
 var _clue := ""
 var _state: CaseState
@@ -42,8 +42,14 @@ func _ready() -> void:
 	top.add_child(_counter)
 	var frame := AspectRatioContainer.new()
 	frame.ratio = 16. / 9.
-	frame.size_flags_vertical = SIZE_EXPAND_FILL
-	stack.add_child(frame)
+	var bench := HBoxContainer.new()
+	bench.size_flags_vertical = SIZE_EXPAND_FILL
+	bench.add_theme_constant_override("separation",22)
+	stack.add_child(bench)
+	frame.size_flags_horizontal = SIZE_EXPAND_FILL
+	bench.add_child(frame)
+	bench.add_child(trace)
+	trace.changed.connect(func(key: String) -> void: _instruction.text = _lang.t(key))
 	frame.add_child(film)
 	film.expand = true
 	film.gui_input.connect(_point)
@@ -59,12 +65,6 @@ func _ready() -> void:
 	stack.add_child(_bar)
 	_bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	_bar.custom_minimum_size.y = 46
-	_dial.min_value = 0
-	_dial.max_value = 12
-	_dial.step = 1
-	_dial.custom_minimum_size.x = 270
-	_dial.value_changed.connect(_read_clock)
-	_bar.add_child(_dial)
 
 
 func _button(key: String, action: Callable) -> Button:
@@ -84,11 +84,10 @@ func open(id: String) -> void:
 		return
 	_clue = id
 	for child in _bar.get_children():
-		if child != _dial:
-			_bar.remove_child(child)
-			child.queue_free()
+		_bar.remove_child(child)
+		child.queue_free()
 	show()
-	_dial.visible = id == ENTRY
+	trace.visible = id == ENTRY
 	if id == FIRE:
 		_title.text = "B4    /    14 XI 1978     •     " + _lang.t("field.ward")
 		for i in 3:
@@ -97,10 +96,9 @@ func open(id: String) -> void:
 				btn.grab_focus()
 	else:
 		_title.text = "09    /    03.09   →   03.14     •     " + _lang.t("field.log")
-		_dial.value = 0
-		_read_clock(0.)
+		_counter.text = "G  /  03.09     •     09  /  03.14"
 		_button("field.save",confirm)
-		_dial.grab_focus()
+		trace.reset()
 	_button("film.replay",replay)
 	_button("menu.back",close)
 	film.stream = load("res://assets/films/ward.ogv" if id == FIRE else "res://assets/films/access.ogv")
@@ -149,15 +147,12 @@ func choose(zone: int) -> void:
 	_instruction.text = _lang.t("field.miss")
 
 
-func _read_clock(value: float) -> void:
-	_counter.text = "03.%02d    /    +%02d min" % [9+int(value),int(value)]
-
-
 func confirm() -> void:
 	if not visible or _clue != ENTRY:
 		return
-	if int(_dial.value) != 5:
-		_instruction.text = _lang.t("field.time_miss")
+	var error := trace.verdict()
+	if error!="":
+		_instruction.text = _lang.t(error)
 		return
 	_save()
 

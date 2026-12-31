@@ -138,6 +138,15 @@ func refresh() -> void:
 		if drawer!="" and not state.is_drawer_open(drawer):
 			station = drawer
 	var contact: Node3D = world.interactables.get(station)
+	if _plan.lead=="goal.interval":
+		var walk := world.get_node("WardWalk")
+		destination = walk.to_global(walk.STOPS[walk.step])
+		caption = lang.t("walk.still")
+		station = "WardWalk"
+		return
+	if _plan.lead=="relay.await":
+		contact = world.find_child("Supply_b17",true,false)
+		station = "b17"
 	if _plan.lead=="relay.choose" and contact:
 		# Label the whole dispatch panel. The entrance remains the player's choice.
 		contact = contact.get_parent()

@@ -87,6 +87,12 @@ func build(world: Node3D, pos: Vector3, state: CaseState, lang: Node) -> void:
 		target = "archive_storage"
 	if lead=="interrog.n.need":
 		target = "antenna_stairwell" if state.is_clue_discovered("clue_k3_safe_manifest") else "relay_control"
+	if lead=="relay.await":
+		target = "annex_relay"
+	if lead=="goal.interval":
+		var walk := world.get_node_or_null("WardWalk")
+		if walk:
+			target = "observation_ward" if walk.step<2 else "intake_corridor"
 	steps = path(current,target)
 
 

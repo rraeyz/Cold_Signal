@@ -25,7 +25,7 @@ func _on_action(action: String, _result: Dictionary) -> void:
 
 func _refresh(state: CaseState) -> void:
 	var live := state.traced_call and (state.rescue=="unresolved" or entrance=="adjacent")
-	var color := Color("ffad48") if state.rescue=="unresolved" else Color("69ffc8")
+	var color := Color("ffad48") if state.rescue!="confirmed" else Color("69ffc8")
 	lamp.albedo_color = color if live else Color("272327")
 	lamp.emission = color
 	lamp.emission_energy_multiplier = 2.4 if live else 0.

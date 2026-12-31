@@ -1392,3 +1392,11 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] Koğuş ve Kompleks içindeki dört ahşap rafta tahta yüksekliklerine göre çamaşır, dosya ve kutu yerleşimi. 4B referans dairesinin mobilyaları korundu.
 - [x] Türkçe ve İngilizce ilk yönlendirmeler, kilitli geçiş, anahtarı alma, haritasız mod, süre sonu ve beş vakadan rapor sekmesine erişim gerçek Godot sahnelerinde sınandı.
 - [ ] İlk kez oynayan biriyle yönlendirme sürelerini ve 1080p Forward+ donanım performansını ölç.
+
+## Vakalara özgü soruşturma yolları
+
+- [x] 4B’deki frekans arayışını diğer vakalara taşımadan Koğuşta hastanın son yürüyüşünü ses ve ayak izleriyle canlandır. Saat ve tahliye emri önkoşul. Defterden karşılaştırma da açık.
+- [x] Röle 09’da doğru girişe gönderilen ekibe Hat Bakımı’ndan güç sağla. Yarım dönüş kurtarma sayılmıyor. Operatör yolu korunuyor.
+- [x] Kompleks’te dakika sürgüsünü kaldır. Kartın geçtiği kapıları zaman sırasına koy, çatıya sapan izi ele. Kart sahibinin kimliği bu kanıtla kesinleşmiyor.
+- [x] İzlerin üzerinde oyuncu çarpışmasını, yanlış sırayı, yarım müdahaleyi ve kayıt dönüşünü denetle. Kompleks rotasında yanlış kolu geri alıp final raporuna ulaş. 476 temel test geçti.
+- [ ] İlk kez oynayan birinin yönlendirmesiz hangi yolu seçtiğini ve nerede tekrara düştüğünü gözlemle.
