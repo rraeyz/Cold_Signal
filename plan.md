@@ -1384,3 +1384,11 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] Büroda baskı atölyesi ve karanlık oda, Koğuşta gözlem, arşiv ve hidroterapi, Rölede kumanda ve verici, Komplekste gişe, konut, yıkanma ve güç bölümleri ayrı ayrı düzenlendi. Merkezde yön şeritleri, teknik bölümlerde aşınmış kaymaz sac kullanıldı.
 - [x] Karasu banyosunda iki bankın geçişi, etkileşim mesafeleri ve ışık bölgeleri denetlendi. Oyun kamerasında tavan ile floresan, aplik ile dolap ve gözlem penceresi ile raf çakışmaları için konumlar değiştirildi. Mevcut 4B referans olarak korundu.
 - [ ] Hedef donanımda Forward+ ışık maliyeti, özellikle açık kapılardan görünen komşu odalar ve 1080p hareketli görüntü ayrıca ölçülecek.
+
+### Oda geçişleri ve saha yönlendirmesi
+
+- [x] Beş vakada H ile 24 saniyelik yönlendirme ve haritada Geçişi göster düğmesi. İlk ulaşılabilir kapı, oda değişince bir sonraki geçiş ve tanımlı inceleme noktaları gösteriliyor. Haritasız modda işaretçi kapalı.
+- [x] İzolasyon kapısında kırmızı çekmece, görünür anahtar, kapı ve perde sırası. Geçici arama odağı kayda yazılmıyor. Görev kartı ile harita aynı kuralı izliyor. Rapor hazır olduğunda kart ve harita raporu öne alıyor.
+- [x] Koğuş ve Kompleks içindeki dört ahşap rafta tahta yüksekliklerine göre çamaşır, dosya ve kutu yerleşimi. 4B referans dairesinin mobilyaları korundu.
+- [x] Türkçe ve İngilizce ilk yönlendirmeler, kilitli geçiş, anahtarı alma, haritasız mod, süre sonu ve beş vakadan rapor sekmesine erişim gerçek Godot sahnelerinde sınandı.
+- [ ] İlk kez oynayan biriyle yönlendirme sürelerini ve 1080p Forward+ donanım performansını ölç.

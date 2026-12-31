@@ -9,6 +9,8 @@ extends PanelContainer
 
 signal closed()
 signal report_requested()
+signal guide_requested()
+var _guide := Button.new()
 
 const Route := preload("res://scripts/ui/field_route.gd")
 var route := Route.new()
@@ -66,6 +68,11 @@ func _build_ui() -> void:
 		report_requested.emit()
 	)
 	head.add_child(_report)
+	_guide.pressed.connect(func() -> void:
+		close_map()
+		guide_requested.emit()
+	)
+	head.add_child(_guide)
 	_close_btn = Button.new()
 	_close_btn.pressed.connect(close_map)
 	head.add_child(_close_btn)
@@ -152,6 +159,8 @@ func _refresh_labels() -> void:
 	_lead.text = i18n.t(route.lead) if route.lead != "" else ""
 	_report.text = i18n.t("map.report")
 	_report.visible = route.ready
+	_guide.text = i18n.t("map.guide")
+	_guide.visible = not route.ready and route.steps.size()>1
 	_legend_lbl.text = i18n.t("map.legend")
 	_close_btn.text = str(i18n.call("t", "ui.close")) if i18n != null else "Close"
 

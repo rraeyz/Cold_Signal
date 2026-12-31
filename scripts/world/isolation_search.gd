@@ -1,6 +1,8 @@
 extends "res://scripts/world/field_fittings.gd"
 ## Physical key, drawer, barred gate and a second ID hidden behind the curtain.
 ## Only the saved mechanism drives the animated tray. The key rides on its pivot.
+signal key_requested()
+
 const KEY := preload("res://assets/original/duty_key.glb")
 const FILES := preload("res://assets/original/ward_files.glb")
 const GRIP := preload("res://assets/original/ward_handle.glb")
@@ -216,8 +218,10 @@ func prompt(id: String) -> String:
 
 
 func rattle() -> void:
+	key_requested.emit()
 	_sound(gate.global_position,"wood_knock")
-	session.toast_requested.emit(lang.t("duty.hint"),false)
+	if not session.case_state.searching_duty_key or not session.settings.get("show_objectives",true):
+		session.toast_requested.emit(lang.t("duty.hint"),false)
 
 
 func unbolt() -> Dictionary:

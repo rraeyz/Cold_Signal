@@ -34,6 +34,8 @@ var traced_call := false
 var rescue := "unresolved"
 var dispatch_request_id := ""
 var duty_key := false
+# Local hint only. A save retains the actual key and door, never a timed prompt.
+var searching_duty_key := false
 var ward_gap_verified := false
 var attendant_cleared := false
 var fire_origin_route := ""
@@ -1199,6 +1201,7 @@ func deserialize(data: Dictionary) -> bool:
 	var held: Variant = data.get("duty_key",false)
 	if not held is bool or (held and (case_id!="case_complex_karasu" or data.mechanisms.get("drawer_duty",{}).get("kind")!="drawer")):
 		return false
+	searching_duty_key = false
 	duty_key = held
 	ward_gap_verified = gap
 	if restored.has("call_match"):

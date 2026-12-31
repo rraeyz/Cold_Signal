@@ -34,6 +34,8 @@ static func facts(state: CaseState) -> Dictionary:
 		result["verified."+clue] = state.is_clue_discovered(clue)
 	if state.case_id=="case_complex_karasu":
 		result["isolation.key"] = state.duty_key
+		result["isolation.search"] = state.searching_duty_key
+		result["isolation.exposed"] = state.mechanisms.get("drawer_duty",{}).get("progress",0.)>=.75
 		result["isolation.opened"] = state.mechanisms.has("door_isolation")
 		result["isolation.compared"] = state.board_cards.has("note:double_bed")
 		return result

@@ -11,6 +11,7 @@ const EXITS := {
 		[-9,-3.5],[-8,-7],[2,1],[4,-2.5],[3.1,-6,"door_isolation"],[12,0],[12,-5,"door_relay_vault"],[12,-9]]
 }
 const TARGETS := {
+	"duty.hint":"ward_records","duty.take":"ward_records",
 	"duty.gate_goal":"ward_records","duty.compare_goal":"ward_isolation",
 	"goal.tut.brief":"training_bay","goal.tut.uv":"training_bay","goal.tut.camera":"darkroom_sim",
 	"opening.goal":"living_room","goal.source":"study","goal.disconnect":"study","goal.reconnect":"study",
@@ -29,6 +30,7 @@ var current := ""
 var target := ""
 var lead := ""
 var ready := false
+var _rules := ObjectiveRules.new()
 
 
 func room_at(p: Vector2) -> String:
@@ -39,6 +41,10 @@ func room_at(p: Vector2) -> String:
 
 
 func build(world: Node3D, pos: Vector3, state: CaseState, lang: Node) -> void:
+	gates.clear()
+	steps.clear()
+	target = ""
+	lead = ""
 	rooms = world.get_blueprint_rooms()
 	for room in rooms:
 		var definition := state.case_data.get_room(room.id)
@@ -66,10 +72,9 @@ func build(world: Node3D, pos: Vector3, state: CaseState, lang: Node) -> void:
 				gates.append({"a":a,"b":b,"point":point,"locked":locked})
 				break
 	ready = not state.report_submitted and DeductionEngine.is_ready_to_deduce(state.case_data,state)
-	var rules := ObjectiveRules.new()
-	if not rules.load_rules(state,lang) or state.report_submitted:
+	if state.report_submitted or (_rules.loaded_case!=state.case_id and not _rules.load_rules(state,lang)):
 		return
-	var leads: Array = rules.evaluate(state).leads
+	var leads: Array = _rules.evaluate(state).leads
 	lead = "opening.report" if ready else (leads.front() if leads else "")
 	target = TARGETS.get(lead,"")
 	if lead.begins_with("goal.cx."):
@@ -78,6 +83,10 @@ func build(world: Node3D, pos: Vector3, state: CaseState, lang: Node) -> void:
 		target = "bedroom" if state.observations.has("living_dial") else "living_room"
 	if lead=="deck.need":
 		target = "relay_control" if state.is_clue_discovered("clue_k3_projector_reel") else "archive_vault"
+	if lead=="goal.ward_ledger" and state.is_clue_discovered("clue_k2_inventory_ledger"):
+		target = "archive_storage"
+	if lead=="interrog.n.need":
+		target = "antenna_stairwell" if state.is_clue_discovered("clue_k3_safe_manifest") else "relay_control"
 	steps = path(current,target)
 
 

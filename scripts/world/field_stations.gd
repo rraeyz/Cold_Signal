@@ -189,7 +189,12 @@ func _stock(parent: Node, site: String) -> void:
 	var serial := 0
 	for child in parent.find_children("*","AssetSlot",true,false):
 		var rack := child as AssetSlot
-		if not rack.loaded_real_asset or not rack.asset_id.begins_with("steel_frame_shelves_"):
+		if not rack.loaded_real_asset:
+			continue
+		if rack.asset_id=="Shelf_01":
+			_stock_wood(rack,site)
+			continue
+		if not rack.asset_id.begins_with("steel_frame_shelves_"):
 			continue
 		var bounds := AssetSlot.model_bounds(rack._content_root)
 		var set_a := ["cardboard_box_01","book_encyclopedia_set_01","medical_box","binder_notebook"]
@@ -218,6 +223,33 @@ func _stock(parent: Node, site: String) -> void:
 			tray.position = prop.position
 			tray.position.x = bounds.get_center().x + bounds.size.x * (-.253 if (i+serial)%2 else .253)
 			rack.add_child(tray)
+
+
+# Six shelf faces measured from Shelf_01. The backboard is at local Z=0.
+func _stock_wood(rack: AssetSlot, site: String) -> void:
+	var bounds := AssetSlot.model_bounds(rack._content_root)
+	var linen := site=="ward" or rack.global_position.z < -7.
+	var levels := [.1824,.3177,.453,.5883,.7236,.8589]
+	for i in levels.size():
+		if i==2 and (site=="ward" or is_equal_approx(rack.global_position.z,-4.)):
+			continue # Existing first-aid case.
+		var stack := preload("res://assets/original/folded_linen.glb") if linen else preload("res://assets/original/ledger_tray.glb")
+		var model := stack.instantiate() as Node3D
+		model.scale = Vector3(bounds.size.x*.89,bounds.size.y*.36,bounds.size.z*2.4)
+		model.position = bounds.get_center()
+		model.position.x += bounds.size.x*(.19 if i%2 else -.18)
+		model.position.y = bounds.position.y+levels[i]*bounds.size.y
+		rack.add_child(model)
+		if i%2==0:
+			continue
+		var kit := AssetSlot.new()
+		kit.asset_id = "medical_box" if linen else "cardboard_box_01"
+		kit.expected_size_m = bounds.size*Vector3(.31,.083,.79)
+		kit.fit_scale_to_expected = true
+		kit.fit_footprint = true
+		kit.generate_collision = false
+		kit.position = model.position - Vector3.RIGHT*bounds.size.x*.394
+		rack.add_child(kit)
 
 
 func _drive(parent: Node) -> void:

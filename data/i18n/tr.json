@@ -1,4 +1,8 @@
 {
+  "map.guide": "Geçişi göster",
+  "map.search_here": "Burayı incele",
+  "map.drawer_duty": "Kırmızı çekmece",
+  "map.duty_key": "04 anahtarı",
   "mail.message": "Mert’e bırakılmış bir zarf. “Söz verdiğin gibi fişi çek. Ses devam ederse çalışma masasındaki bandı sakla.”",
   "mail.pull": "4B zarfını çek",
   "line.uv": "Baskıdaki iz ışıkla beliriyor. UV fenerini açıp karanlık odada aynı izi ara.",

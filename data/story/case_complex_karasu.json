@@ -15,6 +15,14 @@
     }
   },
   {
+    "id": "CX_DUTY_KEY",
+    "title_key": "duty.hint",
+    "optional": true,
+    "show_if": {"all": ["isolation.search"]},
+    "resolve_if": {"any": ["isolation.key", "isolation.opened", "report.ready"]},
+    "hints": [{"when": {"all": ["isolation.exposed"]}, "key": "duty.take"}]
+  },
+  {
     "id": "CX_ISOLATION",
     "title_key": "duty.gate_goal",
     "optional": true,

@@ -14,6 +14,7 @@ var player: FPSController = null
 var tension_fx: TensionFX = null
 var hud: InvestigationHUD = null
 var inspect_overlay: Inspect3DOverlay = null
+var bearing := preload("res://scripts/ui/dispatch_bearing.gd").new()
 var _hints := DispatchHintService.new()
 var review := preload("res://scripts/ui/field_review.gd").new()
 var radio_tuner: RadioTunerOverlay = null
@@ -65,6 +66,13 @@ func _ready() -> void:
 	hud.name = "InvestigationHUD"
 	add_child(hud)
 	hud.bind_player(player)
+	bearing.actor = player
+	bearing.world = apartment
+	hud.add_child(bearing)
+	bearing.task_changed.connect(hud.refresh_all)
+	var isolation := apartment.find_child("IsolationSearch",true,false)
+	if isolation:
+		isolation.key_requested.connect(bearing.guide.bind(true))
 
 	# 5. Overlay UI Layer (Inspect 3D + Analog Radio Tuner + Evidence Board / Pause / Closure).
 	_ui_layer = CanvasLayer.new()
@@ -132,6 +140,7 @@ func _ready() -> void:
 	bmap.name = "BlueprintMapOverlay"
 	_ui_layer.add_child(bmap)
 	bmap.bind_context(player, apartment)
+	bmap.guide_requested.connect(bearing.guide)
 	bmap.closed.connect(_sync_input_lock)
 	set_meta("blueprint_map", bmap)
 
@@ -426,12 +435,14 @@ func request_dispatch_hint() -> String:
 	if params.has("room_key"):
 		fmt["room"] = str(i18n.t(str(params["room_key"])))
 	var msg := str(i18n.t(str(h.get("key", "hint.ready_for_board")), fmt))
-	if gs.active_case_id != "case_01_4b" and apartment != null and gs.case_state != null:
+	if apartment != null and gs.case_state != null and gs.active_case_id in ObjectiveRules.CASES:
+		bearing.clue = params.get("clue_id","") if gs.active_case_id=="case_01_4b" else ""
+		bearing.guide()
 		var plan := preload("res://scripts/ui/field_route.gd").new()
 		plan.build(apartment,ppos,gs.case_state,i18n)
 		if plan.ready:
 			msg = i18n.t("hud.report_cta_ready",{"board":InputRemapper.get_action_key_label("evidence_board").to_upper()})
-		elif not plan.steps.is_empty():
+		elif gs.active_case_id != "case_01_4b" and not plan.steps.is_empty() and not gs.settings.get("mutator_no_map",false):
 			var names := PackedStringArray()
 			for id in plan.steps:
 				if id == plan.current and plan.steps.size()>1:
@@ -440,7 +451,9 @@ func request_dispatch_hint() -> String:
 					if room.id == id:
 						names.append(room.label)
 			msg = " → ".join(names) + "  ·  " + i18n.t(plan.lead)
-	if hud != null:
+	# The tracker already displays the task. Keep bespoke dispatch hints and
+	# show the full message when the tracker is disabled.
+	if hud != null and (gs.active_case_id=="case_01_4b" or bearing.remaining<=0. or not gs.settings.get("show_objectives",true)):
 		hud.show_toast(msg, false)
 	gs.play_ui_sound("sfx_flashlight_click")
 	return msg

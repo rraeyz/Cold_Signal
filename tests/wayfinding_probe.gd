@@ -55,13 +55,37 @@ func run() -> void:
 			if capture and locale=="tr":
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_png("/tmp/map-"+cid+".png")
-			map.close_map()
+			if map.route.steps.size()>1:
+				check(map._guide.visible,cid+" guide button")
+				map._guide.pressed.emit()
+				check(not map.is_open and game.bearing.next_room==map.route.steps[1],cid+" first door")
+			else:
+				map.close_map()
+				game.bearing.guide()
+				check(game.bearing.station!="",cid+" first station")
+			game.bearing._process(25.)
+			check(game.bearing.remaining==0.,cid+" guide expiry")
+			gs.settings.mutator_no_map = true
+			game.bearing.guide()
+			check(game.bearing.remaining==0.,cid+" no-map mode")
+			gs.settings.mutator_no_map = false
 			if cid != "case_01_4b":
 				check(game.request_dispatch_hint().contains(lang.t(map.route.lead)),cid+" dispatch mismatch")
 		if cid=="case_complex_karasu":
 			var search = game.apartment.find_child("IsolationSearch",true,false)
+			game.player.global_position = Vector3(2.4,0,-3.3)
+			search.rattle()
+			check(game.hud._objective_lbl.text==lang.t("duty.hint"),"Tracker follows drawer search")
+			map.open_map()
+			check(map.route.target=="ward_records" and map.route.lead=="duty.hint","Map follows drawer search")
+			map.close_map()
+			check(game.bearing.station=="drawer_duty","No key reveal through shut drawer")
 			search.drawer.set_open_visual(true,true)
+			game.bearing.refresh()
+			check(game.bearing.station=="duty_key","Track exposed key")
 			check(search.search("duty_key").ok,"Take duty key")
+			game.bearing.refresh()
+			check(game.bearing.station=="door_isolation","Return key to gate")
 			map.open_map()
 			check(map.route.target=="ward_records" and not map.route.path(map.route.current,"ward_isolation").is_empty(),"Route to newly accessible gate")
 			map.close_map()
@@ -73,6 +97,8 @@ func run() -> void:
 			preload("res://tests/report_fixture.gd").collect(gs.case_state,clue)
 		if cid == "case_02_karasu":
 			gs.dispatch({"type":"verify_ward_gap","minutes":56})
+		game.bearing.guide()
+		check(not game.bearing.visible and game.bearing.remaining==0.,cid+" no stale report route")
 		map.open_map()
 		check(map._report.visible and map.route.target=="",cid+" report readiness")
 		map._report.pressed.emit()
