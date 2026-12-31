@@ -1,6 +1,6 @@
 # Cold Signal — Paranormal Forensic Detective (Godot 4.8)
 
-**Cold Signal** is a first-person **3D Forensic Paranormal Detective + 2D Corkboard Deduction** thriller built in **Godot 4.8 (Standard, GDScript, Forward+, Jolt Physics)** for **1–4 players** (zero-cost Host Listen-Server Co-op over LAN / Radmin VPN / ZeroTier / IP), fully localized in **English & Turkish (1323/1323 keys)**.
+**Cold Signal** is a first-person **3D Forensic Paranormal Detective + 2D Corkboard Deduction** thriller built in **Godot 4.8 (Standard, GDScript, Forward+, Jolt Physics)** for **1–4 players** (zero-cost Host Listen-Server Co-op over LAN / Radmin VPN / ZeroTier / IP), fully localized in **English & Turkish (1327/1327 keys)**.
 
 ## Playable Content (5 Complete 3D Worlds)
 1. **Case 00 — Bureau Field Training** (*3-min interactive onboarding & calibration room*)
@@ -8,6 +8,10 @@
 3. **Case 02 — Karasu Ward 4 (1978 Echo)** (*5-room abandoned sanatorium ward with hydrotherapy cold core & archive*)
 4. **Case 03 — Karasu Relay Tower (Signal Source)** (*5-room industrial relay finale + 3-Case Meta-Board True Ending*)
 5. **Operation: Karasu Complex (16-Room Seamless Mega-Map)** (*~30m × 26m, 4 connected wings, original 6-crime forensic detective generator with 4 suspect alibi contradictions, forensic trace matching, Command Hub live monitor, Warrant lock-in & 45s Evidence Containment*)
+
+## Finding your way
+
+Press **H** for a dispatch hint. When a route is available, a marker shows the next doorway or search point for 24 seconds of play. **M** opens the floor plan. Choose **Show passage** to follow the route. The marker is disabled in no-map mode. Once the evidence supports every answer, use **Tab** (default) or the report button on the map to open the final report.
 
 ## Key Architecture & Features
 - **Photorealistic CC0 Pipeline (Zero Procedural Box Furniture):** 90 verified CC0 assets (62 Poly Haven 1K glTF models with real AABB calibration + leak-free shared `PackedScene` cache, 14 PBR texture sets, 5 night HDRIs, 9 AmbientCG leaking decals), box-projected `ReflectionProbe`s, `rain_window` / `uv_reveal` / `film_post` / `photo_enhance` shaders.
@@ -26,7 +30,7 @@ Use Godot 4.8-stable (Standard) and matching 4.8-stable export templates for Win
 python3 tools/fetch_assets.py        # Fetch visual assets (gitignored)
 python3 tools/verify_visual_assets.py # Verify pinned CC0 source sizes and SHA-256
 python3 tools/fetch_audio.py --locked # 21 verified CC0 effects, requires ffmpeg with libvorbis
-python3 tools/verify_project.py      # Verify manifests, 1323/1323 EN/TR parity & red lines
+python3 tools/verify_project.py      # Verify manifests, 1327/1327 EN/TR parity & red lines
 python3 tools/lint_gdscript.py       # Static GDScript quality & red-line linter
 python3 tools/analyze_cases.py       # Graph-theory zero-soft-lock verification across all 5 cases
 godot --headless --script tools/pack_decals.gd
