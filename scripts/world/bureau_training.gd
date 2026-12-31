@@ -160,7 +160,7 @@ func _build_slots_and_clues() -> void:
 	_world_root.add_child(tut_mirror)
 
 	_place_slot("metal_office_desk", Vector3(-1.4, 0.0, 0.2), Vector3(1.5, 0.78, 0.78))
-	_place_slot("modern_arm_chair_01", Vector3(-1.4, 0.0, 1.1), Vector3(0.68, 0.88, 0.68), true, 180.0)
+	_place_slot("modern_arm_chair_01", Vector3(-1.48, 0.0, 1.1), Vector3(0.68, 0.88, 0.68), true, 180.0)
 	_place_slot("classic_laptop", Vector3(-1.54, 0.789, -0.055), Vector3(0.36, 0.24, 0.28), false, 10.0)
 	_place_slot("desk_lamp_arm_01", Vector3(-2.1, 0.789, 0.03), Vector3(0.24, 0.52, 0.34), false, 45.0)
 	_place_slot("Camera_01", Vector3(-1.85, 0.789, 0.42), Vector3(0.16, 0.12, 0.14), false, -25.0)

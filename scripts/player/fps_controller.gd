@@ -746,7 +746,7 @@ func _pick_contact(for_photo := false) -> Interactable:
 		if not for_photo and origin.distance_to(hit.position) > target.contact_distance():
 			continue
 		# Each cast already returns its first surface. Never follow a ray past a blocker.
-		if target.target_id == "clue_receipt" and (candidate == null or candidate.kind == "drawer"):
+		if (target.target_id in ["clue_receipt","duty_key"] or target.target_id.begins_with("print_")) and (candidate == null or candidate.kind == "drawer"):
 			return target
 		if candidate == null or (candidate.kind == "search_prop" and target.kind != "search_prop"):
 			candidate = target

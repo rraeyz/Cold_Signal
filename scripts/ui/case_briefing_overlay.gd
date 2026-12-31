@@ -121,7 +121,12 @@ func open_for_case(case_id: String) -> void:
 		"briefing.clip_02",
 		"briefing.clip_03",
 	]
-	if case_id == "case_02_karasu":
+	var group: String = {"case_complex_karasu":"cx","case_00_tutorial":"tut","case_03_relay":"k3"}.get(case_id,"")
+	if not group.is_empty():
+		_clipping_keys.clear()
+		for i in range(1,4):
+			_clipping_keys.append("briefing.%s.%d" % [group,i])
+	elif case_id == "case_02_karasu":
 		_clipping_keys = ["briefing.clip_k2_01", "briefing.clip_k2_02", "briefing.clip_k2_03"]
 	for key in _clipping_keys:
 		var btn := Button.new()

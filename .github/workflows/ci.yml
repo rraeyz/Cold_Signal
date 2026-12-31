@@ -35,6 +35,9 @@ jobs:
         run: |
           godot --headless --path . --import --quit
 
+      - name: Check physical key pickup, gate, escape latch, curtain and save state
+        run: XDG_DATA_HOME="$(mktemp -d)" timeout 120 godot --headless --script res://tests/isolation_probe.gd
+
       - name: Run 5-Map Performance Benchmark & 350+ Headless Test Suite
         run: |
           set -o pipefail

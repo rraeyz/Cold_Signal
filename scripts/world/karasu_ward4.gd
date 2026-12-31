@@ -418,6 +418,7 @@ func _create_hinged_door(parent: Node3D, door_id: String, center: Vector3, align
 	lmi.mesh = lbm
 	lmi.material_override = mat_leaf
 	inter.add_child(lmi)
+	preload("res://scripts/world/isolation_search.gd").hardware(inter,Vector3.ZERO,aligned_z,.055)
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
 	bs.size = leaf_sz

@@ -1351,3 +1351,13 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] Büro ve Kompleks’te altı hedef, ilk incelemede UV ışığı, ayna fotoğrafı veya EMF ölçümü gerektiriyor. Doğru tuşlar oyuncunun ayarlarından okunuyor. EMF seçildiği anda ilk örneği alıyor. tests/handling_probe.gd hem hatalı hem doğru alet kullanımını deniyor.
 - [x] Yerel 476 test, fizik tabanlı ana hikâye, 12 kanıtlı kompleks rotası ve yeni testler geçti. Cihaz ve ilk oyuncu gözlemleri önceki bölümdeki açık maddede izleniyor.
 - [ ] Haritadaki geçitler oda düzeyinde. Mobilyaların arasından otomatik yürüyüş rotası hesaplanmıyor. Harici oyuncuyla yön bulma süresini ölç.
+
+### Oynanabilirlik turu · İzolasyon ve gece nöbeti
+
+- [x] Kompleks, Büro, Koğuş ve Röle için duvar kaplamalarını, zemin ölçeğini, lambaları ve geçişleri yeniledim. 4B bölümünün kendi mimarisini korudum. Blender kaynakları tools/model_infirmary.py içinde. Koğuşun iki ayrı 04 yatağı, aradaki boş karyola, pencere, radyatör ve perdeler sahnede.
+- [x] Hasta kayıt arşivindeki kırmızı çekmece açıldığında 04 anahtarı görünür. E bırakılırsa alma veya çevirme iptal olur. İç sürgü kestirmeden geleni içeride bırakmaz. Sağ perdeyi çekmek panoya ek bir tanık notu kazandırır. Bu araştırma isteğe bağlı. Eski kayıtlar ve ana rapor rotası korunuyor.
+- [x] Beş metal masada toplam 30 gerçek çekmeceyi raylara bağladım. Beş ayrı fotoğrafın arka notu var. Karanlık oda ve yangın arşivinde pozları kaldırmak mümkün. Masa testi yerel model paketiyle çalışır. CI ortamında bu modeller bulunmadığı için yeni bağımsız fizik kontrolü özgün nöbetçi dolabını kullanır.
+- [x] Başlangıçta eğitim, röle ve kompleks için ayrı arşiv notları ve hedef metinleri var. Kompleks özetinin okunmamasına yol açan eksik summary_key eklendi. İzolasyon haritada kilitli başlıyor. Anahtar ve sürgü ayrı adımlarda harita hedefini değiştiriyor.
+- [x] Godot 4.8 yerel testlerinde ana paket 476/476, iki 4B rotası, üç bölümlü yayın rotası ve 12 kanıtlı Kompleks raporu geçti. İlk testte çekmece ön yüzü anahtarı seçmeyi engelliyordu. Anahtarın konumu ve ışın önceliği düzeltildi. Kapının önceden açık olduğunu varsayan iki kontrol güncellendi. Kapalı ve açık fizik geçişleri, iç sürgü, yarım bırakma, geri yüklenen kayıt verisi ve beş haritada rapor düğmesi denendi.
+- [x] Godot Compatibility kamera karşılaştırmaları docs/field/isolation-pair.webp ve docs/field/night-shift.webp içinde. Geçiş öncesi ve sonrası aynı kamera ve fener ayarları kullanıldı. Mevcut Higgsfield görselleri yeniden kullanıldı.
+- [ ] Ekip oturumunda yeni yan görev eşyalarının eşzamanlı kullanımı, hedef dizüstünde 1080p Forward+ performansı, yeni oyuncuyla bağımsız yön bulma testi ve gerçekçi el/karakter animasyonları açık. Ses manifestinde 12 eksik efekt var.

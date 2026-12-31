@@ -82,6 +82,8 @@ func on_room_entered(room_id: String) -> void:
 		return
 	_last_room = room_id
 	if _case_id != "case_01_4b":
+		if room_id=="ward_isolation" and not _session.case_state.board_cards.has("note:double_bed"):
+			_fire("room_isolation","beat.tag.room","duty.compare_goal",5.)
 		var clues := {
 			"observation_ward":"clue_k2_evac_order","archive_vault":"clue_k3_payphone_slip",
 			"hub_corridor":"clue_cx_relay_log","training_bay":"clue_tut_uv",

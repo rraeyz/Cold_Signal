@@ -4,6 +4,7 @@
   "title_key": "case.cx.title",
   "subtitle_key": "case.cx.subtitle",
   "briefing_key": "case.cx.briefing",
+  "summary_key": "case.cx.briefing",
   "rooms": [
     { "id": "hub_command", "name_key": "room.cx.hub_command", "size_m": [6.0, 5.0, 3.0], "wing": "command" },
     { "id": "hub_armory", "name_key": "room.cx.hub_armory", "size_m": [4.0, 5.0, 3.0], "wing": "command" },

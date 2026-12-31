@@ -46,6 +46,9 @@ func run() -> void:
 			check(map.get_viewport_rect().encloses(map.get_global_rect()),cid+" clipping")
 			for room in map.route.rooms:
 				check(not room.label.is_empty(),cid+" label")
+				if cid=="case_complex_karasu" and room.id=="ward_isolation":
+					check(map.route.path(map.route.current,room.id).is_empty(),"Locked ward shown as reachable")
+					continue
 				if cid=="case_complex_karasu" and room.id.begins_with("relay_"):
 					continue
 				check(not map.route.path(map.route.current,room.id).is_empty(),cid+" disconnected "+room.id)
@@ -55,6 +58,17 @@ func run() -> void:
 			map.close_map()
 			if cid != "case_01_4b":
 				check(game.request_dispatch_hint().contains(lang.t(map.route.lead)),cid+" dispatch mismatch")
+		if cid=="case_complex_karasu":
+			var search = game.apartment.find_child("IsolationSearch",true,false)
+			search.drawer.set_open_visual(true,true)
+			check(search.search("duty_key").ok,"Take duty key")
+			map.open_map()
+			check(map.route.target=="ward_records" and not map.route.path(map.route.current,"ward_isolation").is_empty(),"Route to newly accessible gate")
+			map.close_map()
+			search.unbolt()
+			map.open_map()
+			check(map.route.target=="ward_isolation" and not map.route.steps.is_empty(),"Route to hidden duplicate number")
+			map.close_map()
 		for clue in gs.case_data.get_all_clue_ids():
 			preload("res://tests/report_fixture.gd").collect(gs.case_state,clue)
 		if cid == "case_02_karasu":

@@ -8,9 +8,10 @@ const EXITS := {
 	"case_03_relay":[[1.65,.52],[-1.65,.52],[-.52,-1.9],[3.28,-1.9]],
 	"case_complex_karasu":[[-12,5],[3,5],[12,5,"door_wing_gen"],[-1,-3.5,"shortcut_study_ward"],
 		[-1,-10,"shortcut_bath_isolation"],[9,2.5],[9,-7],[-7,9],[1,9],[-9,2.5],[-5,0],
-		[-9,-3.5],[-8,-7],[2,1],[4,-2.5],[3.1,-6],[12,0],[12,-5,"door_relay_vault"],[12,-9]]
+		[-9,-3.5],[-8,-7],[2,1],[4,-2.5],[3.1,-6,"door_isolation"],[12,0],[12,-5,"door_relay_vault"],[12,-9]]
 }
 const TARGETS := {
+	"duty.gate_goal":"ward_records","duty.compare_goal":"ward_isolation",
 	"goal.tut.brief":"training_bay","goal.tut.uv":"training_bay","goal.tut.camera":"darkroom_sim",
 	"opening.goal":"living_room","goal.source":"study","goal.disconnect":"study","goal.reconnect":"study",
 	"goal.listen":"hallway","goal.4b.service_note":"hallway","goal.statement":"study",

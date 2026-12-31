@@ -15,6 +15,14 @@
     }
   },
   {
+    "id": "CX_ISOLATION",
+    "title_key": "duty.gate_goal",
+    "optional": true,
+    "show_if": {"any": ["isolation.key", "isolation.opened"]},
+    "resolve_if": {"any": ["isolation.compared", "report.ready"]},
+    "hints": [{"when": {"all": ["isolation.opened"]}, "key": "duty.compare_goal"}]
+  },
+  {
     "id": "CX01",
     "title_key": "goal.cx.keycard_log",
     "optional": true,

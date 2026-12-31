@@ -31,10 +31,20 @@ static func install(parent: Node3D, site: String) -> void:
 func build(site: String) -> void:
 	_session = get_node("/root/GameSession")
 	_lang = get_node("/root/I18n")
+	var interiors := preload("res://scripts/world/period_interiors.gd").new()
+	interiors.name = "PeriodInteriors"
+	add_child(interiors)
+	interiors.fit(get_parent(),site)
 	for data in SIGNS[site]:
-		var sign := _mount(Vector3(data[1],2.57,data[2]),data[3])
-		_panel(sign,Vector2(1.36,.24),Color("14292a"),0.)
-		var letters := _label(sign,"",.067)
+		if data[0]=="tut.darkroom_sim":
+			continue
+		var sign := _mount(Vector3(data[1],0,data[2]),data[3])
+		var surround := preload("res://assets/original/ward_surround.glb").instantiate() as Node3D
+		sign.add_child(surround)
+		if site=="ward" or site=="training":
+			surround.scale.x = 1./1.1
+		var letters := _label(sign,"",.091)
+		letters.position = Vector3(0,2.554,.103)
 		_plates[letters] = "room." + data[0]
 	_refresh()
 	_lang.locale_changed.connect(_refresh)
@@ -61,6 +71,10 @@ func build(site: String) -> void:
 			_prop("modular_pipes",Vector3(2.09,2.05,-3.74),Vector3(2.88,.47,.16),90,false)
 		"complex":
 			_complex()
+	var desks := preload("res://scripts/world/desk_search.gd").new()
+	desks.name = "DeskSearch"
+	add_child(desks)
+	desks.fit(get_parent().get_parent(),site)
 	_stock(get_parent(),site)
 	_drive(get_parent())
 	_session.clue_discovered.connect(_on_clue)
@@ -70,7 +84,7 @@ func _complex() -> void:
 	_screen(Vector3(-10.58,1.74,12.88),180,2.56,"clue_cx_hub_brief","case_complex_karasu","house","A   /   4B")
 	_screen(Vector3(6.72,1.62,5.12),0,2.85,"clue_cx_ward_chart","case_02_karasu","news","B   /   04")
 	_screen(Vector3(12,1.76,12.88),180,2.55,"clue_cx_roof_antenna","case_03_relay","antenna","C   /   09")
-	_screen(Vector3(4,1.86,-12.88),0,2.15,"clue_cx_hydro_scorch","case_02_karasu","scorch","04   /   1978")
+	_screen(Vector3(8.88,1.86,-10.62),-90,2.15,"clue_cx_hydro_scorch","case_02_karasu","scorch","04   /   1978")
 	for x in [1.53,6.58]:
 		var bed := preload("res://assets/original/karasu_cot.glb").instantiate() as Node3D
 		bed.position = Vector3(x,0,-10.44)
@@ -87,7 +101,6 @@ func _complex() -> void:
 		_lamp(Vector3(x,2.41,-10.61),"8ad7cc",3.55)
 	_prop("industrial_storage_cart",Vector3(1.12,0,-7.56),Vector3(1.15,.98,.65),14)
 	_prop("wheelchair_01",Vector3(7.52,0,-8.3),Vector3(.72,1.04,1.),-41)
-	_records_shelf(1.52,false)
 	_records_shelf(.04,true)
 	_prop("industrial_storage_cart",Vector3(8.29,0,-4.48),Vector3(1.06,.9,.58),-90)
 	for x in [5.1,7.45,9.81]:
@@ -123,6 +136,7 @@ func _records_shelf(x: float, reverse: bool) -> void:
 func _refresh(_locale := "") -> void:
 	for label in _plates:
 		label.text = _lang.t(_plates[label]).to_upper()
+		label.pixel_size = minf(.102,1.91/maxi(1,label.text.length()))/48.
 
 
 func _screen(pos: Vector3, yaw: float, w: float, clue: String, place: String, film: String, code: String) -> void:

@@ -33,6 +33,7 @@ var order_dated := false
 var traced_call := false
 var rescue := "unresolved"
 var dispatch_request_id := ""
+var duty_key := false
 var ward_gap_verified := false
 var attendant_cleared := false
 var fire_origin_route := ""
@@ -119,6 +120,12 @@ func apply_action(action: Dictionary) -> Dictionary:
 
 func _apply(action_type: String, action: Dictionary) -> Dictionary:
 	match action_type:
+		"take_duty_key":
+			var tray: Dictionary = mechanisms.get("drawer_duty",{})
+			if case_id!="case_complex_karasu" or duty_key or tray.get("kind")!="drawer" or tray.progress<.75:
+				return {"ok":false,"error":"key_unavailable"}
+			duty_key = true
+			return {"ok":true,"type":action_type,"seq":action_seq}
 		"pull_parcel":
 			if case_data == null or case_data.rules_version != 2 or mechanisms.has(EvidenceRules.BRASS):
 				return {"ok":false,"error":"unavailable_parcel"}
@@ -643,6 +650,9 @@ func _act_set_door_open(action: Dictionary) -> Dictionary:
 	if did.is_empty():
 		return {"ok": false, "error": "missing_door_id"}
 	var is_open := bool(action.get("open", false))
+	if did=="door_isolation" and not mechanisms.has(did):
+		if case_id!="case_complex_karasu" or not is_open or not (duty_key or action.get("inside",false)):
+			return {"ok":false,"error":"locked"}
 	request_motion(did, "door", 1.0 if is_open else 0.0)
 	return {"ok": true, "type": "set_door_open", "door_id": did, "open": is_open, "seq": action_seq}
 
@@ -1004,6 +1014,7 @@ func serialize() -> Dictionary:
 		"rescue":rescue,
 		"dispatch_request_id":dispatch_request_id,
 		"ward_dates":ward_dates.duplicate(),
+		"duty_key":duty_key,
 		"ward_gap_verified":ward_gap_verified,
 		"attendant_cleared":attendant_cleared,
 		"fire_origin_route":fire_origin_route,
@@ -1185,6 +1196,10 @@ func deserialize(data: Dictionary) -> bool:
 	rescue = status
 	dispatch_request_id = request
 	ward_dates = dates.duplicate()
+	var held: Variant = data.get("duty_key",false)
+	if not held is bool or (held and (case_id!="case_complex_karasu" or data.mechanisms.get("drawer_duty",{}).get("kind")!="drawer")):
+		return false
+	duty_key = held
 	ward_gap_verified = gap
 	if restored.has("call_match"):
 		if case_id != "case_01_4b" or not inventory.has("clue_police_file") or not inventory.has("clue_stopped_clocks"):

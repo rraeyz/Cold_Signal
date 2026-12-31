@@ -58,7 +58,13 @@ func run() -> void:
 			else:
 				actor.global_position = Vector3(3.1,.012,-5.2)
 				var hit := actor.move_and_collide(Vector3(0,0,-1.6))
-				check(hit==null,"Isolation entrance blocked")
+				check(hit!=null and hit.get_collider()==world.interactables.door_isolation,"Locked isolation gate")
+				world.interactables.drawer_duty.set_open_visual(true,true)
+				check(gs.dispatch({"type":"take_duty_key"}).ok,"Retrieve key after opening")
+				check(gs.dispatch({"type":"set_door_open","door_id":"door_isolation","open":true}).ok,"Use key")
+				await create_timer(1.6).timeout
+				actor.global_position = Vector3(3.1,.012,-5.2)
+				check(actor.move_and_collide(Vector3(0,0,-1.6))==null,"Unlocked isolation entrance blocked")
 				target = world.interactables.clue_cx_keycard_log
 				prop = target.get_node("AccessRecord")
 			var start := prop.transform

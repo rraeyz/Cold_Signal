@@ -340,6 +340,7 @@ func _build_doors_shortcuts_and_breakers() -> void:
 		mi.position = Vector3(0.0, DOOR_H * 0.5, 0.0)
 		mi.material_override = door_mat
 		leaf.add_child(mi)
+		preload("res://scripts/world/isolation_search.gd").hardware(leaf,mi.position,false,.07)
 		var cs := CollisionShape3D.new()
 		var bs := BoxShape3D.new()
 		bs.size = bm.size
@@ -567,7 +568,7 @@ func _build_complex_asset_slots() -> void:
 		{"id": "old_military_crate", "pos": Vector3(7.2, 0.0, -11.4), "rot": -0.3},
 		{"id": "korean_fire_extinguisher_01", "pos": Vector3(8.3, 0.0, 4.2), "rot": 0.0},
 		{"id": "metal_stool_01", "pos": Vector3(7.6, 0.0, -4.8), "rot": 0.0},
-		{"id": "industrial_caged_sconce", "pos": Vector3(4.0, 2.3, -12.82), "rot": 0.0},
+		{"id": "industrial_caged_sconce", "pos": Vector3(1.64, 2.3, -12.82), "rot": 0.0},
 		{"id": "hanging_industrial_lamp", "pos": Vector3(4.0, 2.55, -2.5), "rot": 0.0},
 		# Wing D: Basement Generator & Relay (Densely Dressed!)
 		{"id": "Barrel_01", "pos": Vector3(13.6, 0.0, -1.5), "rot": 0.0},
