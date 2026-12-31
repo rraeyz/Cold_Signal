@@ -210,8 +210,11 @@ func focus_case(id: String) -> void:
 	_object.scale = Vector3.ONE*factor
 	_object.position = Vector3(.333,-bounds.position.y*factor,.128)
 	_object.rotation.y = -.57
+	if id in ["case_00_tutorial", "case_complex_karasu"]:
+		image = preload("res://scripts/ui/dossier_art.gd").texture(id)
+		code = "00     /     UV 365" if id == "case_00_tutorial" else "04 + 09     /     03.09"
 	_print.albedo_texture = image
-	_print.uv1_scale.y = .5 if image!=RELAY else 1.
+	_print.uv1_scale.y = .5 if image == FLAT or image == WARD else 1.
 	_print.uv1_offset.y = 1.-_print.uv1_scale.y
 	_print.emission_enabled = true
 	_print.emission_texture = image

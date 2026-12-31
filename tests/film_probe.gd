@@ -35,6 +35,7 @@ func _run() -> void:
 			if not Archive.REELS.has(id):
 				continue
 			count += 1
+			gs.start_case_by_id(cid)
 			check(Archive.available(id), "Missing " + id)
 			preload("res://tests/report_fixture.gd").collect(gs.case_state,id)
 			board.rebuild_all()
@@ -48,6 +49,18 @@ func _run() -> void:
 				check(films.screen.is_playing() and films.screen.stream_position > 0., "No frames " + id)
 				films._toggle.pressed.emit()
 				check(films.screen.paused, "Pause " + id)
+				if Archive.PAIRS.has(id):
+					var pair: String = Archive.PAIRS[id]
+					check(not films._slider.visible, "Undiscovered comparison")
+					check(films.screen.paused, "Lost paused frame")
+					preload("res://tests/report_fixture.gd").collect(gs.case_state, pair)
+					board.rebuild_all()
+					check(films._slider.visible and films._before.texture != null, "Comparison unavailable " + id)
+					films._slider.value = 36.
+					await shot("comparison_" + id)
+					gs.case_state.discovered_clues.erase(pair)
+					board.rebuild_all()
+					check(not films._slider.visible and films._before.texture == null, "Stale print")
 				films._toggle.pressed.emit()
 				check(not films.screen.paused, "Resume " + id)
 			else:

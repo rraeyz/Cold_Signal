@@ -2,6 +2,12 @@ extends ColorRect
 ## Local, optional evidence playback. Discovery and report scoring stay in CaseState.
 
 const REELS := {
+	"clue_stopped_clocks": "arrival",
+	"clue_salt_line": "threshold",
+	"clue_k2_ward_broadcast": "ward",
+	"clue_k3_relay_tape": "tower",
+	"clue_cx_keycard_log": "access",
+	"clue_cx_roof_antenna": "antenna",
 	"clue_police_file": "house",
 	"clue_tut_uv": "uv",
 	"clue_cx_hydro_scorch": "scorch",
@@ -10,6 +16,10 @@ const REELS := {
 	"clue_k3_projector_reel": "experiment",
 	"clue_k3_mirror_cctv": "window",
 }
+const PAIRS := {
+	"clue_stopped_clocks": "clue_police_file",
+	"clue_k2_ward_broadcast": "clue_k2_fire_report",
+}
 var _track := Control.new()
 var _wipe := Control.new()
 var _before := TextureRect.new()
@@ -17,7 +27,7 @@ var _divider := ColorRect.new()
 var _slider := HSlider.new()
 var print_view := TextureRect.new()
 var screen := VideoStreamPlayer.new()
-var _strip := HBoxContainer.new()
+var _strip := HFlowContainer.new()
 var _caption := Label.new()
 var _timer := Label.new()
 var _toggle := Button.new()
@@ -28,7 +38,7 @@ var _origin: Button
 
 
 static func path_for(id: String) -> String:
-	var ext := "ogv" if REELS[id] in ["experiment", "window"] else "webp"
+	var ext := "ogv" if REELS[id] in ["experiment", "window", "arrival", "ward", "tower", "access"] else "webp"
 	return "res://assets/films/%s.%s" % [REELS[id], ext]
 
 
@@ -150,6 +160,7 @@ func _play(id: String) -> void:
 	print_view.visible = not screen.visible
 	_toggle.visible = screen.visible
 	_track.visible = REELS[id] == "experiment"
+	_before.texture = null
 	_slider.visible = REELS[id] == "news"
 	_wipe.visible = _slider.visible
 	_divider.visible = _slider.visible
@@ -202,6 +213,23 @@ func _refresh() -> void:
 	var key := "film.resume" if screen.paused else "film.pause"
 	_toggle.text = lang.t(key if screen.is_playing() else "film.replay")
 	_caption.text = lang.t("film." + REELS[_current] + ".note")
+	if screen.visible:
+		var pair: String = PAIRS.get(_current, "")
+		if pair in _ids and screen.is_playing() and not screen.paused:
+			_toggle.text = lang.t("film.freeze")
+		var compare := screen.paused and pair in _ids
+		if compare and not _slider.visible:
+			_before.texture = load(path_for(pair))
+			_slider.value = 50.
+		elif not compare:
+			_before.texture = null
+		print_view.visible = compare
+		_slider.visible = compare
+		_wipe.visible = compare
+		_divider.visible = compare
+		if compare:
+			_split()
+			_caption.text = lang.t("film.compare") + "   /   " + lang.t("film." + REELS[pair] + ".title")
 	for i in _strip.get_child_count():
 		var tab := _strip.get_child(i) as Button
 		tab.toggle_mode = true

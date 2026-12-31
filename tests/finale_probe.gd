@@ -55,10 +55,12 @@ func _run() -> void:
 		if variant=="confirmed":
 			await frame("coil")
 		scene.advance(3.)
+		check(scene._still.texture != null and scene._still.texture == preload("res://scripts/ui/dossier_art.gd").texture(variant), "Wrong rescue image")
 		check(scene._caption.text==root.get_node("I18n").t("finale."+variant),"Incorrect dispatch")
 		if variant=="confirmed":
 			await frame("team")
 		scene.advance(3.55)
+		check(scene._still.texture != null and scene._still.texture == preload("res://scripts/ui/dossier_art.gd").texture(decision), "Wrong decision image")
 		if variant!="team_sent":
 			await frame(decision)
 		if variant=="team_sent":

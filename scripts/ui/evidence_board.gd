@@ -1498,6 +1498,18 @@ func _rebuild_suspects() -> void:
 	brief.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	brief.add_theme_font_size_override("font_size", 15)
 	_suspects_box.add_child(brief)
+	if gs.active_case_id == "case_01_4b":
+		var missing := HBoxContainer.new()
+		missing.add_theme_constant_override("separation", 18)
+		_suspects_box.add_child(missing)
+		missing.add_child(preload("res://scripts/ui/dossier_art.gd").print_for("mert", Vector2(96,128)))
+		var record := Label.new()
+		record.text = i18n.t("doc.police.body")
+		record.modulate = Color("f1ce94")
+		record.add_theme_font_size_override("font_size", 19)
+		record.size_flags_horizontal = SIZE_EXPAND_FILL
+		record.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		missing.add_child(record)
 
 	for s in gs.case_data.suspects:
 		var panel := PanelContainer.new()
@@ -1516,11 +1528,17 @@ func _rebuild_suspects() -> void:
 		m.add_theme_constant_override("margin_bottom", 14)
 		panel.add_child(m)
 
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 18)
+		m.add_child(row)
+		row.add_child(preload("res://scripts/ui/dossier_art.gd").print_for(s.id, Vector2(105,140)))
 		var v := VBoxContainer.new()
+		v.size_flags_horizontal = SIZE_EXPAND_FILL
 		v.add_theme_constant_override("separation", 6)
-		m.add_child(v)
+		row.add_child(v)
 
 		var name_lbl := Label.new()
+		name_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		name_lbl.text = "%s — %s" % [CaseData.display_name(s, i18n), i18n.t(str(s.get("role_key", "")))]
 		name_lbl.add_theme_font_size_override("font_size", 18)
 		name_lbl.modulate = Color(0.95, 0.86, 0.65)

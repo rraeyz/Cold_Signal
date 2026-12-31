@@ -21,6 +21,10 @@ var _player: FPSController
 var _session: Node
 var _caption := PanelContainer.new()
 var _photo: TextureRect
+var _exterior: VideoStreamPlayer
+var _matte: ColorRect
+var _start_pos: Vector3
+var _start_look: Vector2
 var _source := Label.new()
 var _line := Label.new()
 var _skip := Label.new()
@@ -42,7 +46,11 @@ func begin(hud: InvestigationHUD, player: FPSController, socket: Node3D) -> void
 	clock.unit_size = 5.0
 	clock.base_volume_db = 0
 	socket.add_child(clock)
+	_start_pos = player.global_position
+	_start_look = Vector2(player.rotation.y, player.head.rotation.x)
 	_build_caption()
+	if not _session.settings.get("steady_lights", false):
+		_start_film()
 	var i18n := get_node_or_null("/root/I18n")
 	if i18n != null and not i18n.locale_changed.is_connected(_on_locale_changed):
 		i18n.locale_changed.connect(_on_locale_changed)
@@ -51,15 +59,58 @@ func begin(hud: InvestigationHUD, player: FPSController, socket: Node3D) -> void
 	_refresh()
 
 
+func _start_film() -> void:
+	_matte = ColorRect.new()
+	_matte.color = Color("050709")
+	_matte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_child(_matte)
+	_hud.move_child(_matte, _caption.get_index())
+	_matte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var frame := AspectRatioContainer.new()
+	frame.ratio = 16. / 9.
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_matte.add_child(frame)
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_exterior = VideoStreamPlayer.new()
+	_exterior.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_exterior.expand = true
+	frame.add_child(_exterior)
+	_exterior.stream = load("res://assets/films/arrival.ogv")
+	_exterior.finished.connect(_end_film)
+	_exterior.play()
+
+
+func _end_film() -> void:
+	if not is_instance_valid(_matte):
+		return
+	_exterior.stop()
+	_matte.hide()
+	_matte.queue_free()
+	_matte = null
+	_exterior = null
+	if is_instance_valid(_photo):
+		_photo.visible = _phase == 0
+
+
+func _input(event: InputEvent) -> void:
+	if _exterior == null or _player.ui_locked:
+		return
+	if event.is_pressed() and (event is InputEventMouseButton or event.is_action_pressed("interact")):
+		_end_film()
+
+
 func _on_locale_changed(_loc: String) -> void:
 	_refresh()
 
 
-func _on_settings_changed(_settings: Dictionary) -> void:
+func _on_settings_changed(settings: Dictionary) -> void:
+	if settings.get("steady_lights", false):
+		_end_film()
 	_refresh()
 
 
 func _exit_tree() -> void:
+	_end_film()
 	var i18n := get_node_or_null("/root/I18n")
 	if i18n != null and i18n.locale_changed.is_connected(_on_locale_changed):
 		i18n.locale_changed.disconnect(_on_locale_changed)
@@ -125,7 +176,7 @@ func _refresh() -> void:
 	_skip.text = loc.t("opening.skip")
 	if _phase < 0:
 		return
-	_photo.visible = _phase == 0
+	_photo.visible = _phase == 0 and _exterior == null
 	var from_clock := _phase == 2
 	_source.modulate = Color("f7bd80") if from_clock else Color("92d2dc")
 	_source.text = loc.t("opening.room" if from_clock else "opening.dispatch")
@@ -143,6 +194,14 @@ func advance(delta: float) -> void:
 	if _field.stream_paused != _player.ui_locked:
 		_field.stream_paused = _player.ui_locked
 	clock.stream_paused = _player.ui_locked
+	if _exterior != null:
+		_matte.visible = not _player.ui_locked
+		_exterior.paused = _player.ui_locked
+		var look := Vector2(_player.rotation.y, _player.head.rotation.x)
+		if elapsed >= 10. or look.distance_to(_start_look) > .025 or (_player.global_position - _start_pos).slide(Vector3.UP).length() > .04:
+			_end_film()
+		else:
+			_matte.modulate.a = 1. - smoothstep(8.8, 9.9, elapsed)
 	if _player.ui_locked:
 		_caption.hide()
 		return
@@ -176,6 +235,7 @@ func finish() -> void:
 	if finished:
 		return
 	finished = true
+	_end_film()
 	_field.stop()
 	clock.stop()
 	_caption.hide()

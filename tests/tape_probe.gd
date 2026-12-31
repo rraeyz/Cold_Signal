@@ -26,6 +26,17 @@ func _run() -> void:
 	hud.bind_player(player)
 	var socket := Node3D.new()
 	root.add_child(socket)
+	gs.settings.steady_lights = true
+	var still := OpeningCall.new()
+	root.add_child(still)
+	still.begin(hud, player, socket)
+	still.advance(.25)
+	check(still._exterior == null and still._photo.visible, "Steady lights should show only the photo")
+	still.finish()
+	still.clock.free()
+	still._caption.free()
+	still.free()
+	gs.settings.steady_lights = false
 	for language in ["en","tr"]:
 		var i18n := root.get_node("I18n")
 		i18n.set_locale(language)
@@ -33,6 +44,11 @@ func _run() -> void:
 		root.add_child(intro)
 		player.ui_locked = false
 		intro.begin(hud,player,socket)
+		check(intro._exterior != null, "No establishing shot")
+		if language == "tr":
+			player.position.x += .1
+			intro.advance(.05)
+			check(intro._exterior == null and not intro.finished, "Movement must uncover the room without ending dispatch")
 		for i in lines.size():
 			var cue_time: float = [0.0,.7,2.4,4.7,5.7,7.8][i]
 			while intro.elapsed < 3.0+cue_time+.01:
@@ -44,6 +60,8 @@ func _run() -> void:
 				var frozen := intro.elapsed
 				player.ui_locked = true
 				intro.advance(.2)
+				if language == "en":
+					check(intro._exterior.paused and not intro._matte.visible, "Film obscured menu")
 				check(intro.elapsed==frozen and intro._field.stream_paused,"Tape didn't pause")
 				player.ui_locked = false
 		while intro.elapsed < 12.5:

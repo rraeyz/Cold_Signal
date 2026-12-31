@@ -7,6 +7,7 @@ const DURATION := 9.
 var camera := Camera3D.new()
 var fill := OmniLight3D.new()
 var _previous: Camera3D
+var _still := TextureRect.new()
 var _caption := Label.new()
 var _channel := Label.new()
 var _skip := Button.new()
@@ -30,6 +31,14 @@ func _ready() -> void:
 		strip.anchor_top = .85 if bottom else 0.
 		strip.anchor_bottom = 1. if bottom else .09
 		add_child(strip)
+	add_child(_still)
+	_still.anchor_left = .04
+	_still.anchor_right = .29
+	_still.anchor_top = .145
+	_still.anchor_bottom = .79
+	_still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_still.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_still.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_channel)
 	_channel.anchor_left = .035
 	_channel.anchor_bottom = .09
@@ -118,6 +127,12 @@ func advance(delta: float) -> void:
 	_sound.volume_db = -5.-45.*smoothstep(8.68,9.,_time)
 	if phase!=_cue:
 		_cue = phase
+		if phase >= 2:
+			var choice := "go_public" if _publish else "seal_file"
+			_still.texture = preload("res://scripts/ui/dossier_art.gd").texture(_rescue if phase == 2 else choice)
+			if not _steady:
+				_still.modulate.a = 0.
+				create_tween().tween_property(_still, "modulate:a", 1., .25)
 		_channel.text = channel
 		_caption.text = get_node("/root/I18n").t("finale."+cue)
 		if phase>0:

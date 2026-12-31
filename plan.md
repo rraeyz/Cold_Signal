@@ -1322,3 +1322,7 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] Röle 09'da fiziksel projektörün inceleme ekranından oynatma, iki ses işareti, güvenlik kamerası, duraklatma ve tekrar oynatma tamamlandı. Kanıt olmadan ilgili görüntü açılmıyor. Pano ve saha arasında kontrol geri veriliyor.
 - [x] Godot 4.8 yerel 3B sahnede projektör, ses ve tekrar oynatma denendi. Film arşivi testinde yedi bağlantı, dil değişimi, karşılaştırma sınırları ve geri tuşu denetlendi. Türkçe ve İngilizce pano testi on örnekte geçti. Yeni kontroller CI iş akışına eklendi.
 - [ ] Gerçek oyuncuların kaydırıcıyı ve filmdeki iki vuruşu yardımsız fark edip etmediğini ölç. Kalan üç Seedance, bir Kling ve 35,25 kredi bu sürümde harcanmadı.
+
+### Vaka dosyaları ve sahada karşılaştırma
+- [x] Beş mekân, sekiz kimlik, iki ek fotoğraf, beş son karesi ve dört film oyuna bağlandı. [Kaynak kayıtları](docs/film/wave2.md). Önceki aşamadan kalan 35,25 kredi ve dört ücretsiz video kullanıldı.
+- [x] 4B ve Koğuş 4 filmlerinde iki delil de eldeyse duraklatıp fotoğrafla karşılaştırma açılıyor. On üç arşiv bağlantısı, hareketle kesilen açılış, sorgu yüzleri, kayıt değişimi ve üç kurtarma sonucu test edildi.

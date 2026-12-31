@@ -121,6 +121,7 @@ func _build_ui() -> void:
 	_speaker_lbl = Label.new()
 	_speaker_lbl.add_theme_font_size_override("font_size", 18)
 	_speaker_lbl.modulate = Color(0.90, 0.94, 1.0)
+	_speaker_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_speaker_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(_speaker_lbl)
 
@@ -226,8 +227,14 @@ func _feedback(key: String, cid: String, reply: String) -> void:
 
 func _refresh_suspect_buttons() -> void:
 	for ch in _suspect_tabs_box.get_children():
+		_suspect_tabs_box.remove_child(ch)
 		ch.queue_free()
 	var i18n := get_node_or_null("/root/I18n")
+	if not _suspect_list.is_empty():
+		var id := str(_suspect_list[_active_suspect_idx].id)
+		var portrait := preload("res://scripts/ui/dossier_art.gd").print_for(id, Vector2(162,216))
+		portrait.size_flags_horizontal = SIZE_SHRINK_CENTER
+		_suspect_tabs_box.add_child(portrait)
 	for i in range(_suspect_list.size()):
 		var sdef: Dictionary = _suspect_list[i] as Dictionary
 		var sid := str(sdef.get("id", ""))

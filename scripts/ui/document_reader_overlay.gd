@@ -6,6 +6,7 @@ extends Control
 signal closed()
 signal hotspot_verified(clue_id: String, hotspot_id: String)
 
+const MISSING_PHOTO := preload("res://assets/dossiers/mert.webp")
 var verified_hotspots := {}
 var active_clue_id := ""
 var _docs_data := {}
@@ -533,9 +534,15 @@ func _draw_page() -> void:
 		_draw_roof(page)
 	if CaseState.TOWER_PAIRS.has(active_clue_id):
 		_draw_pair(page)
-	_ink(doc.get("code", "4B   /   12 XI"),Rect2(x+w*.08,y+h*.058,w*.84,h*.05),int(h*.027),red)
-	_ink(_t(doc.header_key),Rect2(x+w*.08,y+h*.12,w*.84,h*.06),int(h*.038),ink)
-	_ink(_t(doc.body_key),Rect2(x+w*.08,y+h*.20,w*.84,h*.07),int(h*.028),ink)
+	var header_width := w * .84
+	if active_clue_id == "clue_police_file":
+		header_width = w * .64
+		var photo := Rect2(x+w*.74, y+h*.066, h*.15, h*.20)
+		_paper.draw_rect(photo.grow(h*.01), Color("fcf6e3"))
+		_paper.draw_texture_rect(MISSING_PHOTO, photo, false)
+	_ink(doc.get("code", "4B   /   12 XI"),Rect2(x+w*.08,y+h*.058,header_width,h*.05),int(h*.027),red)
+	_ink(_t(doc.header_key),Rect2(x+w*.08,y+h*.12,header_width,h*.06),int(h*.038),ink)
+	_ink(_t(doc.body_key),Rect2(x+w*.08,y+h*.20,header_width,h*.07),int(h*.028),ink)
 	_paper.draw_line(Vector2(x+w*.08,y+h*.29),Vector2(x+w*.92,y+h*.29),ink,2*_zoom)
 	for hs in doc.hotspots:
 		var uv := _line_rect(hs)

@@ -7,6 +7,7 @@ extends CanvasLayer
 
 signal load_completed(scene_path: String)
 
+var _location := TextureRect.new()
 var _target_path: String = ""
 var _loading: bool = false
 var _progress_bar: ProgressBar = null
@@ -34,6 +35,14 @@ func _build_ui() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.025, 0.032, 0.044, 0.98)
 	add_child(bg)
+	add_child(_location)
+	_location.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_location.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_location.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var shade := ColorRect.new()
+	add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color("050911af")
 
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -87,6 +96,7 @@ func start_threaded_load(scene_path: String) -> void:
 		load_completed.emit(scene_path)
 		return
 
+	_location.texture = preload("res://scripts/ui/dossier_art.gd").texture(get_node("/root/GameSession").active_case_id)
 	visible = true
 	_progress_bar.value = 5.0
 	var i18n := get_node_or_null("/root/I18n")

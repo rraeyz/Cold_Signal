@@ -34,6 +34,7 @@ var _credits_btn: Button = null
 var _quit_btn: Button = null
 
 var _menu_card: Control = null
+var _location := TextureRect.new()
 var _cases_drawer: PanelContainer = null
 var _settings_panel: SettingsPanel = null
 var _coop_lobby: CoopLobbyOverlay = null
@@ -221,8 +222,8 @@ func _build_ui() -> void:
 	_cases_drawer = PanelContainer.new()
 	_cases_drawer.anchor_left = 0.56
 	_cases_drawer.anchor_right = 0.955
-	_cases_drawer.anchor_top = 0.14
-	_cases_drawer.anchor_bottom = 0.72
+	_cases_drawer.anchor_top = 0.055
+	_cases_drawer.anchor_bottom = 0.945
 	_cases_drawer.visible = false
 	_cases_drawer.add_theme_stylebox_override("panel", drawer_style)
 	_menu_card.add_child(_cases_drawer)
@@ -243,6 +244,11 @@ func _build_ui() -> void:
 	_select_lbl.modulate = Color(0.95, 0.78, 0.42)
 	dv.add_child(_select_lbl)
 	dv.add_child(HSeparator.new())
+	_location.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_location.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_location.size_flags_vertical = SIZE_EXPAND_FILL
+	_location.mouse_filter = MOUSE_FILTER_IGNORE
+	dv.add_child(_location)
 
 	_case_00_btn = _make_case_btn(dv, "case_00_tutorial")
 	_case_01_btn = _make_case_btn(dv, "case_01_4b")
@@ -393,6 +399,10 @@ func _make_case_btn(parent: Node, cid: String) -> Button:
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size = Vector2(0, 40)
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.mouse_entered.connect(_preview_case.bind(cid))
+	b.focus_entered.connect(_preview_case.bind(cid))
+	b.mouse_exited.connect(func() -> void: _preview_case(_selected_case_id))
 	b.pressed.connect(func() -> void: select_case(cid))
 	parent.add_child(b)
 	return b
@@ -406,6 +416,10 @@ func _show_panel(which: String) -> void:
 		_coop_lobby.visible = which == "coop"
 	if _credits_screen != null:
 		_credits_screen.visible = which == "credits"
+
+
+func _preview_case(cid: String) -> void:
+	_location.texture = preload("res://scripts/ui/dossier_art.gd").texture(cid)
 
 
 func select_case(cid: String) -> void:
@@ -423,6 +437,7 @@ func refresh_text() -> void:
 	if i18n == null:
 		return
 	_menu_diorama.focus_case(_selected_case_id)
+	_preview_case(_selected_case_id)
 	_title_lbl.text = i18n.t("app.title")
 	_subtitle_lbl.text = i18n.t("app.subtitle")
 	_select_lbl.text = i18n.t("menu.select_case")

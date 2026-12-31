@@ -12,9 +12,11 @@ var is_open: bool = false
 var _title_lbl: Label = null
 var _summary_lbl: RichTextLabel = null
 var _epilogue_lbl: RichTextLabel = null
+var _prints := HBoxContainer.new()
 var _picker := OptionButton.new()
 var _decisions := VBoxContainer.new()
 var _selected_run := ""
+var profile_path := SaveManagerService.DEFAULT_PROFILE_PATH
 var _close_btn: Button = null
 
 
@@ -65,7 +67,13 @@ func _build_ui() -> void:
 	_epilogue_lbl = RichTextLabel.new()
 	_epilogue_lbl.bbcode_enabled = true
 	_epilogue_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(_epilogue_lbl)
+	var row := HBoxContainer.new()
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation", 16)
+	v.add_child(row)
+	row.add_child(_prints)
+	_epilogue_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_epilogue_lbl)
 	v.add_child(_decisions)
 	for choice in StoryRun.CHOICES:
 		var button := Button.new()
@@ -76,12 +84,12 @@ func _build_ui() -> void:
 
 func _decide(choice: String) -> void:
 	var sm := get_node("/root/SaveManager")
-	var history: Dictionary = sm.load_profile().get("campaigns",{}).get(_selected_run,{})
+	var history: Dictionary = sm.load_profile(profile_path).get("campaigns",{}).get(_selected_run,{})
 	if not StoryRun.complete(history) or not history.final_choice.is_empty():
 		return
 	history.final_choice = choice
 	history.epilogue_seen = true
-	if not sm.store_story(history):
+	if not sm.store_story(history, profile_path):
 		_epilogue_lbl.text = get_node("/root/I18n").t("save.fail")
 		return
 	refresh_meta()
@@ -120,7 +128,7 @@ static func evaluate_campaign_ending(profile: Dictionary) -> Dictionary:
 func refresh_meta() -> void:
 	var i18n := get_node_or_null("/root/I18n")
 	var sm := get_node_or_null("/root/SaveManager")
-	var profile: Dictionary = sm.load_profile() if sm != null else {}
+	var profile: Dictionary = sm.load_profile(profile_path) if sm != null else {}
 	_picker.clear()
 	var runs: Dictionary = profile.get("campaigns",{})
 	if _selected_run.is_empty():
@@ -149,6 +157,13 @@ func refresh_meta() -> void:
 	_decisions.visible = StoryRun.complete(res.run) and not res.unlocked
 	for button in _decisions.get_children():
 		button.text = i18n.t("story."+str(button.name))
+	for print_node in _prints.get_children():
+		_prints.remove_child(print_node)
+		print_node.queue_free()
+	_prints.visible = res.unlocked and StoryRun.complete(res.run)
+	if _prints.visible:
+		for id in [res.run.rescue, res.run.final_choice]:
+			_prints.add_child(preload("res://scripts/ui/dossier_art.gd").print_for(id, Vector2(120,160)))
 	if bool(res.get("unlocked", false)):
 		var key := "meta.ending_public" if str(res["ending_id"]) == "true_ending_public" else "meta.ending_sealed"
 		_epilogue_lbl.text = StoryRun.epilogue(res.run,i18n) if StoryRun.complete(res.run) else i18n.t(key)
