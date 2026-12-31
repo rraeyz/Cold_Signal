@@ -649,6 +649,8 @@ func _update_objective_tracker(i18n: Node, gs: Node, found: int, total: int) -> 
 			_objective_report_lbl.modulate = Color(0.76, 0.76, 0.70, 0.88)
 			if _objective_card_style != null:
 				_objective_card_style.border_color = Color(0.66, 0.52, 0.28, 0.82)
+		if not report_ready and not gs.settings.get("mutator_no_map",false):
+			_objective_report_lbl.text += "   " + i18n.t("map.shortcut")
 	var p_on: bool = gs != null and gs.case_state != null and bool(gs.case_state.power_on)
 	if gs != null and gs.case_state != null and gs.active_case_id in ObjectiveRules.CASES:
 		var state: CaseState = gs.case_state

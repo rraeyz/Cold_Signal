@@ -24,6 +24,14 @@ var _searched: bool = false
 var _closed_transform: Transform3D = Transform3D.IDENTITY
 var _pivot_node: Node3D = null
 signal travel_changed(fraction: float)
+signal handling(fraction: float)
+
+# Instrument readings arrive from the UV cone, shutter or field meter.
+const INSTRUMENTS := {
+	"clue_tut_uv":"uv_toggle","clue_cx_salt_threshold":"uv_toggle",
+	"clue_tut_camera":"tool_2","clue_cx_mirror_echo":"tool_2",
+	"clue_tut_emf":"tool_3","clue_cx_cursed_relic":"tool_3"
+}
 
 var travel := 0.0
 var blocked := false
@@ -116,7 +124,19 @@ func covered() -> bool:
 	return kind == "parcel" and travel < 1.
 
 
+func instrument_hint() -> String:
+	if not INSTRUMENTS.has(target_id):
+		return ""
+	var gs := get_node("/root/GameSession")
+	if gs.case_state == null or gs.case_state.is_clue_discovered(target_id):
+		return ""
+	var action: String = INSTRUMENTS[target_id]
+	return get_node("/root/I18n").t("field.require."+action,{"key":InputRemapper.get_action_key_label(action)})
+
+
 func hold_seconds() -> float:
+	if not instrument_hint().is_empty():
+		return 0.
 	if kind not in ["radio","parcel","clue"] or covered() or target_id == EvidenceRules.MIRROR:
 		return 0.
 	var gs := get_node_or_null("/root/GameSession")
@@ -128,6 +148,9 @@ func hold_seconds() -> float:
 
 
 func get_prompt_text() -> String:
+	var hint := instrument_hint()
+	if not hint.is_empty():
+		return hint
 	var text := _prompt()
 	var key := InputRemapper.get_action_key_label("interact")
 	if hold_seconds() > 0.:
@@ -221,6 +244,10 @@ func interact(context: Dictionary = {}) -> Dictionary:
 	if gs == null:
 		return res
 
+	var hint := instrument_hint()
+	if not hint.is_empty():
+		gs.toast_requested.emit(hint,false)
+		return {"ok":false,"error":"instrument_required"}
 	match kind:
 		"door":
 			if is_locked:

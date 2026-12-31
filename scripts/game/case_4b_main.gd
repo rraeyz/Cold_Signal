@@ -174,7 +174,8 @@ func _ready() -> void:
 	router.register(briefing,briefing.close_briefing)
 	router.register(breaker_panel,breaker_panel.close_panel)
 	router.register(keypad,keypad.close_keypad)
-	router.register(bmap,bmap.close_map,KEY_M,false)
+	router.register(bmap,bmap.close_map,KEY_M)
+	bmap.report_requested.connect(func() -> void: evidence_board.open_board(true))
 	router.register(nb,nb.close_notebook,KEY_J,false)
 	router.register(cmd_hub,cmd_hub.close_monitor,KEY_K,false)
 	router.register(dev_con,dev_con.close_console,KEY_F9,false)
@@ -425,6 +426,20 @@ func request_dispatch_hint() -> String:
 	if params.has("room_key"):
 		fmt["room"] = str(i18n.t(str(params["room_key"])))
 	var msg := str(i18n.t(str(h.get("key", "hint.ready_for_board")), fmt))
+	if gs.active_case_id != "case_01_4b" and apartment != null and gs.case_state != null:
+		var plan := preload("res://scripts/ui/field_route.gd").new()
+		plan.build(apartment,ppos,gs.case_state,i18n)
+		if plan.ready:
+			msg = i18n.t("hud.report_cta_ready",{"board":InputRemapper.get_action_key_label("evidence_board").to_upper()})
+		elif not plan.steps.is_empty():
+			var names := PackedStringArray()
+			for id in plan.steps:
+				if id == plan.current and plan.steps.size()>1:
+					continue
+				for room in plan.rooms:
+					if room.id == id:
+						names.append(room.label)
+			msg = " → ".join(names) + "  ·  " + i18n.t(plan.lead)
 	if hud != null:
 		hud.show_toast(msg, false)
 	gs.play_ui_sound("sfx_flashlight_click")

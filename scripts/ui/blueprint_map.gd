@@ -8,6 +8,14 @@ extends PanelContainer
 ## crime-scene markers (`G`), 3D pings (`Q`), and up to 4 colored Co-op player arrows!
 
 signal closed()
+signal report_requested()
+
+const Route := preload("res://scripts/ui/field_route.gd")
+var route := Route.new()
+var _lead: Label
+var _report: Button
+const GOLD := Color("f6c066")
+const MINT := Color("75edda")
 
 var is_open: bool = false
 var visited_rooms: Dictionary = {} # room_id -> true
@@ -24,7 +32,9 @@ var _world_ref: Node3D = null
 
 func _ready() -> void:
 	BureauTheme.apply_to(self)
-	set_anchors_preset(Control.PRESET_CENTER)
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_BOTH
 	custom_minimum_size = Vector2(760, 560)
 	visible = false
 	_build_ui()
@@ -50,10 +60,23 @@ func _build_ui() -> void:
 	_title_lbl.modulate = Color(0.56, 0.84, 1.0)
 	head.add_child(_title_lbl)
 
+	_report = Button.new()
+	_report.pressed.connect(func() -> void:
+		close_map()
+		report_requested.emit()
+	)
+	head.add_child(_report)
 	_close_btn = Button.new()
 	_close_btn.pressed.connect(close_map)
 	head.add_child(_close_btn)
 
+	_lead = Label.new()
+	_lead.custom_minimum_size.x = 700
+	_lead.size.x = 700
+	_lead.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lead.add_theme_font_size_override("font_size",15)
+	_lead.modulate = GOLD
+	v.add_child(_lead)
 	_canvas = Control.new()
 	_canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_canvas.custom_minimum_size = Vector2(700, 420)
@@ -102,9 +125,15 @@ func open_map() -> void:
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null and bool(gs.settings.get("mutator_no_map", false)):
 		return
+	route = Route.new()
+	if _world_ref != null and _player_ref != null and gs != null and gs.case_state != null:
+		route.build(_world_ref,_player_ref.global_position,gs.case_state,get_node("/root/I18n"))
+		mark_room_visited(route.current)
 	is_open = true
 	visible = true
 	_refresh_labels()
+	size = Vector2(780,580)
+	position = (get_viewport_rect().size - size)*.5
 	if _canvas != null:
 		_canvas.queue_redraw()
 
@@ -120,7 +149,10 @@ func close_map() -> void:
 func _refresh_labels() -> void:
 	var i18n := get_node_or_null("/root/I18n")
 	_title_lbl.text = str(i18n.call("t", "map.title")) if i18n != null else "ARCHITECTURAL BLUEPRINT MAP [M]"
-	_legend_lbl.text = str(i18n.call("t", "map.legend")) if i18n != null else "Arrow: Detective | Blue Ring: Cold Spot | Yellow #: Marker [G] | Green/Red: Breaker"
+	_lead.text = i18n.t(route.lead) if route.lead != "" else ""
+	_report.text = i18n.t("map.report")
+	_report.visible = route.ready
+	_legend_lbl.text = i18n.t("map.legend")
 	_close_btn.text = str(i18n.call("t", "ui.close")) if i18n != null else "Close"
 
 
@@ -134,21 +166,15 @@ func _process(delta: float) -> void:
 
 
 func _get_room_rects() -> Array[Dictionary]:
-	# Supports world-provided blueprint layout OR clean default 5-room Apartment 4B layout.
-	if _world_ref != null and _world_ref.has_method("get_blueprint_rooms"):
-		var custom: Variant = _world_ref.call("get_blueprint_rooms")
-		if custom is Array and not (custom as Array).is_empty():
-			var typed: Array[Dictionary] = []
-			for r in custom:
-				typed.append(r as Dictionary)
-			return typed
-	return [
-		{"id": "bathroom", "label": "BATH", "rect": Rect2(-3.75, -2.25, 2.5, 3.0)},
-		{"id": "hallway", "label": "HALL", "rect": Rect2(-1.25, -2.25, 2.5, 4.5)},
-		{"id": "living_room", "label": "LIVING", "rect": Rect2(1.25, -2.25, 5.0, 4.5)},
-		{"id": "study", "label": "STUDY", "rect": Rect2(-2.0, -5.75, 4.0, 3.5)},
-		{"id": "bedroom", "label": "BEDROOM", "rect": Rect2(2.0, -6.25, 4.0, 4.0)},
-	]
+	return route.rooms
+
+
+func _color(id: String) -> Color:
+	if id==route.target:
+		return GOLD
+	if id==route.current or id in route.steps:
+		return MINT
+	return Color("c3daeb") if visited_rooms.has(id) else Color("839eb6")
 
 
 func _on_draw_blueprint() -> void:
@@ -168,6 +194,12 @@ func _on_draw_blueprint() -> void:
 		gy += step
 
 	var rooms := _get_room_rects()
+	if rooms.is_empty():
+		return
+	var font := get_theme_default_font()
+	var index_x := sz.x-233.
+	_canvas.draw_rect(Rect2(index_x,0,233,sz.y),Color("0f1c28"))
+	sz.x = index_x
 	var min_x := 9999.0
 	var max_x := -9999.0
 	var min_z := 9999.0
@@ -179,7 +211,7 @@ func _on_draw_blueprint() -> void:
 		min_z = minf(min_z, rc.position.y)
 		max_z = maxf(max_z, rc.end.y)
 
-	var pad := 36.0
+	var pad := 14.0
 	var span_x := maxf(1.0, max_x - min_x)
 	var span_z := maxf(1.0, max_z - min_z)
 	var scale := minf((sz.x - pad * 2.0) / span_x, (sz.y - pad * 2.0) / span_z)
@@ -201,6 +233,34 @@ func _on_draw_blueprint() -> void:
 		_canvas.draw_rect(draw_r, fill, true)
 		_canvas.draw_rect(draw_r, Color(0.52, 0.80, 1.0, 0.92 if seen else 0.35), false, 2.0)
 
+	# The route is a sequence of doors, not a straight line through furniture.
+	for gate in route.gates:
+		var at: Vector2 = to_px.call(gate.point.x,gate.point.y)
+		var step_a := route.steps.find(gate.a)
+		var step_b := route.steps.find(gate.b)
+		var via := step_a>=0 and step_b>=0 and absi(step_a-step_b)==1
+		_canvas.draw_circle(at,6.,Color("0b1a29"))
+		if gate.locked:
+			_canvas.draw_line(at-Vector2(3,3),at+Vector2(3,3),Color.SALMON,2)
+			_canvas.draw_line(at-Vector2(3,-3),at+Vector2(3,-3),Color.SALMON,2)
+		else:
+			_canvas.draw_circle(at,4.5 if via else 2.5,MINT if via else Color("91abc2"))
+	var row := minf(31.,(sz.y-12.)/rooms.size())
+	for i in rooms.size():
+		var room := rooms[i]
+		var center: Vector2 = room.rect.get_center()
+		var at: Vector2 = to_px.call(center.x,center.y)
+		var tone := _color(room.id)
+		var number := "%02d" % (i+1)
+		var y := 7.+i*row
+		if room.id==route.current or room.id==route.target:
+			_canvas.draw_rect(Rect2(index_x,y,233,row),Color(tone,.14))
+			_canvas.draw_rect(Rect2(index_x,y,3,row),tone)
+		_canvas.draw_string(font,Vector2(index_x+10,y+row*.5+5),number+"   "+room.label,HORIZONTAL_ALIGNMENT_LEFT,216,13,tone)
+		_canvas.draw_circle(at,11,Color("0b1824"))
+		_canvas.draw_string(font,at+Vector2(-11,4),number,HORIZONTAL_ALIGNMENT_CENTER,22,12,tone)
+		if room.id==route.target:
+			_canvas.draw_arc(at,14,0,TAU,36,GOLD,2)
 	# Draw forensic markers & cold-spot rings if player has ForensicTools.
 	if _player_ref != null and _player_ref.get("forensic_tools") != null:
 		var ft: ForensicTools = _player_ref.get("forensic_tools") as ForensicTools
@@ -229,7 +289,7 @@ func _on_draw_blueprint() -> void:
 	# Draw local detective arrow.
 	if _player_ref != null:
 		var lp: Vector2 = to_px.call(_player_ref.global_position.x, _player_ref.global_position.z)
-		_canvas.draw_circle(lp, 6.5, Color(0.98, 0.78, 0.28))
+		_canvas.draw_circle(lp, 4.5, Color.WHITE)
 		var fwd := -_player_ref.global_transform.basis.z
 		var tip := lp + Vector2(fwd.x, fwd.z).normalized() * 14.0
 		_canvas.draw_line(lp, tip, Color(1.0, 0.95, 0.65), 2.5)

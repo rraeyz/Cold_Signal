@@ -708,8 +708,23 @@ func _install_dispatch() -> void:
 	printer.rotation.y = PI*.5
 	(printer.get_child(1) as CollisionShape3D).position = Vector3(0,0,.065)
 	_engrave(printer,Vector3(0,.078,.146),"KARASU   /   PTT\n03.13",.00045)
-	_engrave(printer,Vector3(0,-.131,.17),"14 XI 26\n03.13\n\nGİRİŞ    B–17\nAKT.    R–09",.00033)
+	var slip := MeshInstance3D.new()
+	slip.name = "PaperFeed"
+	var paper := QuadMesh.new()
+	paper.size = Vector2(.173,.21)
+	slip.mesh = paper
+	var stock := StandardMaterial3D.new()
+	stock.albedo_color = Color("ece0bc")
+	slip.material_override = stock
+	slip.position = Vector3(0,-.136,.179)
+	printer.add_child(slip)
+	_engrave(slip,Vector3(0,0,.003),"14 XI 26\n03.13\n\nB–17   >   R–09",.00036)
 	interactables[CaseState.SLIP] = _add_inter("clue",CaseState.SLIP,Vector3(-4.12,1.35,.87),Vector3(.074,.403,.26))
+	interactables[CaseState.SLIP].handling.connect(func(amount: float) -> void:
+		var feed := floorf(amount*12.)/12.
+		slip.position.y = -.136-.105*feed
+		slip.rotation.x = -.24*feed
+	)
 	var board := _mount_machine(preload("res://assets/original/relay_dispatch.glb"),"RoofRoutes",Vector3(5.9,1.55,-.29),Vector3(1.11,.82,.11))
 	board.rotation.y = -PI*.5
 	(board.get_child(1) as CollisionShape3D).position = Vector3(0,0,.055)

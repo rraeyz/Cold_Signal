@@ -12,6 +12,13 @@ extends Node3D
 
 const CEILING_H := 3.1
 const WALL_T := 0.18
+const ZONES := {
+		"intake_corridor":Rect2(-1.5,-2.25,3,4.5),
+		"observation_ward":Rect2(1.5,-2.25,4.5,4.5),
+		"physician_office":Rect2(-2.25,-6.25,4.5,4),
+		"archive_storage":Rect2(2.25,-6.25,4,4),
+		"hydrotherapy":Rect2(-4,-2.25,2.5,3.2)
+	}
 const DOOR_W := 1.0
 const DOOR_H := 2.2
 const BASEBOARD_H := 0.12
@@ -50,13 +57,7 @@ func _ready() -> void:
 	_build_lighting_shadow_budgeted()
 	preload("res://scripts/world/field_stations.gd").install(_world_root, "ward")
 	_build_hydro_reverb_and_audio()
-	preload("res://scripts/world/room_light_layers.gd").bind_building(self,_world_root,{
-		"intake_corridor":Rect2(-1.5,-2.25,3,4.5),
-		"observation_ward":Rect2(1.5,-2.25,4.5,4.5),
-		"physician_office":Rect2(-2.25,-6.25,4.5,4),
-		"archive_storage":Rect2(2.25,-6.25,4,4),
-		"hydrotherapy":Rect2(-4,-2.25,2.5,3.2)
-	},{
+	preload("res://scripts/world/room_light_layers.gd").bind_building(self,_world_root,ZONES,{
 		"door_obs":["intake_corridor","observation_ward"],
 		"door_hydro":["intake_corridor","hydrotherapy"],
 		"door_office":["intake_corridor","physician_office"],
@@ -568,7 +569,7 @@ func _build_asset_slots() -> void:
 	# Intake Corridor (Densely dressed sanatorium reception)
 	_spawn_slot(props, "ClassicConsole_01", Vector3(1.05, 0.0, 1.15), -90.0, Vector3(1.10, 0.80, 0.40), true)
 	_spawn_slot(props, "medical_box", Vector3(1.05, 0.80, 1.25), -90.0, Vector3(0.32, 0.22, 0.18), false)
-	_spawn_slot(props, "clipboard", Vector3(1.02, 0.80, 0.85), -70.0, Vector3(0.24, 0.03, 0.32), false)
+	_order = _spawn_slot(props, "clipboard", Vector3(1.02, 0.80, 0.85), -70.0, Vector3(0.24, 0.03, 0.32), false)
 	_spawn_slot(props, "wheelchair_01", Vector3(-0.79, 0.0, 0.68), 35.0, Vector3(0.68, 0.94, 1.02), true)
 	_spawn_slot(props, "korean_fire_extinguisher_01", Vector3(1.08, 0.0, -1.65), 0.0, Vector3(0.20, 0.56, 0.20), false)
 	_spawn_slot(props, "fire_alarm", Vector3(-1.12, 1.62, 1.25), 90.0, Vector3(0.16, 0.22, 0.10), false)
@@ -681,14 +682,23 @@ func _spawn_slot(parent: Node3D, aid: String, pos: Vector3, yaw_deg: float, sz: 
 	return slot
 
 
+var _order: AssetSlot
+
+
 func _build_ten_clues_and_anomalies() -> void:
 	var clues_root := Node3D.new()
 	clues_root.name = "CluesAndAnomalies"
 	_world_root.add_child(clues_root)
 
 	# 1. Evac Order (Intake console)
-	_add_clue_trigger(clues_root, "clue_k2_evac_order", Vector3(1.02, 0.85, 0.92), Vector3(0.35, 0.14, 0.35), true, "clue")
+	var seal := _add_clue_trigger(clues_root, "clue_k2_evac_order", Vector3(1.02, 0.85, 0.92), Vector3(0.35, 0.14, 0.35), true, "clue")
 
+	var rest := _order.transform
+	seal.handling.connect(func(amount: float) -> void:
+		var pull := smoothstep(0.,1.,amount)
+		_order.position = rest.origin + Vector3(-.075,.14,.05)*pull
+		_order.basis = Basis(Vector3.RIGHT,-.44*pull)*rest.basis
+	)
 	# 2. Quarantine Line (Intake corridor UV threshold)
 	_add_clue_trigger(clues_root, "clue_k2_quarantine_line", Vector3(-0.75, 0.08, -0.80), Vector3(0.55, 0.24, 1.10), false, "clue")
 	var uv_salt := UVRevealSurface.new()
@@ -976,3 +986,10 @@ func get_shadow_casting_world_light_count() -> int:
 		for ch in cur.get_children():
 			stack.append(ch)
 	return count
+
+
+func get_blueprint_rooms() -> Array[Dictionary]:
+	var rooms: Array[Dictionary] = []
+	for id in ZONES:
+		rooms.append({"id":id,"rect":ZONES[id]})
+	return rooms

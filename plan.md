@@ -1342,3 +1342,12 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] tests/annex_probe.gd dört geçidi FPS kapsülüyle gidiş dönüş tarar. Zemini geçit başına 101 noktada ölçer. Odak, yanlış seçim, not tekrarı, JSON kayıt turu ve tanığın çekilmesini dener. CI listesine eklendi.
 - [x] Gerçek varlıklarla ana hikâye ve kompleks rotaları denendi. Kompleks 156,2 m, 12 kanıt ve kabul edilen rapor. Geçiş ve aydınlatma testleri geçti.
 - [ ] Yeni alanlarda ilk kez oynayan kişiyle yardım almadan keşif, gerçek Windows ekran kartında Forward+ performansı, iki ayrı bilgisayarda eşli saha turu. Otomatik testler bu gözlemlerin yerini tutmuyor.
+
+### Ana rota · yön bulma, aletle doğrulama ve fiziksel arama
+
+- [x] Karasu ve Kompleks artık 4B varsayılan krokisini kullanmıyor. M ekranı gerçek alanları, dört yeni yan odayı, kilitli geçişleri, oyuncuyu ve arama bölgesini gösteriyor. H yönlendirmesi 4B dışındaki konum hedeflerinde aynı geçit sırasını veriyor. Yeterli kanıt varsa haritadan doğrudan Final Raporu açılıyor.
+- [x] İlk açılışta ekran dışına taşan harita metni düzeltildi. Beş vakanın TR/EN açılışları, haritadan rapora geçiş ve eğitim raporu teslimi tests/wayfinding_probe.gd içinde sınandı. 1280 × 720 Compatibility görüntülerinde bina planları kontrol edildi.
+- [x] Kompleks izolasyon girişindeki bölme duvarı, raf ve tabela yeniden yerleştirildi. FPS kapsülüyle geçiş kontrolü eklendi. Hastane emri, kart kaydı ve ankesör fişi inceleme sırasında hareket ediyor. Yarım bırakıldığında kanıt eklenmeden geri dönüyor.
+- [x] Büro ve Kompleks’te altı hedef, ilk incelemede UV ışığı, ayna fotoğrafı veya EMF ölçümü gerektiriyor. Doğru tuşlar oyuncunun ayarlarından okunuyor. EMF seçildiği anda ilk örneği alıyor. tests/handling_probe.gd hem hatalı hem doğru alet kullanımını deniyor.
+- [x] Yerel 476 test, fizik tabanlı ana hikâye, 12 kanıtlı kompleks rotası ve yeni testler geçti. Cihaz ve ilk oyuncu gözlemleri önceki bölümdeki açık maddede izleniyor.
+- [ ] Haritadaki geçitler oda düzeyinde. Mobilyaların arasından otomatik yürüyüş rotası hesaplanmıyor. Harici oyuncuyla yön bulma süresini ölç.

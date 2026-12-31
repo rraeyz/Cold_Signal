@@ -374,6 +374,9 @@ func select_tool(tool_id: int) -> void:
 	if active_tool == clamped:
 		return
 	active_tool = clamped
+	if active_tool == TOOL_EMF and is_inside_tree():
+		_emf_scan_timer = 0.
+		_update_emf_meter(0.)
 	_tool_switch_dip = 1.0 if head_bob_enabled else 0.0
 	tool_changed.emit(active_tool)
 	if has_node("/root/GameSession"):
@@ -462,6 +465,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _cancel_contact() -> void:
+	if examination > 0. and is_instance_valid(_requested_contact):
+		_requested_contact.handling.emit(0.)
 	_requested_contact = null
 	_hold_time = 0.
 	if examination > 0.:
@@ -482,6 +487,7 @@ func _advance_contact(delta: float, pressed: bool) -> void:
 			_cancel_contact()
 			return
 		examination = minf(1.,examination + delta / _hold_time)
+		_requested_contact.handling.emit(examination)
 		examination_changed.emit(examination)
 		if examination < 1.:
 			return
@@ -752,7 +758,7 @@ func _pick_contact(for_photo := false) -> Interactable:
 func _update_interaction_hover(delta: float = 0.0) -> void:
 	var next := _pick_contact()
 	if next == current_interactable:
-		if next != null and next.kind == "parcel":
+		if next != null and (next.kind == "parcel" or Interactable.INSTRUMENTS.has(next.target_id)):
 			var prompt := next.get_prompt_text()
 			if prompt != _parcel_prompt:
 				_parcel_prompt = prompt
@@ -877,7 +883,7 @@ func capture_photo(forced_clue_id: String = "") -> Dictionary:
 		shot.clue_id = forced_clue_id
 	if shot.clue_id.is_empty():
 		var subject := _pick_contact(true)
-		if subject != null and subject.kind in ["clue","parcel"] and not subject.covered() and subject.target_id != EvidenceRules.MIRROR:
+		if subject != null and subject.kind in ["clue","parcel"] and not subject.covered() and subject.target_id != EvidenceRules.MIRROR and subject.instrument_hint().is_empty():
 			shot.clue_id = subject.target_id
 			shot.framing_quality = "CLEAR"
 	if offline:

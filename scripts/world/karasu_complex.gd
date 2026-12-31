@@ -252,7 +252,7 @@ func _build_16_rooms_architecture() -> void:
 	# Internal room dividers (Ward 1978)
 	_add_wall_with_gap_x(arch, "DivWardCor", -1.0, 9.0, 1.0, 2.0, part_mat)
 	_add_wall_with_gap_z(arch, "DivWardRecHyd", 4.0, -6.0, 1.0, -2.5, part_mat)
-	_add_wall_with_gap_x(arch, "DivWardIso", -1.0, 9.0, -6.0, 4.0, part_mat)
+	_add_wall_with_gap_x(arch, "DivWardIso", -1.0, 9.0, -6.0, 3.1, part_mat)
 	# Internal room dividers (Generator & Relay)
 	_add_wall_with_gap_x(arch, "DivGenTurb", 9.0, 15.0, 0.0, 12.0, ext_mat)
 	_add_wall_with_gap_x(arch, "DivRelayVault", 9.0, 15.0, -5.0, 12.0, ext_mat)
@@ -714,6 +714,7 @@ func _build_12_forensic_clues_and_hub_terminal() -> void:
 			it.position.y = .827
 			box.size = Vector3(.26,.07,.35)
 			var paper := MeshInstance3D.new()
+			paper.name = "AccessRecord"
 			var page := PlaneMesh.new()
 			page.size = Vector2(.205,.252)
 			paper.mesh = page
@@ -726,8 +727,14 @@ func _build_12_forensic_clues_and_hub_terminal() -> void:
 			stamp.font_size = 48
 			stamp.pixel_size = .00088
 			stamp.rotation = Vector3(-PI*.5,PI,0)
-			stamp.position = Vector3(0,-.020,-.013)
-			it.add_child(stamp)
+			paper.add_child(stamp)
+			stamp.position = Vector3(0,.002,0)
+			var rest := paper.position
+			it.handling.connect(func(amount: float) -> void:
+				var lift := smoothstep(0.,1.,amount)
+				paper.position = rest + Vector3(0,.105,-.048)*lift
+				paper.rotation.x = .43*lift
+			)
 		col.shape = box
 		it.add_child(col)
 		_world_root.add_child(it)
@@ -875,3 +882,10 @@ func _file(item: Interactable, brief: bool) -> void:
 	stamp.outline_size = 0
 	stamp.modulate = Color("681c13")
 	folder.add_child(stamp)
+
+
+func get_blueprint_rooms() -> Array[Dictionary]:
+	var rooms: Array[Dictionary] = []
+	for r in ROOM_RECTS:
+		rooms.append({"id":r.id,"rect":Rect2(r.x0,r.z0,r.x1-r.x0,r.z1-r.z0)})
+	return rooms

@@ -8,7 +8,7 @@ const SIGNS := {
 	"complex":[["cx.hub_command",-12,4.88,180],["cx.hub_corridor",3,4.88,180],["cx.hub_corridor",12,4.88,180],
 		["cx.hub_armory",-7.12,9,-90],["cx.hub_command",-6.88,9,90],["cx.hub_corridor",.88,9,-90],
 		["cx.apt_living",-9.12,2.5,-90],["cx.apt_bedroom",-5,.12,0],["cx.apt_study",-8.88,-3.5,90],["cx.apt_bath",-8,-6.88,0],
-		["cx.ward_records",2,1.12,0],["cx.ward_hydro",3.88,-2.5,-90],["cx.ward_isolation",4,-5.88,0],
+		["cx.ward_records",2,1.12,0],["cx.ward_hydro",3.88,-2.5,-90],["cx.ward_isolation",3.1,-5.88,0],
 		["cx.gen_turbines",12,.12,0],["cx.relay_vault",12,-4.88,0],["cx.relay_roof_access",12,-8.88,0]]
 }
 var _blades: Array[Node3D] = []
@@ -87,8 +87,8 @@ func _complex() -> void:
 		_lamp(Vector3(x,2.41,-10.61),"8ad7cc",3.55)
 	_prop("industrial_storage_cart",Vector3(1.12,0,-7.56),Vector3(1.15,.98,.65),14)
 	_prop("wheelchair_01",Vector3(7.52,0,-8.3),Vector3(.72,1.04,1.),-41)
-	_prop("wooden_bookshelf_worn",Vector3(2.91,0,-5.58),Vector3(1.2,1.97,.44),0)
-	_prop("wooden_bookshelf_worn",Vector3(.04,0,-5.58),Vector3(1.2,1.97,.44),0)
+	_records_shelf(1.52,false)
+	_records_shelf(.04,true)
 	_prop("industrial_storage_cart",Vector3(8.29,0,-4.48),Vector3(1.06,.9,.58),-90)
 	for x in [5.1,7.45,9.81]:
 		_prop("metal_stool_01",Vector3(x,0,5.69),Vector3(.47,.63,.47),16*x)
@@ -105,6 +105,19 @@ func _complex() -> void:
 	for p in [Vector3(-3.6,2.1,11.12),Vector3(6.52,2.35,5.99),Vector3(12.32,2.28,11.87),
 			Vector3(-12.5,2.18,-3.8),Vector3(-7.93,2.04,-12.15),Vector3(12.53,2.23,-11.73)]:
 		_lamp(p,"ffc283" if p.z > 0 else "99bfe7",4.6)
+
+
+func _records_shelf(x: float, reverse: bool) -> void:
+	_prop("wooden_bookshelf_worn",Vector3(x,0,-5.58),Vector3(1.2,1.97,.44),0)
+	# Normalized top faces measured on the six shelves of the Poly Haven mesh.
+	var heights := [.052,.19,.325,.466,.619,.806]
+	var items := ["cardboard_box_01","office_notepads","book_encyclopedia_set_01","medical_box","book_encyclopedia_set_01","cardboard_box_01"]
+	for i in heights.size():
+		var side := .21 if (i%2==0)==reverse else -.21
+		var height := .06 if i==1 else (.22 if i<4 else .28)
+		_prop(items[i],Vector3(x+side,heights[i]*1.97,-5.56),Vector3(.52,height,.27),side*12,false)
+		if i==2 or (i==4 and reverse):
+			_prop("binder_notebook",Vector3(x-side,heights[i]*1.97,-5.54),Vector3(.22,.046,.26),-7,false)
 
 
 func _refresh(_locale := "") -> void:
