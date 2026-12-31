@@ -1,8 +1,6 @@
 class_name FieldStations
-extends Node3D
+extends "res://scripts/world/field_fittings.gd"
 ## Local X is the wall tangent. Positive Z faces the player.
-const MONO := preload("res://assets/fonts/LiberationMono-Bold.ttf")
-const ART := preload("res://scripts/ui/dossier_art.gd")
 const SIGNS := {
 	"ward":[["k2.office",0,-2.145,0],["k2.observation",1.395,0,-90],["k2.hydrotherapy",-1.395,-.8,90],["k2.archive",4,-2.145,0]],
 	"training":[["tut.darkroom_sim",0,-2.405,0],["tut.training_bay",0,-2.595,180]],
@@ -107,63 +105,6 @@ func _complex() -> void:
 	for p in [Vector3(-3.6,2.1,11.12),Vector3(6.52,2.35,5.99),Vector3(12.32,2.28,11.87),
 			Vector3(-12.5,2.18,-3.8),Vector3(-7.93,2.04,-12.15),Vector3(12.53,2.23,-11.73)]:
 		_lamp(p,"ffc283" if p.z > 0 else "99bfe7",4.6)
-
-
-func _prop(id: String, pos: Vector3, dimensions: Vector3, yaw: float, collision := true) -> void:
-	var slot := AssetSlot.new()
-	slot.asset_id = id
-	slot.position = pos
-	slot.rotation_degrees.y = yaw
-	slot.expected_size_m = dimensions
-	slot.fit_scale_to_expected = true
-	slot.fit_footprint = true
-	slot.generate_collision = collision
-	add_child(slot)
-
-
-func _lamp(pos: Vector3, tint: String, radius: float) -> void:
-	var lamp := OmniLight3D.new()
-	lamp.position = pos
-	lamp.omni_range = radius
-	lamp.light_color = Color(tint)
-	lamp.light_energy = .82
-	lamp.omni_attenuation = 1.24
-	add_child(lamp)
-
-
-func _mount(pos: Vector3, yaw: float) -> Node3D:
-	var frame := Node3D.new()
-	frame.position = pos
-	frame.rotation_degrees.y = yaw
-	add_child(frame)
-	return frame
-
-
-func _panel(parent: Node3D, size: Vector2, tint: Color, depth: float) -> MeshInstance3D:
-	var face := MeshInstance3D.new()
-	var plane := QuadMesh.new()
-	plane.size = size
-	face.mesh = plane
-	face.position.z = depth
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = tint
-	mat.roughness = .68
-	face.material_override = mat
-	parent.add_child(face)
-	return face
-
-
-func _label(parent: Node3D, text: String, height: float) -> Label3D:
-	var label := Label3D.new()
-	label.text = text
-	label.font = MONO
-	label.font_size = 48
-	label.pixel_size = height / 48.
-	label.modulate = Color("f6d593")
-	label.outline_size = 2
-	label.position.z = .009
-	parent.add_child(label)
-	return label
 
 
 func _refresh(_locale := "") -> void:

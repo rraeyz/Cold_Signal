@@ -1334,3 +1334,11 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] 4B’de frekansı bul. Koğuşta [filmi incele](docs/field/fire.webp), kulede kanalları ayır ve kurtarmayı yönlendir. Komplekste [kamera ile açılış saatini eşleştir](docs/field/entry.webp). Eğitimde cihazları kullan. Odalara ve kaydedilen delillere göre yönlendirme eklendi.
 - [x] Godot 4.8. 476 ana kontrol, gerçek modellerle raf sınırları, basılı tutma ve kesme, kamera temasları, üç vaka boyunca yürüyüş, Kompleksin 12 delili ve iki oyuncuyla ekip kaydı sınandı.
 - [ ] Windows donanımında Forward+ performansını ve ilk kez oynayanların rota bulma süresini ölç. Tüm mobilyaların her açıdan elle kontrolü sürüyor.
+
+### Saha genişletmesi · geçiş ve vaka ipuçları
+
+- [x] Büro eğitim alanından Baskı Atölyesi’ne, Gözlem 4’ten Gece Nöbeti’ne, Röle arşivinden Hat Bakımı’na, kompleks ana koridorundan Sevk Deposu’na kapı açıldı. Yeni alanların brüt ölçüleri sırasıyla 4,5 × 4,6 / 5,1 × 6,2 / 4,4 × 7,4 / 6,3 × 6,5 metre. Ana rota korundu.
+- [x] UV mühür deneyi, mühürleme emri ile 56 dakikalık boşluğu eşleştirme, B-17 servis hattı kontrolü ve kasa kapağından beş dakikalık geçiş izini sürme. Her biri kanıt panosuna tek bir yardımcı not ekler. Raporu otomatik doldurmaz. Gece nöbetinin tanığı, oyuncu arkasına bakana kadar kapıda bekler.
+- [x] tests/annex_probe.gd dört geçidi FPS kapsülüyle gidiş dönüş tarar. Zemini geçit başına 101 noktada ölçer. Odak, yanlış seçim, not tekrarı, JSON kayıt turu ve tanığın çekilmesini dener. CI listesine eklendi.
+- [x] Gerçek varlıklarla ana hikâye ve kompleks rotaları denendi. Kompleks 156,2 m, 12 kanıt ve kabul edilen rapor. Geçiş ve aydınlatma testleri geçti.
+- [ ] Yeni alanlarda ilk kez oynayan kişiyle yardım almadan keşif, gerçek Windows ekran kartında Forward+ performansı, iki ayrı bilgisayarda eşli saha turu. Otomatik testler bu gözlemlerin yerini tutmuyor.

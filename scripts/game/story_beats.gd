@@ -83,6 +83,8 @@ func on_room_entered(room_id: String) -> void:
 	_last_room = room_id
 	if _case_id != "case_01_4b":
 		var clues := {
+			"observation_ward":"clue_k2_evac_order","archive_vault":"clue_k3_payphone_slip",
+			"hub_corridor":"clue_cx_relay_log","training_bay":"clue_tut_uv",
 			"physician_office":"clue_k2_ward_broadcast", "archive_storage":"clue_k2_salvage_manifest",
 			"relay_control":"clue_k3_relay_tape","antenna_stairwell":"clue_k3_payphone_slip",
 			"ward_records":"clue_cx_ward_chart","hub_armory":"clue_cx_keycard_log",

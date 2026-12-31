@@ -72,7 +72,10 @@ func _build_architecture() -> void:
 	_add_slab(arch, "Ceiling_Training", Vector3(0.0, CEILING_H + 0.08, -2.0), Vector3(7.2, 0.16, 9.2), mat_ceil)
 
 	# Outer walls with BoxOccluder3D
-	_add_wall(arch, "Wall_S", Vector3(0.0, CEILING_H * 0.5, 2.5), Vector3(7.2, CEILING_H, WALL_T), mat_wall)
+	_add_wall(arch,"Wall_S",Vector3(-1.6,1.45,2.5),Vector3(4.,2.9,WALL_T),mat_wall)
+	_add_wall(arch,"Wall_S_R",Vector3(2.6,1.45,2.5),Vector3(2.,2.9,WALL_T),mat_wall)
+	_add_wall(arch,"Wall_S_Header",Vector3(1,2.59,2.5),Vector3(1.2,.62,WALL_T),mat_wall)
+	preload("res://scripts/world/field_annex.gd").attach(arch,"training",Vector3(1,0,2.5),PI,1.2)
 	_add_wall(arch, "Wall_N", Vector3(0.0, CEILING_H * 0.5, -6.5), Vector3(7.2, CEILING_H, WALL_T), mat_wall)
 	_add_wall(arch, "Wall_W", Vector3(-3.5, CEILING_H * 0.5, -2.0), Vector3(WALL_T, CEILING_H, 9.0), mat_wall)
 	_add_wall(arch, "Wall_E", Vector3(3.5, CEILING_H * 0.5, -2.0), Vector3(WALL_T, CEILING_H, 9.0), mat_wall)

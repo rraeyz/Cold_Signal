@@ -210,7 +210,8 @@ func _build_five_wing_rooms() -> void:
 	# Perimeter & partition walls with baseboards and doorway/window cutouts (non-overlapping corners).
 	var half_w := WALL_T * 0.5
 	_add_wall_x(arch, "Wall_Intake_S", -1.5 - half_w, 1.5, 2.25, mat_conc, mat_trim)
-	_add_wall_x(arch, "Wall_Obs_S", 1.5, 6.0 + half_w, 2.25, mat_plaster, mat_trim)
+	_add_wall_x_with_door(arch,"Wall_Obs_S",2.25,1.5,6.+half_w,4.65,mat_plaster,mat_trim)
+	preload("res://scripts/world/field_annex.gd").attach(arch,"ward",Vector3(4.65,0,2.25),PI,DOOR_W)
 	_add_wall_z_with_window(arch, "Wall_Obs_E", 6.0, -2.25 + half_w, 2.25 - half_w, -0.75, 0.75, 1.15, 2.45, mat_plaster, mat_trim)
 
 	_add_wall_z_with_door(arch, "Wall_Intake_Obs", 1.5, -2.25 + half_w, 2.25 - half_w, 0.0, mat_conc, mat_trim)

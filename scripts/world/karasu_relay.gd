@@ -148,7 +148,10 @@ func _build_five_industrial_rooms() -> void:
 	_add_wall(arch,"SouthEast",Vector3(2.18,1.6,2.8),Vector3(8.44,3.2,.18),mat_clad)
 	_build_access_stair(arch,mat_clad,mat_metal,mat_ceil)
 	# Leave real openings in the wall collision and occlusion meshes.
-	_add_wall(arch,"NorthLeft",Vector3(.02,1.6,-6.7),Vector3(5.04,3.2,.18),mat_clad)
+	_add_wall(arch,"NorthLeft",Vector3(-1.55,1.6,-6.7),Vector3(1.9,3.2,.18),mat_clad)
+	_add_wall(arch,"NorthPost",Vector3(1.57,1.6,-6.7),Vector3(1.94,3.2,.18),mat_clad)
+	_add_wall(arch,"NorthLintel",Vector3(0,2.74,-6.7),Vector3(1.2,.92,.18),mat_clad)
+	preload("res://scripts/world/field_annex.gd").attach(arch,"relay",Vector3(0,0,-6.7),0.,1.2)
 	_add_wall(arch,"NorthRight",Vector3(5.77,1.6,-6.7),Vector3(.66,3.2,.18),mat_clad)
 	_add_wall(arch,"NorthApron",Vector3(3.99,.56,-6.7),Vector3(2.9,1.12,.18),mat_clad)
 	_add_wall(arch,"NorthHeader",Vector3(3.99,2.8,-6.7),Vector3(2.9,.8,.18),mat_clad)

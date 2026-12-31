@@ -219,7 +219,8 @@ func _build_16_rooms_architecture() -> void:
 	# Outer perimeter walls (~30m x 26m) with BoxOccluder3D!
 	var ext_mat := PBRMaterialLoader.get_pbr_material("cracked_concrete_wall", Vector2(8.0, 2.0))
 	_add_slab(arch, "OuterNorth", Vector3(0.0, CEILING_H * 0.5, -13.0), Vector3(30.4, CEILING_H, WALL_T), ext_mat, "concrete", true)
-	_add_slab(arch, "OuterSouth", Vector3(0.0, CEILING_H * 0.5, 13.0), Vector3(30.4, CEILING_H, WALL_T), ext_mat, "concrete", true)
+	_add_wall_with_gap_x(arch,"OuterSouth",-15.2,15.2,13.,9.65,ext_mat)
+	preload("res://scripts/world/field_annex.gd").attach(arch,"complex",Vector3(9.65,0,13),PI,DOOR_W)
 	_add_slab(arch, "OuterWest", Vector3(-15.0, CEILING_H * 0.5, 0.0), Vector3(WALL_T, CEILING_H, 26.4), ext_mat, "concrete", true)
 	_add_slab(arch, "OuterEast", Vector3(15.0, CEILING_H * 0.5, 0.0), Vector3(WALL_T, CEILING_H, 26.4), ext_mat, "concrete", true)
 
@@ -798,6 +799,8 @@ func _build_lights_and_reverb() -> void:
 
 
 func get_room_id_at(pos: Vector3) -> String:
+	if pos.z > 13. and absf(pos.x - 9.65) <= 3.2:
+		return "hub_corridor"
 	for r in ROOM_RECTS:
 		if pos.x >= float(r["x0"]) and pos.x <= float(r["x1"]) and pos.z >= float(r["z0"]) and pos.z <= float(r["z1"]):
 			return str(r["id"])
