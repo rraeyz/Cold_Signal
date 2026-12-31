@@ -2,6 +2,7 @@ extends "res://scripts/world/field_fittings.gd"
 ## Floor anchors are in building space. Fixed fittings have their own hulls.
 const LOCKERS := preload("res://assets/original/shift_lockers.glb")
 const SEAT := preload("res://assets/original/slat_seat.glb")
+const LINEN := preload("res://assets/original/folded_linen.glb")
 const WALL := preload("res://assets/original/fluted_wall.glb")
 const GRILLE := preload("res://assets/original/intake_grille.glb")
 const PUMP := preload("res://assets/original/circulation_pump.glb")
@@ -14,6 +15,9 @@ const RAIL := preload("res://scripts/world/drawer_rails.gd")
 
 
 func fit(site: String) -> void:
+	var equipment := preload("res://scripts/world/shift_equipment.gd").new()
+	add_child(equipment)
+	equipment.build(site)
 	match site:
 		"complex":
 			_baths()
@@ -123,6 +127,12 @@ func _baths() -> void:
 	_prop("industrial_wall_lamp",Vector3(-6.34,1.83,-10.42),Vector3(.32,.39,.2),-90,false)
 	for x in [-4.89,-3.35,-1.81]:
 		_lockers(x,-7.46,180,"B"+str(roundi(-x)))
+	_seat(-6.57,-10.22,-90)
+	_mount(Vector3(-6.57,.468,-10.68),-86).add_child(LINEN.instantiate())
+	_prop("medical_box",Vector3(-6.57,.468,-9.8),Vector3(.38,.2,.28),-98,false)
+	_seat(-9.43,-10.22,90)
+	_mount(Vector3(-9.43,.468,-9.79),90).add_child(LINEN.instantiate())
+	_prop("vintage_suitcase",Vector3(-9.43,.468,-10.55),Vector3(.64,.21,.33),89,false)
 	_seat(-4.26,-10.86,0)
 	_prop("vintage_suitcase",Vector3(-4.65,.468,-10.85),Vector3(.69,.24,.35),-6,false)
 	_prop("binder_notebook",Vector3(-3.78,.468,-10.92),Vector3(.21,.04,.29),15,false)
@@ -208,6 +218,7 @@ func _reception() -> void:
 
 func _treatment() -> void:
 	_seat(4.67,4.44,180)
+	_mount(Vector3(4.21,.468,4.44),178).add_child(LINEN.instantiate())
 	_prop("medical_box",Vector3(5.08,.468,4.44),Vector3(.44,.21,.31),180,false)
 	_prop("metal_trash_can",Vector3(5.93,0,4.54),Vector3(.43,.63,.43),0)
 	_lockers(-.48,2.16,90,"04")
@@ -260,6 +271,7 @@ func _power() -> void:
 
 
 func _studio() -> void:
+	_rug(.07,-.38,Vector2(3.36,2.13),90)
 	_lockers(-2.27,2.05,180,"UV")
 	_prop("Camera_01",Vector3(-2.84,.19,1.3),Vector3(.22,.16,.19),-28,false)
 	_prop("vintage_suitcase",Vector3(-2.8,0,1.3),Vector3(.64,.19,.32),-6,false)
@@ -277,6 +289,7 @@ func _studio() -> void:
 
 
 func _night_shift() -> void:
+	_rug(.02,-4.09,Vector2(2.6,1.59),0)
 	_prop("industrial_caged_sconce",Vector3(5.76,1.79,1.36),Vector3(.29,.37,.19),-90,false)
 	_lamp(Vector3(5.34,1.23,1.27),"ffab56",2.46)
 	_prop("medical_box",Vector3(2.72,0,-.68),Vector3(.39,.22,.31),14)

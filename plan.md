@@ -1377,3 +1377,10 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] Kompleks dairesine baskılı duvar deseni ve yatağa kumaş simülasyonundan gelen örtü eklendi. Banyo aynası ile hasta arşivinin aydınlatması yenilendi. Pencere konumunda kalan beş eski aksesuar kaldırıldı. rooms.csv önceki a2112e7 ölçümüdür. Pencereler dekoratif, duvar geçişleri ve vaka kanıtları korunuyor.
 - [x] Mevcut Higgsfield görselleri cam ve belge dokularında tekrar kullanıldı. Yeni ücret veya kredi tüketimi yok. Kompleks raporu, hikâye rotası, ışık bölgeleri ve yerleşim testleri geçti. Ses iş parçacığının kapanmasına süre verilerek yerleşim testi çıkışındaki kaynak uyarısı giderildi.
 - [ ] Forward+ altında hedef ekran kartında gece ışıklarının maliyetini ve 1080p görüntüyü doğrula.
+
+### Vardiya donanımı ve oda kontrolü
+
+- [x] Blender kaynaklarına yedi özgün model eklendi. İlaç rafı, keten takımı, evrak sepeti, kablolu santral, opal aplik, borulu çelik kafes ve çift taraflı levha. Modellerin kaynağı `tools/model_shift.py`.
+- [x] Büroda baskı atölyesi ve karanlık oda, Koğuşta gözlem, arşiv ve hidroterapi, Rölede kumanda ve verici, Komplekste gişe, konut, yıkanma ve güç bölümleri ayrı ayrı düzenlendi. Merkezde yön şeritleri, teknik bölümlerde aşınmış kaymaz sac kullanıldı.
+- [x] Karasu banyosunda iki bankın geçişi, etkileşim mesafeleri ve ışık bölgeleri denetlendi. Oyun kamerasında tavan ile floresan, aplik ile dolap ve gözlem penceresi ile raf çakışmaları için konumlar değiştirildi. Mevcut 4B referans olarak korundu.
+- [ ] Hedef donanımda Forward+ ışık maliyeti, özellikle açık kapılardan görünen komşu odalar ve 1080p hareketli görüntü ayrıca ölçülecek.

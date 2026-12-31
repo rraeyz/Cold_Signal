@@ -202,15 +202,22 @@ func _stock(parent: Node, site: String) -> void:
 			prop.asset_id = items[i]
 			var ratio := .16 if items[i] in ["office_notepads","binder_notebook"] else .64
 			var h := minf(.32,bounds.size.y*.21*ratio)
-			var w := minf(.51,bounds.size.x*.63)
+			var w := minf(.51,bounds.size.x*.49)
 			prop.expected_size_m = Vector3(w,h,minf(.29,bounds.size.z*.84))
 			prop.fit_scale_to_expected = true
 			prop.fit_footprint = true
 			prop.generate_collision = false
 			prop.position = bounds.get_center()
-			prop.position.x += bounds.size.x * (.11 if (i+serial)%2 else -.12)
+			prop.position.x += bounds.size.x * (.202 if (i+serial)%2 else -.202)
 			prop.position.y = bounds.position.y + bounds.size.y*levels[i]
 			rack.add_child(prop)
+			if (i+2*serial)%5==0:
+				continue
+			var tray := preload("res://assets/original/ledger_tray.glb").instantiate() as Node3D
+			tray.scale = Vector3(minf(1.,bounds.size.x*.38/.48),minf(1.,bounds.size.y*.19/.31),minf(1.,bounds.size.z*.78/.33))
+			tray.position = prop.position
+			tray.position.x = bounds.get_center().x + bounds.size.x * (-.253 if (i+serial)%2 else .253)
+			rack.add_child(tray)
 
 
 func _drive(parent: Node) -> void:

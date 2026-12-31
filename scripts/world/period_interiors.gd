@@ -176,8 +176,7 @@ func _apartment() -> void:
 	_pool(Vector3(-13.05,1.52,-3.52),"ffbd75",3.75,1.84)
 	_window(-4.28)
 	_runs(Vector3(-8,2.83,-12.89),0,3.47)
-	for x in [-9.16,-6.84]:
-		_lantern(Vector3(x,1.73,-12.885),0)
+	_lantern(Vector3(-9.16,1.73,-12.885),0)
 	_strip(Vector3(1.33,2.79,-3.68),90)
 
 

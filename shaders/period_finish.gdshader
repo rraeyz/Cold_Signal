@@ -56,10 +56,30 @@ void fragment(){
 		float mosaic = mod(dot(floor(grid),vec2(1.)),2.);
 		float face = smoothstep(.001,.013,min(join.x,join.y)+.005*b.b);
 		color = mix(vec3(.34,.319,.254),enamel*1.23,mosaic);
-		if (command || mill || building==3){
-			color = vec3(.216,.206,.18)*(.71+.41*lime);
-			float line = command ? abs(p.z-9.) : abs(p.x-(building==0?12.:0.));
-			if (abs(line-1.08)<.047 && wear<.25) {color = vec3(.69,.41,.083);}
+		if (command) {
+			float line = abs(p.z-9.);
+			color = mix(vec3(.105,.172,.176),vec3(.411,.352,.243),step(1.16,line));
+			color *= .91+.32*lime+.21*b.g;
+			float edge = abs(line-1.16);
+			if (edge<.119) {color = vec3(.031,.049,.051);}
+			if ((edge<.032 || abs(edge-.107)<.009) && wear<.31) {color = vec3(.84,.515,.139);}
+			if (line<.44 && abs(fract((p.x+line)*.45)-.5)<.029 && wear<.14) {
+				color = vec3(.51,.433,.257);
+			}
+		} else if (mill) {
+			vec2 axis = vec2(uv.x+uv.y,uv.x-uv.y)*10.;
+			vec2 tread = abs(fract(axis)-.5);
+			if (mod(dot(floor(axis),vec2(1.)),2.)>.5) {tread=tread.yx;}
+			float fade = 1.-smoothstep(1.6,4.7,length(VERTEX));
+			float ridge = (1.-smoothstep(.72,1.,length(tread*vec2(2.6,8.))))*fade;
+			color = mix(vec3(.124,.161,.166),vec3(.321,.143,.057),smoothstep(.08,.39,wear));
+			color *= .92+.23*lime+.39*ridge;
+			bump += vec2(.08,-.125)*ridge;
+			float line = abs(p.x-(building==0?12.:0.));
+			if (abs(line-1.08)<.065 && wear<.25) {color = vec3(.69,.41,.083);}
+			if (length(join-.061)<.024) {color *= .33;}
+		} else if (building==3) {
+			color = vec3(.26,.173,.091)*(.71+.41*lime);
 		}
 		color *= (.54+.46*face)*(.86+.22*id);
 		gloss = face*(.42+.5*smoothstep(.06,.26,a.g+b.g*.16));
