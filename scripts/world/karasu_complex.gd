@@ -555,7 +555,7 @@ func _build_complex_asset_slots() -> void:
 		{"id": "ClassicNightstand_01", "pos": Vector3(5.4, 0.0, -10.8), "rot": 0.0},
 		{"id": "vintage_oil_lamp", "pos": Vector3(5.4, 0.62, -10.8), "rot": 0.4},
 		{"id": "wheelchair_01", "pos": Vector3(1.2, 0.0, 3.2), "rot": 0.6},
-		{"id": "steel_frame_shelves_02", "pos": Vector3(7.8, 0.0, 2.2), "rot": -PI * 0.5},
+		{"id": "steel_frame_shelves_02", "pos": Vector3(7.42, 0.0, 1.51), "rot": 0.0},
 		{"id": "GothicCabinet_01", "pos": Vector3(0.4, 0.0, -2.5), "rot": PI * 0.5},
 		{"id": "Shelf_01", "pos": Vector3(0.4, 0.0, -4.0), "rot": PI * 0.5},
 		{"id": "medical_box", "pos": Vector3(0.4, 1.08, -4.0), "rot": PI * 0.5},
@@ -567,7 +567,7 @@ func _build_complex_asset_slots() -> void:
 		{"id": "cardboard_box_01", "pos": Vector3(1.2, 0.0, -11.5), "rot": 0.2},
 		{"id": "old_military_crate", "pos": Vector3(7.2, 0.0, -11.4), "rot": -0.3},
 		{"id": "korean_fire_extinguisher_01", "pos": Vector3(8.3, 0.0, 4.2), "rot": 0.0},
-		{"id": "metal_stool_01", "pos": Vector3(7.6, 0.0, -4.8), "rot": 0.0},
+		{"id": "metal_stool_01", "pos": Vector3(5.12, 0.0, -4.58), "rot": 0.0},
 		{"id": "industrial_caged_sconce", "pos": Vector3(1.64, 2.3, -12.82), "rot": 0.0},
 		{"id": "hanging_industrial_lamp", "pos": Vector3(4.0, 2.55, -2.5), "rot": 0.0},
 		# Wing D: Basement Generator & Relay (Densely Dressed!)

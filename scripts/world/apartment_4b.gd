@@ -76,6 +76,7 @@ func _ready() -> void:
 	_build_ambientcg_decals()
 	_build_furniture_and_props_asset_slots()
 	_build_ten_clues_and_anomalies()
+	_world_root.add_child(preload("res://scripts/world/landing_mail.gd").new())
 	_build_lighting_shadow_budgeted()
 	_build_bathroom_reverb_zone_and_audio()
 	preload("res://scripts/world/room_light_layers.gd").bind(self,_world_root,ROOMS)

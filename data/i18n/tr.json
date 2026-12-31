@@ -1,4 +1,12 @@
 {
+  "mail.message": "Mert’e bırakılmış bir zarf. “Söz verdiğin gibi fişi çek. Ses devam ederse çalışma masasındaki bandı sakla.”",
+  "mail.pull": "4B zarfını çek",
+  "line.uv": "Baskıdaki iz ışıkla beliriyor. UV fenerini açıp karanlık odada aynı izi ara.",
+  "line.b4": "03.14 • Duman yatağın üstünde. Kapı açık. Arşivdeki tahliye emrinin saatine bak.",
+  "line.b17": "B-17 • Servis nişindeki ışık yanıyor. Merdiven başındaki ankesörden gelen fişi kontrol et.",
+  "line.ks78": "03.14 • Türbin durmuş ama hidroterapide hâlâ ışık var. Yanık izini kontrol et.",
+  "line.read": "Görüntüyü tekrar incele",
+  "line.turn": "Kırmızı çarkı çevir • görüntüyü getir",
   "drawer.fire": "03.14’te başlayan yangından sonra kapı 04.10’a kadar açık kalmış. Mühürleme emriyle saati karşılaştır.",
   "drawer.lab": "İki poz aynı duvarı gösteriyor. Mühür yalnızca UV baskısında var. Aynayı da kamerayla kontrol et.",
   "drawer.tapes": "Kasetin kutusuna bir sevk numarası kazınmış. KS-78. 4B’nin çalışma odasında faturayı bul.",

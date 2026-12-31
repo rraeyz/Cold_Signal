@@ -224,7 +224,7 @@ func _furnish(half: float) -> void:
 			cot.add_child(bounds)
 			add_child(cot)
 			_prop("old_bed_frame",Vector3(-1.65,0,-4.27),Vector3(1.04,.97,2.06),0)
-			_prop("wheelchair_01",Vector3(1.45,0,-1.74),Vector3(.71,.97,1.08),-34)
+			_prop("wheelchair_01",Vector3(1.42,0,-2.39),Vector3(.71,.97,1.08),-34)
 			_prop("industrial_storage_cart",Vector3(edge,0,-3.96),Vector3(1.18,.92,.62),-90)
 			_prop("medical_box",Vector3(1.56,0,-4.72),Vector3(.49,.25,.34),-20)
 		"relay":

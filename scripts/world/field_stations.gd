@@ -75,6 +75,10 @@ func build(site: String) -> void:
 	desks.name = "DeskSearch"
 	add_child(desks)
 	desks.fit(get_parent().get_parent(),site)
+	var rooms := preload("res://scripts/world/occupied_rooms.gd").new()
+	rooms.name = "OccupiedRooms"
+	add_child(rooms)
+	rooms.fit(site)
 	_stock(get_parent(),site)
 	_drive(get_parent())
 	_session.clue_discovered.connect(_on_clue)

@@ -1,0 +1,39 @@
+﻿Harita;Alan;En (m);Boy (m);Plan alanı (m²);AssetSlot önce;AssetSlot sonra;Ek sabit donanım grubu;Alan kimliği
+Büro Eğitimi;Büro Eğitim Alanı;7,0;5,0;35,0;26;29;1;training_bay
+Büro Eğitimi;Karanlık Oda Simülasyonu;7,0;4,0;28,0;9;17;2;darkroom_sim
+Büro Eğitimi;BASKI ATÖLYESİ;4,5;4,6;20,7;12;14;0;annex_training
+Karasu 4. Koğuş;Kabul Koridoru B4;3,0;4,5;13,5;9;9;0;intake_corridor
+Karasu 4. Koğuş;Gözlem Odası 4;4,5;4,5;20,25;10;12;0;observation_ward
+Karasu 4. Koğuş;Başhekim Odası;4,5;4,0;18,0;15;16;0;physician_office
+Karasu 4. Koğuş;Arşiv Deposu;4,0;4,0;16,0;20;20;0;archive_storage
+Karasu 4. Koğuş;Hidroterapi Odası;2,5;3,2;8,0;6;6;0;hydrotherapy
+Karasu 4. Koğuş;GECE NÖBETİ;5,1;6,2;31,62;7;13;1;annex_ward
+Röle 09;Anten Merdiven Boşluğu;2,75;9,05;24,89;7;9;0;antenna_stairwell
+Röle 09;Jeneratör Bölümü;3,3;4,7;15,51;14;14;0;generator_bay
+Röle 09;Röle Kontrol Odası;4,35;4,7;20,44;18;18;0;relay_control
+Röle 09;1978 Arşiv Mahzeni;4,2;4,8;20,16;8;12;0;archive_vault
+Röle 09;Verici Katı;4,1;4,8;19,68;5;10;0;transmitter_deck
+Röle 09;HAT BAKIMI;4,4;7,4;32,56;16;18;1;annex_relay
+Karasu Kompleksi;Komuta Güvenlik Merkezi;8,0;8,0;64,0;35;36;0;hub_command
+Karasu Kompleksi;Merkez Ekipman Deposu;8,0;8,0;64,0;17;24;3;hub_armory
+Karasu Kompleksi;Ana Dağıtım Koridoru;14,0;8,0;112,0;11;27;6;hub_corridor
+Karasu Kompleksi;Daire 4B Giriş Holü;6,0;5,0;30,0;5;10;0;apt_entry
+Karasu Kompleksi;Daire 4B Salon;8,0;5,0;40,0;17;17;0;apt_living
+Karasu Kompleksi;Daire 4B Çalışma Odası;6,0;7,0;42,0;8;17;0;apt_study
+Karasu Kompleksi;Daire 4B Yatak Odası;8,0;7,0;56,0;7;20;3;apt_bedroom
+Karasu Kompleksi;Daire 4B Banyo;14,0;6,0;84,0;7;17;12;apt_bath
+Karasu Kompleksi;1978 Koğuş Koridoru;10,0;4,0;40,0;7;11;2;ward_corridor
+Karasu Kompleksi;1978 Hasta Kayıt Arşivi;5,0;7,0;35,0;19;20;0;ward_records
+Karasu Kompleksi;1978 Hidroterapi Odası;5,0;7,0;35,0;4;13;3;ward_hydro
+Karasu Kompleksi;1978 İzolasyon Koğuşu;10,0;7,0;70,0;8;12;1;ward_isolation
+Karasu Kompleksi;Jeneratör Merdiveni;6,0;5,0;30,0;2;12;1;gen_stairs
+Karasu Kompleksi;Bodrum Türbin Odası;6,0;5,0;30,0;7;10;1;gen_turbines
+Karasu Kompleksi;104.7 MHz Röle Kasası;6,0;4,0;24,0;12;13;1;relay_vault
+Karasu Kompleksi;Çatı Anten Erişimi;6,0;4,0;24,0;2;12;0;relay_roof_access
+Karasu Kompleksi;SEVK DEPOSU;6,3;6,5;40,95;23;24;0;annex_complex
+Daire 4B;4. Kat Sahanlığı;4,0;3,0;12,0;8;8;1;landing
+Daire 4B;Giriş Holü;2,5;4,5;11,25;14;14;0;hallway
+Daire 4B;Banyo;2,5;3,0;7,5;5;5;0;bathroom
+Daire 4B;Çalışma Odası;4,0;3,5;14,0;19;19;0;study
+Daire 4B;Yatak Odası;4,0;4,0;16,0;17;17;0;bedroom
+Daire 4B;Salon;5,0;4,5;22,5;28;28;0;living_room

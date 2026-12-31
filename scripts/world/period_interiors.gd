@@ -178,6 +178,12 @@ func _apartment() -> void:
 
 
 func _dispatch() -> void:
+	_strip(Vector3(-12.51,2.79,-10.48),0)
+	_runs(Vector3(-14.87,2.82,-10.),90,5.7)
+	_strip(Vector3(12.17,2.79,2.52),90)
+	_strip(Vector3(6.32,2.79,2.85),0)
+	_lantern(Vector3(-2.55,2.08,-7.12),180)
+	_lantern(Vector3(6.46,2.13,12.87),180)
 	_runs(Vector3(8.,2.83,5.1),0,13.8)
 	_strip(Vector3(4.63,2.79,8.65),90)
 	_strip(Vector3(10.13,2.79,8.65),90)

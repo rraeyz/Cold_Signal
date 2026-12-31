@@ -1,4 +1,12 @@
 {
+  "mail.message": "An envelope for Mert. “Pull the plug like you promised. If the voice continues, hide the tape on the study desk.”",
+  "mail.pull": "Pull the envelope from 4B",
+  "line.uv": "Light reveals a print. Switch on your UV torch and search the darkroom for a match.",
+  "line.b4": "03:14 • Smoke above the bed. Door open. Check the time on the evacuation order in the archive.",
+  "line.b17": "B-17 • A light in the service recess. Check the payphone slip by the stairs.",
+  "line.ks78": "03:14 • The turbine stopped, but hydrotherapy still had light. Check the scorch mark.",
+  "line.read": "Review recovered image",
+  "line.turn": "Turn the red wheel • recover image",
   "drawer.fire": "The fire began at 03:14. The ward stayed unsealed until 04:10. Compare the clock with the sealing order.",
   "drawer.lab": "Both prints show the same wall. Only the UV print has a seal. Check the mirror with your camera too.",
   "drawer.tapes": "A shipment number is scratched into the tape case. KS-78. Look for the invoice in the 4B study.",

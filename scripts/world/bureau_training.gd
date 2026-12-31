@@ -170,7 +170,7 @@ func _build_slots_and_clues() -> void:
 	_place_slot("steel_frame_shelves_01", Vector3(-3.0, 0.0, -1.2), Vector3(0.95, 1.75, 0.42), true, 90.0)
 	_place_slot("steel_frame_shelves_02", Vector3(2.9, 0.0, -1.2), Vector3(0.95, 1.75, 0.42), true, -90.0)
 	_place_slot("metal_tool_chest", Vector3(2.8, 0.0, 1.8), Vector3(0.65, 0.48, 0.36), true, -90.0)
-	_place_slot("old_military_crate", Vector3(-2.6, 0.0, 1.8), Vector3(0.62, 0.40, 0.42), true, 22.0)
+	_place_slot("old_military_crate", Vector3(-2.95, 0.0, 0.26), Vector3(0.62, 0.40, 0.42), true, 22.0)
 	_place_slot("korean_fire_extinguisher_01", Vector3(3.1, 0.0, 0.1), Vector3(0.20, 0.56, 0.20), false)
 	_place_slot("fire_alarm", Vector3(-3.36, 1.62, 0.6), Vector3(0.16, 0.22, 0.10), false, 90.0)
 	_place_slot("industrial_wall_lamp", Vector3(-3.36, 2.08, -0.4), Vector3(0.18, 0.24, 0.20), false, 90.0)
