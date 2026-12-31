@@ -33,6 +33,7 @@ func _ready() -> void:
 	_install_station()
 	_build_ten_clues_and_anomalies()
 	_build_lights_and_audio()
+	preload("res://scripts/world/field_stations.gd").install(_world_root, "relay")
 	var zones := {}
 	for room in get_blueprint_rooms():
 		zones[room.id] = room.rect
@@ -363,7 +364,7 @@ func _build_industrial_asset_slots() -> void:
 	_place_slot("Barrel_01", Vector3(1.1, 0.0, 2.1), Vector3(0.62, 0.92, 0.62))
 	_place_slot("metal_jerrycan", Vector3(0.45, 0.0, 2.2), Vector3(0.36, 0.48, 0.18), false)
 	_place_slot("modular_electric_cables", Vector3(0.0, 0.02, 0.0), Vector3(1.40, 0.18, 0.45), false)
-	_place_slot("modular_pipes", Vector3(1.4, 2.6, -1.0), Vector3(1.60, 0.30, 0.30), false)
+	_place_slot("modular_pipes", Vector3(.9, 2.52, -1.0), Vector3(1.60, 0.30, 0.30), false)
 	_place_slot("korean_fire_extinguisher_01", Vector3(-1.35, 0.0, 0.7), Vector3(0.20, 0.56, 0.20), false)
 	_place_slot("fire_alarm", Vector3(-1.55, 1.65, -1.1), Vector3(0.22, 0.28, 0.10), false, 90.0)
 	_place_slot("metal_office_desk",Vector3(3.8,0,1.57),Vector3(2.0,.7875,.947),true,180)

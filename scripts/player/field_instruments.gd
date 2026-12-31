@@ -154,7 +154,9 @@ func advance(dt: float, actor: FPSController) -> void:
 	if actor.head_bob_enabled and not actor.is_zooming:
 		drift = actor._sway_offset*.23+Vector2(.002*cos(actor._bob_phase*.5),.002*sin(actor._bob_phase))
 	offset.position = Vector3(.022+drift.x,-.061-(1.-f)*.32+drift.y-clearance*.78,-.375+clearance)
-	offset.rotation = Vector3(-.29-(1.-f)*.59-clearance*2.,-.24,.09+drift.x)
+	var lowered := smoothstep(0.,.8,actor.examination)
+	offset.position.y -= .055 * lowered
+	offset.rotation = Vector3(-.29 - .28 * lowered-(1.-f)*.59-clearance*2.,-.24,.09+drift.x)
 	var gs := get_node("/root/GameSession")
 	_key.light_energy = .98 if actor.flashlight_on else (.54 if gs.case_state!=null and gs.case_state.power_on else .095)
 	if camera.visible:

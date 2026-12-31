@@ -745,6 +745,12 @@ func _test_m9_case_02_karasu_full_e2e() -> void:
 	(ward.interactables["clue_k2_obs_mirror"] as Interactable).interact({"uv_active": true})
 	(ward.interactables["clue_k2_doctor_notes"] as Interactable).interact()
 	(ward.interactables["clue_k2_ward_broadcast"] as Interactable).interact()
+	_assert(not gs.case_state.is_clue_discovered("clue_k2_ward_broadcast"), "Receiver alone cannot verify fire footage")
+	game._open_radio_tuner()
+	game.review.choose(0)
+	_assert(game.review.visible, "Must view the fire before choosing a window")
+	game.review._time = 7.
+	game.review.choose(0)
 	(ward.interactables["clue_k2_inventory_ledger"] as Interactable).interact()
 	(ward.interactables["clue_k2_fire_report"] as Interactable).interact()
 	(ward.interactables["clue_k2_salvage_manifest"] as Interactable).interact()

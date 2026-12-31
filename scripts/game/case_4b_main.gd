@@ -15,6 +15,7 @@ var tension_fx: TensionFX = null
 var hud: InvestigationHUD = null
 var inspect_overlay: Inspect3DOverlay = null
 var _hints := DispatchHintService.new()
+var review := preload("res://scripts/ui/field_review.gd").new()
 var radio_tuner: RadioTunerOverlay = null
 var evidence_board: Control = null
 var pause_menu: Control = null
@@ -83,6 +84,8 @@ func _ready() -> void:
 	radio_tuner = RadioTunerOverlay.new()
 	radio_tuner.name = "RadioTunerOverlay"
 	_ui_layer.add_child(radio_tuner)
+	_ui_layer.add_child(review)
+	review.transcript.connect(hud.start_radio_transcript)
 	radio_tuner.closed.connect(_sync_input_lock)
 	if apartment is Apartment4B:
 		radio_tuner.frequency_changed.connect(apartment.set_receiver_dial)
@@ -167,6 +170,7 @@ func _ready() -> void:
 	router.changed.connect(_sync_input_lock)
 	router.register(inspect_overlay,inspect_overlay.close_overlay)
 	router.register(radio_tuner,radio_tuner.close_tuner)
+	router.register(review,review.close)
 	router.register(briefing,briefing.close_briefing)
 	router.register(breaker_panel,breaker_panel.close_panel)
 	router.register(keypad,keypad.close_keypad)
@@ -305,7 +309,15 @@ func _open_radio_tuner() -> void:
 				if str(c.get("method", "")) == "play_audio":
 					radio_clue_id = str(c["id"])
 					break
-	radio_tuner.open_tuner(radio_clue_id)
+	match radio_clue_id:
+		"clue_k2_ward_broadcast","clue_cx_relay_log":
+			review.open(radio_clue_id)
+		"clue_k3_relay_tape":
+			console.open_console()
+		"clue_tut_radio":
+			hud.start_radio_transcript(radio_clue_id)
+		_:
+			radio_tuner.open_tuner(radio_clue_id)
 	_sync_input_lock()
 
 
@@ -427,6 +439,8 @@ func _open_inspect_3d(clue_id: String) -> void:
 
 
 func _on_force_close_ui(_reason: String) -> void:
+	if review.visible:
+		review.close()
 	if has_meta("keypad_overlay"):
 		(get_meta("keypad_overlay") as KeypadOverlay).close_keypad()
 	if inspect_overlay != null and inspect_overlay.is_open:

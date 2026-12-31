@@ -8,6 +8,7 @@ extends CharacterBody3D
 signal tool_changed(tool_id: int)
 signal flashlight_changed(is_on: bool, is_uv: bool)
 signal emf_updated(level: int)
+signal examination_changed(fraction: float)
 signal hover_prompt_changed(prompt: String, has_target: bool)
 signal inspect_3d_requested(clue_id: String)
 signal radio_transcript_requested()
@@ -46,6 +47,8 @@ var _room_time := 0.0
 var _parcel_prompt := ""
 var _pending_contact: Interactable
 var _contact_time := 0.0
+var examination := 0.
+var _hold_time := 0.
 var _requested_contact: Interactable
 var _requested_peek := false
 var _stand_clearance := CapsuleShape3D.new()
@@ -264,7 +267,7 @@ func set_ui_locked(locked: bool, is_board_or_inspect: bool = false) -> void:
 	ui_locked = locked
 	board_or_inspect_open = is_board_or_inspect
 	if locked:
-		_requested_contact = null
+		_cancel_contact()
 		is_zooming = false
 	if not DisplayServer.get_name().to_lower().contains("headless"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if locked else Input.MOUSE_MODE_CAPTURED
@@ -326,7 +329,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("tool_3"):
 			select_tool(TOOL_EMF)
 		elif event.is_action_pressed("interact"):
+			_cancel_contact()
 			_requested_contact = current_interactable
+			if is_instance_valid(_requested_contact):
+				_hold_time = _requested_contact.hold_seconds()
 			_requested_peek = Input.is_action_pressed("sprint")
 		elif toggle_crouch and event.is_action_pressed("crouch"):
 			if is_crouching:
@@ -443,16 +449,44 @@ func _physics_process(delta: float) -> void:
 		var horiz := Vector2(velocity.x, velocity.z).length()
 		var sprinting_now := horiz > WALK_SPEED + 0.45 and not is_crouching and not ui_locked
 		var target_fov := 48.0 if (is_zooming and not ui_locked) else (base_fov + 4.5 if sprinting_now and head_bob_enabled else base_fov)
+		if head_bob_enabled and not is_zooming:
+			target_fov -= 6. * smoothstep(0.,.8,examination)
 		camera.fov = lerpf(camera.fov, target_fov, clampf(delta * 9.5, 0.0, 1.0))
 
 	_update_flashlight_sway_and_surge(delta, moving)
 	_update_uv_surfaces(delta)
 	_update_interaction_hover(delta)
-	if is_instance_valid(_requested_contact) and _requested_contact == current_interactable:
-		try_interact(_requested_peek)
-	_requested_contact = null
+	_advance_contact(delta, Input.is_action_pressed("interact"))
 	_update_emf_meter(delta)
 	instruments.advance(delta,self)
+
+
+func _cancel_contact() -> void:
+	_requested_contact = null
+	_hold_time = 0.
+	if examination > 0.:
+		examination = 0.
+		examination_changed.emit(0.)
+
+
+func _advance_contact(delta: float, pressed: bool) -> void:
+	if _requested_contact == null:
+		if examination > 0.:
+			_cancel_contact()
+		return
+	if ui_locked or not is_instance_valid(_requested_contact) or current_interactable != _requested_contact:
+		_cancel_contact()
+		return
+	if _hold_time > 0.:
+		if not pressed or _pending_contact != null:
+			_cancel_contact()
+			return
+		examination = minf(1.,examination + delta / _hold_time)
+		examination_changed.emit(examination)
+		if examination < 1.:
+			return
+	_cancel_contact()
+	try_interact(_requested_peek)
 
 
 func _process_movement(delta: float) -> bool:

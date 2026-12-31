@@ -27,6 +27,7 @@ func _ready() -> void:
 	_build_probes_and_decals()
 	_build_slots_and_clues()
 	_build_lights()
+	preload("res://scripts/world/field_stations.gd").install(_world_root, "training")
 	WorldOptHelper.ensure_shadow_manager(_world_root, 4)
 
 	if has_node("/root/GameSession"):
@@ -170,14 +171,14 @@ func _build_slots_and_clues() -> void:
 	_place_slot("korean_fire_extinguisher_01", Vector3(3.1, 0.0, 0.1), Vector3(0.20, 0.56, 0.20), false)
 	_place_slot("fire_alarm", Vector3(-3.36, 1.62, 0.6), Vector3(0.16, 0.22, 0.10), false, 90.0)
 	_place_slot("industrial_wall_lamp", Vector3(-3.36, 2.08, -0.4), Vector3(0.18, 0.24, 0.20), false, 90.0)
-	_place_slot("modular_pipes", Vector3(-3.32, 2.52, -3.5), Vector3(0.22, 0.22, 3.0), false, 90.0)
+	_place_slot("modular_pipes", Vector3(-3.32, 2.24, -3.5), Vector3(0.22, 0.22, 3.0), false, 90.0)
 	_place_slot("power_box_01", Vector3(3.32, 1.25, 0.8), Vector3(0.42, 0.56, 0.22), false, -90.0)
 	_place_slot("ornate_mirror_01", Vector3(0.0, 1.35, -6.32), Vector3(0.65, 0.90, 0.06), false)
 	_place_slot("wooden_crate_01", Vector3(-2.4, 0.0, -5.6), Vector3(0.46, 0.34, 0.38), true, 15.0)
 	_place_slot("brass_candleholders", Vector3(1.8, 0.0, -4.6), Vector3(0.28, 0.30, 0.14), false)
-	var t_lamp := _place_slot("hanging_industrial_lamp", Vector3(0.0, 2.35, 0.0), Vector3(0.42, 0.48, 0.42), false)
+	var t_lamp := _place_slot("hanging_industrial_lamp", Vector3(0.0, 2.35, 0.0), Vector3(0.42, 0.55, 0.42), false)
 	t_anim.register_swaying_lamp(t_lamp, 1.2)
-	var t_lamp2 := _place_slot("hanging_industrial_lamp", Vector3(0.0, 2.35, -4.5), Vector3(0.42, 0.48, 0.42), false)
+	var t_lamp2 := _place_slot("hanging_industrial_lamp", Vector3(0.0, 2.35, -4.5), Vector3(0.42, 0.55, 0.42), false)
 	t_anim.register_swaying_lamp(t_lamp2, 1.4)
 
 	# Breaker interactable
@@ -211,7 +212,9 @@ func _build_slots_and_clues() -> void:
 func _place_slot(aid: String, pos: Vector3, sz: Vector3, col: bool = true, yaw_deg: float = 0.0) -> AssetSlot:
 	var s := AssetSlot.new()
 	s.asset_id = aid
-	s.fit_scale_to_expected = aid in ["classic_laptop", "vintage_radio_transceiver"]
+	s.fit_footprint = aid in ["steel_frame_shelves_01", "steel_frame_shelves_02", "old_military_crate"]
+	s.fit_scale_to_expected = s.fit_footprint or aid in ["classic_laptop", "vintage_radio_transceiver",
+			"hanging_industrial_lamp","desk_lamp_arm_01"]
 	s.expected_size_m = sz
 	s.generate_collision = col
 	s.position = pos

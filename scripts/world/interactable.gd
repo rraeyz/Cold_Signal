@@ -116,7 +116,26 @@ func covered() -> bool:
 	return kind == "parcel" and travel < 1.
 
 
+func hold_seconds() -> float:
+	if kind not in ["radio","parcel","clue"] or covered() or target_id == EvidenceRules.MIRROR:
+		return 0.
+	var gs := get_node_or_null("/root/GameSession")
+	if gs == null or gs.case_state == null or gs.case_state.is_clue_discovered(target_id):
+		return 0.
+	if not source_id.is_empty() and gs.case_state.observations.has(source_id):
+		return 0.
+	return .75 if kind == "radio" else .52
+
+
 func get_prompt_text() -> String:
+	var text := _prompt()
+	var key := InputRemapper.get_action_key_label("interact")
+	if hold_seconds() > 0.:
+		key = get_node("/root/I18n").t("field.hold", {"key": key})
+	return text.replace("[E]", "[" + key + "]")
+
+
+func _prompt() -> String:
 	var i18n := get_node_or_null("/root/I18n")
 	var gs := get_node_or_null("/root/GameSession")
 	if i18n == null:
@@ -148,7 +167,13 @@ func get_prompt_text() -> String:
 			var key := "supply.remove" if gs.case_state.radio_test.connected else "supply.connect"
 			return i18n.t("hud.interact_prompt", {"action":i18n.t(key)})
 		"radio":
-			return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.interact_play_radio")})
+			var task := str({
+				"clue_k2_ward_broadcast":"field.ward",
+				"clue_cx_relay_log":"field.log",
+				"clue_k3_relay_tape":"field.console",
+				"clue_tut_radio":"field.calibrate"
+			}.get(target_id,"hud.interact_play_radio"))
+			return i18n.t("hud.interact_prompt", {"action": i18n.t(task)})
 		"faucet":
 			return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.interact_faucet")})
 		"light_switch":
@@ -228,7 +253,7 @@ func interact(context: Dictionary = {}) -> Dictionary:
 		"radio_plug":
 			res = gs.dispatch({"type":"set_radio_plug","connected":not gs.case_state.radio_test.connected})
 		"radio":
-			if gs.case_data.rules_version == 2:
+			if gs.case_data.rules_version == 2 or target_id in ["clue_k2_ward_broadcast","clue_cx_relay_log"]:
 				res = {"ok":true, "clue_id":target_id}
 			else:
 				res = gs.dispatch({"type":"discover_clue", "clue_id":target_id})

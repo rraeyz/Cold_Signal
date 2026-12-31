@@ -1326,3 +1326,11 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 ### Vaka dosyaları ve sahada karşılaştırma
 - [x] Beş mekân, sekiz kimlik, iki ek fotoğraf, beş son karesi ve dört film oyuna bağlandı. [Kaynak kayıtları](docs/film/wave2.md). Önceki aşamadan kalan 35,25 kredi ve dört ücretsiz video kullanıldı.
 - [x] 4B ve Koğuş 4 filmlerinde iki delil de eldeyse duraklatıp fotoğrafla karşılaştırma açılıyor. On üç arşiv bağlantısı, hareketle kesilen açılış, sorgu yüzleri, kayıt değişimi ve üç kurtarma sonucu test edildi.
+
+### Harita ölçeği ve farklı saha görevleri
+
+- [x] Aynı açı ve aynı ışıkla solda önceki, sağda yeni görünüm. [Karasu arşivi](docs/field/case_02_karasu0.webp), [eğitim](docs/field/case_00_tutorial0.webp), [röle](docs/field/case_03_relay0.webp), [izolasyon](docs/field/case_complex_karasu0.webp), [dağıtım koridoru](docs/field/case_complex_karasu1.webp). Karasu arşivinde 5,35 m çıkan raf artık 1,70 m. Raf içeriği modelin ölçülen tabla yüksekliklerine oturuyor. Bina ayak izleri aynı kaldı.
+- [x] Kapı ve çekmece anlık. Yeni kanıtı 0,52 saniye, kayıt cihazını 0,75 saniye basılı tut. Nişanı kaydırmak, tuşu bırakmak veya menü açmak işlemi kesiyor. İlk incelemeden sonra yeniden bakmak anlık. Fan ve makara animasyonları elektriğe bağlı.
+- [x] 4B’de frekansı bul. Koğuşta [filmi incele](docs/field/fire.webp), kulede kanalları ayır ve kurtarmayı yönlendir. Komplekste [kamera ile açılış saatini eşleştir](docs/field/entry.webp). Eğitimde cihazları kullan. Odalara ve kaydedilen delillere göre yönlendirme eklendi.
+- [x] Godot 4.8. 476 ana kontrol, gerçek modellerle raf sınırları, basılı tutma ve kesme, kamera temasları, üç vaka boyunca yürüyüş, Kompleksin 12 delili ve iki oyuncuyla ekip kaydı sınandı.
+- [ ] Windows donanımında Forward+ performansını ve ilk kez oynayanların rota bulma süresini ölç. Tüm mobilyaların her açıdan elle kontrolü sürüyor.

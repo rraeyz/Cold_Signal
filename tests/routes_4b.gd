@@ -127,6 +127,21 @@ func _visit(key: String) -> bool:
 			if not doc.click_hotspot(hs.id):
 				return false
 		doc.close_document()
+	elif key == "clue_k2_ward_broadcast":
+		if not game.review.visible or gs.case_state.is_clue_discovered(key):
+			return false
+		for frame in 480:
+			await physics_frame
+			if game.review._time > 5.5:
+				break
+		game.review.choose(1)
+		if gs.case_state.is_clue_discovered(key):
+			return false
+		game.review.choose(0)
+	elif key == "clue_k3_relay_tape":
+		if not game.console.visible or game.radio_tuner.is_open:
+			return false
+		game.console.close_console()
 	elif target.kind == "radio":
 		if not game.radio_tuner.is_open:
 			return false

@@ -126,6 +126,15 @@ func _visit(key: String) -> bool:
 		reader.close_document()
 	if game.inspect_overlay.is_open:
 		game.inspect_overlay.close_overlay()
+	if key == "relay_log":
+		if not game.review.visible or gs.case_state.is_clue_discovered(id):
+			return false
+		game.review._dial.value = 4
+		game.review.confirm()
+		if gs.case_state.is_clue_discovered(id):
+			return false
+		game.review._dial.value = 5
+		game.review.confirm()
 	if game.radio_tuner.is_open:
 		game.radio_tuner.close_tuner()
 	await physics_frame

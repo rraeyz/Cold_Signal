@@ -6,6 +6,8 @@ extends CanvasLayer
 ## Surge alert banner, and clue/badge discovery toasts. 100% localized via I18n.
 
 var _crosshair: ColorRect = null
+var _ring := Control.new()
+var _progress := 0.
 var _prompt_lbl: Label = null
 var _flashlight_lbl: Label = null
 var _power_lbl: Label = null
@@ -216,6 +218,13 @@ func _build_hud() -> void:
 	_prompt_lbl.modulate = Color(0.95, 0.92, 0.80)
 	_prompt_lbl.visible = false
 	root_ctl.add_child(_prompt_lbl)
+	_prompt_lbl.anchor_left = .10
+	_prompt_lbl.anchor_right = .90
+	_prompt_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	root_ctl.add_child(_ring)
+	_ring.set_anchors_preset(Control.PRESET_CENTER)
+	_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ring.draw.connect(_draw_examination)
 
 	# Top-center Surge Warning Banner.
 	_surge_banner = PanelContainer.new()
@@ -418,10 +427,21 @@ func _connect_signals() -> void:
 		gs.surge_resolved.connect(_on_surge_resolved)
 
 
+func _draw_examination() -> void:
+	if _progress <= 0.:
+		return
+	_ring.draw_arc(Vector2.ZERO,20.,0.,TAU,64,Color("081015c0"),6.,true)
+	_ring.draw_arc(Vector2.ZERO,20.,-PI*.5,TAU*_progress-PI*.5,64,Color("ffcd75"),3.5,true)
+
+
 func bind_player(player: FPSController) -> void:
 	if player == null:
 		return
 	_player_ref = player
+	player.examination_changed.connect(func(progress: float) -> void:
+		_progress = progress
+		_ring.queue_redraw()
+	)
 	player.tool_changed.connect(func(tid: int) -> void:
 		_active_tool = tid
 		refresh_all()
@@ -598,7 +618,10 @@ func _update_objective_tracker(i18n: Node, gs: Node, found: int, total: int) -> 
 	if not show_obj:
 		return
 	if _objective_tag_lbl != null:
-		_objective_tag_lbl.text = i18n.t("hud.objective_tag", {"found": found, "total": total})
+		if gs != null and gs.active_case_id in ObjectiveRules.CASES:
+			_objective_tag_lbl.text = i18n.t("aim." + gs.active_case_id) + "    /    %02d · %02d" % [found,total]
+		else:
+			_objective_tag_lbl.text = i18n.t("hud.objective_tag", {"found": found, "total": total})
 	var report_ready := false
 	var report_submitted := false
 	if gs != null and gs.case_data != null and gs.case_state != null:

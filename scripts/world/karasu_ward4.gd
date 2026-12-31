@@ -48,6 +48,7 @@ func _ready() -> void:
 	_build_asset_slots()
 	_build_ten_clues_and_anomalies()
 	_build_lighting_shadow_budgeted()
+	preload("res://scripts/world/field_stations.gd").install(_world_root, "ward")
 	_build_hydro_reverb_and_audio()
 	preload("res://scripts/world/room_light_layers.gd").bind_building(self,_world_root,{
 		"intake_corridor":Rect2(-1.5,-2.25,3,4.5),
@@ -150,7 +151,7 @@ func _setup_environment_and_gi() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.14
+	env.ambient_light_energy = 0.28
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 1.02
 	env.ssao_intensity = 1.75
@@ -567,12 +568,12 @@ func _build_asset_slots() -> void:
 	_spawn_slot(props, "ClassicConsole_01", Vector3(1.05, 0.0, 1.15), -90.0, Vector3(1.10, 0.80, 0.40), true)
 	_spawn_slot(props, "medical_box", Vector3(1.05, 0.80, 1.25), -90.0, Vector3(0.32, 0.22, 0.18), false)
 	_spawn_slot(props, "clipboard", Vector3(1.02, 0.80, 0.85), -70.0, Vector3(0.24, 0.03, 0.32), false)
-	_spawn_slot(props, "wheelchair_01", Vector3(-0.85, 0.0, 0.55), 35.0, Vector3(0.68, 0.94, 1.02), true)
+	_spawn_slot(props, "wheelchair_01", Vector3(-0.79, 0.0, 0.68), 35.0, Vector3(0.68, 0.94, 1.02), true)
 	_spawn_slot(props, "korean_fire_extinguisher_01", Vector3(1.08, 0.0, -1.65), 0.0, Vector3(0.20, 0.56, 0.20), false)
 	_spawn_slot(props, "fire_alarm", Vector3(-1.12, 1.62, 1.25), 90.0, Vector3(0.16, 0.22, 0.10), false)
 	_spawn_slot(props, "industrial_wall_lamp", Vector3(-1.12, 2.10, -0.35), 90.0, Vector3(0.18, 0.24, 0.20), false)
 	_spawn_slot(props, "metal_toolbox", Vector3(-1.05, 0.0, 1.65), 25.0, Vector3(0.45, 0.24, 0.22), true)
-	var h_lamp1 := _spawn_slot(props, "hanging_industrial_lamp", Vector3(0.0, 2.74, 0.0), 0.0, Vector3(0.38, 0.38, 0.38), false)
+	var h_lamp1 := _spawn_slot(props, "hanging_industrial_lamp", Vector3(0.0, 2.72, 0.0), 0.0, Vector3(0.38, 0.38, 0.38), false)
 	anim.register_swaying_lamp(h_lamp1, 1.3)
 
 	# Observation Room 4
@@ -603,7 +604,7 @@ func _build_asset_slots() -> void:
 	_spawn_slot(props, "ornate_mirror_01", Vector3(3.75, 1.10, 2.14), 180.0, Vector3(0.65, 0.90, 0.06), false)
 	var rock_w := _spawn_slot(props, "Rockingchair_01", Vector3(2.45, 0.0, -1.40), 32.0, Vector3(0.72, 1.02, 0.82), true)
 	anim.register_rocking_chair(rock_w)
-	_spawn_slot(props, "potted_plant_01", Vector3(5.45, 0.0, -1.78), -35.0, Vector3(0.45, 0.78, 0.45), false)
+	_spawn_slot(props, "potted_plant_01", Vector3(5.48, 0.0, -1.79), -35.0, Vector3(0.45, 0.78, 0.45), false)
 	_spawn_slot(props, "modern_ceiling_lamp_01", Vector3(3.75, 2.86, 0.0), 0.0, Vector3(0.38, 0.22, 0.38), false)
 
 	# CRT CCTV static overlay on Observation Room TV.
@@ -625,7 +626,7 @@ func _build_asset_slots() -> void:
 	_spawn_slot(props, "dining_chair_02", Vector3(-0.35, 0.0, -4.02), 180.0, Vector3(0.50, 0.90, 0.52), true)
 	_office_cabinet = _spawn_slot(props, "GothicCommode_01", Vector3(1.83, 0.0, -4.35), -90.0, Vector3(1.05, 0.88, 0.52), false)
 	_spawn_slot(props, "vintage_microscope", Vector3(1.72, 0.88, -4.55), -90.0, Vector3(0.22, 0.38, 0.24), false)
-	_spawn_slot(props, "wooden_bookshelf_worn", Vector3(-1.90, 0.0, -4.20), 90.0, Vector3(1.05, 1.95, 0.38), true)
+	_spawn_slot(props, "wooden_bookshelf_worn", Vector3(-1.91, 0.0, -4.20), 90.0, Vector3(1.05, 1.95, 0.38), true)
 	_spawn_slot(props, "book_encyclopedia_set_01", Vector3(-1.84, 0.68, -4.05), 90.0, Vector3(0.48, 0.28, 0.22), false)
 	_spawn_slot(props, "book_encyclopedia_set_01", Vector3(-1.84, 1.05, -4.20), 90.0, Vector3(0.48, 0.28, 0.22), false)
 	_spawn_slot(props, "book_encyclopedia_set_01", Vector3(-1.84, 1.44, -4.35), 90.0, Vector3(0.48, 0.28, 0.22), false)
@@ -638,13 +639,13 @@ func _build_asset_slots() -> void:
 	_spawn_slot(props, "modern_ceiling_lamp_01", Vector3(0.0, 2.86, -4.25), 0.0, Vector3(0.38, 0.22, 0.38), false)
 
 	# Archive Storage (Packed shelving, crates, microfilm table)
-	_spawn_slot(props, "steel_frame_shelves_01", Vector3(2.75, 0.0, -5.65), 0.0, Vector3(0.95, 1.70, 0.38), true)
+	_spawn_slot(props, "steel_frame_shelves_01", Vector3(2.98, 0.0, -5.84), 0.0, Vector3(0.95, 1.70, 0.38), true)
 	_spawn_slot(props, "steel_frame_shelves_02", Vector3(5.65, 0.0, -5.25), -90.0, Vector3(0.95, 1.70, 0.38), true)
-	_spawn_slot(props, "GothicCabinet_01", Vector3(5.65, 0.0, -3.55), -90.0, Vector3(1.15, 1.95, 0.55), true)
+	_spawn_slot(props, "GothicCabinet_01", Vector3(5.78, 0.0, -3.55), -90.0, Vector3(1.15, 1.95, 0.55), true)
 	_spawn_slot(props, "cardboard_box_01", Vector3(3.85, 0.0, -5.55), 14.0, Vector3(0.48, 0.38, 0.42), true)
 	_spawn_slot(props, "old_military_crate", Vector3(4.65, 0.0, -5.45), -20.0, Vector3(0.62, 0.40, 0.42), true)
 	_spawn_slot(props, "WoodenTable_01", Vector3(4.25, 0.0, -3.75), 0.0, Vector3(1.60, 0.76, 0.82), true)
-	_spawn_slot(props, "WoodenChair_01", Vector3(3.25, 0.0, -3.75), 80.0, Vector3(0.50, 0.88, 0.52), true)
+	_spawn_slot(props, "WoodenChair_01", Vector3(3.11, 0.0, -3.75), 80.0, Vector3(0.50, 0.88, 0.52), true)
 	_spawn_slot(props, "filmstrip_projector_8mm", Vector3(3.88, 0.76, -3.95), 18.0, Vector3(0.34, 0.36, 0.22), false)
 	_spawn_slot(props, "portable_cassette_player", Vector3(4.63, 0.76, -3.95), -15.0, Vector3(0.24, 0.14, 0.18), false)
 	_spawn_slot(props, "modern_ceiling_lamp_01", Vector3(4.25, 2.86, -4.25), 0.0, Vector3(0.38, 0.22, 0.38), false)
@@ -653,7 +654,7 @@ func _build_asset_slots() -> void:
 	_spawn_slot(props, "Shelf_01", Vector3(-2.75, 0.0, 0.65), 180.0, Vector3(0.95, 1.70, 0.38), true)
 	_spawn_slot(props, "medical_box", Vector3(-2.75, 1.08, 0.60), 180.0, Vector3(0.32, 0.22, 0.18), false)
 	_spawn_slot(props, "industrial_wall_lamp", Vector3(-3.81, 2.31, -0.65), 90.0, Vector3(0.18, 0.24, 0.20), false)
-	_spawn_slot(props, "wooden_crate_01", Vector3(-1.95, 0.0, -1.75), 16.0, Vector3(0.42, 0.32, 0.36), true)
+	_spawn_slot(props, "wooden_crate_01", Vector3(-2.02, 0.0, -1.75), 16.0, Vector3(0.42, 0.32, 0.36), true)
 	_spawn_slot(props, "brass_candleholders", Vector3(-3.35, 0.728, -0.65), 35.0, Vector3(0.28, 0.30, 0.14), false)
 	_spawn_slot(props, "modern_ceiling_lamp_01", Vector3(-2.75, 2.86, -0.65), 0.0, Vector3(0.38, 0.22, 0.38), false)
 
@@ -663,9 +664,14 @@ func _spawn_slot(parent: Node3D, aid: String, pos: Vector3, yaw_deg: float, sz: 
 	slot.name = "Slot_%s_%d" % [aid, asset_slots.size()]
 	slot.asset_id = aid
 	slot.expected_size_m = sz
-	if aid in ["WoodenTable_01","GothicCommode_01","ClassicConsole_01"]:
-		slot.fit_scale_to_expected = true
+	if aid in ["WoodenTable_01","GothicCommode_01","ClassicConsole_01","ClassicNightstand_01",
+			"GothicCabinet_01","wooden_bookshelf_worn","old_military_crate","wooden_crate_01",
+			"steel_frame_shelves_01","steel_frame_shelves_02","WoodenChair_01","medical_box"]:
 		slot.fit_footprint = true
+		slot.fit_scale_to_expected = true
+	elif aid in ["hanging_industrial_lamp","potted_plant_01","potted_plant_02","wheelchair_01",
+			"desk_lamp_arm_01","vintage_oil_lamp","portable_cassette_player","vintage_radio_transceiver"] :
+		slot.fit_scale_to_expected = true
 	slot.generate_collision = collide
 	slot.position = pos
 	slot.rotation_degrees = Vector3(0.0, yaw_deg, 0.0)

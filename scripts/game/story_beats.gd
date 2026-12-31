@@ -82,6 +82,14 @@ func on_room_entered(room_id: String) -> void:
 		return
 	_last_room = room_id
 	if _case_id != "case_01_4b":
+		var clues := {
+			"physician_office":"clue_k2_ward_broadcast", "archive_storage":"clue_k2_salvage_manifest",
+			"relay_control":"clue_k3_relay_tape","antenna_stairwell":"clue_k3_payphone_slip",
+			"ward_records":"clue_cx_ward_chart","hub_armory":"clue_cx_keycard_log",
+			"darkroom_sim":"clue_tut_camera"
+		}
+		if clues.has(room_id) and _session.case_state != null and not _session.case_state.is_clue_discovered(clues[room_id]):
+			_fire("room_" + room_id, "beat.tag.room", "field.room." + room_id, 5.)
 		return
 	if ROOM_BEATS_4B.has(room_id):
 		var spec: Dictionary = ROOM_BEATS_4B[room_id]

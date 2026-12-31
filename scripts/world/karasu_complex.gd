@@ -76,6 +76,7 @@ func _ready() -> void:
 	_build_complex_asset_slots()
 	_build_12_forensic_clues_and_hub_terminal()
 	_build_lights_and_reverb()
+	preload("res://scripts/world/field_stations.gd").install(_world_root, "complex")
 	WorldOptHelper.ensure_shadow_manager(_world_root, 4)
 
 	var atmo := AtmosphereFX.new()
@@ -163,7 +164,7 @@ func _setup_env_and_gi() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.14
+	env.ambient_light_energy = 0.30
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.volumetric_fog_density = 0.018
 	env.volumetric_fog_anisotropy = 0.7
@@ -484,8 +485,8 @@ func _build_complex_asset_slots() -> void:
 		{"id": "steel_frame_shelves_01", "pos": Vector3(-14.3, 0.0, 12.1), "rot": 0.0},
 		{"id": "steel_frame_shelves_02", "pos": Vector3(-8.4, 0.0, 12.2), "rot": 0.0},
 		{"id": "metal_tool_chest", "pos": Vector3(-9.7, 0.0, 12.1), "rot": 0.0},
-		{"id": "old_military_crate", "pos": Vector3(-13.4, 0.0, 11.9), "rot": 0.25},
-		{"id": "wooden_crate_01", "pos": Vector3(-13.4, 0.42, 11.9), "rot": -0.15},
+		{"id": "old_military_crate", "pos": Vector3(-13.05, 0.0, 11.9), "rot": 0.25},
+		{"id": "wooden_crate_01", "pos": Vector3(-13.05, 0.42, 11.9), "rot": -0.15},
 		{"id": "metal_trash_can", "pos": Vector3(-9.8, 0.0, 11.2), "rot": 0.0},
 		{"id": "modular_electric_cables", "pos": Vector3(-11.2, 0.0, 11.8), "rot": 0.5},
 		{"id": "modular_pipes", "pos": Vector3(-14.8, 2.2, 10.5), "rot": PI * 0.5},
@@ -508,7 +509,7 @@ func _build_complex_asset_slots() -> void:
 		{"id": "old_military_crate", "pos": Vector3(4.5, 0.0, 11.9), "rot": -0.2},
 		{"id": "industrial_storage_cart", "pos": Vector3(6.5, 0.0, 11.4), "rot": 0.2},
 		{"id": "cardboard_box_01", "pos": Vector3(8.5, 0.0, 11.4), "rot": -0.3},
-		{"id": "wooden_crate_01", "pos": Vector3(8.5, 0.38, 11.4), "rot": 0.2},
+		{"id": "wooden_crate_01", "pos": Vector3(8.5, 0.34, 11.4), "rot": 0.2},
 		{"id": "korean_public_payphone_01", "pos": Vector3(11.8, 0.0, 12.2), "rot": PI},
 		{"id": "hanging_industrial_lamp", "pos": Vector3(3.5, 2.55, 9.5), "rot": 0.0},
 		{"id": "security_camera_01", "pos": Vector3(1.5, 2.65, 5.3), "rot": -0.6},
@@ -573,14 +574,14 @@ func _build_complex_asset_slots() -> void:
 		{"id": "metal_jerrycan", "pos": Vector3(10.6, 0.0, -3.2), "rot": 0.7},
 		{"id": "portable_generator", "pos": Vector3(12.2, 0.0, -2.4), "rot": 0.0},
 		{"id": "metal_tool_chest", "pos": Vector3(10.4, 0.0, -1.2), "rot": PI * 0.5},
-		{"id": "steel_frame_shelves_01", "pos": Vector3(14.1, 0.0, -5.6), "rot": -PI * 0.5},
+		{"id": "steel_frame_shelves_01", "pos": Vector3(14.36, 0.0, -6.05), "rot": -PI * 0.5},
 		{"id": "vintage_radio_transceiver", "pos": Vector3(12.2, 0.78, -7.2), "rot": 0.0},
 		{"id": "classic_laptop", "pos": Vector3(12.75, 0.78, -7.15), "rot": -0.25},
 		{"id": "WoodenTable_01", "pos": Vector3(12.2, 0.0, -7.2), "rot": 0.0},
 		{"id": "metal_stool_01", "pos": Vector3(13.53, 0.0, -6.65), "rot": 0.0},
 		{"id": "filmstrip_projector_8mm", "pos": Vector3(11.54, 0.78, -7.2), "rot": 0.2},
 		{"id": "modular_electric_cables", "pos": Vector3(12.5, 0.0, -12.24), "rot": 0.3},
-		{"id": "modular_pipes", "pos": Vector3(14.7, 2.3, -4.5), "rot": -PI * 0.5},
+		{"id": "modular_pipes", "pos": Vector3(14.7, 2.3, -4.25), "rot": -PI * 0.5},
 		{"id": "hanging_industrial_lamp", "pos": Vector3(12.2, 2.55, -7.0), "rot": 0.0},
 	]
 	for i in range(props.size()):
@@ -612,6 +613,14 @@ func _build_complex_asset_slots() -> void:
 			# Thin stationery must not intercept the clue selection ray.
 			slot.generate_collision = false
 			slot.expected_size_m = Vector3(.229,.042,.337)
+		elif aid in ["hanging_industrial_lamp","old_military_crate","GothicCommode_01","ClassicNightstand_01","GothicCabinet_01","vintage_oil_lamp"]:
+			slot.expected_size_m = {
+				"hanging_industrial_lamp":Vector3(.38,.45,.38), "old_military_crate":Vector3(.92,.42,.61),
+				"GothicCommode_01":Vector3(1.2,.88,.58), "ClassicNightstand_01":Vector3(.56,.62,.42),
+				"GothicCabinet_01":Vector3(1.25,1.94,.58), "vintage_oil_lamp":Vector3(.2,.44,.2)
+			}[aid]
+			slot.fit_scale_to_expected = true
+			slot.fit_footprint = aid in ["GothicCabinet_01","GothicCommode_01","ClassicNightstand_01","old_military_crate"]
 		elif aid == "steel_frame_shelves_01":
 			slot.fit_scale_to_expected = true
 			slot.expected_size_m = Vector3(1.15,2.24,.53)
