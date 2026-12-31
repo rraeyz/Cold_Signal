@@ -1370,3 +1370,10 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] Godot 4.8 Compatibility ile aynı açı ve ışık ayarlarında karşılaştırma solda önce, sağda sonra olacak şekilde docs/field/complex-wings.webp ve docs/field/case-fittings.webp içinde. tools/room_portraits.gd 38 ana açı ile altı ek açıyı yeniden üretir.
 - [x] Yerel testlerde 476 kontrol geçti. İki 4B rotası, öykü rotası, 12 kanıtlı Kompleks raporu, dört ek bölüm, yön bulma, çekmeceler, anahtar ve perde kontrol edildi. tests/occupied_probe.gd çark ve zarf erişimini, bırakmayı ve kayıt verisini sınar. Gerçek modeller yüklendiğinde yeni yerleşimlerin fizik gövdelerinde kesişme de arar. İlk taramada bulunan çakışmalar düzeltildi.
 - [ ] Yeni donanımların eşli oyunda aynı anda kullanımını, bağımsız bir oyuncunun ipuçlarını bulma süresini ve RTX 4050 üzerinde 1080p Forward+ kare sürelerini ayrıca ölç.
+
+### Gece sahneleri · 4B dışındaki dört harita
+
+- [x] Büro, Koğuş, Röle ve Kompleks’te birbirinden farklı 32 noktada dokuz kemerli pencere, dokuz kablolu röle panosu ve 14 aydınlatmalı kayıt panosu yerleştirildi. Yeni modellerin Blender kaynağı tools/model_night.py. Yağmur katmanı, bakış açısına göre kayan dış görünüş, hareketli sinyal ekranları ve mobilya altındaki yumuşak gölgeler eklendi. Sabit zemin gölgeleri harita başına bir MultiMesh kullanıyor.
+- [x] Kompleks dairesine baskılı duvar deseni ve yatağa kumaş simülasyonundan gelen örtü eklendi. Banyo aynası ile hasta arşivinin aydınlatması yenilendi. Pencere konumunda kalan beş eski aksesuar kaldırıldı. rooms.csv önceki a2112e7 ölçümüdür. Pencereler dekoratif, duvar geçişleri ve vaka kanıtları korunuyor.
+- [x] Mevcut Higgsfield görselleri cam ve belge dokularında tekrar kullanıldı. Yeni ücret veya kredi tüketimi yok. Kompleks raporu, hikâye rotası, ışık bölgeleri ve yerleşim testleri geçti. Ses iş parçacığının kapanmasına süre verilerek yerleşim testi çıkışındaki kaynak uyarısı giderildi.
+- [ ] Forward+ altında hedef ekran kartında gece ışıklarının maliyetini ve 1080p görüntüyü doğrula.

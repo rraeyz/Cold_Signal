@@ -80,6 +80,9 @@ func build(site: String) -> void:
 	add_child(rooms)
 	rooms.fit(site)
 	_stock(get_parent(),site)
+	var details := preload("res://scripts/world/night_details.gd").new()
+	add_child(details)
+	details.build(site,get_parent())
 	_drive(get_parent())
 	_session.clue_discovered.connect(_on_clue)
 

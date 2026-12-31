@@ -75,6 +75,8 @@ func run() -> void:
 	check(session.case_state.board_cards.has("note:unclaimed_4b"),"Mert's letter")
 	apt.free()
 	await process_frame
+	# Let the audio mixer release the final switch sample before tree shutdown.
+	await create_timer(.8).timeout
 	print("Room fitting failures: ",failures)
 	quit(failures)
 

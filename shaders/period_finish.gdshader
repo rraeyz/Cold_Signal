@@ -16,6 +16,20 @@ float shade(vec2 id) {
 	return fract(52.982*fract(dot(id,vec2(.0671,.00584))))-.5;
 }
 
+// Faded block-printed palmettes. Offset alternate rows by half a repeat.
+float palmette(vec2 u) {
+	u *= vec2(2.13,1.73);
+	u.x += .5*mod(floor(u.y),2.);
+	vec2 q = fract(u)-.5;
+	q.x = abs(q.x);
+	float stem = abs(q.x-.24*sin((q.y+.5)*3.14159));
+	float band = 1.-smoothstep(.009,.019,stem);
+	vec2 leaf = vec2(q.x-.095*sin((q.y+.35)*5.),q.y+.01);
+	float petal = 1.-smoothstep(.91,1.,length(leaf*vec2(17.,4.9)));
+	float filigree = abs(length((q-vec2(.31,.01))*vec2(1.,.71))-.132);
+	return max(max(petal,band),1.-smoothstep(.006,.014,filigree));
+}
+
 void fragment(){
 	vec2 side = p.xz + n.xz*.12;
 	bool ground = abs(n.y)>.5;
@@ -52,6 +66,15 @@ void fragment(){
 		bump += sign(fract(grid)-.5)*.095*(1.-smoothstep(vec2(.0),vec2(.023),join));
 	} else if (wood) {
 		color = texture(paper,uv*.52).rgb*(apartment ? vec3(1.12,.96,.78):vec3(.94,.66,.51));
+		if (h>=1.12 && apartment) {
+			float motif = palmette(uv+a.rg*.009);
+			color *= mix(vec3(.73,.91,.81),vec3(.37,.415,.275),motif*(.77+.32*c.r));
+			gloss = .11+motif*.21;
+			if (h>2.67) {
+				color *= vec3(.59,.34,.23);
+				if (abs(h-2.708)<.009 || abs(h-2.77)<.018) {color = vec3(.55,.32,.095);}
+			}
+		}
 		if (h<1.12) {
 			float stile = abs(fract(uv.x*1.85)-.5);
 			float border = min(.46-stile,min(h-.17,1.01-h));
