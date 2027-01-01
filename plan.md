@@ -1418,3 +1418,5 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] Koğuşta 8 bulgu, UV, fotoğraf, çekmece, yangın filmi, saha defteri ve harita denendi. 20 cm aralıklı rotada gözlem yatağı ile ilaç kutusu ve sandalye arasından arşive ulaşılamadı. Sandalye ve kutuyu duvara yaklaştır. Aynı rota görüntüsüz tekrarda iki arşiv belgesine de ulaştı. ward_probe üç farklı hizada oyuncu kapsülünün geçişini denetliyor.
 - [x] Yerel ana pakette 476 kontrol geçti. ward, occupied, handling, objective ve tape kontrolleri geçti.
 - [ ] Düzeltmeler sonrasında serbest oynayan ilk oyuncuyla yön bulmayı ve normal donanımda ses, altyazı zamanlaması ile akıcılığı değerlendir.
+- [x] Röle kontrolünde imzalı sevk emri, üç kanallı kayıt, kasa ve verici incelendi. Rota araması verici eşiğinde durdu. İleri tuşuyla geçilip bakır rezonatör alındı. Bu tek denemeye dayanarak kapı çarpışması değiştirilmedi.
+- [x] Altı yeni gözlem metniyle dil başına 1355 anahtara çıkıldı. README güncellendi, craft_probe yeniden geçti.
