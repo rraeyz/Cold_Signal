@@ -482,12 +482,15 @@ func _knocks(state: CaseState) -> void:
 	await get_tree().create_timer(1.8,false).timeout
 	if state != session.case_state:
 		return
+	session.toast_requested.emit(get_node("/root/I18n").t("keepsake.answer"),false)
+	var stream: AudioStream = session.load_audio_stream_safe("sfx_wood_knock")
+	if stream == null:
+		return
 	var sound := AudioStreamPlayer3D.new()
-	sound.stream = preload("res://assets/audio/sfx/wood_knock.ogg")
+	sound.stream = stream
 	sound.bus = &"Room_Dry"
 	add_child(sound)
 	sound.play()
-	session.toast_requested.emit(get_node("/root/I18n").t("keepsake.answer"),false)
 	await get_tree().create_timer(.43,false).timeout
 	sound.finished.connect(sound.queue_free,CONNECT_ONE_SHOT)
 	sound.play()

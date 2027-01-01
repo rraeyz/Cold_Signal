@@ -27,6 +27,8 @@ def main() -> int:
             stripped = line.strip()
             if stripped.startswith("#"):
                 continue
+            if re.search(r"""\bpreload\s*\(\s*["']res://assets/audio/sfx/""", stripped):
+                errors.append(f"{rel}:{idx}: optional sound effects must use load_audio_stream_safe")
             if "print_debug(" in stripped or stripped == "breakpoint":
                 errors.append(f"{rel}:{idx}: leftover debug statement `{stripped}`")
             if re.search(r"CylinderMesh\.new\(\)|SphereMesh\.new\(\)", stripped):
