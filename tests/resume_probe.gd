@@ -111,6 +111,23 @@ func _run() -> void:
 	await verify_motion(game, gs, scene, path)
 	game.free()
 	await process_frame
+	# Run the same scene activation as the loading screen, using only this profile.
+	gs.start_case_by_id("case_00_tutorial")
+	game = scene.instantiate()
+	root.add_child(game)
+	current_scene = game
+	await process_frame
+	await process_frame
+	var auto_path: String = sm.get_save_path_for_case("case_00_tutorial")
+	check(not sm.has_save(auto_path), "Arrival alone overwrote progress")
+	gs.dispatch({"type":"discover_clue","clue_id":"clue_tut_brief"})
+	await create_timer(1.2).timeout
+	var auto: CaseState = sm.load_state(gs.case_data, auto_path)
+	check(auto != null and auto.is_clue_discovered("clue_tut_brief"), "Missed automatic evidence checkpoint")
+	gs.dispatch({"type":"add_note","text":"night shift"})
+	game.free()
+	check(gs.continue_case_by_id("case_00_tutorial") and gs.case_state.board_notes.size() == 1, "Lost pending note on scene exit")
+	check(gs.continue_case_by_id(id,2) and gs.case_state.board_notes.size() == 1, "Automatic save changed manual slot")
 	print("Resume probe: %d failures" % errors)
 	quit(int(errors > 0))
 

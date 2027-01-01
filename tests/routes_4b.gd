@@ -10,7 +10,7 @@ var footsteps: Array[Vector3] = []
 var paths := [
 	["door_entry_4b","door_study","clue_police_file","clue_radio_tape","drawer_commode","clue_receipt",
 	"door_bathroom","clue_burnt_clipping","door_living","clue_stopped_clocks","door_bedroom","clue_stopped_clocks_alarm","clue_cursed_candle"],
-	["door_entry_4b","door_bathroom","clue_mirror_uv","door_study","clue_notebook","clue_radio_tape","drawer_commode","clue_receipt",
+	["door_entry_4b","door_bathroom","clue_burnt_clipping","clue_mirror_uv","door_study","clue_notebook","clue_radio_tape","drawer_commode","clue_receipt",
 	"door_living","door_bedroom","clue_cursed_candle"]
 ]
 var pairs := [
@@ -123,9 +123,12 @@ func _visit(key: String) -> bool:
 		var doc: DocumentReaderOverlay = game.get_meta("document_reader")
 		if doc.active_clue_id != key:
 			return false
-		for hs in doc._docs_data[key].hotspots:
-			if not doc.click_hotspot(hs.id):
+		if key=="clue_receipt":
+			doc._light.button_pressed = true
+			if not doc.click_hotspot("hs_ks78"):
 				return false
+		elif doc._list.visible or not gs.case_state.is_clue_discovered(key):
+			return false
 		doc.close_document()
 	elif key == "clue_k2_ward_broadcast":
 		if not game.review.visible or gs.case_state.is_clue_discovered(key):
@@ -165,7 +168,11 @@ func _visit(key: String) -> bool:
 func _submit(index: int) -> bool:
 	var board := game.evidence_board as EvidenceBoardUI
 	board.open_board()
+	board._report_jump_btn.pressed.emit()
 	for i in 3:
+		board._sheet_index.get_child(i).pressed.emit()
+		if not board._sheets[i].visible or board._sheets.filter(func(page: Control) -> bool: return page.visible).size()!=1:
+			return false
 		var question: Dictionary = gs.case_data.final_questions[i]
 		var widgets: Dictionary = board._question_widgets[question.id]
 		var menu: OptionButton = widgets.option_btn
@@ -204,6 +211,29 @@ func _run() -> void:
 			if not await _visit(key):
 				failures.append("Path %d failed at %s" % [index,key])
 				break
+		if index==1 and failures.is_empty():
+			var notebook: FieldNotebookOverlay = game.get_meta("field_notebook")
+			notebook.open_notebook()
+			notebook._match_echo_btn.button_pressed = true
+			notebook._echo_row.get_node("radio").pressed.emit()
+			if gs.case_state.observations.has("archive_echo_matched"):
+				failures.append("False echo accepted")
+			notebook._echo_row.get_node("bed").pressed.emit()
+			notebook.close_notebook()
+			var interview := InterrogationOverlay.new()
+			root.add_child(interview)
+			interview.open_interrogation()
+			interview._step_statement(1)
+			interview.present_evidence("clue_notebook")
+			interview.present_evidence("clue_cursed_candle")
+			interview.close_interrogation()
+			interview.free()
+			var tracker := ObjectiveRules.new()
+			tracker.load_rules(gs.case_state,root.get_node("I18n"))
+			var status: Dictionary = tracker.evaluate(gs.case_state).status
+			for id in ["A03","A04","A05"]:
+				if status[id]!="resolved":
+					failures.append("Optional investigation "+id)
 		if not _submit(index):
 			failures.append("Report %d" % index)
 		print("Path ",index," walked ",metres," m, verified ",gs.case_state.discovered_clues.keys())

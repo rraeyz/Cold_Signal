@@ -32,6 +32,7 @@ var _buttons := {}
 var _dispatch := VBoxContainer.new()
 var _wait_token := 0
 var _shift := HBoxContainer.new()
+var _slip := Button.new()
 var _compare := Button.new()
 var _turn := Button.new()
 var _rooms := VBoxContainer.new()
@@ -79,6 +80,7 @@ func _on_locale_changed(_loc: String) -> void:
 	if not _record_note.is_empty():
 		_note.text = _t(_record_note)
 	_list.text = _t("doc.lines")
+	_slip.text = _t("paper.warning")
 	_help.text = _t("doc.help")
 	_light.text = _t("doc.tools")
 	_close.text = _t("menu.back")
@@ -111,6 +113,7 @@ func open_document(cid: String) -> bool:
 	_dispatch.hide()
 	_wait_token += 1
 	_shift.hide()
+	_slip.visible = cid == "clue_k2_evac_order"
 	_turn.visible = cid in SURVEYS or cid==LEDGER
 	_set_survey(false)
 	_compare.set_pressed_no_signal(false)
@@ -126,6 +129,7 @@ func open_document(cid: String) -> bool:
 	var doc: Dictionary = _docs_data[cid]
 	_header.text = _t(doc.header_key)
 	_list.text = _t("doc.lines")
+	_slip.text = _t("paper.warning")
 	_help.text = _t("doc.help")
 	_light.text = _t("doc.tools")
 	_close.text = _t("menu.back")
@@ -153,6 +157,10 @@ func open_document(cid: String) -> bool:
 	show()
 	_update_marks()
 	_close.grab_focus()
+	# Fade the newly opened page in. Keep the hit area and zoom stable.
+	if not get_node("/root/GameSession").settings.get("steady_lights",false):
+		_paper.modulate.a = .2
+		_paper.create_tween().tween_property(_paper,"modulate:a",1.,.15)
 	if CaseState.TOWER_PAIRS.has(cid):
 		_show_pair(st)
 	if cid == CaseState.SLIP and st.traced_call:
@@ -198,7 +206,7 @@ func click_hotspot(key: String) -> bool:
 		if not response.ok:
 			_note.text = _t("cargo.mismatch")
 			return false
-		_compare.set_pressed_no_signal(false)
+		_compare.button_pressed = false
 		verified_hotspots[key] = true
 		_hover = key
 		_update_marks()
@@ -359,6 +367,7 @@ func _build_ui() -> void:
 		if key=="carbon.done":
 			_turn.grab_focus()
 	)
+	_slip.pressed.connect(func() -> void: click_hotspot("k2_shift"))
 	_turn.pressed.connect(func() -> void: _set_survey(not _survey))
 	for id in PLAN:
 		var choice := Button.new()
@@ -397,7 +406,7 @@ func _build_ui() -> void:
 		else:
 			_focus_line("")
 	)
-	for item in [_header, _progress, _list, _actions, _compare, _turn, _rooms, _carbon, _note, _shift, _dispatch, _light, _help, _archive, _close]:
+	for item in [_header, _progress, _list, _actions, _compare, _turn, _rooms, _carbon, _note, _slip, _shift, _dispatch, _light, _help, _archive, _close]:
 		side.add_child(item)
 	_light.toggled.connect(func(_v: bool) -> void: _paper.queue_redraw())
 	_archive.pressed.connect(func() -> void: archive_requested.emit(active_clue_id))
@@ -426,7 +435,9 @@ func _line_rect(hs: Dictionary) -> Rect2:
 
 
 func _reading() -> bool:
-	return active_clue_id in COMPLEX_PAPERS or (active_clue_id in EvidenceRules.DOCUMENTS and active_clue_id!="clue_receipt" and not _compare.button_pressed)
+	if _survey or _compare.button_pressed:
+		return false
+	return active_clue_id in COMPLEX_DOCUMENTS or active_clue_id in WARD_DOCUMENTS or (active_clue_id in EvidenceRules.DOCUMENTS and active_clue_id != "clue_receipt")
 
 
 func _at(point: Vector2) -> String:
@@ -513,7 +524,7 @@ func _draw_page() -> void:
 	for i in 120:
 		var start := Vector2(x + w * fmod(i * 0.618, .97), y + h * fmod(i * 0.387, .99))
 		_paper.draw_line(start, start + Vector2(w*.013, h*.0008), Color("65473214"), _zoom)
-	if active_clue_id in COMPLEX_DOCUMENTS and active_clue_id not in COMPLEX_PAPERS:
+	if active_clue_id in ["clue_cx_keycard_log","clue_cx_ward_chart"]:
 		var log_page := active_clue_id == "clue_cx_keycard_log"
 		for i in 18:
 			if log_page:
@@ -576,7 +587,8 @@ func _draw_page() -> void:
 		var face := preload("res://assets/fonts/LiberationMono-Regular.ttf")
 		var prose := _t("paper."+active_clue_id)
 		var px := maxi(1,roundi(h*.024))
-		while px>1 and face.get_multiline_string_size(prose,HORIZONTAL_ALIGNMENT_LEFT,w*.82,px).y>h*.6:
+		var available := .46 if active_clue_id in ["clue_cx_keycard_log","clue_cx_ward_chart"] else .56
+		while px>1 and face.get_multiline_string_size(prose,HORIZONTAL_ALIGNMENT_LEFT,w*.82,px).y>h*available:
 			px -= 1
 		_paper.draw_multiline_string(face,Vector2(x+w*.09,y+h*.35),prose,HORIZONTAL_ALIGNMENT_LEFT,w*.82,px,-1,Color("253043"))
 		return
@@ -597,7 +609,7 @@ func _set_survey(enabled: bool) -> void:
 	_zoom = 1.
 	_pan = Vector2.ZERO
 	_list.visible = not enabled and not _reading()
-	_actions.visible = not enabled and _list.button_pressed
+	_actions.visible = _list.visible and _list.button_pressed
 	_rooms.visible = enabled and active_clue_id!=LEDGER
 	_carbon.visible = enabled and active_clue_id==LEDGER
 	_progress.hide()

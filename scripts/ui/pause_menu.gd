@@ -115,6 +115,9 @@ func _build_ui() -> void:
 	)
 	_controls_btn = _make_btn(v, func() -> void: _show_subpanel("controls"))
 	_menu_btn = _make_btn(v, func() -> void:
+		var scene := get_tree().current_scene
+		if scene and scene.has_node("FieldAutosave"):
+			scene.get_node("FieldAutosave").flush()
 		get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
 	)
 

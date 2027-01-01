@@ -82,7 +82,7 @@ generate_collision = false
 fit_scale_to_expected = true
 
 [node name="bookshelf" type="Node3D" parent="FixedProps"]
-position = Vector3(-1.68, 0.0, -3.75)
+position = Vector3(-1.57, 0.0, -3.75)
 rotation = Vector3(0.0, 1.5707963, 0.0)
 script = ExtResource("1_slot")
 placement_id = "study.bookshelf"
@@ -205,7 +205,9 @@ rotation = Vector3(0.0, 0.7853982, 0.0)
 script = ExtResource("1_slot")
 placement_id = "study.potted_plant_02"
 asset_id = "potted_plant_02"
-expected_size_m = Vector3(0.42, 0.65, 0.42)
+expected_size_m = Vector3(0.38, 0.54, 0.38)
+fit_scale_to_expected = true
+fit_footprint = true
 generate_collision = false
 
 [node name="hanging_picture_frame_03" type="Node3D" parent="FixedProps"]

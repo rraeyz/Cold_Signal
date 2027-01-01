@@ -29,7 +29,7 @@ metadata/definition = ExtResource("2_room")
 [node name="QA" type="Node3D" parent="."]
 
 [node name="console" type="Node3D" parent="FixedProps"]
-position = Vector3(0.91, 0.0, 1.24)
+position = Vector3(0.81, 0.0, 1.29)
 rotation = Vector3(0.0, -1.5707963, 0.0)
 script = ExtResource("1_slot")
 placement_id = "hallway.console"
@@ -38,12 +38,64 @@ expected_size_m = Vector3(1.10, 0.80, 0.40)
 fit_scale_to_expected = true
 
 [node name="shelf_01" type="Node3D" parent="FixedProps"]
-position = Vector3(-0.92, 0.0, -1.85)
+position = Vector3(-1.01, 0.0, -1.85)
 rotation = Vector3(0.0, 1.5707963, 0.0)
 script = ExtResource("1_slot")
 placement_id = "hallway.shelf_01"
 asset_id = "Shelf_01"
-expected_size_m = Vector3(0.95, 1.70, 0.38)
+expected_size_m = Vector3(0.47, 1.49, 0.24)
+fit_scale_to_expected = true
+fit_footprint = true
+
+[node name="volumes" type="Node3D" parent="FixedProps/shelf_01"]
+position = Vector3(-0.175, 1.078, 0.123)
+script = ExtResource("1_slot")
+placement_id = "hallway.shelf_01.volumes"
+asset_id = "book_encyclopedia_set_01"
+expected_size_m = Vector3(0.3, 0.157, 0.17)
+fit_scale_to_expected = true
+fit_footprint = true
+generate_collision = false
+
+[node name="letters" type="Node3D" parent="FixedProps/shelf_01"]
+position = Vector3(0.031, 0.876, 0.142)
+script = ExtResource("1_slot")
+placement_id = "hallway.shelf_01.letters"
+asset_id = "office_notepads"
+expected_size_m = Vector3(0.29, 0.053, 0.16)
+fit_scale_to_expected = true
+fit_footprint = true
+generate_collision = false
+
+[node name="kit" type="Node3D" parent="FixedProps/shelf_01"]
+position = Vector3(-0.022, 0.675, 0.153)
+script = ExtResource("1_slot")
+placement_id = "hallway.shelf_01.kit"
+asset_id = "metal_toolbox"
+expected_size_m = Vector3(0.335, 0.145, 0.174)
+fit_scale_to_expected = true
+fit_footprint = true
+generate_collision = false
+
+[node name="almanacs" type="Node3D" parent="FixedProps/shelf_01"]
+position = Vector3(-0.078, 0.272, 0.123)
+script = ExtResource("1_slot")
+placement_id = "hallway.shelf_01.almanacs"
+asset_id = "book_encyclopedia_set_01"
+expected_size_m = Vector3(0.27, 0.154, 0.17)
+fit_scale_to_expected = true
+fit_footprint = true
+generate_collision = false
+
+[node name="parcel" type="Node3D" parent="FixedProps/shelf_01"]
+position = Vector3(0.016, 0.1, 0.121)
+script = ExtResource("1_slot")
+placement_id = "hallway.shelf_01.parcel"
+asset_id = "cardboard_box_01"
+expected_size_m = Vector3(0.34, 0.137, 0.176)
+fit_scale_to_expected = true
+fit_footprint = true
+generate_collision = false
 
 [node name="cardboard_box_01" type="Node3D" parent="FixedProps"]
 position = Vector3(-0.78, 0.0, 1.65)
@@ -144,7 +196,9 @@ rotation = Vector3(0.0, 0.6108652, 0.0)
 script = ExtResource("1_slot")
 placement_id = "hallway.potted_plant_02"
 asset_id = "potted_plant_02"
-expected_size_m = Vector3(0.42, 0.65, 0.42)
+expected_size_m = Vector3(0.38, 0.54, 0.38)
+fit_scale_to_expected = true
+fit_footprint = true
 generate_collision = false
 
 [node name="modern_ceiling_lamp_01" type="Node3D" parent="FixedProps"]

@@ -13,6 +13,8 @@ var _flashlight_lbl: Label = null
 var _power_lbl: Label = null
 var _clues_lbl: Label = null
 var _board_hint_lbl: Label = null
+var _gear_time := 9.
+var _snapshot: PanelContainer
 var _tool_labels: Array[Label] = []
 var _emf_box: HBoxContainer = null
 var _emf_leds: Array[ColorRect] = []
@@ -442,13 +444,16 @@ func bind_player(player: FPSController) -> void:
 	_player_ref = player
 	player.examination_changed.connect(func(progress: float) -> void:
 		_progress = progress
+		_preview_print(player.current_interactable,progress)
 		_ring.queue_redraw()
 	)
 	player.tool_changed.connect(func(tid: int) -> void:
+		_gear_time = 3.5
 		_active_tool = tid
 		refresh_all()
 	)
 	player.flashlight_changed.connect(func(is_on: bool, is_uv: bool) -> void:
+		_gear_time = 3.5
 		_flashlight_on = is_on
 		_uv_mode = is_uv
 		refresh_all()
@@ -772,6 +777,12 @@ func _on_surge_resolved(outcome: String) -> void:
 func _process(delta: float) -> void:
 	var session := get_node_or_null("/root/GameSession")
 	if session!=null and session.case_state!=null:
+		if not _opening_mode and not (_player_ref and _player_ref.ui_locked):
+			_gear_time = maxf(0.,_gear_time-delta)
+		var full: bool = session.active_case_id=="case_00_tutorial" or session.settings.get("guided_play",false)
+		var opacity := 1. if full else minf(_gear_time*2.,1.)
+		_flashlight_lbl.get_parent().modulate.a = opacity
+		_tool_labels[0].get_parent().modulate.a = opacity
 		var st: CaseState = session.case_state
 		_surge_banner.visible = st.surge_active or st.tension_phase==TensionDirector.PHASE_WARNING
 		if _surge_banner.visible:
@@ -827,3 +838,33 @@ func _process(delta: float) -> void:
 		if _radio_elapsed >= _radio_duration:
 			_radio_playing = false
 			_subtitle_panel.visible = false
+
+
+func _preview_print(target: Interactable, progress: float) -> void:
+	if _snapshot and progress <= 0.:
+		var photo := _snapshot
+		_snapshot = null
+		var tuck := photo.create_tween().set_parallel()
+		tuck.tween_property(photo,"position:y",get_viewport().get_visible_rect().size.y+80.,.27).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tuck.tween_property(photo,"rotation",.35,.27)
+		tuck.chain().tween_callback(photo.queue_free)
+		return
+	if not target or progress <= 0. or not Interactable.KEEPSAKES.has(target.target_id):
+		return
+	if not _snapshot:
+		var album := preload("res://scripts/ui/print_album.gd")
+		var code: String = Interactable.KEEPSAKES[target.target_id]
+		_snapshot = PanelContainer.new()
+		_snapshot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var paper := StyleBoxFlat.new()
+		paper.bg_color = Color("dfcfa8")
+		paper.set_content_margin_all(7.)
+		paper.content_margin_bottom = 22.
+		paper.shadow_size = 6
+		_snapshot.add_theme_stylebox_override("panel",paper)
+		_snapshot.add_child(album.ART.print_for(album.PRINTS[code],Vector2(165,124)))
+		add_child(_snapshot)
+	var screen := get_viewport().get_visible_rect().size
+	_snapshot.position = screen*Vector2(.58,1.-.42*sqrt(progress))
+	_snapshot.rotation = -.23 + .18*progress
+	_snapshot.modulate.a = minf(progress*4.,1.)

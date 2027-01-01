@@ -54,6 +54,8 @@ var _note_input: LineEdit = null
 var _add_note_btn: Button = null
 var _empty_lbl: Label = null
 var _detail_title: Label = null
+const ALBUM := preload("res://scripts/ui/print_album.gd")
+var _cover := TextureRect.new()
 var _detail_body: RichTextLabel = null
 var _open_doc_btn: Button = null
 var _link_note_box: VBoxContainer = null
@@ -173,7 +175,7 @@ func close_board() -> void:
 
 func _build_ui() -> void:
 	var bg := ColorRect.new()
-	bg.color = Color(0.03, 0.04, 0.06, 0.94)
+	bg.color = Color("101712f4")
 	add_child(bg)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -196,7 +198,9 @@ func _build_ui() -> void:
 
 	_title_lbl = Label.new()
 	_title_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_title_lbl.add_theme_font_size_override("font_size", 22)
+	_title_lbl.add_theme_font_size_override("font_size", 18)
+	_title_lbl.add_theme_font_override("font",preload("res://assets/fonts/LiberationMono-Bold.ttf"))
+	_title_lbl.add_theme_color_override("font_color", Color("e4cca3"))
 	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title_lbl)
 
@@ -466,7 +470,13 @@ func _build_corkboard_tab() -> void:
 	_detail_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rv.add_child(_detail_title)
 	rv.add_child(HSeparator.new())
-
+	_cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_cover.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_cover.custom_minimum_size.y = 134
+	_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rv.add_child(_cover)
+	_detail_title.add_theme_font_override("font",preload("res://assets/fonts/LiberationMono-Bold.ttf"))
+	_detail_title.add_theme_color_override("font_color",Color("e8d2ab"))
 	_detail_body = RichTextLabel.new()
 	_detail_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail_body.add_theme_font_size_override("normal_font_size", 15)
@@ -537,14 +547,50 @@ func _build_suspects_tab() -> void:
 	m.add_child(_suspects_box)
 
 
+var _sheet_no := 0
+var _sheet_index := HBoxContainer.new()
+var _sheets: Array[Control] = []
+var _sheet_scroll := ScrollContainer.new()
+
+
+func _show_sheet(index: int, animate := true) -> void:
+	_sheet_no = clampi(index,0,maxi(0,_sheets.size()-1))
+	for i in _sheets.size():
+		_sheets[i].visible = i == _sheet_no
+		_sheet_index.get_child(i).set_pressed_no_signal(i == _sheet_no)
+	_sheet_scroll.scroll_vertical = 0
+	if animate and not _sheets.is_empty():
+		var page := _sheets[_sheet_no]
+		page.modulate.a = .42
+		page.create_tween().tween_property(page,"modulate:a",1.,.16)
+
+
+func _sheet_tab(id: String, number: int, complete: bool) -> void:
+	var button := Button.new()
+	button.toggle_mode = true
+	button.custom_minimum_size = Vector2(98,36)
+	button.add_theme_font_override("font",preload("res://assets/fonts/LiberationMono-Bold.ttf"))
+	button.pressed.connect(_show_sheet.bind(number))
+	_sheet_index.add_child(button)
+	_update_tab(button,number,complete)
+	_question_widgets[id]["tab"] = button
+
+
+func _update_tab(button: Button, index: int, complete: bool) -> void:
+	button.text = "%02d    %s" % [index+1,"■" if complete else "□"]
+
+
 func _build_report_tab() -> void:
 	var outer := VBoxContainer.new()
 	outer.name = "ReportTab"
 	outer.add_theme_constant_override("separation", 12)
 	_tab_container.add_child(outer)
 
-	var scroll := ScrollContainer.new()
+	_sheet_index.add_theme_constant_override("separation",6)
+	outer.add_child(_sheet_index)
+	var scroll := _sheet_scroll
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.follow_focus = true
 	outer.add_child(scroll)
 
 	var m := MarginContainer.new()
@@ -916,7 +962,7 @@ func _refresh_static_labels() -> void:
 		return
 	var case_title: String = str(i18n.t(gs.case_data.title_key)) if (gs != null and gs.case_data != null and not gs.case_data.title_key.is_empty()) else str(i18n.t("board.title"))
 	_title_lbl.tooltip_text = case_title
-	_title_lbl.text = "%s — %s" % [i18n.t("board.tab_board").to_upper(), case_title]
+	_title_lbl.text = case_title.to_upper()
 	if _interrog_btn != null:
 		_interrog_btn.visible = gs != null and gs.case_data != null and not gs.case_data.interviews.is_empty()
 		_interrog_btn.text = str(i18n.t("interrog.open_btn"))
@@ -1048,7 +1094,11 @@ func _rebuild_corkboard_cards() -> void:
 	_measure_world()
 	if _selected_id.is_empty():
 		_detail_title.text = i18n.t("board.controls_title")
+		_cover.texture = ALBUM.ART.texture(state.case_id)
+		_cover.visible = _cover.texture != null and get_viewport_rect().size.y >= 650
 		_detail_body.text = i18n.t("board.controls")
+		if state.case_id in ObjectiveRules.CASES and state.case_id != "case_00_tutorial" and not state.report_submitted:
+			_detail_body.text = i18n.t("journal."+state.case_id)+"\n\n"+_detail_body.text
 	_cork_canvas.queue_redraw()
 
 
@@ -1255,6 +1305,11 @@ func _create_note_card(card_id: String, note_rec: Dictionary) -> PanelContainer:
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(m)
 
+	var code := card_id.trim_prefix("note:print_")
+	if ALBUM.PRINTS.has(code):
+		m.add_child(ALBUM.ART.print_for(ALBUM.PRINTS[code],Vector2(150,100)))
+		card.gui_input.connect(_on_card_gui_input.bind(card_id,card,{}))
+		return card
 	var lbl := Label.new()
 	m.add_theme_constant_override("margin_left",20)
 	m.add_theme_constant_override("margin_top",15)
@@ -1507,7 +1562,8 @@ func _on_cork_draw() -> void:
 func _show_card_detail(card_id: String, photo_rec: Dictionary = {}) -> void:
 	_select_none()
 	_selected_id = card_id
-	_delete_note.visible = card_id.begins_with("note:")
+	_cover.hide()
+	_delete_note.visible = card_id.begins_with("note:") and not card_id.begins_with("note:print_") and card_id!="note:answer_4b"
 	if _card_nodes.has(card_id):
 		_card_nodes[card_id].self_modulate = Color(1.0, 0.86, 0.63)
 	_refresh_selected_card_links(card_id)
@@ -1521,6 +1577,11 @@ func _show_card_detail(card_id: String, photo_rec: Dictionary = {}) -> void:
 		return
 	if card_id.begins_with("note:"):
 		_detail_title.text = i18n.t("board.add_note")
+		var code := card_id.trim_prefix("note:print_")
+		if ALBUM.PRINTS.has(code):
+			_detail_title.text = i18n.t("keepsake.sealed")
+			_detail_body.text = i18n.t(ALBUM.note_key(code))
+			return
 		for n in gs.case_state.board_notes:
 			if "note:%s" % str(n.get("id", "")) == card_id:
 				_detail_body.text = str(n.get("text", ""))
@@ -1659,6 +1720,10 @@ func _build_ward_timeline(gs: Node, i18n: Node) -> void:
 
 
 func _rebuild_report_form() -> void:
+	_sheets.clear()
+	for old in _sheet_index.get_children():
+		_sheet_index.remove_child(old)
+		old.queue_free()
 	for ch in _report_scroll_box.get_children():
 		ch.queue_free()
 	_question_widgets.clear()
@@ -1672,7 +1737,9 @@ func _rebuild_report_form() -> void:
 		return
 
 	var title := Label.new()
-	title.text = "%s\n%s" % [i18n.t("report.title"), i18n.t("reason.subtitle" if gs.case_data.rules_version == 2 else "report.subtitle")]
+	title.text = i18n.t("report.title")+"    /    "+i18n.t("reason.subtitle" if gs.case_data.rules_version == 2 else "report.subtitle")
+	title.add_theme_font_override("font",preload("res://assets/fonts/LiberationMono-Regular.ttf"))
+	title.add_theme_color_override("font_color",Color("d3c2a3"))
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.add_theme_font_size_override("font_size", 16)
 	_report_scroll_box.add_child(title)
@@ -1703,15 +1770,23 @@ func _rebuild_report_form() -> void:
 
 		var q_panel := PanelContainer.new()
 		var qst := StyleBoxFlat.new()
-		qst.bg_color = Color(0.10, 0.12, 0.16, 0.95)
-		qst.border_color = Color(0.28, 0.34, 0.44, 0.85)
-		qst.set_border_width_all(1)
-		qst.set_corner_radius_all(4)
+		_sheets.append(q_panel)
+		qst.bg_color = Color("e1d7bb")
+		qst.border_color = Color("97402c")
+		qst.border_width_left = 7
+		qst.shadow_color = Color("00000066")
+		qst.shadow_size = 6
+		q_panel.draw.connect(func() -> void:
+			var w := q_panel.size.x
+			for row in range(20,int(q_panel.size.y),24):
+				q_panel.draw_line(Vector2(10,row),Vector2(w,row),Color("57513514"),1.)
+			q_panel.draw_line(Vector2(38,0),Vector2(38,q_panel.size.y),Color("8f372c50"),1.)
+		)
 		q_panel.add_theme_stylebox_override("panel", qst)
 		_report_scroll_box.add_child(q_panel)
 
 		var qm := MarginContainer.new()
-		qm.add_theme_constant_override("margin_left", 16)
+		qm.add_theme_constant_override("margin_left", 52)
 		qm.add_theme_constant_override("margin_right", 16)
 		qm.add_theme_constant_override("margin_top", 12)
 		qm.add_theme_constant_override("margin_bottom", 12)
@@ -1727,7 +1802,9 @@ func _rebuild_report_form() -> void:
 		var plbl := Label.new()
 		plbl.text = i18n.t(str(q["prompt_key"]))
 		plbl.add_theme_font_size_override("font_size", 16)
-		plbl.modulate = Color(0.96, 0.90, 0.72)
+		plbl.add_theme_font_override("font",preload("res://assets/fonts/LiberationMono-Bold.ttf"))
+		plbl.add_theme_color_override("font_color",Color("2a2922"))
+		plbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		plbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		qhdr.add_child(plbl)
 
@@ -1784,7 +1861,8 @@ func _rebuild_report_form() -> void:
 		var count_lbl := Label.new()
 		count_lbl.text = i18n.t("report.evidence_selected", {"count": saved_ev.size()})
 		count_lbl.add_theme_font_size_override("font_size", 13)
-		count_lbl.modulate = Color(0.72, 0.82, 0.92)
+		count_lbl.add_theme_color_override("font_color",Color("853322"))
+		count_lbl.add_theme_font_override("font",preload("res://assets/fonts/LiberationMono-Bold.ttf"))
 		qv.add_child(count_lbl)
 
 		var grid := GridContainer.new()
@@ -1802,6 +1880,10 @@ func _rebuild_report_form() -> void:
 			cb.button_pressed = saved_ev.has(cid)
 			cb.disabled = is_locked
 			cb.toggled.connect(func(_pressed: bool) -> void: _sync_question_to_state(qid))
+			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cb.custom_minimum_size.y = 35
+			cb.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			cb.tooltip_text = cb.text
 			grid.add_child(cb)
 			checks[cid] = cb
 
@@ -1812,6 +1894,15 @@ func _rebuild_report_form() -> void:
 			"count_lbl": count_lbl,
 			"lock_chk": lock_chk,
 		}
+		_sheet_tab(qid,_sheets.size()-1,sel_idx>0 and saved_ev.size()>=int(q.get("min_supporting",2)) and (reasoning==null or not str(saved_ans.get("relation","")).is_empty()))
+		for control in [lock_chk]+checks.values():
+			for mode in ["normal","hover","pressed","hover_pressed","disabled"]:
+				var mark := StyleBoxFlat.new()
+				mark.bg_color = Color("213d38") if mode in ["pressed","hover_pressed"] else (Color("c8b693") if mode=="hover" else Color("d6caad"))
+				mark.set_content_margin_all(5.)
+				control.add_theme_stylebox_override(mode,mark)
+				control.add_theme_color_override("font_color" if mode=="normal" else "font_"+mode+"_color",Color("fff0ca") if mode in ["pressed","hover_pressed"] else Color("282520"))
+	_show_sheet(_sheet_no,false)
 
 
 func is_question_locked(qid: String) -> bool:
@@ -1998,6 +2089,9 @@ func _sync_question_to_state(qid: String) -> void:
 	if i18n != null:
 		(w["count_lbl"] as Label).text = i18n.t("report.evidence_selected", {"count": ev.size()})
 	var relation := str(w.reason.get_selected_metadata()) if w.reason != null else ""
+	var index := _question_widgets.keys().find(qid)
+	var question: Dictionary = gs.case_data.final_questions[index]
+	_update_tab(w.tab,index,not opt_id.is_empty() and ev.size() >= int(question.get("min_supporting",2)) and (w.reason == null or not relation.is_empty()))
 	gs.dispatch({"type":"set_answer", "question_id":qid, "option":opt_id, "evidence":ev, "relation":relation})
 
 

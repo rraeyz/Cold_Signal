@@ -9,6 +9,10 @@ extends PanelContainer
 signal closed()
 
 var is_open: bool = false
+var album := preload("res://scripts/ui/print_album.gd").new()
+var _album_button := Button.new()
+var _pages := VBoxContainer.new()
+var _awaiting_reply := false
 var current_hint_tier: int = 0
 
 var _samples := VBoxContainer.new()
@@ -27,6 +31,8 @@ var _question := Label.new()
 var _minutes := LineEdit.new()
 var _verify := Button.new()
 var _match_echo_btn := Button.new()
+var _echo_row := HBoxContainer.new()
+var _echo_line := Label.new()
 var _notes_log: RichTextLabel = null
 var _hint_btn: Button = null
 var _hint_lbl: Label = null
@@ -35,7 +41,7 @@ var _close_btn: Button = null
 
 func _ready() -> void:
 	BureauTheme.apply_to(self)
-	anchor_left = 0.62
+	anchor_left = 0.55
 	anchor_right = 0.98
 	anchor_top = 0.08
 	anchor_bottom = 0.90
@@ -67,6 +73,18 @@ func _build_ui() -> void:
 	_close_btn.pressed.connect(close_notebook)
 	head.add_child(_close_btn)
 
+	_album_button.toggle_mode = true
+	head.add_child(_album_button)
+	_album_button.toggled.connect(func(on: bool) -> void:
+		album.visible = on
+		_pages.visible = not on
+	)
+	album.size_flags_vertical = SIZE_EXPAND_FILL
+	v.add_child(album)
+	album.knock_requested.connect(_answer)
+	_pages.size_flags_vertical = SIZE_EXPAND_FILL
+	v.add_child(_pages)
+	v = _pages
 	var add_row := HBoxContainer.new()
 	add_row.add_theme_constant_override("separation", 6)
 	v.add_child(add_row)
@@ -96,13 +114,19 @@ func _build_ui() -> void:
 	_minutes.text_submitted.connect(func(_value: String) -> void: _compare_interval())
 	_verify.pressed.connect(_compare_interval)
 	_match_echo_btn.visible = false
-	_match_echo_btn.pressed.connect(func() -> void:
-		var gs := get_node_or_null("/root/GameSession")
-		if gs != null and bool(gs.dispatch({"type": "match_archive_echo"}).get("ok", false)):
-			gs.play_ui_sound("ui_pin_card")
-			refresh_notes()
-	)
+	_match_echo_btn.toggle_mode = true
+	_match_echo_btn.toggled.connect(_toggle_echo)
 	v.add_child(_match_echo_btn)
+	_echo_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(_echo_line)
+	v.add_child(_echo_row)
+	for id in ["door","bed","radio"]:
+		var source := Button.new()
+		source.name = id
+		source.size_flags_horizontal = SIZE_EXPAND_FILL
+		source.pressed.connect(_place_echo.bind(id))
+		_echo_row.add_child(source)
+	_toggle_echo(false)
 	v.add_child(_ash)
 	_ash_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ash.add_child(_ash_label)
@@ -141,7 +165,50 @@ func toggle_notebook() -> void:
 		open_notebook()
 
 
+func _toggle_echo(on: bool) -> void:
+	_echo_line.visible = on
+	_echo_row.visible = on
+	if on:
+		var lang := get_node("/root/I18n")
+		_echo_line.text = lang.t("echo.where")
+		for choice in _echo_row.get_children():
+			choice.text = lang.t("echo."+str(choice.name))
+
+
+func _place_echo(source: String) -> void:
+	if not is_open or not _echo_row.is_visible_in_tree():
+		return
+	var gs := get_node("/root/GameSession")
+	var result: Dictionary = gs.dispatch({"type":"match_archive_echo","source":source})
+	if result.ok:
+		gs.play_ui_sound("ui_pin_card")
+		refresh_notes()
+	elif source in ["door","radio"]:
+		_echo_line.text = get_node("/root/I18n").t("echo.wrong."+source)
+
+
+func _answer() -> void:
+	var gs := get_node("/root/GameSession")
+	var state: CaseState = gs.case_state
+	if _awaiting_reply or not album.complete(state) or state.board_cards.has("note:answer_4b"):
+		return
+	_awaiting_reply = true
+	close_notebook()
+	gs.play_ui_sound("sfx_wood_knock")
+	await get_tree().create_timer(9.,false).timeout
+	_awaiting_reply = false
+	if gs.case_state != state or state.report_submitted:
+		return
+	gs.play_ui_sound("sfx_wood_knock")
+	var line: String = get_node("/root/I18n").t("keepsake.echo")
+	gs.dispatch({"type":"add_note","note_id":"answer_4b","text":line})
+	gs.toast_requested.emit(line,false)
+	if is_open:
+		refresh_notes()
+
+
 func open_notebook() -> void:
+	_album_button.button_pressed = false
 	is_open = true
 	_minutes.clear()
 	visible = true
@@ -264,6 +331,15 @@ func refresh_notes() -> void:
 	var lines: Array[String] = []
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null and gs.case_state != null:
+		if gs.active_case_id in ObjectiveRules.CASES and gs.active_case_id != "case_00_tutorial" and not gs.settings.get("guided_play",false) and not gs.case_state.report_submitted:
+			lines.append("[i]"+i18n.t("journal."+gs.active_case_id)+"[/i]")
+			lines.append("")
+		album.collect(gs.case_state)
+		_album_button.visible = not album.codes.is_empty()
+		_album_button.text = i18n.t("keepsake.album")+"  %02d" % album.codes.size()
+		album.reply.visible = album.reply.visible and not _awaiting_reply
+		if album.codes.is_empty():
+			_album_button.button_pressed = false
 		_show_trace(gs.case_state,i18n)
 		_show_samples(gs.case_state,i18n)
 		_comparison.visible = gs.case_state.can_time_seal()
@@ -271,6 +347,10 @@ func refresh_notes() -> void:
 		_minutes.placeholder_text = i18n.t("ward.minutes")
 		_verify.text = i18n.t("ward.verify")
 		var can_match_echo: bool = gs.active_case_id == "case_01_4b" and gs.case_state.is_clue_discovered("clue_radio_tape") and gs.case_state.is_clue_discovered("clue_notebook") and gs.case_state.radio_test.origin.is_empty() and not gs.case_state.observations.has("archive_echo_matched")
+		if not can_match_echo:
+			_match_echo_btn.button_pressed = false
+		if gs.case_state.observations.has("archive_echo_matched"):
+			lines.append(i18n.t("echo.found"))
 		_match_echo_btn.visible = can_match_echo
 		_match_echo_btn.text = i18n.t("notebook.match_echo")
 		if gs.active_case_id in ObjectiveRules.CASES and gs.settings.get("show_objectives", true) and (gs.active_case_id=="case_00_tutorial" or gs.settings.get("guided_play",false)):
@@ -320,6 +400,8 @@ func refresh_notes() -> void:
 				for ng_l in ng_lines:
 					lines.append("[i]" + ng_l.replace("[", "[lb]") + "[/i]")
 		for n in gs.case_state.board_notes:
+			if str(n.id).begins_with("print_") and album.PRINTS.has(str(n.id).trim_prefix("print_")):
+				continue
 			lines.append("• " + str(n.get("text", "")).replace("[","[lb]"))
 	if lines.is_empty():
 		lines.append("[i]" + i18n.t("goal.empty") + "[/i]")

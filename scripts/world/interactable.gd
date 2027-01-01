@@ -33,6 +33,7 @@ const INSTRUMENTS := {
 	"clue_tut_emf":"tool_3","clue_cx_cursed_relic":"tool_3"
 }
 
+const KEEPSAKES := {"search_bedroom_wardrobe":"letters","search_living_tv_cabinet":"static","search_study_bookshelf":"sleeve"}
 var travel := 0.0
 var blocked := false
 var handles: Array[Node3D] = []
@@ -135,6 +136,8 @@ func instrument_hint() -> String:
 
 
 func hold_seconds() -> float:
+	if kind=="search_prop" and target_id.begins_with("search_") and not _searched:
+		return .72
 	if not instrument_hint().is_empty():
 		return 0.
 	if kind not in ["radio","parcel","clue"] or covered() or target_id == EvidenceRules.MIRROR:
@@ -209,6 +212,8 @@ func _prompt() -> String:
 			return i18n.t("hud.interact_prompt", {"action": i18n.t("hud.interact_command_hub")})
 		"search_prop":
 			var label := str(i18n.t("search.%s.name" % target_id))
+			if KEEPSAKES.has(target_id):
+				_searched = gs.case_state.board_cards.has("note:print_"+KEEPSAKES[target_id])
 			var action_key := "search.prompt_checked" if _searched else "search.prompt_open"
 			return i18n.t("hud.interact_prompt", {"action": i18n.t(action_key, {"name": label})})
 		_:
@@ -301,7 +306,15 @@ func interact(context: Dictionary = {}) -> Dictionary:
 			_searched = true
 			var note_key := "search.%s.note" % target_id
 			var i18n := get_node_or_null("/root/I18n")
-			if i18n != null:
+			if KEEPSAKES.has(target_id):
+				var code: String = KEEPSAKES[target_id]
+				var note_id := "print_"+code
+				if not gs.case_state.board_cards.has("note:"+note_id):
+					gs.dispatch({"type":"add_note","note_id":note_id,"text":i18n.t("keepsake.sealed")})
+					if preload("res://scripts/ui/print_album.gd").complete(gs.case_state):
+						_knocks(gs.case_state)
+				gs.toast_requested.emit(i18n.t("keepsake.filed",{"key":"J"}),false)
+			elif i18n != null:
 				gs.toast_requested.emit(str(i18n.t(note_key)), false)
 			if gs.load_audio_stream_safe("sfx_wood_knock") != null:
 				gs.play_ui_sound("sfx_wood_knock")
@@ -463,3 +476,18 @@ func _physics_process(delta: float) -> void:
 		_apply_pose(next)
 	if travel == _goal:
 		_speed = 0.0
+
+func _knocks(state: CaseState) -> void:
+	var session := get_node("/root/GameSession")
+	await get_tree().create_timer(1.8,false).timeout
+	if state != session.case_state:
+		return
+	var sound := AudioStreamPlayer3D.new()
+	sound.stream = preload("res://assets/audio/sfx/wood_knock.ogg")
+	sound.bus = &"Room_Dry"
+	add_child(sound)
+	sound.play()
+	session.toast_requested.emit(get_node("/root/I18n").t("keepsake.answer"),false)
+	await get_tree().create_timer(.43,false).timeout
+	sound.finished.connect(sound.queue_free,CONNECT_ONE_SHOT)
+	sound.play()

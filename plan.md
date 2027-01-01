@@ -1421,3 +1421,16 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] Röle kontrolünde imzalı sevk emri, üç kanallı kayıt, kasa ve verici incelendi. Rota araması verici eşiğinde durdu. İleri tuşuyla geçilip bakır rezonatör alındı. Bu tek denemeye dayanarak kapı çarpışması değiştirilmedi.
 - [x] Altı yeni gözlem metniyle dil başına 1355 anahtara çıkıldı. README güncellendi, craft_probe yeniden geçti.
 - [x] Kompleks girişinde dosya kendiliğinden sayaca ekleniyor, KS-78 manifestosu boş bir kâğıt gösteriyordu. Nöbet devri ile sevk nüshasını doğrudan okunabilen ve panodan yeniden açılabilen belgeye çevir. TR ve EN için ayrı ayrı 1280 × 720 Godot ekranında kontrol edildi. Sayaç 1359 dil anahtarına ulaştı. Belgeyi keşiften önce açmama ve keşiften sonra panodan erişim kontrolleri eklendi.
+
+## Saha turu — deliller, sesin kaynağı ve kayıt
+
+- [x] 4B holü ve çalışma odası. Dolabın, saksıların ve konsolun gerçek model sınırları ölçüldü. İki kapı arasındaki dolaba beş eşya grubu yerleştirildi. İlk denemedeki taşmalar düzeltildi. craft_probe yüzey ve sınır kontrolü geçti.
+- [x] Tek kişilik oyunda kanıt, kapı, defter ve rapor değişiklikleri ile hareket sonrası otomatik kayıt. Son notla birlikte çıkış, devam etme ve ayrı elle kayıt yuvası resume_probe ile sınandı. Serbest dolaşım ve ekip kayıtları ayrı tutuluyor.
+- [x] Tek sayfalık belgeler, ayrı inceleme ve karşılaştırma araçları, analog radyo, sönen ekipman göstergeleri, vaka soruları, sayfalı rapor, fotoğraf albümü ve 4B'de üç baskıyla açılan dokuz saniyelik karşılık. TR/EN 1390 anahtar.
+- [x] Büro TUT00–03. Eğitim belgesi, UV, fotoğraf ve haritadan rapor. handling_probe ve wayfinding_probe.
+- [x] 4B A01–08. İki fizik rotası, arşivde yanlış ve doğru ses kaynağı, gazete, ayna, ifade, saatler, dosya, sayfalar ve devir. routes_4b, interview_probe, custody_probe ve routes_story. A08 bölüm aktarımında iki seçimle ve kayıt yüklemeyle kontrol edildi.
+- [x] Koğuş K01–07. Saat farkı, yangın yeri, kül, karbon, sevk, nöbet ve rapor. ward_probe, seal_probe ve routes_story.
+- [x] Röle R01–08. Devre, çağrı, ayırma, seri, itiraz, canlı hat, ekip dönüşü ve rapor. feeder_probe, arslan_probe, console_probe, rescue_probe ve routes_story. İki final de geçti.
+- [x] Kompleks CX00–07, CX_DUTY_KEY ve CX_ISOLATION. Anahtar ve karşılaştırma ayrıca isolation_probe ile denendi. routes_complex 155,8 metre, 12 kanıt ve teslim.
+- [x] Görev kapsamı otomatik Godot rotaları ile odaklı mekanik testlerinin birleşimidir. Bazı testler hazır kanıtlarla başlıyor. Geçici izleyici 36 hedefte çözümü gördü. A08 seçimle sonraki bölüme geçiyor. Ana test 484/484 ve kanıt kombinasyonları 18.432/18.432.
+- [ ] Son sürümde beş vakayı baştan sona insan oyuncuyla, gerçek sesle ve hedef Windows donanımında dene. Görüntülü 4B oturumu salonda bellek sınırına ulaştı. Diğer testler ayrı süreçlerde tamamlandı. Yeni seslendirme veya Higgsfield harcaması yok.

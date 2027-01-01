@@ -60,13 +60,18 @@ func _build_ui() -> void:
 	var chassis := PanelContainer.new()
 	chassis.custom_minimum_size = Vector2(720, 390)
 	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.07, 0.08, 0.09, 0.98)
+	st.bg_color = Color("252922")
 	st.border_color = Color(0.42, 0.36, 0.24, 0.95)
-	st.set_border_width_all(3)
+	st.set_border_width_all(5)
 	st.set_corner_radius_all(2)
 	st.shadow_size = 16
 	st.shadow_color = Color("000000a0")
 	chassis.draw.connect(func() -> void:
+		for i in 36:
+			var y := 36.0 + i * (chassis.size.y - 72.) / 35.
+			for edge in [9., chassis.size.x-23.]:
+				chassis.draw_line(Vector2(edge,y),Vector2(edge+14,y),Color("10130f"),3.)
+				chassis.draw_line(Vector2(edge,y+2.),Vector2(edge+14,y+2.),Color("545145"),1.)
 		for x in [13.,chassis.size.x-13.]:
 			for y in [13.,chassis.size.y-13.]:
 				var at := Vector2(x,y)
@@ -96,9 +101,9 @@ func _build_ui() -> void:
 
 	# Illuminated analog dial canvas.
 	var dial_frame := PanelContainer.new()
-	dial_frame.custom_minimum_size = Vector2(560, 104)
+	dial_frame.custom_minimum_size = Vector2(560, 144)
 	var dst := StyleBoxFlat.new()
-	dst.bg_color = Color(0.11, 0.09, 0.05, 1.0)
+	dst.bg_color = Color("171a15")
 	dst.border_color = Color(0.55, 0.44, 0.22, 0.9)
 	dst.set_border_width_all(2)
 	dial_frame.add_theme_stylebox_override("panel", dst)
@@ -226,6 +231,7 @@ var band_pass_on: bool = false
 var noise_gate_on: bool = false
 var collected_cassettes: Array[String] = ["tape_0314_emergency"]
 var _wave_t: float = 0.0
+var _reception := 0.0
 var _band_btn: CheckButton = null
 var _gate_btn: CheckButton = null
 var _decrypt_lbl: Label = null
@@ -279,6 +285,7 @@ func _evaluate_signal() -> void:
 		strength = lerpf(28.0, 82.0, 1.0 - dist / 2.2)
 	elif absf(current_freq - 91.4) < 0.35 or absf(current_freq - 98.2) < 0.35 or absf(current_freq - 101.9) < 0.35:
 		strength = 54.0
+	_reception = strength / 100.0
 	if _noise:
 		_noise.volume_db = -42. if is_locked else -20.-strength*.18
 		_noise.pitch_scale = .83+strength*.006
@@ -329,15 +336,16 @@ func _refresh_ui() -> void:
 	var session := get_node("/root/GameSession")
 	if session.case_state != null and session.case_state.case_id == "case_01_4b":
 		var mains: bool = session.case_state.power_on and session.case_state.radio_test.connected
-		_title_lbl.text = "FM   /   " + i18n.t("supply.local" if mains else "supply.copy")
+		_title_lbl.text = "RX–78    •    FM    /    " + i18n.t("supply.local" if mains else "supply.copy")
 	_freq_lbl.text = i18n.t("tuner.freq_label", {"freq": "%.1f" % current_freq})
 	_play_btn.text = i18n.t("tuner.play_btn")
 	_close_btn.text = i18n.t("tuner.close_btn")
 
+	_signal_lbl.visible = session.settings.get("guided_play",false)
 	var dist := absf(current_freq - TARGET_FREQ)
 	if is_locked:
 		_signal_lbl.text = i18n.t("tuner.signal_locked")
-		_signal_lbl.modulate = Color(0.45, 0.96, 0.58)
+		_signal_lbl.modulate = Color("e7c38b")
 		if is_subcarrier_decrypted():
 			_ghost_lbl.text = "%s [SUB-CARRIER: CODE %s]" % [i18n.t("tuner.choose"), get_active_numbers_station_code()]
 		else:
@@ -377,23 +385,26 @@ func _on_draw_dial() -> void:
 			_dial_canvas.draw_string(preload("res://assets/fonts/LiberationMono-Bold.ttf"),Vector2(x-15,19),str(88+i/2),HORIZONTAL_ALIGNMENT_CENTER,30,13,Color("dcc183"))
 		var y0 := 26.0 if major else 43.0
 		var col := Color(0.92, 0.78, 0.45, 0.85) if major else Color(0.65, 0.55, 0.35, 0.55)
-		_dial_canvas.draw_line(Vector2(x, y0), Vector2(x, sz.y - 12.0), col, 2.0 if major else 1.0)
+		_dial_canvas.draw_line(Vector2(x, y0), Vector2(x, sz.y - 68.0), col, 2.0 if major else 1.0)
 
-	# Live oscilloscope overlay wave on dial glass.
+	# All stations steady the trace. Only the recorded carrier drives the tape.
+	var mid := sz.y - 37.
+	_dial_canvas.draw_rect(Rect2(10,mid-27,sz.x-20,54),Color("0f1511"))
+	for k in 5:
+		_dial_canvas.draw_line(Vector2(14,mid-20+k*10),Vector2(sz.x-14,mid-20+k*10),Color("374137"),1.)
 	var wave_pts := PackedVector2Array()
-	var w_amp := 12.0 if is_locked else 4.0+_stable_time*9.
-	var w_col := Color(0.35, 0.96, 0.62, 0.72) if is_locked else Color(0.95, 0.72, 0.30, 0.42)
-	for j in range(49):
-		var t := float(j) / 48.0
-		var wx := lerpf(16.0, sz.x - 16.0, t)
-		var wy := sz.y * 0.5 + sin(t * 24.0 + _wave_t) * w_amp * sin(t * PI)
-		wave_pts.append(Vector2(wx, wy))
-	_dial_canvas.draw_polyline(wave_pts, w_col, 1.6, true)
+	for j in 201:
+		var t := float(j) / 200.
+		var noise := sin(j*23.2+_wave_t*8.)*cos(j*1.4-_wave_t*5.)
+		var carrier_wave := sin(t*39.-_wave_t)*(.73+.27*cos(t*9.+_wave_t))
+		wave_pts.append(Vector2(lerpf(16.,sz.x-16.,t),mid+21.*lerpf(noise,carrier_wave,_reception)))
+	_dial_canvas.draw_polyline(wave_pts,Color("bc853140"),5.,true)
+	_dial_canvas.draw_polyline(wave_pts,Color("f4c477"),1.5,true)
 
 	# Glowing red analog tuning needle.
 	var cur_frac := (current_freq - MIN_FREQ) / (MAX_FREQ - MIN_FREQ)
 	var nx := lerpf(16.0, sz.x - 16.0, cur_frac)
-	_dial_canvas.draw_line(Vector2(nx, 4.0), Vector2(nx, sz.y - 4.0), Color(1.0, 0.22, 0.18, 0.98), 3.0)
+	_dial_canvas.draw_line(Vector2(nx, 4.0), Vector2(nx, sz.y - 66.0), Color(1.0, 0.22, 0.18, 0.98), 3.0)
 
 
 func _drag_dial(event: InputEvent) -> void:

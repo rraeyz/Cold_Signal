@@ -192,6 +192,16 @@ func _run() -> void:
 	_check(breaker != null and breaker.position.x >= -1.125, "Hallway BreakerBox mounts flush on east wall face without embedding (x=%.3f)" % (breaker.position.x if breaker != null else -99.0))
 
 	# 1b. P1 — Surface contact & overhang checks for tabletop / shelf props in Apartment 4B
+	for id in ["hallway.shelf_01", "hallway.potted_plant_02", "hallway.console", "study.bookshelf", "study.potted_plant_02"]:
+		var bounds := _slot_world_aabb(apt.placements[id])
+		if not bounds.has_volume():
+			continue
+		if id.begins_with("hallway"):
+			_check(bounds.position.z > -2.17 and bounds.position.x > -1.17 and bounds.end.x < 1.17, id + " inside hall")
+			if id == "hallway.shelf_01":
+				_check(bounds.end.z < -1.55 and bounds.end.x < -.55, "Shelf clears both door frames")
+		else:
+			_check(bounds.end.z < -2.33 and bounds.position.x > -1.92, id + " inside study")
 	var surface_issues := _audit_child_surface_contacts(apt)
 	_check(surface_issues.is_empty(), "Apartment 4B tabletop and shelf props rest flush without overhang (issues %d: %s)" % [surface_issues.size(), ", ".join(surface_issues.slice(0, 6))])
 
@@ -407,6 +417,26 @@ func _run() -> void:
 		_check(p_after != p_before and not p_after.contains("search."), "Wardrobe prompt updates to checked state after inspection")
 		_check(gs.case_state.mechanisms.size() == mech_before, "Searching non-quest furniture does not mutate CaseState.mechanisms")
 		_check(gs.case_state.discovered_clues.size() == clues_before, "Searching non-quest furniture does not invent fake clues")
+
+		for key in ["search_living_tv_cabinet","search_study_bookshelf"]:
+			var source: Interactable = game.apartment.interactables[key]
+			_check(source.hold_seconds()>.5,"Photographs require a deliberate search")
+			game.hud._preview_print(source,.5)
+			_check(game.hud._snapshot != null,"Photograph in hand")
+			game.hud._preview_print(source,0.)
+			source.interact({})
+			source.interact({})
+		var book: FieldNotebookOverlay = game.get_meta("field_notebook")
+		book.open_notebook()
+		book._album_button.button_pressed = true
+		_check(book.album.codes.size()==3 and book.album.reply.visible,"Three distinct photographs unlock the reply")
+		book.album.flip.pressed.emit()
+		await create_timer(.4).timeout
+		_check(book.album.caption.visible and not book.album.picture.visible,"Legible print reverse")
+		book.album.reply.pressed.emit()
+		_check(not book.is_open and not gs.case_state.board_cards.has("note:answer_4b"),"Delayed echo")
+		await create_timer(9.2).timeout
+		_check(gs.case_state.board_cards.has("note:answer_4b"),"Nine-second echo written to notebook")
 
 	game.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
 	_check(not game.pause_menu.visible, "Window focus-out while EvidenceBoard is open does not slam PauseMenu over dropdowns")

@@ -179,6 +179,8 @@ func _apply(action_type: String, action: Dictionary) -> Dictionary:
 		"match_archive_echo":
 			if case_id != "case_01_4b" or not is_clue_discovered("clue_radio_tape") or not is_clue_discovered("clue_notebook"):
 				return {"ok": false, "error": "missing_echo_sources"}
+			if action.get("source","") != "bed":
+				return {"ok":false,"error":"inconsistent_source"}
 			observations["archive_echo_matched"] = true
 			return {"ok": true, "type": "match_archive_echo", "seq": action_seq}
 		"date_warning":
