@@ -109,6 +109,18 @@
     }
   },
   "documents": {
+    "clue_cx_hub_brief": {
+      "header_key": "clue.cx.hub_brief.title",
+      "body_key": "paper.bureau",
+      "code": "KARASU    /    04 + 09     ·     03:14",
+      "hotspots": []
+    },
+    "clue_cx_serial_manifest": {
+      "header_key": "clue.cx.serial_manifest.title",
+      "body_key": "paper.dispatch",
+      "code": "KS–78    /    04     ·     K. DEMİR",
+      "hotspots": []
+    },
     "clue_cx_keycard_log": {
       "header_key": "clue.cx.keycard_log.title",
       "body_key": "clue.cx.keycard_log.summary",

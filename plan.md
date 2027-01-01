@@ -1420,3 +1420,4 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [ ] Düzeltmeler sonrasında serbest oynayan ilk oyuncuyla yön bulmayı ve normal donanımda ses, altyazı zamanlaması ile akıcılığı değerlendir.
 - [x] Röle kontrolünde imzalı sevk emri, üç kanallı kayıt, kasa ve verici incelendi. Rota araması verici eşiğinde durdu. İleri tuşuyla geçilip bakır rezonatör alındı. Bu tek denemeye dayanarak kapı çarpışması değiştirilmedi.
 - [x] Altı yeni gözlem metniyle dil başına 1355 anahtara çıkıldı. README güncellendi, craft_probe yeniden geçti.
+- [x] Kompleks girişinde dosya kendiliğinden sayaca ekleniyor, KS-78 manifestosu boş bir kâğıt gösteriyordu. Nöbet devri ile sevk nüshasını doğrudan okunabilen ve panodan yeniden açılabilen belgeye çevir. TR ve EN için ayrı ayrı 1280 × 720 Godot ekranında kontrol edildi. Sayaç 1359 dil anahtarına ulaştı. Belgeyi keşiften önce açmama ve keşiften sonra panodan erişim kontrolleri eklendi.

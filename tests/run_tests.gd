@@ -1411,6 +1411,11 @@ func _test_m19_karasu_complex_and_cold_case_ops() -> void:
 	cx.interactables.clue_cx_ward_chart.interact()
 	_assert(records.visible and records.active_clue_id == "clue_cx_ward_chart", "Open register presents discharge record")
 	records.close_document()
+	for paper in DocumentReaderOverlay.COMPLEX_PAPERS:
+		_assert(not records.open_document(paper), "Hidden paper stays sealed " + paper)
+		cx.interactables[paper].interact()
+		_assert(records.visible and records.active_clue_id == paper and records._reading() and not records._list.visible, "Read whole page " + paper)
+		records.close_document()
 	var board := cx_game.evidence_board as EvidenceBoardUI
 	board.open_board()
 	for record_id in DocumentReaderOverlay.COMPLEX_DOCUMENTS:

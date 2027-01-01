@@ -48,7 +48,8 @@ const PLAN := {
 const REPORT := "clue_k2_fire_report"
 const MANIFEST := "clue_k2_salvage_manifest"
 const SURVEYS := [REPORT,"clue_k2_doctor_notes","clue_k2_obs_mirror"]
-const COMPLEX_DOCUMENTS := ["clue_cx_keycard_log","clue_cx_ward_chart"]
+const COMPLEX_PAPERS := ["clue_cx_hub_brief", "clue_cx_serial_manifest"]
+const COMPLEX_DOCUMENTS := ["clue_cx_keycard_log", "clue_cx_ward_chart"] + COMPLEX_PAPERS
 const WARD_DOCUMENTS := SURVEYS + CaseState.SHIPPING_RECORDS
 
 
@@ -425,7 +426,7 @@ func _line_rect(hs: Dictionary) -> Rect2:
 
 
 func _reading() -> bool:
-	return active_clue_id in EvidenceRules.DOCUMENTS and active_clue_id!="clue_receipt" and not _compare.button_pressed
+	return active_clue_id in COMPLEX_PAPERS or (active_clue_id in EvidenceRules.DOCUMENTS and active_clue_id!="clue_receipt" and not _compare.button_pressed)
 
 
 func _at(point: Vector2) -> String:
@@ -512,7 +513,7 @@ func _draw_page() -> void:
 	for i in 120:
 		var start := Vector2(x + w * fmod(i * 0.618, .97), y + h * fmod(i * 0.387, .99))
 		_paper.draw_line(start, start + Vector2(w*.013, h*.0008), Color("65473214"), _zoom)
-	if active_clue_id in COMPLEX_DOCUMENTS:
+	if active_clue_id in COMPLEX_DOCUMENTS and active_clue_id not in COMPLEX_PAPERS:
 		var log_page := active_clue_id == "clue_cx_keycard_log"
 		for i in 18:
 			if log_page:

@@ -666,7 +666,7 @@ func _build_12_forensic_clues_and_hub_terminal() -> void:
 		{"id": "clue_cx_keycard_log", "pos": Vector3(-3.5, 0.9, 11.0), "kind": "clue", "i3d": false},
 		{"id": "clue_cx_salt_threshold", "pos": Vector3(-12.0, 0.15, 4.4), "kind": "clue", "i3d": false},
 		{"id": "clue_cx_stopped_clock", "pos": Vector3(-1.8, 1.2, 4.2), "kind": "clue", "i3d": false},
-		{"id": "clue_cx_serial_manifest", "pos": Vector3(-12.5, .798, -3.46), "kind": "clue", "i3d": true},
+		{"id": "clue_cx_serial_manifest", "pos": Vector3(-12.5, .798, -3.46), "kind": "clue", "i3d": false},
 		{"id": "clue_cx_cursed_relic", "pos": Vector3(-5.5, 0.35, -2.8), "kind": "clue", "i3d": false},
 		{"id": "clue_cx_mirror_echo", "pos": Vector3(-8.0, 1.45, -12.6), "kind": "clue", "i3d": false},
 		{"id": "clue_cx_ward_chart", "pos": Vector3(2.55, 0.805, -2.47), "kind": "clue", "i3d": false},
