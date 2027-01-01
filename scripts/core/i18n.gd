@@ -75,6 +75,10 @@ func has_key(key: String, loc: String = "") -> bool:
 	return table.has(key)
 
 
+func field_observation(source: String, guided: bool) -> String:
+	return t(("observe." if guided else "detail.") + source)
+
+
 func t(key: String, params: Dictionary = {}) -> String:
 	if _tables.is_empty():
 		load_all_tables()

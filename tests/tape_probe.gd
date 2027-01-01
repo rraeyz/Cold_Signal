@@ -73,7 +73,13 @@ func _run() -> void:
 		intro.clock.free()
 		intro._caption.free()
 		intro.free()
+	gs.settings.large_subtitles = true
 	hud.start_radio_transcript()
+	check(hud._subtitle_lbl.get_theme_font_size("font_size") > 16, "Transcript ignored large subtitles")
+	hud.stop_radio_transcript()
+	gs.settings.large_subtitles = false
+	hud.start_radio_transcript()
+	check(hud._subtitle_lbl.get_theme_font_size("font_size") == 16, "Transcript size did not reset")
 	hud._process(8.99)
 	check(hud._radio_playing,"Cut before end")
 	hud._process(.02)

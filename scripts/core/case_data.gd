@@ -160,6 +160,9 @@ func load_from_dict(data: Dictionary) -> bool:
 			validation_errors.append("Question %s correct_option %s not in options" % [qid, correct])
 		var supporting: Array = q.get("supporting_clues", []) as Array
 		var min_sup := int(q.get("min_supporting", 2))
+		if q.has("field_sources"):
+			if not q.field_sources is Array or q.field_sources.is_empty() or not q.field_sources.all(func(id): return supporting.has(id)):
+				validation_errors.append("Invalid field evidence for "+qid)
 		if q.has("primary_clue"):
 			if q.primary_clue not in supporting or q.get("alternative_fact") not in ["","call","stamp","sale","heat","origin","dates"]:
 				validation_errors.append("Invalid proof rule for "+qid)

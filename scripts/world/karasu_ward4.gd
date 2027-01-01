@@ -605,7 +605,7 @@ func _build_asset_slots() -> void:
 	_spawn_slot(props, "Television_01", Vector3(2.35, 0.80, 1.65), 160.0, Vector3(0.68, 0.55, 0.48), true)
 	_spawn_slot(props, "ClassicConsole_01", Vector3(2.35, 0.0, 1.65), 180.0, Vector3(1.10, 0.80, 0.40), true)
 	_spawn_slot(props, "ornate_mirror_01", Vector3(3.75, 1.10, 2.14), 180.0, Vector3(0.65, 0.90, 0.06), false)
-	var rock_w := _spawn_slot(props, "Rockingchair_01", Vector3(2.45, 0.0, -1.40), 32.0, Vector3(0.72, 1.02, 0.82), true)
+	var rock_w := _spawn_slot(props, "Rockingchair_01", Vector3(2.13, 0.0, -1.48), 18.0, Vector3(0.72, 1.02, 0.82), true)
 	anim.register_rocking_chair(rock_w)
 	_spawn_slot(props, "potted_plant_01", Vector3(5.48, 0.0, -1.79), -35.0, Vector3(0.45, 0.78, 0.45), false)
 	_spawn_slot(props, "modern_ceiling_lamp_01", Vector3(3.75, 2.86, 0.0), 0.0, Vector3(0.38, 0.22, 0.38), false)

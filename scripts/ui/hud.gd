@@ -105,6 +105,7 @@ func _build_hud() -> void:
 	_objective_card.anchor_top = 0.025
 	_objective_card.anchor_bottom = 0.025
 	_objective_card.grow_vertical = Control.GROW_DIRECTION_END
+	_objective_card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_objective_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_objective_card_style = StyleBoxFlat.new()
 	_objective_card_style.bg_color = Color(0.068, 0.060, 0.052, 0.86)
@@ -263,14 +264,14 @@ func _build_hud() -> void:
 	_toast_lbl.visible = false
 	root_ctl.add_child(_toast_lbl)
 
-	# Center-screen dramatic narrative / inner-monologue banner (non-blocking).
+	# Leave the sightline and the status stack clear.
 	_narrative_panel = PanelContainer.new()
 	_narrative_panel.name = "NarrativeBeatPanel"
 	_narrative_panel.anchor_left = 0.16
 	_narrative_panel.anchor_right = 0.84
-	_narrative_panel.anchor_top = 0.22
-	_narrative_panel.anchor_bottom = 0.22
-	_narrative_panel.grow_vertical = Control.GROW_DIRECTION_END
+	_narrative_panel.anchor_top = 0.76
+	_narrative_panel.anchor_bottom = 0.76
+	_narrative_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_narrative_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_narrative_panel.visible = false
 	var nb_style := StyleBoxFlat.new()
@@ -315,10 +316,11 @@ func _build_hud() -> void:
 	# Radio Transcript Subtitle Panel (bottom-center).
 	_subtitle_panel = PanelContainer.new()
 	_subtitle_panel.name = "RadioSubtitlePanel"
-	_subtitle_panel.anchor_left = 0.14
-	_subtitle_panel.anchor_right = 0.86
+	_subtitle_panel.anchor_left = 0.24
+	_subtitle_panel.anchor_right = 0.76
 	_subtitle_panel.anchor_top = 0.78
-	_subtitle_panel.anchor_bottom = 0.87
+	_subtitle_panel.anchor_bottom = 0.85
+	_subtitle_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_subtitle_panel.visible = false
 	var sub_style := StyleBoxFlat.new()
 	sub_style.bg_color = Color(0.03, 0.04, 0.06, 0.84)
@@ -480,6 +482,8 @@ func start_radio_transcript(clue_id: String = "clue_radio_tape") -> void:
 	_radio_lines = cdef.get("transcript_lines", []) as Array
 	_radio_duration = ExperimentTape.LENGTH if clue_id == "clue_radio_tape" else 10.2
 	_radio_elapsed = 0.0
+	_subtitle_lbl.text = ""
+	_subtitle_lbl.add_theme_font_size_override("font_size", 22 if gs.settings.get("large_subtitles", false) else 16)
 	_radio_playing = not _radio_lines.is_empty()
 	_subtitle_panel.visible = _radio_playing
 
@@ -627,7 +631,14 @@ func _update_objective_tracker(i18n: Node, gs: Node, found: int, total: int) -> 
 	if gs != null and gs.case_data != null and gs.case_state != null:
 		report_submitted = bool(gs.case_state.report_submitted)
 		report_ready = not report_submitted and DeductionEngine.is_ready_to_deduce(gs.case_data, gs.case_state)
-	if _objective_card and gs and gs.active_case_id!="case_00_tutorial" and not gs.settings.get("guided_play",false):
+	var minimal: bool = gs != null and gs.active_case_id!="case_00_tutorial" and not gs.settings.get("guided_play",false)
+	if _objective_card:
+		var compact := minimal and not report_ready
+		_objective_card.anchor_left = .98 if compact else .62
+		_objective_card.offset_left = 0.
+		_objective_card.offset_bottom = 0.
+		_objective_tag_lbl.add_theme_font_size_override("font_size",14 if compact else 11)
+	if _objective_card and minimal:
 		_objective_card.visible = not report_submitted
 		_objective_lbl.visible = report_ready
 		_objective_tag_lbl.text = i18n.t("aim."+gs.active_case_id)

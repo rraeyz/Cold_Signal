@@ -1409,3 +1409,12 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] TAB panosunda kart numarası, çizgili kişisel not, Enter ile iğneleme ve açılır araç çubuğu kullan.
 - [x] 4B, Koğuş, Röle ve Kompleks için beş kısa İngilizce merkez repliği hazırla. Sound ile üretilen erkek sesi isteğe bağlı ve başlangıçta kapalı. Konuşma altyazısı arayüz dilini izler. Ortam ses açıklamaları bağımsızdır.
 - [ ] Oyuncuyla ses tonunu değerlendir. Henüz tam dublaj yok.
+
+### Oyun ekranından saha denemesi · Büro, 4B ve Koğuş
+
+- [x] Godot 4.8'de 800 × 450 Compatibility ile aralıklı kareleri incele. Yürüme ve bakış betikle yönetildi. Çarpışmalar, etkileşim süresi, kapılar ve oyun içi kayıtlar etkin. Yazılımsal çizimin bekleme süreleri ölçüme dahil. Ses ve gerçek ekran kartındaki akıcılık değerlendirilmedi.
+- [x] Büroda masadan ayrılmadan raporun açıldığını gözle. Artık iki kayıttan en az biri UV, kamera veya EMF ile sahadan gelmeli. Eğitimde tekrarlanan mesajı kaldır, şamdanı yükselt ve ölçüm alanlarını hizala.
+- [x] 4B'de ihtar, salon saati, polis dosyası, TAB ve rapor ekranını dene. Rehber kapalıyken saat, kristal, ayna ve şamdanın gözlenen durumunu anlat. Çözüm ipucunu rehberli moda ayır. Kısa hedefi içerik boyuna getir, ilk karede gerçek oda adını göster, anlatıyı görüş hattından aşağı al. Kaset yazısında büyük altyazı ayarını uygula.
+- [x] Koğuşta 8 bulgu, UV, fotoğraf, çekmece, yangın filmi, saha defteri ve harita denendi. 20 cm aralıklı rotada gözlem yatağı ile ilaç kutusu ve sandalye arasından arşive ulaşılamadı. Sandalye ve kutuyu duvara yaklaştır. Aynı rota görüntüsüz tekrarda iki arşiv belgesine de ulaştı. ward_probe üç farklı hizada oyuncu kapsülünün geçişini denetliyor.
+- [x] Yerel ana pakette 476 kontrol geçti. ward, occupied, handling, objective ve tape kontrolleri geçti.
+- [ ] Düzeltmeler sonrasında serbest oynayan ilk oyuncuyla yön bulmayı ve normal donanımda ses, altyazı zamanlaması ile akıcılığı değerlendir.

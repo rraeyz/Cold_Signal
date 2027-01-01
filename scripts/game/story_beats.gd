@@ -69,7 +69,11 @@ func _fire(beat_id: String, tag_key: String, body_key: String, duration: float =
 	_triggered[beat_id] = true
 	if CALLS.has(body_key):
 		_pending = body_key
-	elif _case_id=="case_00_tutorial" or beat_id=="arrival" or _session.settings.get("guided_play",false):
+	elif _case_id=="case_00_tutorial":
+		# The tracker already displays the current exercise. A queued room hint
+		# can be obsolete before it appears (e.g. picking up the manual at spawn).
+		return true
+	elif beat_id=="arrival" or _session.settings.get("guided_play",false):
 		_hud.show_narrative_beat(str(i18n.t(tag_key)), str(i18n.t(body_key)), duration)
 	return true
 

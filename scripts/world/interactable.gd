@@ -323,7 +323,7 @@ func interact(context: Dictionary = {}) -> Dictionary:
 			if not source_id.is_empty():
 				res = gs.dispatch({"type":"observe_source", "source":source_id, "clue_id":target_id})
 				if res.get("fresh", false) and not gs.case_state.is_clue_discovered(target_id):
-					gs.toast_requested.emit(get_node("/root/I18n").t("observe." + source_id), false)
+					gs.toast_requested.emit(get_node("/root/I18n").field_observation(source_id, gs.settings.get("guided_play", false)), false)
 				interacted.emit(self, res)
 				return res
 			if target_id == EvidenceRules.BRASS and gs.case_data.rules_version == 2:
@@ -335,11 +335,11 @@ func interact(context: Dictionary = {}) -> Dictionary:
 				if context.get("salt_drag",false):
 					return gs.dispatch({"type":"trace_salt","clue_id":target_id})
 				if not gs.case_state.is_clue_discovered(target_id):
-					gs.toast_requested.emit(get_node("/root/I18n").t("observe.salt_hint"),false)
+					gs.toast_requested.emit(get_node("/root/I18n").field_observation("salt_hint", gs.settings.get("guided_play", false)),false)
 				return {"ok":true,"type":"look_at_salt","clue_id":target_id}
 			if target_id == EvidenceRules.MIRROR and gs.case_data.rules_version == 2:
 				if not gs.case_state.is_clue_discovered(target_id):
-					gs.toast_requested.emit(get_node("/root/I18n").t("observe.mirror_hint"), false)
+					gs.toast_requested.emit(get_node("/root/I18n").field_observation("mirror_hint", gs.settings.get("guided_play", false)), false)
 				return {"ok":true,"type":"look_at_mirror","clue_id":target_id}
 			var badge := ""
 			if bool(context.get("uv_active", false)):

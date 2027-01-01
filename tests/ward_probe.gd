@@ -53,6 +53,14 @@ func _run() -> void:
 	check(space.intersect_ray(bed_ray).get("collider")==cot,"Missing mattress collision")
 	var aisle := PhysicsRayQueryParameters3D.create(Vector3(1.82,.52,0),Vector3(5.29,.52,0),1)
 	check(space.intersect_ray(aisle).is_empty(),"Aisle obstructed")
+	# Allow the player to pass the foot of the cot without lining up exactly.
+	var passage := PhysicsShapeQueryParameters3D.new()
+	passage.shape = actor._capsule_shape
+	passage.collision_mask = 1
+	passage.motion = Vector3(0, 0, -1.7)
+	for x in [3.04, 3.18, 3.32]:
+		passage.transform.origin = Vector3(x, FPSController.STAND_CAPSULE_H * .5, .05)
+		check(space.cast_motion(passage)[0] >= 1.0, "Archive approach blocked at x=" + str(x))
 	for id in ["clue_k2_fire_report","clue_k2_salvage_manifest"]:
 		var target: Interactable = world.interactables[id]
 		var ray := PhysicsRayQueryParameters3D.create(Vector3(4.13,1.55,-2.84),target.global_position,3)

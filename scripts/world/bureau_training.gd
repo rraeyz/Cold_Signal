@@ -178,7 +178,8 @@ func _build_slots_and_clues() -> void:
 	_place_slot("power_box_01", Vector3(3.32, 1.25, 0.8), Vector3(0.42, 0.56, 0.22), false, -90.0)
 	_place_slot("ornate_mirror_01", Vector3(0.0, 1.35, -6.32), Vector3(0.65, 0.90, 0.06), false)
 	_place_slot("wooden_crate_01", Vector3(-2.4, 0.0, -5.6), Vector3(0.46, 0.34, 0.38), true, 15.0)
-	_place_slot("brass_candleholders", Vector3(1.8, 0.0, -4.6), Vector3(0.28, 0.30, 0.14), false)
+	_place_slot("old_military_crate",Vector3(1.91,0,-4.6),Vector3(.68,.61,.49))
+	_place_slot("brass_candleholders",Vector3(1.91,.613,-4.6),Vector3(.34,.43,.2),false, -70.)
 	var t_lamp := _place_slot("hanging_industrial_lamp", Vector3(0.0, 2.35, 0.0), Vector3(0.42, 0.55, 0.42), false)
 	t_anim.register_swaying_lamp(t_lamp, 1.2)
 	var t_lamp2 := _place_slot("hanging_industrial_lamp", Vector3(0.0, 2.35, -4.5), Vector3(0.42, 0.55, 0.42), false)
@@ -192,7 +193,7 @@ func _build_slots_and_clues() -> void:
 	interactables["clue_tut_brief"] = _add_inter("clue", "clue_tut_brief", Vector3(-1.52, 0.82, 0.39), Vector3(0.29, 0.14, 0.34))
 	interactables["clue_tut_uv"] = _add_inter("clue", "clue_tut_uv", Vector3(1.5, 1.2, -2.35), Vector3(0.6, 0.5, 0.25))
 	interactables["clue_tut_camera"] = _add_inter("clue", "clue_tut_camera", Vector3(0.0, 1.45, -6.25), Vector3(0.75, 0.95, 0.25))
-	interactables["clue_tut_emf"] = _add_inter("clue", "clue_tut_emf", Vector3(1.8, 0.25, -4.6), Vector3(0.5, 0.5, 0.5), true)
+	interactables["clue_tut_emf"] = _add_inter("clue", "clue_tut_emf", Vector3(1.91, .83, -4.6), Vector3(0.5, 0.5, 0.5), true)
 	interactables["clue_tut_radio"] = _add_inter("radio", "clue_tut_radio", Vector3(-0.9, 0.90, 0.1), Vector3(0.5, 0.35, 0.4))
 
 	var uv := UVRevealSurface.new()
@@ -208,7 +209,7 @@ func _build_slots_and_clues() -> void:
 
 	var emf := EMFSource.new()
 	emf.clue_id = "clue_tut_emf"
-	emf.position = Vector3(1.8, 0.25, -4.6)
+	emf.position = Vector3(1.91, .83, -4.6)
 	_world_root.add_child(emf)
 
 
@@ -217,7 +218,7 @@ func _place_slot(aid: String, pos: Vector3, sz: Vector3, col: bool = true, yaw_d
 	s.asset_id = aid
 	s.fit_footprint = aid in ["steel_frame_shelves_01", "steel_frame_shelves_02", "old_military_crate"]
 	s.fit_scale_to_expected = s.fit_footprint or aid in ["classic_laptop", "vintage_radio_transceiver",
-			"hanging_industrial_lamp","desk_lamp_arm_01"]
+			"hanging_industrial_lamp","desk_lamp_arm_01","brass_candleholders"]
 	s.expected_size_m = sz
 	s.generate_collision = col
 	s.position = pos
@@ -269,7 +270,7 @@ func get_room_id_at(pos: Vector3) -> String:
 
 
 func get_ambient_temperature_c(pos: Vector3) -> float:
-	var d := pos.distance_to(Vector3(1.8, 0.25, -4.6))
+	var d := pos.distance_to(Vector3(1.91, .83, -4.6))
 	return 17.5 - clampf(1.0 - d / 3.5, 0.0, 1.0) * 18.0
 
 

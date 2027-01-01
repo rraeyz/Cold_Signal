@@ -25,6 +25,8 @@ static func supported(q: Dictionary, evidence: Array, facts: Dictionary) -> bool
 			matches += 1
 	if matches < int(q.get("min_supporting",2)):
 		return false
+	if q.has("field_sources") and not q.field_sources.any(func(id): return evidence.has(id)):
+		return false
 	if not q.has("primary_clue") or evidence.has(q.primary_clue):
 		return true
 	return facts.get(q.get("alternative_fact",""),false)

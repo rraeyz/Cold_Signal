@@ -846,7 +846,7 @@ func _measure_brass(source: String) -> void:
 		return
 	var res: Dictionary = gs.dispatch({"type":"measure_brass","source":source,"clue_id":target.target_id})
 	if res.get("fresh",false):
-		gs.toast_requested.emit(get_node("/root/I18n").t("observe.brass_sample"),false)
+		gs.toast_requested.emit(get_node("/root/I18n").field_observation("brass_sample", gs.settings.get("guided_play", false)),false)
 
 
 func capture_photo(forced_clue_id: String = "") -> Dictionary:

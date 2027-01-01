@@ -292,7 +292,7 @@ func _night_shift() -> void:
 	_rug(.02,-4.09,Vector2(2.6,1.59),0)
 	_prop("industrial_caged_sconce",Vector3(5.76,1.79,1.36),Vector3(.29,.37,.19),-90,false)
 	_lamp(Vector3(5.34,1.23,1.27),"ffab56",2.46)
-	_prop("medical_box",Vector3(2.72,0,-.68),Vector3(.39,.22,.31),14)
+	_prop("medical_box",Vector3(2.24,0,-.65),Vector3(.39,.22,.31),14)
 	_prop("wall_clock",Vector3(-1.21,1.94,-6.04),Vector3(.49,.49,.14),0,false)
 	_lamp(Vector3(-1.19,1.97,-4.92),"ffb46a",2.92)
 	# An overnight change of shift between the two beds.

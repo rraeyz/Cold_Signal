@@ -15,12 +15,26 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var i18n := root.get_node("I18n")
+	var initial: String = i18n.get_locale()
+	for locale in ["tr", "en"]:
+		i18n.set_locale(locale)
+		for item in ["living_dial", "bedside_dial", "mirror_hint", "salt_hint", "brass_next", "brass_sample"]:
+			check(i18n.has_key("detail." + item) and i18n.has_key("observe." + item), "Missing " + item)
+			check(i18n.field_observation(item, false) == i18n.t("detail." + item), "Unsolicited hint " + item)
+			check(i18n.field_observation(item, true) == i18n.t("observe." + item), "Lost guided hint " + item)
+	i18n.set_locale(initial)
 	for prefix in ["cx","tut"]:
 		var is_training: bool = prefix == "tut"
 		var case_id := "case_00_tutorial" if is_training else "case_complex_karasu"
 		var extra := CaseState.new(CaseData.load_from_file("res://data/cases/"+case_id+".json"))
 		var tracker := ObjectiveRules.new()
 		check(tracker.load_rules(extra,i18n), "Load "+case_id)
+		if is_training:
+			var question: Dictionary = extra.case_data.final_questions[0]
+			var desk := ["clue_tut_brief","clue_tut_radio"]
+			check(not DeductionEngine.supported(question,desk,{}),"Two desk items bypass fieldwork")
+			for sample in ["clue_tut_camera","clue_tut_uv","clue_tut_emf"]:
+				check(DeductionEngine.supported(question,[desk[1],sample],{}),"Rejected fieldwork "+sample)
 		var route := ["brief","uv"] if is_training else ["keycard_log","ward_chart","relay_log","serial_manifest","cursed_relic"]
 		for step in route:
 			var leads: Array = tracker.evaluate(extra).leads

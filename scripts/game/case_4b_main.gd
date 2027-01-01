@@ -66,6 +66,8 @@ func _ready() -> void:
 	hud.name = "InvestigationHUD"
 	add_child(hud)
 	hud.bind_player(player)
+	if apartment.has_method("get_room_id_at") and apartment.has_method("get_ambient_temperature_c"):
+		hud.update_room_and_temp(apartment.get_room_id_at(player.global_position), apartment.get_ambient_temperature_c(player.global_position))
 	if apartment is KarasuWard4:
 		var reconstruction := preload("res://scripts/world/ward_walk.gd").new()
 		reconstruction.name = "WardWalk"
