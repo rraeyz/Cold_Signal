@@ -627,13 +627,17 @@ func _update_objective_tracker(i18n: Node, gs: Node, found: int, total: int) -> 
 	if gs != null and gs.case_data != null and gs.case_state != null:
 		report_submitted = bool(gs.case_state.report_submitted)
 		report_ready = not report_submitted and DeductionEngine.is_ready_to_deduce(gs.case_data, gs.case_state)
+	if _objective_card and gs and gs.active_case_id!="case_00_tutorial" and not gs.settings.get("guided_play",false):
+		_objective_card.visible = not report_submitted
+		_objective_lbl.visible = report_ready
+		_objective_tag_lbl.text = i18n.t("aim."+gs.active_case_id)
 	if _objective_report_lbl != null:
 		var bindings := {
 			"board": InputRemapper.get_action_key_label("evidence_board").to_upper(),
 			"inspect": InputRemapper.get_action_key_label("interact"),
 			"uv": InputRemapper.get_action_key_label("uv_toggle"),
 		}
-		_objective_report_lbl.visible = not report_submitted and (not _opening_mode or report_ready)
+		_objective_report_lbl.visible = not report_submitted and (report_ready or (not _opening_mode and (gs.active_case_id=="case_00_tutorial" or gs.settings.get("guided_play",false))))
 		if report_ready:
 			_objective_report_lbl.text = i18n.t("hud.report_cta_ready", bindings)
 			_objective_report_lbl.modulate = Color(1.0, 0.86, 0.42, 1.0)
@@ -771,8 +775,9 @@ func _process(delta: float) -> void:
 			_toast_lbl.visible = false
 
 	if _narrative_timer > 0.0 and _narrative_panel != null:
-		_narrative_timer -= delta
-		if _surge_banner.visible:
+		if _player_ref==null or not _player_ref.ui_locked:
+			_narrative_timer -= delta
+		if _surge_banner.visible or (_player_ref!=null and _player_ref.ui_locked):
 			_narrative_panel.visible = false
 		else:
 			_narrative_panel.visible = true

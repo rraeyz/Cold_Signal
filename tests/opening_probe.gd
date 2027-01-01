@@ -25,6 +25,7 @@ func _run() -> void:
 	root.get_node("I18n").set_locale("tr")
 	gs.settings.large_subtitles = true
 	gs.settings.closed_captions = true
+	gs.settings.dispatch_voice = true
 	var game: Case4BMain = load("res://scenes/game/case_4b_main.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
@@ -39,6 +40,11 @@ func _run() -> void:
 	check(call._caption.visible and call._source.text.contains("MERKEZ"), "Opening subtitle missing")
 	check(call._caption.get_global_rect().end.y <= root.get_visible_rect().end.y, "Caption overflow")
 	await shot("tr")
+	check(call._voice.playing,"Dispatch audio missing")
+	gs.settings.speech_text = false
+	call.advance(0.)
+	check(not call._caption.visible and call._voice.playing,"Dialogue subtitles not independent")
+	gs.settings.speech_text = true
 	game.player.set_ui_locked(true)
 	call.advance(1)
 	check(call.elapsed == .5 and not call._caption.visible, "Call continued behind menu")
@@ -55,11 +61,15 @@ func _run() -> void:
 		check(call.clock.playing, "Clock did not strike")
 	await process_frame
 	await shot("en")
+	for i in 9:
+		call.advance(.25)
+	check(call._voice.playing and call._voice.stream.resource_path.ends_with("reply.ogg"),"Reply audio missing")
+	check(call._caption.visible and call._line.text==root.get_node("I18n").t("opening.reply"),"Reply subtitle missing")
 	var skip := InputEventKey.new()
 	skip.keycode = KEY_SPACE
 	skip.pressed = true
 	root.push_input(skip, true)
-	check(call.finished and not call._caption.visible and not game.hud._opening_mode, "Skip did not restore HUD")
+	check(call.finished and not call._voice.playing and not call._caption.visible and not game.hud._opening_mode, "Skip did not restore HUD")
 	check(gs.case_state.discovered_clues.is_empty(), "Opening granted evidence")
 	var entry := game.apartment.interactables.door_entry_4b as Interactable
 	var hardware := entry.get_node("EntryFittings") as Node3D

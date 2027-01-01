@@ -89,7 +89,7 @@ func _ready() -> void:
 	_vu_a = _deck.find_child("LeftVU",true,false)
 	_vu_b = _deck.find_child("RightVU",true,false)
 	_tag(_deck,"K A R A S U     •     7 8",Vector3(0,.192,.118),.00014,Color("e7d7b8"))
-	_tag(_deck,"104.7    MHz",Vector3(-.147,.047,.083),.00019,Color("d6c4a0"))
+	_tag(_deck,"FM    /    RX",Vector3(-.147,.047,.083),.00019,Color("d6c4a0"))
 	for model in _deck.find_children("*","MeshInstance3D",true,false):
 		for i in model.mesh.get_surface_count():
 			var mat: StandardMaterial3D = model.mesh.surface_get_material(i)
@@ -198,7 +198,7 @@ func focus_case(id: String) -> void:
 			_target = Color("b8e6c9")
 		"case_03_relay":
 			image = RELAY
-			code = "09     /     104.7 MHz"
+			code = "09     /     RX"
 			model = preload("res://assets/original/field_meter.glb").instantiate()
 			_target = Color("ff7457")
 		_:

@@ -31,6 +31,7 @@ var _drag_origin := Vector2.ZERO
 var _panning := false
 var _pan_origin := Vector2.ZERO
 var _cork_canvas: Control = null
+var _more := Button.new()
 var _link_btn: Button = null
 var _clear_links_btn: Button = null
 var _undo_links_btn: Button = null
@@ -260,7 +261,7 @@ func _build_corkboard_tab() -> void:
 	left_col.add_child(toolbar)
 
 	_link_btn = Button.new()
-	_link_btn.custom_minimum_size = Vector2(205, 34)
+	_link_btn.custom_minimum_size = Vector2(110, 34)
 	_link_btn.pressed.connect(_on_toggle_link_mode)
 	toolbar.add_child(_link_btn)
 	toolbar.add_child(_relation)
@@ -359,13 +360,23 @@ func _build_corkboard_tab() -> void:
 	_add_note_btn.custom_minimum_size = Vector2(124, 34)
 	_add_note_btn.pressed.connect(_on_add_sticky_note)
 	toolbar.add_child(_add_note_btn)
+	_note_input.text_submitted.connect(func(_line: String) -> void: _on_add_sticky_note())
+	_more.toggle_mode = true
+	toolbar.add_child(_more)
+	var secondary := HFlowContainer.new()
+	secondary.add_theme_constant_override("separation",8)
+	left_col.add_child(secondary)
+	for control in [_search_input,_arrange_btn,_zoom_out_btn,_zoom_lbl,_zoom_in_btn,_zoom_reset_btn,_string_color_select,_list_view_btn,_clear_links_btn,_undo_links_btn]:
+		control.reparent(secondary)
+	_more.toggled.connect(secondary.set_visible)
+	secondary.hide()
 
 	# Corkboard surface with custom red-string drawing.
 	var cork_panel := PanelContainer.new()
 	cork_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cork_panel.clip_contents = true
 	var cork_style := StyleBoxFlat.new()
-	cork_style.bg_color = Color(0.24, 0.17, 0.11, 1.0)
+	cork_style.bg_color = Color("3d352b")
 	cork_style.border_color = Color(0.11, 0.08, 0.05, 1.0)
 	cork_style.set_border_width_all(4)
 	cork_panel.add_theme_stylebox_override("panel", cork_style)
@@ -375,6 +386,14 @@ func _build_corkboard_tab() -> void:
 	_view.name = "BoardViewport"
 	_view.clip_contents = true
 	cork_panel.add_child(_view)
+	var fibre := TextureRect.new()
+	fibre.texture = preload("res://assets/original/hydro_noise.png")
+	fibre.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fibre.stretch_mode = TextureRect.STRETCH_TILE
+	fibre.modulate = Color("dcc99e28")
+	fibre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_view.add_child(fibre)
+	fibre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_view.resized.connect(_fit_board.call_deferred)
 	_cork_canvas = Control.new()
 	_cork_canvas.name = "BoardWorld"
@@ -926,6 +945,7 @@ func _refresh_static_labels() -> void:
 	_relation.visible = gs != null and gs.case_data != null and gs.case_data.rules_version == 2
 	if _relation.visible:
 		_fill_relations(_relation, str(_relation.get_selected_metadata()) if _relation.item_count > 0 else "", true)
+	_more.text = i18n.t("board.tools")
 	_link_btn.text = i18n.t("board.link_mode_on" if _link_mode else "board.link_mode")
 	_clear_links_btn.text = i18n.t("board.clear_links")
 	if _undo_links_btn != null:
@@ -1052,6 +1072,29 @@ func _select_none() -> void:
 	_open_doc_btn.hide()
 
 
+func _paper_finish(card: PanelContainer, style: StyleBoxFlat, note: bool) -> void:
+	style.set_border_width_all(0)
+	style.set_corner_radius_all(1)
+	style.shadow_size = 5
+	style.shadow_offset = Vector2(2,4)
+	style.shadow_color = Color("100d0a8f")
+	card.draw.connect(func() -> void:
+		var width := card.size.x
+		if note:
+			for y in range(35,int(card.size.y),18):
+				card.draw_line(Vector2(5,y),Vector2(width-5,y),Color("3f686746"),1.)
+			card.draw_line(Vector2(14,0),Vector2(14,card.size.y),Color("ab46385a"),1.)
+			card.draw_rect(Rect2(width*.5-27,-6,54,15),Color("ddcd99ca"))
+		else:
+			card.draw_rect(Rect2(0,0,width,5),Color("824235"))
+			card.draw_line(Vector2(9,27),Vector2(width-9,27),Color("91534380"))
+			var pin := Vector2(width-17,12)
+			card.draw_circle(pin+Vector2(1,2),5.,Color("2b180c71"))
+			card.draw_circle(pin,5.,Color("963a2a"))
+			card.draw_circle(pin-Vector2(1,1),2.,Color("db8466"))
+	)
+
+
 func _create_clue_card(cid: String, cdef: Dictionary, badges: Array, i18n: Node) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.name = "Card_%s" % cid
@@ -1061,7 +1104,7 @@ func _create_clue_card(cid: String, cdef: Dictionary, badges: Array, i18n: Node)
 	style.bg_color = Color(0.92, 0.89, 0.80, 1.0)
 	style.border_color = Color(0.32, 0.24, 0.16, 1.0)
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(3)
+	_paper_finish(card,style,false)
 	card.add_theme_stylebox_override("panel", style)
 
 	var m := MarginContainer.new()
@@ -1086,6 +1129,15 @@ func _create_clue_card(cid: String, cdef: Dictionary, badges: Array, i18n: Node)
 	t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ref := Label.new()
+	var gs := get_node("/root/GameSession")
+	ref.text = "CS   /   %03d" % (gs.case_state.discovered_clues.keys().find(cid)+1)
+	ref.add_theme_font_override("font",preload("res://assets/fonts/LiberationMono-Bold.ttf"))
+	ref.add_theme_font_size_override("font_size",12)
+	ref.add_theme_color_override("font_color",Color("843d2e"))
+	ref.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(ref)
+	t.add_theme_font_override("font",preload("res://assets/fonts/LiberationSans-Bold.ttf"))
 	v.add_child(t)
 
 	var s := Label.new()
@@ -1093,7 +1145,7 @@ func _create_clue_card(cid: String, cdef: Dictionary, badges: Array, i18n: Node)
 	s.add_theme_font_size_override("font_size", 13)
 	s.modulate = Color(0.24, 0.22, 0.20)
 	s.size.x = 185
-	s.max_lines_visible = 4
+	s.max_lines_visible = 3
 	s.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1108,7 +1160,7 @@ func _create_clue_card(cid: String, cdef: Dictionary, badges: Array, i18n: Node)
 		var bl := Label.new()
 		bl.text = " ".join(badge_parts)
 		bl.add_theme_font_size_override("font_size", 11)
-		bl.modulate = Color(0.55, 0.12, 0.58)
+		bl.modulate = Color("674333")
 		bl.size.x = 185
 		bl.max_lines_visible = 2
 		bl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -1191,9 +1243,8 @@ func _create_note_card(card_id: String, note_rec: Dictionary) -> PanelContainer:
 	card.custom_minimum_size = Vector2(175, 92)
 	card.size = Vector2(175, 92)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.98, 0.90, 0.48, 1.0)
-	style.border_color = Color(0.55, 0.44, 0.12, 1.0)
-	style.set_border_width_all(2)
+	style.bg_color = Color("dfd2ac")
+	_paper_finish(card,style,true)
 	card.add_theme_stylebox_override("panel", style)
 
 	var m := MarginContainer.new()
@@ -1205,8 +1256,11 @@ func _create_note_card(card_id: String, note_rec: Dictionary) -> PanelContainer:
 	card.add_child(m)
 
 	var lbl := Label.new()
+	m.add_theme_constant_override("margin_left",20)
+	m.add_theme_constant_override("margin_top",15)
 	lbl.text = str(note_rec.get("text", ""))
-	lbl.add_theme_font_size_override("font_size", 12)
+	lbl.add_theme_font_override("font",preload("res://assets/fonts/LiberationMono-Regular.ttf"))
+	lbl.add_theme_font_size_override("font_size", 14)
 	lbl.modulate = Color(0.12, 0.10, 0.04)
 	lbl.size.x = 155
 	lbl.max_lines_visible = 7
@@ -1622,7 +1676,7 @@ func _rebuild_report_form() -> void:
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.add_theme_font_size_override("font_size", 16)
 	_report_scroll_box.add_child(title)
-	if gs.settings.get("show_objectives", true) and not gs.case_state.report_submitted and not DeductionEngine.is_ready_to_deduce(gs.case_data, gs.case_state):
+	if gs.settings.get("show_objectives", true) and (gs.active_case_id=="case_00_tutorial" or gs.settings.get("guided_play",false)) and not gs.case_state.report_submitted and not DeductionEngine.is_ready_to_deduce(gs.case_data, gs.case_state):
 		var tracker := ObjectiveRules.new()
 		if tracker.load_rules(gs.case_state, i18n):
 			var leads: Array = tracker.evaluate(gs.case_state).leads

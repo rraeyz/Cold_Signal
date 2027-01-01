@@ -19,6 +19,7 @@ func run() -> void:
 	var capture := "--capture" in OS.get_cmdline_user_args()
 	if capture:
 		root.disable_3d = true
+	gs.settings.guided_play = true
 	var counts := [6,6,6,17,3]
 	for cid in ObjectiveRules.CASES:
 		gs.start_case_by_id(cid)

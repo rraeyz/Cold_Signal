@@ -72,6 +72,7 @@ func _run() -> void:
 	check(goals.evaluate(state).status.A03=="superseded","Optional remains mandatory")
 	var gs := root.get_node("GameSession")
 	gs.start_case_by_id("case_01_4b")
+	gs.settings.guided_play = true
 	gs.settings.show_objectives = true
 	var hud := InvestigationHUD.new()
 	root.add_child(hud)
@@ -132,6 +133,7 @@ func _run() -> void:
 
 
 func check_report_route(gs: Node, i18n: Node) -> void:
+	gs.settings.guided_play = true
 	gs.settings.show_objectives = true
 	for locale in ["tr", "en"]:
 		i18n.set_locale(locale)

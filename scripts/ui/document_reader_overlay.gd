@@ -15,6 +15,7 @@ var _header := Label.new()
 var _note := Label.new()
 var _progress := Label.new()
 var _help := Label.new()
+var _list := Button.new()
 var _light := CheckButton.new()
 signal archive_requested(id: String)
 var _archive := Button.new()
@@ -76,6 +77,7 @@ func _on_locale_changed(_loc: String) -> void:
 	_header.text = _t(doc.header_key)
 	if not _record_note.is_empty():
 		_note.text = _t(_record_note)
+	_list.text = _t("doc.lines")
 	_help.text = _t("doc.help")
 	_light.text = _t("doc.tools")
 	_close.text = _t("menu.back")
@@ -111,6 +113,7 @@ func open_document(cid: String) -> bool:
 	_turn.visible = cid in SURVEYS or cid==LEDGER
 	_set_survey(false)
 	_compare.set_pressed_no_signal(false)
+	_list.visible = not _reading()
 	_compare.text = _t("cargo.match" if cid==MANIFEST else "doc.clock")
 	verified_hotspots.clear()
 	_note.text = _t("story.hint") if cid==MANIFEST and st.story.get("custody")=="sealed" else ""
@@ -121,6 +124,7 @@ func open_document(cid: String) -> bool:
 	_light.button_pressed = false
 	var doc: Dictionary = _docs_data[cid]
 	_header.text = _t(doc.header_key)
+	_list.text = _t("doc.lines")
 	_help.text = _t("doc.help")
 	_light.text = _t("doc.tools")
 	_close.text = _t("menu.back")
@@ -138,9 +142,16 @@ func open_document(cid: String) -> bool:
 		btn.focus_entered.connect(_focus_line.bind(key))
 		_actions.add_child(btn)
 		_buttons[key] = btn
+	# Read ordinary papers as a whole. The receipt still has a concealed impression.
+	if cid in EvidenceRules.DOCUMENTS and not st.is_clue_discovered(cid):
+		for hs in doc.hotspots:
+			if hs.id!="hs_ks78" and not st.observations.has(hs.id):
+				gs.dispatch({"type":"inspect_hotspot","source":hs.id,"clue_id":cid})
+	_list.set_pressed_no_signal(false)
+	_actions.hide()
 	show()
 	_update_marks()
-	_buttons.values()[0].grab_focus()
+	_close.grab_focus()
 	if CaseState.TOWER_PAIRS.has(cid):
 		_show_pair(st)
 	if cid == CaseState.SLIP and st.traced_call:
@@ -198,7 +209,7 @@ func click_hotspot(key: String) -> bool:
 		if not match_result.ok:
 			_note.text = _t("doc.mismatch")
 			return false
-		_compare.set_pressed_no_signal(false)
+		_compare.button_pressed = false
 		_update_marks()
 		_note.text = _t("doc.matched")
 		_close.grab_focus()
@@ -304,6 +315,7 @@ func _t(key: String) -> String:
 
 
 func _build_ui() -> void:
+	BureauTheme.apply_to(self)
 	var shade := ColorRect.new()
 	shade.color = Color("0b1015f6")
 	add_child(shade)
@@ -323,7 +335,7 @@ func _build_ui() -> void:
 	_paper.gui_input.connect(_paper_input)
 	_paper.resized.connect(_constrain)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.x = 360
+	scroll.custom_minimum_size.x = 285
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	row.add_child(scroll)
@@ -336,7 +348,7 @@ func _build_ui() -> void:
 	_header.add_theme_font_size_override("font_size", 23)
 	_progress.modulate = Color("9bc9b8")
 	_note.modulate = Color("e4c28c")
-	_note.custom_minimum_size.y = 92
+	_note.custom_minimum_size.y = 32
 	_help.modulate = Color("a2b0b7")
 	_help.add_theme_font_size_override("font_size", 14)
 	_actions.add_theme_constant_override("separation", 8)
@@ -369,11 +381,22 @@ func _build_ui() -> void:
 		_shift.add_child(choice)
 	_compare.toggle_mode = true
 	_compare.toggled.connect(func(on: bool) -> void:
+		_list.visible = not _reading()
+		_actions.visible = _list.visible and _list.button_pressed
+		_paper.queue_redraw()
 		_note.text = _t("cargo.pick" if active_clue_id==MANIFEST else "doc.pick_time") if on else ""
-		if on:
+		if on and _actions.visible:
 			_buttons.values()[0].grab_focus()
 	)
-	for item in [_header, _progress, _actions, _compare, _turn, _rooms, _carbon, _note, _shift, _dispatch, _light, _help, _archive, _close]:
+	_list.toggle_mode = true
+	_list.toggled.connect(func(on: bool) -> void:
+		_actions.visible = on
+		if on:
+			_buttons.values()[0].grab_focus()
+		else:
+			_focus_line("")
+	)
+	for item in [_header, _progress, _list, _actions, _compare, _turn, _rooms, _carbon, _note, _shift, _dispatch, _light, _help, _archive, _close]:
 		side.add_child(item)
 	_light.toggled.connect(func(_v: bool) -> void: _paper.queue_redraw())
 	_archive.pressed.connect(func() -> void: archive_requested.emit(active_clue_id))
@@ -401,9 +424,13 @@ func _line_rect(hs: Dictionary) -> Rect2:
 	return Rect2(r[0], r[1], r[2], r[3])
 
 
+func _reading() -> bool:
+	return active_clue_id in EvidenceRules.DOCUMENTS and active_clue_id!="clue_receipt" and not _compare.button_pressed
+
+
 func _at(point: Vector2) -> String:
 	var page := _page_rect()
-	if not page.has_point(point) or not _paper.get_rect().has_area():
+	if _reading() or not page.has_point(point) or not _paper.get_rect().has_area():
 		return ""
 	if _survey:
 		if active_clue_id==LEDGER:
@@ -544,13 +571,21 @@ func _draw_page() -> void:
 	_ink(_t(doc.header_key),Rect2(x+w*.08,y+h*.12,header_width,h*.06),int(h*.038),ink)
 	_ink(_t(doc.body_key),Rect2(x+w*.08,y+h*.20,header_width,h*.07),int(h*.028),ink)
 	_paper.draw_line(Vector2(x+w*.08,y+h*.29),Vector2(x+w*.92,y+h*.29),ink,2*_zoom)
+	if _reading():
+		var face := preload("res://assets/fonts/LiberationMono-Regular.ttf")
+		var prose := _t("paper."+active_clue_id)
+		var px := maxi(1,roundi(h*.024))
+		while px>1 and face.get_multiline_string_size(prose,HORIZONTAL_ALIGNMENT_LEFT,w*.82,px).y>h*.6:
+			px -= 1
+		_paper.draw_multiline_string(face,Vector2(x+w*.09,y+h*.35),prose,HORIZONTAL_ALIGNMENT_LEFT,w*.82,px,-1,Color("253043"))
+		return
 	for hs in doc.hotspots:
 		var uv := _line_rect(hs)
 		var box := Rect2(page.position+uv.position*page.size,uv.size*page.size)
-		var marked := verified_hotspots.has(hs.id)
+		var marked := verified_hotspots.has(hs.id) and active_clue_id not in EvidenceRules.DOCUMENTS
 		if _hover == hs.id:
 			_paper.draw_rect(box, Color("f4ac412e"))
-		var faded: bool = hs.id == "hs_ks78" and not _light.button_pressed and not marked
+		var faded: bool = hs.id == "hs_ks78" and not _light.button_pressed and not verified_hotspots.has(hs.id)
 		_ink(_t(hs.label_key),box.grow(-w*.016),int(h*.031), Color("878379") if faded else Color("293f59"))
 		_paper.draw_line(Vector2(box.position.x,box.end.y),box.end,red if marked else Color("795d4d77"),(3 if marked else 1)*_zoom)
 
@@ -560,10 +595,11 @@ func _set_survey(enabled: bool) -> void:
 	_drag = false
 	_zoom = 1.
 	_pan = Vector2.ZERO
-	_actions.visible = not enabled
+	_list.visible = not enabled and not _reading()
+	_actions.visible = not enabled and _list.button_pressed
 	_rooms.visible = enabled and active_clue_id!=LEDGER
 	_carbon.visible = enabled and active_clue_id==LEDGER
-	_progress.visible = not enabled
+	_progress.hide()
 	_turn.text = _t("fire.back" if enabled else "fire.flip")
 	_header.text = _t("fire.survey" if enabled else _docs_data[active_clue_id].header_key)
 	_note.text = ""
@@ -687,7 +723,8 @@ func _show_pair(st: CaseState, wrong := false) -> void:
 	var done := st.tower_matches.has(active_clue_id)
 	if done:
 		verified_hotspots[pair.answer] = true
-		_buttons[pair.answer].grab_focus()
+		if _actions.visible:
+			_buttons[pair.answer].grab_focus()
 		_hover = pair.answer
 	_update_marks()
 	_progress.text = "01   /   01" if done else "00   /   01"

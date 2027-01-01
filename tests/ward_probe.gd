@@ -103,6 +103,7 @@ func _run() -> void:
 		if i==6:
 			check(trace.global_basis.y.dot(Vector3.LEFT)>.9,"Last step reversed")
 	check(gs.case_state.get_clue_badges("clue_k2_ritual_altar").is_empty(),"UV through door")
+	gs.settings.guided_play = true
 	gs.settings.show_objectives = true
 	root.get_node("I18n").set_locale("tr")
 	var barrier := world.find_child("UV_K2Quarantine",true,false) as UVRevealSurface

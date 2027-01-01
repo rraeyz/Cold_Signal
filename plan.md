@@ -1400,3 +1400,12 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] Kompleks’te dakika sürgüsünü kaldır. Kartın geçtiği kapıları zaman sırasına koy, çatıya sapan izi ele. Kart sahibinin kimliği bu kanıtla kesinleşmiyor.
 - [x] İzlerin üzerinde oyuncu çarpışmasını, yanlış sırayı, yarım müdahaleyi ve kayıt dönüşünü denetle. Kompleks rotasında yanlış kolu geri alıp final raporuna ulaş. 476 temel test geçti.
 - [ ] İlk kez oynayan birinin yönlendirmesiz hangi yolu seçtiğini ve nerede tekrara düştüğünü gözlemle.
+
+## Keşif, belgeler ve merkez konuşmaları
+
+- [x] Eğitim dışında görev başlığını koru. Adım adım yönlendirmeyi varsayılan olarak kapat. Harita, defter ve raporda sıradaki çözümü gizle. H ile isteğe bağlı yardım ve hazır olduğunda final raporu kalsın.
+- [x] Radyo kadranından hedefi ve hızlı ayarı çıkar. İbreyi sürükleme, tekerlek, oklar, değişken parazit ve görsel dalga ile arama sağla.
+- [x] İhtar, polis dosyası, kupür ve günlüğü okunur metne çevir. Belge açılınca dosyalansın. Makbuzdaki silik iz ile gerçek karşılaştırmalar oyuncuya kalsın.
+- [x] TAB panosunda kart numarası, çizgili kişisel not, Enter ile iğneleme ve açılır araç çubuğu kullan.
+- [x] 4B, Koğuş, Röle ve Kompleks için beş kısa İngilizce merkez repliği hazırla. Sound ile üretilen erkek sesi isteğe bağlı ve başlangıçta kapalı. Konuşma altyazısı arayüz dilini izler. Ortam ses açıklamaları bağımsızdır.
+- [ ] Oyuncuyla ses tonunu değerlendir. Henüz tam dublaj yok.

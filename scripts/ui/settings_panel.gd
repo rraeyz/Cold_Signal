@@ -41,6 +41,9 @@ var _atmo_opt: OptionButton = null
 var _fps_lbl: Label = null
 var _fps_opt: OptionButton = null
 var _vsync_chk: CheckBox = null
+var _dispatch_voice := CheckBox.new()
+var _speech_text := CheckBox.new()
+var _guided_play := CheckBox.new()
 var _captions_chk: CheckBox = null
 var _large_sub_chk: CheckBox = null
 var _invert_y_chk: CheckBox = null
@@ -220,10 +223,15 @@ func _build_display_tab() -> void:
 
 
 func _build_audio_tab() -> void:
+	var scroll := ScrollContainer.new()
+	scroll.name = "AudioTab"
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_tabs.add_child(scroll)
 	var v := VBoxContainer.new()
-	v.name = "AudioTab"
-	v.add_theme_constant_override("separation", 6)
-	_tabs.add_child(v)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation",6)
+	scroll.add_child(v)
 
 	_master_lbl = Label.new()
 	v.add_child(_master_lbl)
@@ -254,6 +262,8 @@ func _build_audio_tab() -> void:
 	v.add_child(_audio_test_btn)
 
 	_captions_chk = CheckBox.new()
+	v.add_child(_dispatch_voice)
+	v.add_child(_speech_text)
 	v.add_child(_captions_chk)
 
 	_large_sub_chk = CheckBox.new()
@@ -337,6 +347,7 @@ func _build_mutators_tab() -> void:
 	v.add_theme_constant_override("separation", 8)
 	_tabs.add_child(v)
 
+	v.add_child(_guided_play)
 	var drow := HBoxContainer.new()
 	v.add_child(drow)
 	_diff_lbl = Label.new()
@@ -457,6 +468,9 @@ func load_from_session() -> void:
 	_fov_slider.value = float(s.get("fov", 75.0))
 	_gamma_slider.value = float(s.get("gamma", 1.05))
 	_vsync_chk.button_pressed = bool(s.get("vsync", true))
+	_dispatch_voice.button_pressed = bool(s.get("dispatch_voice",false))
+	_speech_text.button_pressed = bool(s.get("speech_text",true))
+	_guided_play.button_pressed = bool(s.get("guided_play",false))
 	_captions_chk.button_pressed = bool(s.get("closed_captions", true))
 	_large_sub_chk.button_pressed = bool(s.get("large_subtitles", false))
 	_invert_y_chk.button_pressed = bool(s.get("invert_y", false))
@@ -531,6 +545,9 @@ func refresh_text() -> void:
 	_ui_lbl.text = i18n.t("settings.ui_vol")
 	_vo_lbl.text = i18n.t("settings.vo_vol")
 	_audio_test_btn.text = i18n.t("settings.audio_test")
+	_dispatch_voice.text = i18n.t("settings.dispatch_voice")
+	_speech_text.text = i18n.t("settings.speech_text")
+	_guided_play.text = i18n.t("settings.guided_play")
 	_captions_chk.text = i18n.t("settings.captions")
 	_large_sub_chk.text = i18n.t("settings.large_subtitles")
 
@@ -587,6 +604,9 @@ func _on_apply() -> void:
 			"atmosphere_profile": str(_atmo_opt.get_item_metadata(maxi(0, _atmo_opt.selected))),
 			"fps_cap": int(_fps_opt.get_item_metadata(maxi(0, _fps_opt.selected))),
 			"vsync": _vsync_chk.button_pressed,
+			"dispatch_voice": _dispatch_voice.button_pressed,
+			"speech_text": _speech_text.button_pressed,
+			"guided_play": _guided_play.button_pressed,
 			"closed_captions": _captions_chk.button_pressed,
 			"large_subtitles": _large_sub_chk.button_pressed,
 			"text_scale": float(_text_scale_opt.get_item_metadata(maxi(0, _text_scale_opt.selected))),

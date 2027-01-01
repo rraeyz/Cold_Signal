@@ -35,6 +35,12 @@ func _run() -> void:
 			game.get_meta("briefing_overlay").close_briefing()
 		game.player.set_physics_process(false)
 		game.player.ui_locked = false
+		game.hud._process(.5)
+		check(not game.hud._objective_lbl.visible,"Default HUD exposed the next action")
+		var map = game.get_meta("blueprint_map")
+		map.open_map()
+		check(not map._lead.visible and not map._guided,"Default map exposes route")
+		map.close_map()
 		if cid=="case_02_karasu":
 			var walk = game.apartment.get_node("WardWalk")
 			walk.set_physics_process(false)

@@ -458,7 +458,7 @@ func request_dispatch_hint() -> String:
 			msg = " → ".join(names) + "  ·  " + i18n.t(plan.lead)
 	# The tracker already displays the task. Keep bespoke dispatch hints and
 	# show the full message when the tracker is disabled.
-	if hud != null and (gs.active_case_id=="case_01_4b" or bearing.remaining<=0. or not gs.settings.get("show_objectives",true)):
+	if hud != null and (gs.active_case_id=="case_01_4b" or bearing.remaining<=0. or not gs.settings.get("guided_play",false) or not gs.settings.get("show_objectives",true)):
 		hud.show_toast(msg, false)
 	gs.play_ui_sound("sfx_flashlight_click")
 	return msg

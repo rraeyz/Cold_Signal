@@ -14,6 +14,13 @@ const ROOM_BEATS_4B := {
 	"bathroom": {"tag": "beat.tag.room", "body": "beat.4b.bathroom"},
 }
 
+const CALLS := {
+	"beat.k2.arrival":preload("res://assets/audio/dispatch/ward.ogg"),
+	"beat.k3.arrival":preload("res://assets/audio/dispatch/relay.ogg"),
+	"beat.cx.arrival":preload("res://assets/audio/dispatch/access.ogg")
+}
+var _pending := ""
+var _voice: AudioStreamPlayer
 var _hud: InvestigationHUD = null
 var _session: Node = null
 var _case_id: String = "case_01_4b"
@@ -60,8 +67,37 @@ func _fire(beat_id: String, tag_key: String, body_key: String, duration: float =
 	if i18n == null:
 		return false
 	_triggered[beat_id] = true
-	_hud.show_narrative_beat(str(i18n.t(tag_key)), str(i18n.t(body_key)), duration)
+	if CALLS.has(body_key):
+		_pending = body_key
+	elif _case_id=="case_00_tutorial" or beat_id=="arrival" or _session.settings.get("guided_play",false):
+		_hud.show_narrative_beat(str(i18n.t(tag_key)), str(i18n.t(body_key)), duration)
 	return true
+
+
+func _process(_delta: float) -> void:
+	if _hud==null or (_pending.is_empty() and not _voice):
+		return
+	var actor := _hud._player_ref
+	if _voice:
+		_voice.stream_paused = actor!=null and actor.ui_locked
+		if not _voice.playing and not _voice.stream_paused:
+			set_process(false)
+		if not _session.settings.get("dispatch_voice",false):
+			_voice.stop()
+		return
+	if actor!=null and actor.ui_locked:
+		return
+	_voice = AudioStreamPlayer.new()
+	_voice.bus = &"Master"
+	_voice.volume_db = linear_to_db(_session.settings.get("vo_volume",.9))
+	add_child(_voice)
+	_voice.stream = CALLS[_pending]
+	if _session.settings.get("dispatch_voice",false):
+		_voice.play()
+	if _session.settings.get("speech_text",true):
+		var lang := get_node("/root/I18n")
+		_hud.show_narrative_beat(lang.t("beat.tag.case"),lang.t(_pending),_voice.stream.get_length()+.7)
+	_pending = ""
 
 
 func on_arrival() -> void:

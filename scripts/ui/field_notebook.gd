@@ -273,7 +273,7 @@ func refresh_notes() -> void:
 		var can_match_echo: bool = gs.active_case_id == "case_01_4b" and gs.case_state.is_clue_discovered("clue_radio_tape") and gs.case_state.is_clue_discovered("clue_notebook") and gs.case_state.radio_test.origin.is_empty() and not gs.case_state.observations.has("archive_echo_matched")
 		_match_echo_btn.visible = can_match_echo
 		_match_echo_btn.text = i18n.t("notebook.match_echo")
-		if gs.active_case_id in ObjectiveRules.CASES and gs.settings.get("show_objectives", true):
+		if gs.active_case_id in ObjectiveRules.CASES and gs.settings.get("show_objectives", true) and (gs.active_case_id=="case_00_tutorial" or gs.settings.get("guided_play",false)):
 			if _goals == null or _goals.loaded_case != gs.active_case_id:
 				_goals = ObjectiveRules.new()
 				_goals.load_rules(gs.case_state,i18n)

@@ -15,6 +15,7 @@ var elapsed := 0.0
 var finished := false
 var _phase := -1
 var _hud: InvestigationHUD
+var _voice := AudioStreamPlayer.new()
 var _field := AudioStreamPlayer.new()
 var clock := OccludedAudioPlayer3D.new()
 var _player: FPSController
@@ -39,6 +40,9 @@ func begin(hud: InvestigationHUD, player: FPSController, socket: Node3D) -> void
 	_field.bus = &"Room_Dry"
 	_field.volume_db = -4
 	add_child(_field)
+	_voice.bus = &"Master"
+	_voice.volume_db = linear_to_db(_session.settings.get("vo_volume",.9))
+	add_child(_voice)
 	clock.name = "ClockStrike"
 	clock.audio_id = "sfx_wood_knock"
 	clock.position = Vector3(0,1.4,.16)
@@ -116,7 +120,7 @@ func _exit_tree() -> void:
 		i18n.locale_changed.disconnect(_on_locale_changed)
 	if _session != null and is_instance_valid(_session) and _session.settings_changed.is_connected(_on_settings_changed):
 		_session.settings_changed.disconnect(_on_settings_changed)
-	var owned: Array = [_field, clock, _caption, _source, _line, _skip]
+	var owned: Array = [_voice, _field, clock, _caption, _source, _line, _skip]
 	for n in owned:
 		if is_instance_valid(n):
 			var node := n as Node
@@ -193,6 +197,9 @@ func advance(delta: float) -> void:
 		return
 	if _field.stream_paused != _player.ui_locked:
 		_field.stream_paused = _player.ui_locked
+	_voice.stream_paused = _player.ui_locked
+	if not _session.settings.get("dispatch_voice",false):
+		_voice.stop()
 	clock.stream_paused = _player.ui_locked
 	if _exterior != null:
 		_matte.visible = not _player.ui_locked
@@ -215,6 +222,9 @@ func advance(delta: float) -> void:
 		if before < cue[0] and elapsed >= cue[0]:
 			_phase = i
 			_refresh()
+			if i in [0,3] and _session.settings.get("dispatch_voice",false):
+				_voice.stream = preload("res://assets/audio/dispatch/call.ogg") if i==0 else preload("res://assets/audio/dispatch/reply.ogg")
+				_voice.play()
 			if i == 1 and _field.stream != null:
 				_field.play()
 			elif i == 2:
@@ -227,6 +237,8 @@ func advance(delta: float) -> void:
 			var key := ExperimentTape.cue(lines,elapsed-3.0)
 			if not key.is_empty():
 				_line.text = get_node("/root/I18n").t(key)
+		if _phase in [0,3] and not _session.settings.get("speech_text",true):
+			_caption.hide()
 		if _phase == 2 and not _session.settings.get("closed_captions", true):
 			_caption.hide()
 
@@ -235,6 +247,7 @@ func finish() -> void:
 	if finished:
 		return
 	finished = true
+	_voice.stop()
 	_end_film()
 	_field.stop()
 	clock.stop()

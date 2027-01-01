@@ -3,7 +3,7 @@ extends Control
 
 ## Interactive Analog FM Transceiver Tuner (88.0 - 108.0 MHz).
 ## Lets the detective scan ghost frequencies (91.4, 98.2, 101.9 MHz) and lock onto
-## the 104.7 MHz anomaly carrier (with a Quick-Tune button so no one can get stuck).
+## the 104.7 MHz anomaly carrier.
 
 signal closed()
 signal frequency_changed(tenths: int)
@@ -18,7 +18,6 @@ var _held_key := 0
 var _held_time := 0.0
 var _assist := CheckBox.new()
 var _transcript := Button.new()
-var _lock_progress := ProgressBar.new()
 
 var is_open: bool = false
 var current_clue_id: String = "clue_radio_tape"
@@ -30,9 +29,7 @@ var _freq_lbl: Label = null
 var _signal_lbl: Label = null
 var _ghost_lbl: Label = null
 var _dial_canvas: Control = null
-var _freq_slider: HSlider = null
-var _vu_bar: ProgressBar = null
-var _quick_btn: Button = null
+var _noise: AudioStreamPlayer
 var _play_btn: Button = null
 var _close_btn: Button = null
 
@@ -61,12 +58,22 @@ func _build_ui() -> void:
 	add_child(center)
 
 	var chassis := PanelContainer.new()
-	chassis.custom_minimum_size = Vector2(640, 390)
+	chassis.custom_minimum_size = Vector2(720, 390)
 	var st := StyleBoxFlat.new()
 	st.bg_color = Color(0.07, 0.08, 0.09, 0.98)
 	st.border_color = Color(0.42, 0.36, 0.24, 0.95)
 	st.set_border_width_all(3)
-	st.set_corner_radius_all(6)
+	st.set_corner_radius_all(2)
+	st.shadow_size = 16
+	st.shadow_color = Color("000000a0")
+	chassis.draw.connect(func() -> void:
+		for x in [13.,chassis.size.x-13.]:
+			for y in [13.,chassis.size.y-13.]:
+				var at := Vector2(x,y)
+				chassis.draw_circle(at,5.,Color("080908"))
+				chassis.draw_circle(at,3.7,Color("8d8066"))
+				chassis.draw_line(at-Vector2(2.,2.),at+Vector2(2.,2.),Color("211f17"),1.5,true)
+	)
 	chassis.add_theme_stylebox_override("panel", st)
 	center.add_child(chassis)
 
@@ -89,7 +96,7 @@ func _build_ui() -> void:
 
 	# Illuminated analog dial canvas.
 	var dial_frame := PanelContainer.new()
-	dial_frame.custom_minimum_size = Vector2(560, 74)
+	dial_frame.custom_minimum_size = Vector2(560, 104)
 	var dst := StyleBoxFlat.new()
 	dst.bg_color = Color(0.11, 0.09, 0.05, 1.0)
 	dst.border_color = Color(0.55, 0.44, 0.22, 0.9)
@@ -108,20 +115,13 @@ func _build_ui() -> void:
 	_freq_lbl.modulate = Color(1.0, 0.78, 0.36)
 	v.add_child(_freq_lbl)
 
-	_freq_slider = HSlider.new()
-	_freq_slider.min_value = MIN_FREQ
-	_freq_slider.max_value = MAX_FREQ
-	_freq_slider.step = 0.1
-	_freq_slider.value = current_freq
-	_freq_slider.value_changed.connect(_on_freq_changed)
-	v.add_child(_freq_slider)
+	_dial_canvas.mouse_default_cursor_shape = Control.CURSOR_HSIZE
+	_dial_canvas.mouse_filter = Control.MOUSE_FILTER_STOP
+	_dial_canvas.gui_input.connect(_drag_dial)
+	_noise = AudioStreamPlayer.new()
+	_noise.bus = &"Room_Dry"
+	add_child(_noise)
 
-	_vu_bar = ProgressBar.new()
-	_vu_bar.min_value = 0.0
-	_vu_bar.max_value = 100.0
-	_vu_bar.custom_minimum_size = Vector2(0, 18)
-	_vu_bar.show_percentage = false
-	v.add_child(_vu_bar)
 
 	_signal_lbl = Label.new()
 	_signal_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -136,10 +136,6 @@ func _build_ui() -> void:
 	_ghost_lbl.modulate = Color(0.76, 0.88, 0.98)
 	v.add_child(_ghost_lbl)
 
-	_lock_progress.max_value = EvidenceRules.LOCK_MS
-	_lock_progress.show_percentage = false
-	_lock_progress.custom_minimum_size.y = 6
-	v.add_child(_lock_progress)
 	var access := HBoxContainer.new()
 	access.alignment = BoxContainer.ALIGNMENT_CENTER
 	access.add_theme_constant_override("separation", 18)
@@ -158,11 +154,6 @@ func _build_ui() -> void:
 	btn_row.add_theme_constant_override("separation", 12)
 	v.add_child(btn_row)
 
-	_quick_btn = Button.new()
-	_quick_btn.custom_minimum_size = Vector2(185, 40)
-	_quick_btn.pressed.connect(func() -> void: tune_to(TARGET_FREQ))
-	btn_row.add_child(_quick_btn)
-
 	_play_btn = Button.new()
 	_play_btn.custom_minimum_size = Vector2(185, 40)
 	_play_btn.disabled = true
@@ -179,6 +170,13 @@ func open_tuner(clue_id: String = "clue_radio_tape") -> void:
 	_reset_lock()
 	current_clue_id = clue_id
 	is_open = true
+	var session := get_node("/root/GameSession")
+	var sample = session.load_audio_stream_safe("sfx_radio_1047")
+	if sample is AudioStreamOggVorbis:
+		_noise.stream = sample.duplicate()
+		_noise.stream.loop = true
+		_noise.volume_db = -26
+		_noise.play()
 	visible = true
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null and gs.case_data != null and gs.case_data.rules_version == 2:
@@ -194,12 +192,13 @@ func close_tuner() -> void:
 	if not is_open:
 		return
 	is_open = false
+	_noise.stop()
 	_reset_lock()
 	visible = false
 	closed.emit()
 	var session := get_node("/root/GameSession")
 	var state: CaseState = session.case_state
-	if state != null and state.case_id == "case_01_4b" and state.is_clue_discovered(current_clue_id) and state.radio_test.elapsed < 0:
+	if session.settings.get("guided_play",false) and state != null and state.case_id == "case_01_4b" and state.is_clue_discovered(current_clue_id) and state.radio_test.elapsed < 0:
 		var key := "supply.hint" if state.radio_test.connected else "supply.again"
 		session.toast_requested.emit(get_node("/root/I18n").t(key), false)
 
@@ -207,7 +206,6 @@ func close_tuner() -> void:
 func _reset_lock() -> void:
 	is_locked = false
 	_stable_time = 0.0
-	_lock_progress.value = 0
 	_held_time = 0.0
 	_held_key = 0
 
@@ -217,17 +215,11 @@ func tune_to(freq: float) -> void:
 	if next != _tenths:
 		is_locked = false
 		_stable_time = 0.0
-		_lock_progress.value = 0
 	_tenths = next
 	frequency_changed.emit(_tenths)
 	current_freq = _tenths / 10.0
-	_freq_slider.set_value_no_signal(current_freq)
 	_evaluate_signal()
 	_refresh_ui()
-
-
-func _on_freq_changed(val: float) -> void:
-	tune_to(val)
 
 
 var band_pass_on: bool = false
@@ -270,7 +262,6 @@ func _process(delta: float) -> void:
 		_held_time += delta
 	if not is_locked and EvidenceRules.in_band(_tenths, _assist.button_pressed):
 		_stable_time += delta
-		_lock_progress.value = _stable_time * 1000.0
 		if _stable_time + 0.000001 >= EvidenceRules.LOCK_MS / 1000.0:
 			is_locked = true
 			_evaluate_signal()
@@ -288,8 +279,9 @@ func _evaluate_signal() -> void:
 		strength = lerpf(28.0, 82.0, 1.0 - dist / 2.2)
 	elif absf(current_freq - 91.4) < 0.35 or absf(current_freq - 98.2) < 0.35 or absf(current_freq - 101.9) < 0.35:
 		strength = 54.0
-	if _vu_bar != null:
-		_vu_bar.value = strength
+	if _noise:
+		_noise.volume_db = -42. if is_locked else -20.-strength*.18
+		_noise.pitch_scale = .83+strength*.006
 	if _play_btn != null:
 		_play_btn.disabled = not is_locked
 	_transcript.disabled = not is_locked
@@ -339,7 +331,6 @@ func _refresh_ui() -> void:
 		var mains: bool = session.case_state.power_on and session.case_state.radio_test.connected
 		_title_lbl.text = "FM   /   " + i18n.t("supply.local" if mains else "supply.copy")
 	_freq_lbl.text = i18n.t("tuner.freq_label", {"freq": "%.1f" % current_freq})
-	_quick_btn.text = i18n.t("tuner.lock_btn")
 	_play_btn.text = i18n.t("tuner.play_btn")
 	_close_btn.text = i18n.t("tuner.close_btn")
 
@@ -350,7 +341,7 @@ func _refresh_ui() -> void:
 		if is_subcarrier_decrypted():
 			_ghost_lbl.text = "%s [SUB-CARRIER: CODE %s]" % [i18n.t("tuner.choose"), get_active_numbers_station_code()]
 		else:
-			_ghost_lbl.text = i18n.t("tuner.choose")
+			_ghost_lbl.text = ""
 	elif EvidenceRules.in_band(_tenths, _assist.button_pressed):
 		_signal_lbl.text = i18n.t("tuner.hold")
 		_signal_lbl.modulate = Color(0.98, 0.82, 0.38)
@@ -358,7 +349,7 @@ func _refresh_ui() -> void:
 	elif dist < 2.2:
 		_signal_lbl.text = i18n.t("tuner.signal_near")
 		_signal_lbl.modulate = Color(0.98, 0.82, 0.38)
-		_ghost_lbl.text = i18n.t("hud.radio_hint")
+		_ghost_lbl.text = ""
 	else:
 		_signal_lbl.text = i18n.t("tuner.signal_weak")
 		_signal_lbl.modulate = Color(0.68, 0.72, 0.78)
@@ -382,13 +373,15 @@ func _on_draw_dial() -> void:
 		var frac := float(i) / float(steps)
 		var x := lerpf(16.0, sz.x - 16.0, frac)
 		var major := (i % 4) == 0
-		var y0 := 14.0 if major else 26.0
+		if major:
+			_dial_canvas.draw_string(preload("res://assets/fonts/LiberationMono-Bold.ttf"),Vector2(x-15,19),str(88+i/2),HORIZONTAL_ALIGNMENT_CENTER,30,13,Color("dcc183"))
+		var y0 := 26.0 if major else 43.0
 		var col := Color(0.92, 0.78, 0.45, 0.85) if major else Color(0.65, 0.55, 0.35, 0.55)
 		_dial_canvas.draw_line(Vector2(x, y0), Vector2(x, sz.y - 12.0), col, 2.0 if major else 1.0)
 
 	# Live oscilloscope overlay wave on dial glass.
 	var wave_pts := PackedVector2Array()
-	var w_amp := 12.0 if is_locked else 5.0
+	var w_amp := 12.0 if is_locked else 4.0+_stable_time*9.
 	var w_col := Color(0.35, 0.96, 0.62, 0.72) if is_locked else Color(0.95, 0.72, 0.30, 0.42)
 	for j in range(49):
 		var t := float(j) / 48.0
@@ -397,15 +390,17 @@ func _on_draw_dial() -> void:
 		wave_pts.append(Vector2(wx, wy))
 	_dial_canvas.draw_polyline(wave_pts, w_col, 1.6, true)
 
-	# Target 104.7 subtle amber marker dot.
-	var target_frac := (TARGET_FREQ - MIN_FREQ) / (MAX_FREQ - MIN_FREQ)
-	var tx := lerpf(16.0, sz.x - 16.0, target_frac)
-	_dial_canvas.draw_circle(Vector2(tx, 10.0), 3.5, Color(0.35, 0.95, 0.55, 0.75))
-
 	# Glowing red analog tuning needle.
 	var cur_frac := (current_freq - MIN_FREQ) / (MAX_FREQ - MIN_FREQ)
 	var nx := lerpf(16.0, sz.x - 16.0, cur_frac)
 	_dial_canvas.draw_line(Vector2(nx, 4.0), Vector2(nx, sz.y - 4.0), Color(1.0, 0.22, 0.18, 0.98), 3.0)
+
+
+func _drag_dial(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed or event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		var p := clampf((event.position.x-16.)/maxf(1.,_dial_canvas.size.x-32.),0.,1.)
+		tune_to(lerpf(MIN_FREQ,MAX_FREQ,p))
+		_dial_canvas.accept_event()
 
 
 func _input(event: InputEvent) -> void:

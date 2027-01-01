@@ -131,7 +131,7 @@ func _build_ui() -> void:
 
 	# Frequency & timestamp broadcast badge
 	var freq_lbl := Label.new()
-	freq_lbl.text = "●  104.7 MHz   //   03:14"
+	freq_lbl.text = "●  KARASU   /   03:14"
 	freq_lbl.add_theme_font_size_override("font_size", 12)
 	freq_lbl.modulate = Color(0.95, 0.68, 0.32, 0.92)
 	left_rail.add_child(freq_lbl)

@@ -14,6 +14,7 @@ var _guide := Button.new()
 
 const Route := preload("res://scripts/ui/field_route.gd")
 var route := Route.new()
+var _guided := false
 var _lead: Label
 var _report: Button
 const GOLD := Color("f6c066")
@@ -156,12 +157,15 @@ func close_map() -> void:
 func _refresh_labels() -> void:
 	var i18n := get_node_or_null("/root/I18n")
 	_title_lbl.text = str(i18n.call("t", "map.title")) if i18n != null else "ARCHITECTURAL BLUEPRINT MAP [M]"
+	var gs := get_node("/root/GameSession")
+	_guided = gs.active_case_id=="case_00_tutorial" or gs.settings.get("guided_play",false)
+	_lead.visible = _guided or route.ready
 	_lead.text = i18n.t(route.lead) if route.lead != "" else ""
 	_report.text = i18n.t("map.report")
 	_report.visible = route.ready
 	_guide.text = i18n.t("map.guide")
 	_guide.visible = not route.ready and route.steps.size()>1
-	_legend_lbl.text = i18n.t("map.legend")
+	_legend_lbl.text = i18n.t("map.legend" if _guided else "map.plain")
 	_close_btn.text = str(i18n.call("t", "ui.close")) if i18n != null else "Close"
 
 
@@ -179,9 +183,9 @@ func _get_room_rects() -> Array[Dictionary]:
 
 
 func _color(id: String) -> Color:
-	if id==route.target:
+	if _guided and id==route.target:
 		return GOLD
-	if id==route.current or id in route.steps:
+	if id==route.current or (_guided and id in route.steps):
 		return MINT
 	return Color("c3daeb") if visited_rooms.has(id) else Color("839eb6")
 
@@ -247,7 +251,7 @@ func _on_draw_blueprint() -> void:
 		var at: Vector2 = to_px.call(gate.point.x,gate.point.y)
 		var step_a := route.steps.find(gate.a)
 		var step_b := route.steps.find(gate.b)
-		var via := step_a>=0 and step_b>=0 and absi(step_a-step_b)==1
+		var via := _guided and step_a>=0 and step_b>=0 and absi(step_a-step_b)==1
 		_canvas.draw_circle(at,6.,Color("0b1a29"))
 		if gate.locked:
 			_canvas.draw_line(at-Vector2(3,3),at+Vector2(3,3),Color.SALMON,2)
@@ -262,13 +266,13 @@ func _on_draw_blueprint() -> void:
 		var tone := _color(room.id)
 		var number := "%02d" % (i+1)
 		var y := 7.+i*row
-		if room.id==route.current or room.id==route.target:
+		if room.id==route.current or (_guided and room.id==route.target):
 			_canvas.draw_rect(Rect2(index_x,y,233,row),Color(tone,.14))
 			_canvas.draw_rect(Rect2(index_x,y,3,row),tone)
 		_canvas.draw_string(font,Vector2(index_x+10,y+row*.5+5),number+"   "+room.label,HORIZONTAL_ALIGNMENT_LEFT,216,13,tone)
 		_canvas.draw_circle(at,11,Color("0b1824"))
 		_canvas.draw_string(font,at+Vector2(-11,4),number,HORIZONTAL_ALIGNMENT_CENTER,22,12,tone)
-		if room.id==route.target:
+		if _guided and room.id==route.target:
 			_canvas.draw_arc(at,14,0,TAU,36,GOLD,2)
 	# Draw forensic markers & cold-spot rings if player has ForensicTools.
 	if _player_ref != null and _player_ref.get("forensic_tools") != null:

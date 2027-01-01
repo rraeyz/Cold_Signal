@@ -312,6 +312,7 @@ func _run() -> void:
 
 	# 5. Focus-out while Evidence Board is open must NOT open PauseMenu (Wayland dropdown fix)
 	gs.start_case_by_id("case_01_4b")
+	gs.settings.guided_play = true
 	root.disable_3d = true
 	var game := (load("res://scenes/game/case_4b_main.tscn") as PackedScene).instantiate() as Case4BMain
 	root.add_child(game)
@@ -410,6 +411,8 @@ func _run() -> void:
 	game.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
 	_check(not game.pause_menu.visible, "Window focus-out while EvidenceBoard is open does not slam PauseMenu over dropdowns")
 	game.free()
+	# Let the audio mixer release the last in-flight room sound.
+	await create_timer(.15).timeout
 	await process_frame
 
 	# P7 — Audio slot coverage, static cache/orphan cleanup, and README i18n count

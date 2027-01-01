@@ -218,6 +218,10 @@ func prompt(id: String) -> String:
 
 
 func rattle() -> void:
+	if not session.settings.get("guided_play",false):
+		_sound(gate.global_position,"wood_knock")
+		session.toast_requested.emit(lang.t("duty.locked"),false)
+		return
 	key_requested.emit()
 	_sound(gate.global_position,"wood_knock")
 	if not session.case_state.searching_duty_key or not session.settings.get("show_objectives",true):
