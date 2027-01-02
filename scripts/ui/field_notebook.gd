@@ -17,6 +17,9 @@ const BOLD := preload("res://assets/fonts/LiberationMono-Bold.ttf")
 var is_open: bool = false
 var album := preload("res://scripts/ui/print_album.gd").new()
 var _album_button := Button.new()
+var _pair := preload("res://scripts/ui/source_pair.gd").new()
+var _compare_button := Button.new()
+var _hint_stage := ""
 var _pages := VBoxContainer.new()
 var _awaiting_reply := false
 var current_hint_tier: int = 0
@@ -100,11 +103,17 @@ func _build_ui() -> void:
 
 	_close_btn = Button.new()
 	_close_btn.pressed.connect(close_notebook)
+	_compare_button.toggle_mode = true
+	head.add_child(_compare_button)
+	_compare_button.toggled.connect(_spread)
 	head.add_child(_close_btn)
 
 	_album_button.toggle_mode = true
 	head.add_child(_album_button)
 	_album_button.toggled.connect(func(on: bool) -> void:
+		if on:
+			_compare_button.button_pressed = false
+		_compare_button.disabled = on
 		album.visible = on
 		_pages.visible = not on
 	)
@@ -117,10 +126,11 @@ func _build_ui() -> void:
 	v.add_child(_leaf)
 	_pages.size_flags_vertical = SIZE_EXPAND_FILL
 	v.add_child(_pages)
+	v.add_child(_pair)
+	_pair.hide()
 	v = _pages
 	var add_row := HBoxContainer.new()
 	add_row.add_theme_constant_override("separation", 6)
-	v.add_child(add_row)
 
 	_note_input = LineEdit.new()
 	_note_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -180,6 +190,7 @@ func _build_ui() -> void:
 	_notes_log = RichTextLabel.new()
 	_notes_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_notes_log.bbcode_enabled = true
+	_notes_log.meta_clicked.connect(_reopen_pair)
 	_notes_log.add_theme_font_override("normal_font",MONO)
 	_notes_log.add_theme_font_override("italics_font",BOLD)
 	_notes_log.add_theme_font_override("bold_font",BOLD)
@@ -187,7 +198,7 @@ func _build_ui() -> void:
 	_notes_log.add_theme_color_override("default_color",Color("252c32"))
 	_notes_log.add_theme_constant_override("line_separation",5)
 	v.add_child(_notes_log)
-	v.move_child(add_row,-1)
+	_pages.get_parent().add_child(add_row)
 
 	v.add_child(HSeparator.new())
 
@@ -253,7 +264,22 @@ func _answer() -> void:
 		refresh_notes()
 
 
+func _spread(on: bool) -> void:
+	anchor_left = .02 if on else .505
+	offset_left = 0.
+	offset_right = 0.
+	_pages.visible = not on
+	_pair.visible = on
+	_album_button.disabled = on
+	_compare_button.text = get_node("/root/I18n").t("folio.back" if on else "folio.compare")
+	if on:
+		_pair.bind_sources(get_node("/root/GameSession").case_state)
+
+
 func open_notebook() -> void:
+	_compare_button.button_pressed = false
+	_hint_lbl.text = ""
+	_hint_stage = ""
 	_album_button.button_pressed = false
 	is_open = true
 	_minutes.clear()
@@ -279,15 +305,33 @@ func close_notebook() -> void:
 	closed.emit()
 
 
+func _reopen_pair(link: Variant) -> void:
+	var gs := get_node("/root/GameSession")
+	var index := str(link).to_int()
+	if index<0 or index>=gs.case_state.board_notes.size():
+		return
+	var sources: Variant = gs.case_state.board_notes[index].get("sources")
+	if gs.case_state.valid_pair(sources):
+		_compare_button.button_pressed = true
+		_pair.restore_pair(sources)
+
+
 func _on_add_note() -> void:
 	var txt := _note_input.text.strip_edges()
 	if txt.is_empty():
 		return
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null:
-		gs.dispatch({"type": "add_note", "text": txt})
+		var action := {"type":"add_note","text":txt}
+		if _pair.visible:
+			action.sources = _pair.current()
+		if not gs.dispatch(action).ok:
+			return
 	_note_input.text = ""
 	refresh_notes()
+	if _pair.visible:
+		_compare_button.button_pressed = false
+		_notes_log.scroll_to_line(_notes_log.get_line_count()-1)
 
 
 var _dispatch := DispatchHintService.new()
@@ -295,6 +339,8 @@ var _dispatch := DispatchHintService.new()
 
 func request_next_hint() -> String:
 	var gs := get_node("/root/GameSession")
+	if gs.case_state != null and not gs.case_state.field_question().is_empty():
+		return field_hint()
 	if gs.case_data != null and gs.case_data.rules_version == 2:
 		var hint := _dispatch.request(gs.case_data,gs.case_state)
 		var text: String = get_node("/root/I18n").t(hint.key)
@@ -305,6 +351,18 @@ func request_next_hint() -> String:
 	if _hint_lbl != null:
 		_hint_lbl.text = hint_text
 	return hint_text
+
+
+func field_hint() -> String:
+	var key: String = get_node("/root/GameSession").case_state.field_question()
+	var trn := get_node("/root/I18n")
+	if key!=_hint_stage:
+		current_hint_tier = 0
+		_hint_stage = key
+	current_hint_tier = mini(current_hint_tier+1,2)
+	_hint_lbl.text = trn.t(key if current_hint_tier==1 else "method."+key)
+	_hint_btn.text = trn.t("folio.method" if current_hint_tier==1 else "folio.repeat")
+	return _hint_lbl.text
 
 
 func get_progressive_hint(tier: int) -> String:
@@ -386,10 +444,19 @@ func refresh_notes() -> void:
 	var lines: Array[String] = []
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null and gs.case_state != null:
+		_compare_button.visible = gs.case_state.get_discovered_clue_count()>=2
+		if not _compare_button.visible:
+			_compare_button.button_pressed = false
+		_compare_button.text = i18n.t("folio.back" if _pair.visible else "folio.compare")
+		if _hint_stage!=gs.case_state.field_question():
+			_hint_stage = ""
+			_hint_lbl.text = ""
+		elif not _hint_stage.is_empty():
+			_hint_btn.text = i18n.t("folio.method" if current_hint_tier==1 else "folio.repeat")
 		_leaf.text = i18n.t("leaf."+gs.active_case_id)+"     /     %02d" % gs.case_state.get_discovered_clue_count()
 		_note_input.placeholder_text = i18n.t("leaf.note")
 		if gs.active_case_id in ObjectiveRules.CASES and (not gs.settings.get("guided_play",false) or not gs.case_state.field_question().is_empty()) and not gs.case_state.report_submitted:
-			lines.append("[i]"+i18n.t(question_key(gs.case_state))+"[/i]")
+			lines.append("[i]"+i18n.field_text(question_key(gs.case_state))+"[/i]")
 			lines.append("")
 		var field_question := preload("res://scripts/game/night_watch.gd").question(gs.case_state)
 		if gs.case_state.field_question().is_empty() and not field_question.is_empty() and not gs.free_roam and not gs.squad_save and not get_node("/root/CoopNet").is_active:
@@ -464,10 +531,16 @@ func refresh_notes() -> void:
 				lines.append("")
 				for ng_l in ng_lines:
 					lines.append("[i]" + ng_l.replace("[", "[lb]") + "[/i]")
-		for n in gs.case_state.board_notes:
+		for idx in gs.case_state.board_notes.size():
+			var n: Dictionary = gs.case_state.board_notes[idx]
 			if str(n.id).begins_with("print_") and album.PRINTS.has(str(n.id).trim_prefix("print_")):
 				continue
 			lines.append("• " + str(n.get("text", "")).replace("[","[lb]"))
+			if gs.case_state.valid_pair(n.get("sources")):
+				var names := _pair.citation(n.sources).replace("[","[lb]")
+				lines.append("[color=#793f31][url=%d]%s[/url][/color]" % [idx,names])
+	if gs!=null and gs.case_state!=null and gs.case_state.field_work and not gs.case_state.report_submitted and DeductionEngine.is_ready_to_deduce(gs.case_data,gs.case_state):
+		lines.push_front("[b]"+i18n.t("folio.ready")+"[/b]")
 	if lines.is_empty():
 		lines.append("[i]" + i18n.t("goal.empty") + "[/i]")
 	_notes_log.text = "\n".join(lines)

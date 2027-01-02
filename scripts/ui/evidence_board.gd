@@ -1635,6 +1635,9 @@ func _show_card_detail(card_id: String, photo_rec: Dictionary = {}) -> void:
 		for n in gs.case_state.board_notes:
 			if "note:%s" % str(n.get("id", "")) == card_id:
 				_detail_body.text = str(n.get("text", ""))
+				if gs.case_state.valid_pair(n.get("sources")):
+					for cid in n.sources:
+						_detail_body.text += "\n• " + i18n.field_text(gs.case_data.get_clue(cid).title_key)
 				return
 		return
 	var cdef: Dictionary = gs.case_data.get_clue(card_id)
@@ -1794,7 +1797,7 @@ func _rebuild_report_form() -> void:
 	title.add_theme_font_size_override("font_size", 16)
 	var pending: String = gs.case_state.field_question()
 	if not pending.is_empty():
-		title.text = i18n.t("report.title")+"   /   "+i18n.t(pending)
+		title.text = i18n.t("report.title")+"   /   "+i18n.field_text(pending)
 	_report_scroll_box.add_child(title)
 	if gs.settings.get("show_objectives", true) and (gs.active_case_id=="case_00_tutorial" or gs.settings.get("guided_play",false)) and not gs.case_state.report_submitted and not DeductionEngine.is_ready_to_deduce(gs.case_data, gs.case_state):
 		var tracker := ObjectiveRules.new()
@@ -2260,7 +2263,9 @@ func _on_submit_report(close_unconfirmed := false, confirm_squad := false) -> vo
 		if i18n != null:
 			lines.append(i18n.t("report.rejected_title"))
 			for hk in eval.get("hints", []):
-				lines.append("• " + i18n.t(str(hk)))
+				lines.append("• " + i18n.field_text(str(hk)))
+				if str(hk).begins_with("work.") and not gs.settings.get("guided_play",false):
+					break
 		_report_error_lbl.text = "\n".join(lines)
 		# Show Obra Dinn / Golden Idol partial lock-in progress so players know which answers are already verified!
 		var partial := DeductionEngine.evaluate_partial(gs.case_data, gs.case_state)

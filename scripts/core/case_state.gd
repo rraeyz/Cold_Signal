@@ -741,6 +741,15 @@ func _act_set_link_note(action: Dictionary) -> Dictionary:
 	return {"ok": false, "error": "link_not_found"}
 
 
+func valid_pair(pair: Variant) -> bool:
+	if not pair is Array or pair.size()!=2 or pair[0]==pair[1]:
+		return false
+	for id in pair:
+		if not id is String or not is_clue_discovered(id) or case_data.get_clue(id).is_empty():
+			return false
+	return true
+
+
 func _act_add_note(action: Dictionary) -> Dictionary:
 	var note_text := str(action.get("text", "")).strip_edges()
 	if note_text.is_empty():
@@ -749,7 +758,12 @@ func _act_add_note(action: Dictionary) -> Dictionary:
 	var card_id := "note:%s" % nid
 	if nid.is_empty() or board_cards.has(card_id):
 		return {"ok": false, "error": "invalid_note_id"}
-	board_notes.append({"id": nid, "text": note_text})
+	var note := {"id": nid, "text": note_text}
+	if action.has("sources"):
+		if not valid_pair(action.sources):
+			return {"ok":false,"error":"invalid_sources"}
+		note.sources = action.sources.duplicate()
+	board_notes.append(note)
 	var cell := _free_board_cell()
 	cell.x = float(action.get("x", cell.x))
 	cell.y = float(action.get("y", cell.y))
@@ -1000,7 +1014,10 @@ func serialize() -> Dictionary:
 
 	var notes_copy: Array = []
 	for n in board_notes:
-		notes_copy.append({"id": str(n.get("id", "")), "text": str(n.get("text", ""))})
+		var note := {"id": str(n.get("id", "")), "text": str(n.get("text", ""))}
+		if valid_pair(n.get("sources")):
+			note.sources = n.sources.duplicate()
+		notes_copy.append(note)
 
 	return {
 		"version": SERIALIZATION_VERSION,

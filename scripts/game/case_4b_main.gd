@@ -449,6 +449,11 @@ func request_dispatch_hint() -> String:
 	var i18n := get_node_or_null("/root/I18n")
 	if gs == null or i18n == null:
 		return ""
+	if gs.case_state != null and not gs.case_state.field_question().is_empty() and has_meta("field_notebook"):
+		var notebook: FieldNotebookOverlay = get_meta("field_notebook")
+		var help := notebook.field_hint()
+		hud.show_toast(help,false)
+		return help
 	var ppos := player.global_position if player != null else Vector3.ZERO
 	var h := _hints.request(gs.case_data, gs.case_state, ppos)
 	var params: Dictionary = h.get("params", {}) as Dictionary

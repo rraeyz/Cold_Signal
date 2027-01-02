@@ -1466,3 +1466,11 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] 4B’de üç rafta aynı açıdan önce ve sonra karşılaştırması yapıldı. Ansiklopedi dizisi içe aktarılan modelin gerçek merkezine göre oturuyor. Salonda saat yeniden görünüyor. Koğuş ve kampüste raf yükseklikleri ve kampüsteki masa üstü dizisi düzeltildi.
 - [x] Fotoğrafta basılı tutarak üç kat büyütme, kontrast, negatif ve mor ışık ayrımı aynı görselde denendi. Rehbersiz oyunda albüm cevabı etiketlemiyor. Silüetlerin saydamlığı uyumluluk modunda da malzeme üzerinden değişiyor.
 - [ ] Her odadaki her eşyanın temasını farklı görüş açılarından tek tek kontrol etmek. Otomatik yerleşim testleri tüm görsel kusurları yakalamıyor.
+
+## Saha defteri · kaynaklı notlar
+
+- [x] Dört vakada 17 araştırma aşaması için doğal soru, istenirse bağlam ve ikinci istekte yöntem. Rehbersiz rapor ilk eksik saha sorusunu gösteriyor. Yardım defterden veya telsiz yardım tuşundan çağrılabiliyor.
+- [x] Keşfedilen iki belgenin metnini yan yana açma, kaynaklı not yazma ve defterdeki kaynak satırından ikiliyi geri çağırma. Okumak kanıt üretmiyor. Eksik veya aynı iki kaynağı içeren işlem reddediliyor. Eski notların biçimi korunuyor.
+- [x] İzolasyon sorusu sahnedeki yatak sayısıyla tutarlı. Söküm belgesi sahte olduğunu başlığında ilan etmiyor. Koğuşta süre doğrulama ile kaynak karşılaştırma ayrıldı.
+- [x] Dört vakada TR/EN defter, yardım, not, JSON kaydı ve iki kaynağı yeniden açma testi. 1280 × 720 Godot görüntüleri tüm kanıtlar test verisi olarak yüklenerek karşılaştırıldı.
+- [ ] Yardım istemeden çözüm süresini yeni oyuncularla ölçmek ve not ekranını küçük monitörlerde uzun kullanıcı metinleriyle sınamak.
