@@ -1435,3 +1435,10 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] Görev kapsamı otomatik Godot rotaları ile odaklı mekanik testlerinin birleşimidir. Bazı testler hazır kanıtlarla başlıyor. Geçici izleyici 36 hedefte çözümü gördü. A08 seçimle sonraki bölüme geçiyor. Ana test 484/484 ve kanıt kombinasyonları 18.432/18.432.
 - [ ] Son sürümde beş vakayı baştan sona insan oyuncuyla, gerçek sesle ve hedef Windows donanımında dene. Görüntülü 4B oturumu salonda bellek sınırına ulaştı. Diğer testler ayrı süreçlerde tamamlandı. Yeni seslendirme veya Higgsfield harcaması yok.
 - [x] Son hol görüntüsü kapı kapalı, açık ve çalışma odasının içinden tekrar alındı. İlk CI çalışmasında eksik isteğe bağlı ses dosyası derlemeyi durdurdu. Vuruşu güvenli ses yükleyicisine taşıdım, altyazıyı sesten ayırdım ve GDScript taramasına bu hata için denetim ekledim.
+
+## Gece kayıtları — oyun akışı ve fiziksel etkileşim
+
+- [x] Beş vaka için ciltli saha defteri ve vakadaki bulgularla değişen sorular. Kanıt inceleme ekranı yenilendi. Boş kâğıt yerine çevrilebilen fotoğraf ve arka yüz eklendi.
+- [x] İngilizce dört saha kaydı üretildi ve dinlendi. 4B bandı, görevlinin aklanması, canlı hat sınaması ve mükerrer yatak bulgusu kayıtları açıyor. Defterden tekrar dinlenebiliyor. İngilizce ses tercihi ve konuşma altyazıları ayrı kalıyor.
+- [x] Tutma ve uzanma animasyonları için beş parmaklı eldiven, parmak eklemleri ve bilek hareketi eklendi. Eğitim turunda 5 bulgu, koğuş turunda 9 bulgu görüldü. Sanal ekran ve otomatik kontrol kullanıldı.
+- [ ] Vakalara özgü yeni olayları ve seçimleri sahada sınayıp kapanışa bağla. Cihazı kavrama ve elin yüzeye teması için ayrı kontrol yap. Görsel karşılaştırma ve temiz derlemeyi tekrar doğrula.

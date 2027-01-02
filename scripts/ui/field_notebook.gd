@@ -7,6 +7,12 @@ extends PanelContainer
 ## opening the full Corkboard.
 
 signal closed()
+signal replay_voice
+var _listen := Button.new()
+var _leaf := Label.new()
+var _opening: Tween
+const MONO := preload("res://assets/fonts/LiberationMono-Regular.ttf")
+const BOLD := preload("res://assets/fonts/LiberationMono-Bold.ttf")
 
 var is_open: bool = false
 var album := preload("res://scripts/ui/print_album.gd").new()
@@ -41,17 +47,38 @@ var _close_btn: Button = null
 
 func _ready() -> void:
 	BureauTheme.apply_to(self)
-	anchor_left = 0.55
+	anchor_left = 0.505
 	anchor_right = 0.98
-	anchor_top = 0.08
-	anchor_bottom = 0.90
+	anchor_top = 0.055
+	anchor_bottom = 0.945
 	visible = false
+	var cover := StyleBoxFlat.new()
+	cover.bg_color = Color("29241d")
+	cover.set_content_margin_all(8.)
+	cover.shadow_size = 18
+	cover.shadow_offset = Vector2(-6,7)
+	add_theme_stylebox_override("panel",cover)
 	_build_ui()
+	resized.connect(queue_redraw)
+
+
+func _draw() -> void:
+	var r := Rect2(Vector2(14,8),size-Vector2(23,18))
+	draw_rect(r,Color("d3c49f"))
+	draw_rect(Rect2(28,10,5,size.y-18),Color("58463530"))
+	draw_line(Vector2(46,12),Vector2(46,size.y-10),Color("ac503c88"),1.)
+	for i in range(38,int(size.y)-30,36):
+		draw_circle(Vector2(26,i),5.,Color("382f22"))
+		draw_line(Vector2(3,i+2),Vector2(26,i+2),Color("140e09aa"),5.)
+		draw_line(Vector2(3,i),Vector2(26,i),Color("847869"),4.)
+		draw_line(Vector2(4,i-1),Vector2(26,i-1),Color("dfd6c3"),1.)
+	draw_line(Vector2(51,59),Vector2(size.x-25,59),Color("934936"),2.)
+
 
 
 func _build_ui() -> void:
 	var m := MarginContainer.new()
-	m.add_theme_constant_override("margin_left", 18)
+	m.add_theme_constant_override("margin_left", 47)
 	m.add_theme_constant_override("margin_right", 18)
 	m.add_theme_constant_override("margin_top", 16)
 	m.add_theme_constant_override("margin_bottom", 16)
@@ -66,7 +93,9 @@ func _build_ui() -> void:
 	_title_lbl = Label.new()
 	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title_lbl.add_theme_font_size_override("font_size", 18)
-	_title_lbl.modulate = Color(0.95, 0.78, 0.42)
+	_title_lbl.add_theme_font_override("font",BOLD)
+	_title_lbl.add_theme_color_override("font_color",Color("342d25"))
+	_title_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	head.add_child(_title_lbl)
 
 	_close_btn = Button.new()
@@ -82,6 +111,10 @@ func _build_ui() -> void:
 	album.size_flags_vertical = SIZE_EXPAND_FILL
 	v.add_child(album)
 	album.knock_requested.connect(_answer)
+	_leaf.add_theme_font_override("font",BOLD)
+	_leaf.add_theme_font_size_override("font_size",14)
+	_leaf.add_theme_color_override("font_color",Color("823a2d"))
+	v.add_child(_leaf)
 	_pages.size_flags_vertical = SIZE_EXPAND_FILL
 	v.add_child(_pages)
 	v = _pages
@@ -98,6 +131,11 @@ func _build_ui() -> void:
 	_add_btn.pressed.connect(_on_add_note)
 	add_row.add_child(_add_btn)
 
+	v.add_child(_listen)
+	_listen.pressed.connect(func() -> void:
+		close_notebook()
+		replay_voice.emit()
+	)
 	v.add_child(_samples)
 	_deck.bus = &"Room_Dry"
 	_deck.volume_db = -5.
@@ -142,7 +180,14 @@ func _build_ui() -> void:
 	_notes_log = RichTextLabel.new()
 	_notes_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_notes_log.bbcode_enabled = true
+	_notes_log.add_theme_font_override("normal_font",MONO)
+	_notes_log.add_theme_font_override("italics_font",BOLD)
+	_notes_log.add_theme_font_override("bold_font",BOLD)
+	_notes_log.add_theme_font_size_override("normal_font_size",16)
+	_notes_log.add_theme_color_override("default_color",Color("252c32"))
+	_notes_log.add_theme_constant_override("line_separation",5)
 	v.add_child(_notes_log)
+	v.move_child(add_row,-1)
 
 	v.add_child(HSeparator.new())
 
@@ -154,7 +199,8 @@ func _build_ui() -> void:
 	_hint_lbl = Label.new()
 	_hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint_lbl.add_theme_font_size_override("font_size", 13)
-	_hint_lbl.modulate = Color(0.75, 0.90, 1.0)
+	for item in [_hint_lbl,_question,_echo_line,_ash_label]:
+		item.add_theme_color_override("font_color",Color("562e23"))
 	v.add_child(_hint_lbl)
 
 
@@ -213,6 +259,15 @@ func open_notebook() -> void:
 	_minutes.clear()
 	visible = true
 	refresh_notes()
+	if _opening and _opening.is_valid():
+		_opening.kill()
+	pivot_offset = Vector2(size.x,size.y*.9)
+	rotation = 0.
+	scale = Vector2.ONE
+	if not get_node("/root/GameSession").settings.get("steady_lights",false):
+		_opening = create_tween().set_parallel()
+		_opening.tween_property(self,"rotation",0.,.22).from(.055).set_trans(Tween.TRANS_SINE)
+		_opening.tween_property(self,"scale",Vector2.ONE,.22).from(Vector2(.94,.94)).set_trans(Tween.TRANS_SINE)
 
 
 func close_notebook() -> void:
@@ -331,9 +386,14 @@ func refresh_notes() -> void:
 	var lines: Array[String] = []
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null and gs.case_state != null:
-		if gs.active_case_id in ObjectiveRules.CASES and gs.active_case_id != "case_00_tutorial" and not gs.settings.get("guided_play",false) and not gs.case_state.report_submitted:
-			lines.append("[i]"+i18n.t("journal."+gs.active_case_id)+"[/i]")
+		_leaf.text = i18n.t("leaf."+gs.active_case_id)+"     /     %02d" % gs.case_state.get_discovered_clue_count()
+		_note_input.placeholder_text = i18n.t("leaf.note")
+		if gs.active_case_id in ObjectiveRules.CASES and not gs.settings.get("guided_play",false) and not gs.case_state.report_submitted:
+			lines.append("[i]"+i18n.t(question_key(gs.case_state))+"[/i]")
 			lines.append("")
+		var reel := preload("res://scripts/game/field_recording.gd").available(gs.case_state)
+		_listen.visible = not reel.is_empty() and not gs.free_roam and not gs.case_state.report_submitted
+		_listen.text = i18n.t("reel.replay")
 		album.collect(gs.case_state)
 		_album_button.visible = not album.codes.is_empty()
 		_album_button.text = i18n.t("keepsake.album")+"  %02d" % album.codes.size()
@@ -426,3 +486,26 @@ func _show_samples(state: CaseState, i18n: Node) -> void:
 func _replay(kind: String) -> void:
 	_deck.stream = WorldEventPlayer.CLIPS[kind]
 	_deck.play()
+
+
+static func question_key(state: CaseState) -> String:
+	match state.case_id:
+		"case_00_tutorial":
+			return "leaf.intake"
+		"case_01_4b":
+			if state.is_clue_discovered("clue_radio_tape") and state.is_clue_discovered("clue_police_file"):
+				return "leaf.flat"
+		"case_02_karasu":
+			if state.ward_gap_verified:
+				return "leaf.ward"
+		"case_03_relay":
+			if state.rescue=="confirmed":
+				return "leaf.safe"
+			if state.rescue=="team_sent":
+				return "leaf.sent"
+			if state.relay_test.verified:
+				return "leaf.relay"
+		"case_complex_karasu":
+			if state.board_cards.has("note:double_bed"):
+				return "leaf.complex"
+	return "journal."+state.case_id

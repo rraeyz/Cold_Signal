@@ -28,6 +28,7 @@ const STAND_EYE_H := 1.66
 const CROUCH_EYE_H := 1.02
 const GRAVITY := 18.0
 
+var hand := preload("res://scripts/player/contact_hand.gd").new()
 var instruments := FieldInstruments.new()
 var active_tool: int = TOOL_INSPECT
 var flashlight_on: bool = true
@@ -142,6 +143,7 @@ func _build_rig() -> void:
 	head.add_child(camera)
 	instruments.name = "ToolMount"
 	camera.add_child(instruments)
+	add_child(hand)
 
 	# Smoothly swaying flashlight pivot (Left Hand — always active alongside Camera/EMF).
 	flashlight_pivot = Node3D.new()
@@ -462,6 +464,8 @@ func _physics_process(delta: float) -> void:
 	_advance_contact(delta, Input.is_action_pressed("interact"))
 	_update_emf_meter(delta)
 	instruments.advance(delta,self)
+	if DisplayServer.get_name()!="headless":
+		hand.advance(delta,self)
 
 
 func _cancel_contact() -> void:
@@ -789,12 +793,16 @@ func try_interact(force_peek: bool = false) -> Dictionary:
 		if hit.get("collider") == current_interactable:
 			var point := current_interactable.to_local(hit.position)
 			on_drag = Vector2(point.x,point.z).distance_to(preload("res://scripts/world/salt_trace.gd").DRAG) < .094
+	var item := current_interactable
+	var pull := item.kind=="drawer" and not item._is_open
 	var res := current_interactable.interact({
 		"salt_drag":on_drag,
 		"uv_active": flashlight_on and uv_mode,
 		"emf_active": active_tool == TOOL_EMF,
 		"peek_mode": peek,
 	})
+	if res.get("ok",false) and item.kind in ["door","drawer","breaker","light_switch","faucet","radio_plug"]:
+		hand.touch(item.kind,pull)
 	if bool(res.get("play_radio", false)):
 		radio_transcript_requested.emit()
 	if bool(res.get("open_inspect_3d", false)):

@@ -1098,7 +1098,7 @@ func _rebuild_corkboard_cards() -> void:
 		_cover.visible = _cover.texture != null and get_viewport_rect().size.y >= 650
 		_detail_body.text = i18n.t("board.controls")
 		if state.case_id in ObjectiveRules.CASES and state.case_id != "case_00_tutorial" and not state.report_submitted:
-			_detail_body.text = i18n.t("journal."+state.case_id)+"\n\n"+_detail_body.text
+			_detail_body.text = i18n.t(FieldNotebookOverlay.question_key(state))+"\n\n"+_detail_body.text
 	_cork_canvas.queue_redraw()
 
 

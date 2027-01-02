@@ -19,6 +19,9 @@ var _preview: SubViewportContainer
 var _base_depth := 0.0
 var _zoom_z: float = 1.05
 
+var _print: Node3D
+var _stamp_id := Label.new()
+var _location := TextureRect.new()
 var _title_lbl: Label = null
 var _detail_lbl: RichTextLabel = null
 var _hint_lbl: Label = null
@@ -122,6 +125,12 @@ func _build_ui() -> void:
 	var info_panel := PanelContainer.new()
 	info_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info_panel.size_flags_stretch_ratio = 1.0
+	var sheet := StyleBoxFlat.new()
+	sheet.bg_color = Color("ded3b6")
+	sheet.border_color = Color("873b2c")
+	sheet.border_width_top = 6
+	sheet.shadow_size = 12
+	info_panel.add_theme_stylebox_override("panel",sheet)
 	hbox.add_child(info_panel)
 
 	var info_margin := MarginContainer.new()
@@ -135,7 +144,16 @@ func _build_ui() -> void:
 	vbox.add_theme_constant_override("separation", 14)
 	info_margin.add_child(vbox)
 
+	_stamp_id.add_theme_font_override("font",preload("res://assets/fonts/LiberationMono-Bold.ttf"))
+	_stamp_id.add_theme_color_override("font_color",Color("80382c"))
+	vbox.add_child(_stamp_id)
+	_location.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_location.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_location.custom_minimum_size.y = 142
+	_location.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_child(_location)
 	_title_lbl = Label.new()
+	_title_lbl.add_theme_color_override("font_color",Color("24251e"))
 	_title_lbl.add_theme_font_size_override("font_size", 24)
 	_title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(_title_lbl)
@@ -148,11 +166,14 @@ func _build_ui() -> void:
 	_detail_lbl.fit_content = false
 	_detail_lbl.bbcode_enabled = true
 	_detail_lbl.add_theme_font_size_override("normal_font_size", 16)
+	_detail_lbl.add_theme_font_override("normal_font",preload("res://assets/fonts/LiberationMono-Regular.ttf"))
+	_detail_lbl.add_theme_constant_override("line_separation",4)
+	_detail_lbl.add_theme_color_override("default_color",Color("212c30"))
 	vbox.add_child(_detail_lbl)
 
 	_hint_lbl = Label.new()
 	_hint_lbl.add_theme_font_size_override("font_size", 13)
-	_hint_lbl.modulate = Color(0.70, 0.78, 0.88)
+	_hint_lbl.add_theme_color_override("font_color",Color("664839"))
 	_hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(_hint_lbl)
 
@@ -252,6 +273,7 @@ func open_for_clue(clue_id: String) -> void:
 	is_open = true
 	visible = true
 	_stamp = null
+	_print = null
 	_dragging = false
 	var candle := clue_id == "clue_cursed_candle"
 	_zoom_z = .58 if candle else .95
@@ -292,17 +314,11 @@ func open_for_clue(clue_id: String) -> void:
 		if candle:
 			_mount_stamp(slot)
 	else:
-		# Flat document / newspaper clipping inspect card (architectural paper plane, not furniture).
-		var mi := MeshInstance3D.new()
-		var qm := QuadMesh.new()
-		qm.size = Vector2(0.42, 0.54)
-		mi.mesh = qm
-		var mat := StandardMaterial3D.new()
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mat.albedo_color = Color(0.76, 0.70, 0.56) if clue_id != "clue_burnt_clipping" else Color(0.42, 0.36, 0.28)
-		mat.roughness = 0.92
-		mi.material_override = mat
-		_pivot.add_child(mi)
+		_print = preload("res://scripts/ui/exhibit_print.gd").new()
+		_pivot.add_child(_print)
+		_print.mount(clue_id,gs.active_case_id)
+		_pivot.rotation = Vector3(.03,-.16,-.063)
+		_inspect_cam.position.y = 0.
 
 	_refresh_text()
 
@@ -333,10 +349,17 @@ func _refresh_text() -> void:
 		_detail_lbl.text = ""
 		return
 	var cdef: Dictionary = gs.case_data.get_clue(_current_clue_id)
+	_location.texture = preload("res://scripts/ui/dossier_art.gd").texture(gs.active_case_id)
+	_location.visible = _location.texture != null and get_viewport_rect().size.y>=680 and BureauTheme.text_scale<1.25
+	_stamp_id.text = i18n.t("leaf.evidence",{"number":"%03d" % (gs.case_data.get_all_clue_ids().find(_current_clue_id)+1)}) + "   ·   " + i18n.t("leaf."+gs.active_case_id)
 	_title_lbl.text = i18n.t(str(cdef.get("title_key", "inspect.title")))
 	_detail_lbl.text = i18n.t(str(cdef.get("detail_key", "")))
+	if is_instance_valid(_print):
+		_print.heading.text = i18n.t("leaf."+gs.active_case_id)
+		_print.serial.text = _title_lbl.text
+		_print.reverse.text = i18n.t("leaf.manual" if _current_clue_id=="clue_tut_brief" else str(cdef.get("summary_key","")))
 	if hotspot_btn.visible and gs.case_state != null and gs.case_state.stamp_seen:
-		_detail_lbl.text += "\n\n[color=#f2c970]%s[/color]" % i18n.t("inspect.hotspot_found")
+		_detail_lbl.text += "\n\n[color=#733728]%s[/color]" % i18n.t("inspect.hotspot_found")
 		if not gs.case_state.is_clue_discovered(_current_clue_id):
 			_detail_lbl.text += "\n\n"+i18n.field_observation("brass_next", gs.settings.get("guided_play", false))
 

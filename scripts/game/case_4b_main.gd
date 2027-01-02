@@ -238,6 +238,8 @@ func _ready() -> void:
 	elif session.start_reason == session.StartReason.NEW and not session.free_roam:
 		story_beats.on_arrival()
 	_wire_coop_net()
+	if not session.free_roam:
+		preload("res://scripts/game/field_recording.gd").new().install(self)
 	_install_autosave.call_deferred()
 	if session.squad_save and session.case_state.report_submitted:
 		get_meta("briefing_overlay").close_briefing()
