@@ -102,6 +102,12 @@ func load_asset() -> bool:
 		if fit_scale_to_expected:
 			_fit_to_expected_bounds(_content_root)
 		var bounds := model_bounds(_content_root)
+		# This set's imported pivot sits at the first spine. Place the full
+		# row on its centreline after scaling, including mirrored shelves.
+		if asset_id=="book_encyclopedia_set_01":
+			var midpoint := bounds.get_center()
+			_content_root.position -= Vector3(midpoint.x,0.,midpoint.z)
+			bounds = model_bounds(_content_root)
 		if not bounds.has_surface():
 			push_error("Missing geometry: " + asset_id)
 			return false

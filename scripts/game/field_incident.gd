@@ -137,7 +137,7 @@ func _cross(dt: float) -> void:
 	var stride := t*PI*4.
 	shadow.global_position = start.lerp(finish,t)+Vector3.UP*.038*absf(sin(stride))
 	shadow.scale.y = 1.-.19*smoothstep(.52,.94,t) if cue=="smoke" else 1.
-	shadow.transparency = 1.-weight
+	(shadow.material_override as StandardMaterial3D).albedo_color.a = weight
 	light.light_energy = weight*.75
 	if int(t*4.)!=last_step and t<1.:
 		last_step = int(t*4.)

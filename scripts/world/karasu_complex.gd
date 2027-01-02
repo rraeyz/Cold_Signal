@@ -534,9 +534,9 @@ func _build_complex_asset_slots() -> void:
 		{"id": "dining_chair_02", "pos": Vector3(-12.5, 0.0, -2.5), "rot": PI},
 		{"id": "desk_lamp_arm_01", "pos": Vector3(-13.12, 0.78, -3.70), "rot": 0.5},
 		{"id": "wooden_bookshelf_worn", "pos": Vector3(-14.4, 0.0, -5.0), "rot": PI * 0.5},
-		{"id": "book_encyclopedia_set_01", "pos": Vector3(-14.32, 0.74, -5.0), "rot": PI * 0.5},
-		{"id": "book_encyclopedia_set_01", "pos": Vector3(-14.32, 1.12, -5.0), "rot": PI * 0.5},
-		{"id": "book_encyclopedia_set_01", "pos": Vector3(-11.93, 0.78, -3.5), "rot": 0.2},
+		{"id": "book_encyclopedia_set_01", "pos": Vector3(-14.38, 0.671, -4.85), "rot": PI * 0.5},
+		{"id": "book_encyclopedia_set_01", "pos": Vector3(-14.38, 1.277, -5.18), "rot": PI * 0.5},
+		{"id": "book_encyclopedia_set_01", "pos": Vector3(-12.04, 0.78, -3.5), "rot": 0.2},
 		{"id": "binder_notebook", "pos": Vector3(-13.08, 0.78, -3.36), "rot": -0.2},
 		{"id": "GothicBed_01", "pos": Vector3(-5.5, 0.0, -4.95), "rot": 0.0},
 		{"id": "throw_pillows_01", "pos": Vector3(-5.5, 0.68, -5.65), "rot": 0.2},
@@ -558,7 +558,7 @@ func _build_complex_asset_slots() -> void:
 		{"id": "steel_frame_shelves_02", "pos": Vector3(7.42, 0.0, 1.51), "rot": 0.0},
 		{"id": "GothicCabinet_01", "pos": Vector3(0.4, 0.0, -2.5), "rot": PI * 0.5},
 		{"id": "Shelf_01", "pos": Vector3(0.4, 0.0, -4.0), "rot": PI * 0.5},
-		{"id": "medical_box", "pos": Vector3(0.4, 1.08, -4.0), "rot": PI * 0.5},
+		{"id": "medical_box", "pos": Vector3(0.528, 0.942, -4.0), "rot": PI * 0.5},
 		{"id": "vintage_microscope", "pos": Vector3(1.88, 0.78, -2.51), "rot": 0.0},
 		{"id": "WoodenTable_01", "pos": Vector3(2.2, 0.0, -2.5), "rot": 0.0},
 		{"id": "dining_chair_02", "pos": Vector3(2.2, 0.0, -1.6), "rot": PI},
@@ -598,6 +598,13 @@ func _build_complex_asset_slots() -> void:
 			slot.fit_scale_to_expected = true
 			slot.fit_footprint = true
 			slot.expected_size_m = Vector3(1.80,.78,.66)
+		elif aid=="book_encyclopedia_set_01":
+			slot.generate_collision = false
+		elif aid=="medical_box" and is_equal_approx(slot.position.z,-4.):
+			slot.expected_size_m = Vector3(.32,.21,.18)
+			slot.fit_scale_to_expected = true
+			slot.fit_footprint = true
+			slot.generate_collision = false
 		elif aid == "ornate_mirror_01":
 			# The generic collision fallback is deeper than the entire mirror.
 			slot.expected_size_m = Vector3(.487,.744,.027)

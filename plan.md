@@ -1463,3 +1463,6 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] Koğuşta yangın kökeni, zaman aralığı ve görevlinin izini kül veya uyarı saatinden kanıtlama. Röle’de kaydı ayırma, iki farklı soruya yanıt alma ve ekip sevki. Kampüste çift bileklik, röle kaydı ve aynadaki kişiyi fotoğraflama. Sayaç doldurarak vaka süresi uzatılmadı.
 - [x] Koğuşta ve Röle’de hareketli silüetler, ayrı ses ve ışık. Ayarlarda dört sekme yenilendi. Metin uzunluğuna göre bildirim süresi ve konuşma sırasında bildirim erteleme eklendi.
 - [ ] İlk kez oynayan kişilerle doğal bölüm sürelerini ölçmek. Otomatik yürüyüş ve kurgu testlerinin süresi oyuncunun çözüm süresi sayılmıyor.
+- [x] 4B’de üç rafta aynı açıdan önce ve sonra karşılaştırması yapıldı. Ansiklopedi dizisi içe aktarılan modelin gerçek merkezine göre oturuyor. Salonda saat yeniden görünüyor. Koğuş ve kampüste raf yükseklikleri ve kampüsteki masa üstü dizisi düzeltildi.
+- [x] Fotoğrafta basılı tutarak üç kat büyütme, kontrast, negatif ve mor ışık ayrımı aynı görselde denendi. Rehbersiz oyunda albüm cevabı etiketlemiyor. Silüetlerin saydamlığı uyumluluk modunda da malzeme üzerinden değişiyor.
+- [ ] Her odadaki her eşyanın temasını farklı görüş açılarından tek tek kontrol etmek. Otomatik yerleşim testleri tüm görsel kusurları yakalamıyor.

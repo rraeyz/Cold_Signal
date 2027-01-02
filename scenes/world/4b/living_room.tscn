@@ -221,7 +221,7 @@ expected_size_m = Vector3(0.45, 0.26, 0.22)
 generate_collision = false
 
 [node name="book_encyclopedia_set_01_36" type="Node3D" parent="FixedProps/wooden_bookshelf_worn"]
-position = Vector3(-0.14, 0.961, 0.04)
+position = Vector3(-0.225, 0.961, 0.04)
 script = ExtResource("1_slot")
 placement_id = "living_room.wooden_bookshelf_worn.book_encyclopedia_set_01_36"
 asset_id = "book_encyclopedia_set_01"
@@ -229,7 +229,7 @@ expected_size_m = Vector3(0.45, 0.26, 0.22)
 generate_collision = false
 
 [node name="mantel_clock_01" type="Node3D" parent="FixedProps/wooden_bookshelf_worn"]
-position = Vector3(0.24, 0.961, 0.04)
+position = Vector3(0.32, 0.961, 0.04)
 script = ExtResource("1_slot")
 placement_id = "living_room.wooden_bookshelf_worn.mantel_clock_01"
 asset_id = "mantel_clock_01"
@@ -237,7 +237,7 @@ expected_size_m = Vector3(0.24, 0.24, 0.14)
 generate_collision = false
 
 [node name="book_encyclopedia_set_01_38" type="Node3D" parent="FixedProps/wooden_bookshelf_worn"]
-position = Vector3(0.06, 1.277, 0.04)
+position = Vector3(0.156, 1.277, 0.04)
 script = ExtResource("1_slot")
 placement_id = "living_room.wooden_bookshelf_worn.book_encyclopedia_set_01_38"
 asset_id = "book_encyclopedia_set_01"

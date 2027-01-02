@@ -48,7 +48,7 @@ fit_scale_to_expected = true
 fit_footprint = true
 
 [node name="volumes" type="Node3D" parent="FixedProps/shelf_01"]
-position = Vector3(-0.175, 1.078, 0.123)
+position = Vector3(-0.022, 1.078, 0.123)
 script = ExtResource("1_slot")
 placement_id = "hallway.shelf_01.volumes"
 asset_id = "book_encyclopedia_set_01"
@@ -78,7 +78,7 @@ fit_footprint = true
 generate_collision = false
 
 [node name="almanacs" type="Node3D" parent="FixedProps/shelf_01"]
-position = Vector3(-0.078, 0.272, 0.123)
+position = Vector3(0.041, 0.272, 0.123)
 script = ExtResource("1_slot")
 placement_id = "hallway.shelf_01.almanacs"
 asset_id = "book_encyclopedia_set_01"

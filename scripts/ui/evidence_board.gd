@@ -747,8 +747,12 @@ func _build_photo_lightbox() -> void:
 	var sh := load("res://shaders/photo_enhance.gdshader") as Shader
 	_lightbox_shader = ShaderMaterial.new()
 	_lightbox_shader.shader = sh
-	_lightbox_shader.set_shader_parameter("enhance_strength", 0.0)
+	_apply_lightbox_filter()
 	_lightbox_tex.material = _lightbox_shader
+	_lightbox_tex.mouse_filter = Control.MOUSE_FILTER_STOP
+	_lightbox_tex.mouse_default_cursor_shape = Control.CURSOR_CROSS
+	_lightbox_tex.gui_input.connect(_magnify)
+	_lightbox_tex.mouse_exited.connect(func(): _lightbox_shader.set_shader_parameter("zoom",1.))
 	v.add_child(_lightbox_tex)
 
 	var row := HBoxContainer.new()
@@ -784,19 +788,25 @@ func _build_photo_lightbox() -> void:
 	row.add_child(_lightbox_close_btn)
 
 
+func _magnify(event: InputEvent) -> void:
+	if not event is InputEventMouse or not _lightbox_tex.texture:
+		return
+	var mouse := event as InputEventMouse
+	if not (mouse.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		_lightbox_shader.set_shader_parameter("zoom",1.)
+		return
+	var area := _lightbox_tex.size
+	var image := _lightbox_tex.texture.get_size()
+	var ratio := area/image
+	var fitted := image*minf(ratio.x,ratio.y)
+	var uv := (mouse.position-(area-fitted)*.5)/fitted
+	_lightbox_shader.set_shader_parameter("focus",uv.clamp(Vector2.ZERO,Vector2.ONE))
+	_lightbox_shader.set_shader_parameter("zoom",3.)
+
+
 func _apply_lightbox_filter() -> void:
-	if _lightbox_shader != null:
-		_lightbox_shader.set_shader_parameter("enhance_strength", 1.0 if _lightbox_filter_mode >= 1 else 0.0)
-	if _lightbox_tex != null:
-		match _lightbox_filter_mode:
-			0:
-				_lightbox_tex.modulate = Color(1.0, 1.0, 1.0, 1.0)
-			1:
-				_lightbox_tex.modulate = Color(1.25, 1.25, 1.25, 1.0)
-			2:
-				_lightbox_tex.modulate = Color(0.75, 0.92, 1.18, 1.0)
-			3:
-				_lightbox_tex.modulate = Color(0.82, 0.56, 1.35, 1.0)
+	_lightbox_shader.set_shader_parameter("process_mode",_lightbox_filter_mode)
+	_lightbox_shader.set_shader_parameter("zoom",1.)
 
 
 func _build_timeline_tab() -> void:
@@ -1314,7 +1324,7 @@ func _create_photo_card(card_id: String, photo_rec: Dictionary, i18n: Node) -> P
 	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(cap)
 
-	if bool(photo_rec.get("has_silhouette", false)):
+	if get_node("/root/GameSession").settings.get("guided_play",false) and bool(photo_rec.get("has_silhouette", false)):
 		var sil := Label.new()
 		sil.text = i18n.t("board.photo_silhouette")
 		sil.add_theme_font_size_override("font_size", 10)
@@ -1389,7 +1399,7 @@ func open_photo_lightbox(photo_rec: Dictionary) -> void:
 	var anom_txt := ""
 	if i18n != null:
 		anom_txt = i18n.t("board.yes" if bool(photo_rec.get("has_silhouette", false)) else "board.no")
-		_lightbox_meta_lbl.text = i18n.t("board.photo_meta", {
+		_lightbox_meta_lbl.text = i18n.t("board.photo_meta" if gs.settings.get("guided_play",false) else "plate.info", {
 			"id": str(photo_rec.get("label", photo_rec.get("id", ""))),
 			"room": room_txt,
 			"anomaly": anom_txt,
@@ -1397,7 +1407,8 @@ func open_photo_lightbox(photo_rec: Dictionary) -> void:
 		if _lightbox_tex.texture == null:
 			_lightbox_meta_lbl.text = i18n.t("board.photo_missing")
 	_lightbox_enhanced = false
-	_lightbox_shader.set_shader_parameter("enhance_strength", 0.0)
+	_lightbox_filter_mode = 0
+	_apply_lightbox_filter()
 	_refresh_static_labels()
 	_lightbox_root.visible = true
 

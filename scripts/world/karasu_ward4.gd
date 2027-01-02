@@ -630,9 +630,9 @@ func _build_asset_slots() -> void:
 	_office_cabinet = _spawn_slot(props, "GothicCommode_01", Vector3(1.83, 0.0, -4.35), -90.0, Vector3(1.05, 0.88, 0.52), false)
 	_spawn_slot(props, "vintage_microscope", Vector3(1.72, 0.88, -4.55), -90.0, Vector3(0.22, 0.38, 0.24), false)
 	_spawn_slot(props, "wooden_bookshelf_worn", Vector3(-1.91, 0.0, -4.20), 90.0, Vector3(1.05, 1.95, 0.38), true)
-	_spawn_slot(props, "book_encyclopedia_set_01", Vector3(-1.84, 0.68, -4.05), 90.0, Vector3(0.48, 0.28, 0.22), false)
-	_spawn_slot(props, "book_encyclopedia_set_01", Vector3(-1.84, 1.05, -4.20), 90.0, Vector3(0.48, 0.28, 0.22), false)
-	_spawn_slot(props, "book_encyclopedia_set_01", Vector3(-1.84, 1.44, -4.35), 90.0, Vector3(0.48, 0.28, 0.22), false)
+	_spawn_slot(props, "book_encyclopedia_set_01", Vector3(-1.89, 0.634, -4.05), 90.0, Vector3(0.48, 0.237, 0.22), false)
+	_spawn_slot(props, "book_encyclopedia_set_01", Vector3(-1.89, 0.909, -4.20), 90.0, Vector3(0.48, 0.237, 0.22), false)
+	_spawn_slot(props, "book_encyclopedia_set_01", Vector3(-1.89, 1.207, -4.35), 90.0, Vector3(0.48, 0.237, 0.22), false)
 	_spawn_slot(props, "desk_lamp_arm_01", Vector3(-0.88, 0.76, -5.05), 30.0, Vector3(0.24, 0.52, 0.34), false)
 	_spawn_slot(props, "vintage_radio_transceiver", Vector3(0.15, 0.76, -4.95), -15.0, Vector3(0.42, 0.24, 0.28), false)
 	_spawn_slot(props, "binder_notebook", Vector3(-0.35, 0.76, -4.68), 10.0, Vector3(0.24, 0.05, 0.30), false)
@@ -655,7 +655,7 @@ func _build_asset_slots() -> void:
 
 	# Hydrotherapy Room
 	_spawn_slot(props, "Shelf_01", Vector3(-2.75, 0.0, 0.65), 180.0, Vector3(0.95, 1.70, 0.38), true)
-	_spawn_slot(props, "medical_box", Vector3(-2.75, 1.08, 0.60), 180.0, Vector3(0.32, 0.22, 0.18), false)
+	_spawn_slot(props, "medical_box", Vector3(-2.75, 0.942, 0.522), 180.0, Vector3(0.32, 0.21, 0.18), false)
 	_spawn_slot(props, "industrial_wall_lamp", Vector3(-3.81, 2.31, -0.65), 90.0, Vector3(0.18, 0.24, 0.20), false)
 	_spawn_slot(props, "wooden_crate_01", Vector3(-2.02, 0.0, -1.75), 16.0, Vector3(0.42, 0.32, 0.36), true)
 	_spawn_slot(props, "brass_candleholders", Vector3(-3.35, 0.728, -0.65), 35.0, Vector3(0.28, 0.30, 0.14), false)
@@ -667,7 +667,7 @@ func _spawn_slot(parent: Node3D, aid: String, pos: Vector3, yaw_deg: float, sz: 
 	slot.name = "Slot_%s_%d" % [aid, asset_slots.size()]
 	slot.asset_id = aid
 	slot.expected_size_m = sz
-	if aid in ["WoodenTable_01","GothicCommode_01","ClassicConsole_01","ClassicNightstand_01",
+	if aid in ["book_encyclopedia_set_01","WoodenTable_01","GothicCommode_01","ClassicConsole_01","ClassicNightstand_01",
 			"GothicCabinet_01","wooden_bookshelf_worn","old_military_crate","wooden_crate_01",
 			"steel_frame_shelves_01","steel_frame_shelves_02","WoodenChair_01","medical_box"]:
 		slot.fit_footprint = true
