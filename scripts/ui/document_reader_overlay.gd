@@ -320,7 +320,7 @@ func _update_marks() -> void:
 
 
 func _t(key: String) -> String:
-	return get_node("/root/I18n").t(key)
+	return get_node("/root/I18n").field_text(key)
 
 
 func _build_ui() -> void:

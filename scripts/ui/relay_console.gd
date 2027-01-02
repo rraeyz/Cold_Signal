@@ -31,7 +31,7 @@ var _play_id := 0
 
 
 func _t(key: String) -> String:
-	return get_node("/root/I18n").t(key)
+	return get_node("/root/I18n").field_text(key)
 
 
 func _ready() -> void:

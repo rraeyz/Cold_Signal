@@ -20,6 +20,11 @@ func _run() -> void:
 	var lang := root.get_node("I18n")
 	for lang_id in ["en","tr"]:
 		lang.set_locale(lang_id)
+		gs.settings.guided_play = false
+		check(lang.field_text("deck.need")==lang.t("field.deck.need"),"Quiet reel")
+		gs.settings.guided_play = true
+		check(lang.field_text("deck.need")==lang.t("deck.need"),"Guide reel")
+		gs.settings.guided_play = false
 		for take in ["flat","ward","access","relay"]:
 			for part in ["a","b"]:
 				check(lang.has_key("reel."+take+"."+part),"Missing caption")

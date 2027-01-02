@@ -116,3 +116,12 @@ func validate_parity() -> Dictionary:
 		"missing_in_tr": missing_in_tr,
 		"missing_in_en": missing_in_en,
 	}
+
+
+## Preserve explicit directions in the guide and in the optional hint system.
+func field_text(key: String) -> String:
+	var session := get_node_or_null("/root/GameSession")
+	var alternate := "field."+key
+	if session and not session.settings.get("guided_play",false) and has_key(alternate):
+		return t(alternate)
+	return t(key)

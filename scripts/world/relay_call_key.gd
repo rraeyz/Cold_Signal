@@ -43,7 +43,7 @@ func get_prompt_text() -> String:
 		key = "received"
 	elif st.rescue == "team_sent":
 		key = "listen"
-	return i18n.t("hud.interact_prompt",{"action":i18n.t("relay."+key)})
+	return i18n.t("hud.interact_prompt",{"action":i18n.field_text("relay."+key)})
 
 
 func interact(_context: Dictionary = {}) -> Dictionary:
@@ -74,7 +74,7 @@ func interact(_context: Dictionary = {}) -> Dictionary:
 		key = "read"
 		result = {"ok":true,"read_document":true}
 	gs.play_ui_sound("sfx_keypad_beep")
-	gs.toast_requested.emit(get_node("/root/I18n").t("relay."+key),not result.ok)
+	gs.toast_requested.emit(get_node("/root/I18n").field_text("relay."+key),not result.ok)
 	interacted.emit(self,result)
 	return result
 
