@@ -175,7 +175,7 @@ func close_board() -> void:
 
 func _build_ui() -> void:
 	var bg := ColorRect.new()
-	bg.color = Color("101712f4")
+	bg.color = Color("101514fa")
 	add_child(bg)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -235,6 +235,7 @@ func _build_ui() -> void:
 	_tab_container = TabContainer.new()
 	_tab_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root_vbox.add_child(_tab_container)
+	_folder_tabs(header)
 
 	_build_corkboard_tab()
 	_build_suspects_tab()
@@ -449,8 +450,9 @@ func _build_corkboard_tab() -> void:
 	right_panel.custom_minimum_size.x = 300
 	right_panel.size_flags_stretch_ratio = 1.0
 	var r_style := StyleBoxFlat.new()
-	r_style.bg_color = Color(0.08, 0.09, 0.12, 0.95)
-	r_style.set_corner_radius_all(4)
+	r_style.bg_color = Color("232622")
+	r_style.border_color = Color("82694a")
+	r_style.border_width_top = 2
 	right_panel.add_theme_stylebox_override("panel", r_style)
 	tab.add_child(right_panel)
 
@@ -479,7 +481,9 @@ func _build_corkboard_tab() -> void:
 	_detail_title.add_theme_color_override("font_color",Color("e8d2ab"))
 	_detail_body = RichTextLabel.new()
 	_detail_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_detail_body.add_theme_font_size_override("normal_font_size", 15)
+	_detail_body.add_theme_font_size_override("normal_font_size", 17)
+	_detail_body.add_theme_color_override("default_color",Color("e3d7bd"))
+	_detail_body.add_theme_constant_override("line_separation",5)
 	rv.add_child(_detail_body)
 
 	_open_doc_btn = Button.new()
@@ -975,7 +979,7 @@ func _refresh_static_labels() -> void:
 		ready_for_report = not gs.case_state.report_submitted and DeductionEngine.is_ready_to_deduce(gs.case_data, gs.case_state)
 	if _report_jump_btn != null:
 		_report_jump_btn.text = i18n.t("board.report_jump_ready" if ready_for_report else "board.report_jump")
-		_report_jump_btn.modulate = Color(1.0, 0.88, 0.42) if ready_for_report else Color(0.88, 0.84, 0.76)
+		_report_jump_btn.modulate = Color.WHITE if ready_for_report else Color("dfd4bc")
 	_review.visible = gs!=null and gs.active_case_id=="case_01_4b" and gs.case_state!=null and gs.case_state.report_submitted
 	_review.text = i18n.t("file.reopen")
 	_close_btn.text = i18n.t("board.close", {"board": InputRemapper.get_action_key_label("evidence_board").to_upper()})
@@ -1093,7 +1097,7 @@ func _rebuild_corkboard_cards() -> void:
 		_show_card_detail(_selected_id, entries[_selected_id])
 	_measure_world()
 	if _selected_id.is_empty():
-		_detail_title.text = i18n.t("board.controls_title")
+		_detail_title.text = i18n.t("leaf."+state.case_id) if state.case_id in ObjectiveRules.CASES else i18n.t("board.controls_title")
 		_cover.texture = ALBUM.ART.texture(state.case_id)
 		_cover.visible = _cover.texture != null and get_viewport_rect().size.y >= 650
 		_detail_body.text = i18n.t("board.controls")
@@ -1122,7 +1126,17 @@ func _select_none() -> void:
 	_open_doc_btn.hide()
 
 
-func _paper_finish(card: PanelContainer, style: StyleBoxFlat, note: bool) -> void:
+func _paper_finish(card: PanelContainer, style: StyleBoxFlat, note: bool, method := "") -> void:
+	var ink := Color("824235")
+	if method=="play_audio":
+		style.bg_color = Color("c6d4c8")
+		ink = Color("294e47")
+	elif method.begins_with("uv") or method.contains("photo"):
+		style.bg_color = Color("d3d9e1")
+		ink = Color("384766")
+	elif method in ["read","drawer_read"]:
+		style.bg_color = Color("e2ceaa")
+		ink = Color("714427")
 	style.set_border_width_all(0)
 	style.set_corner_radius_all(1)
 	style.shadow_size = 5
@@ -1136,7 +1150,21 @@ func _paper_finish(card: PanelContainer, style: StyleBoxFlat, note: bool) -> voi
 			card.draw_line(Vector2(14,0),Vector2(14,card.size.y),Color("ab46385a"),1.)
 			card.draw_rect(Rect2(width*.5-27,-6,54,15),Color("ddcd99ca"))
 		else:
-			card.draw_rect(Rect2(0,0,width,5),Color("824235"))
+			card.draw_rect(Rect2(0,0,width,4),ink)
+			var mark := Vector2(width-54,8)
+			if method=="play_audio":
+				card.draw_rect(Rect2(mark,Vector2(24,15)),ink,false,1.6)
+				for x in [6,18]:
+					card.draw_circle(mark+Vector2(x,6),3.,ink,false,1.25,true)
+				card.draw_line(mark+Vector2(6,12),mark+Vector2(18,12),ink,1.4)
+			elif method.begins_with("uv") or method.contains("photo"):
+				card.draw_rect(Rect2(mark+Vector2(0,3),Vector2(23,12)),ink,false,1.6)
+				card.draw_rect(Rect2(mark+Vector2(7,0),Vector2(9,3)),ink)
+				card.draw_circle(mark+Vector2(11,9),4.,ink,false,1.4,true)
+			elif method in ["read","drawer_read"]:
+				card.draw_rect(Rect2(mark,Vector2(18,15)),ink,false,1.4)
+				for y in [4,7,10]:
+					card.draw_line(mark+Vector2(3,y),mark+Vector2(14,y),ink,1.)
 			card.draw_line(Vector2(9,27),Vector2(width-9,27),Color("91534380"))
 			var pin := Vector2(width-17,12)
 			card.draw_circle(pin+Vector2(1,2),5.,Color("2b180c71"))
@@ -1154,7 +1182,7 @@ func _create_clue_card(cid: String, cdef: Dictionary, badges: Array, i18n: Node)
 	style.bg_color = Color(0.92, 0.89, 0.80, 1.0)
 	style.border_color = Color(0.32, 0.24, 0.16, 1.0)
 	style.set_border_width_all(2)
-	_paper_finish(card,style,false)
+	_paper_finish(card,style,false,str(cdef.get("method","")))
 	card.add_theme_stylebox_override("panel", style)
 
 	var m := MarginContainer.new()
@@ -1200,7 +1228,18 @@ func _create_clue_card(cid: String, cdef: Dictionary, badges: Array, i18n: Node)
 	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(s)
-
+	var place: Dictionary = gs.case_data.get_room(str(cdef.get("room","")))
+	if badges.is_empty() and not place.is_empty():
+		var source := Label.new()
+		source.text = i18n.t(place.name_key)
+		source.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		source.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		source.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		source.add_theme_font_override("font",preload("res://assets/fonts/LiberationMono-Regular.ttf"))
+		source.add_theme_font_size_override("font_size",12)
+		source.add_theme_color_override("font_color",Color("514638"))
+		source.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(source)
 	if not badges.is_empty():
 		var badge_parts: PackedStringArray = []
 		for b in badges:
@@ -2392,3 +2431,45 @@ func get_partial_lockin_status() -> Dictionary:
 	if gs == null or gs.case_data == null or gs.case_state == null:
 		return {"locked_count": 0, "total_questions": 0, "ready_to_deduce": false}
 	return DeductionEngine.evaluate_partial(gs.case_data, gs.case_state)
+
+
+func _folder_tabs(header: HBoxContainer) -> void:
+	var typewriter := preload("res://assets/fonts/LiberationMono-Bold.ttf")
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = Color("ddcca9")
+	paper.set_content_margin_all(8.)
+	paper.content_margin_left = 15.
+	paper.content_margin_right = 15.
+	paper.corner_radius_top_left = 4
+	paper.corner_radius_top_right = 4
+	var back := paper.duplicate() as StyleBoxFlat
+	back.bg_color = Color("343530")
+	var over := paper.duplicate() as StyleBoxFlat
+	over.bg_color = Color("514b3c")
+	var desk := StyleBoxFlat.new()
+	desk.bg_color = Color("191d1b")
+	desk.border_width_top = 2
+	desk.border_color = paper.bg_color
+	desk.set_content_margin_all(10.)
+	_tab_container.add_theme_stylebox_override("panel",desk)
+	_tab_container.add_theme_stylebox_override("tab_selected",paper)
+	_tab_container.add_theme_stylebox_override("tab_unselected",back)
+	_tab_container.add_theme_stylebox_override("tab_hovered",over)
+	_tab_container.add_theme_color_override("font_selected_color",Color("241f19"))
+	_tab_container.add_theme_color_override("font_unselected_color",Color("e3dac4"))
+	_tab_container.add_theme_color_override("font_hovered_color",Color("fff6de"))
+	_tab_container.add_theme_font_override("font",typewriter)
+	_tab_container.add_theme_font_size_override("font_size",15)
+	_tab_container.get_tab_bar().add_theme_constant_override("h_separation",5)
+	var stamp := StyleBoxFlat.new()
+	stamp.bg_color = Color("87382c")
+	stamp.border_color = Color("bf7052")
+	stamp.set_border_width_all(1)
+	stamp.content_margin_left = 10.
+	stamp.content_margin_right = 10.
+	for action in header.get_children():
+		if action is Button:
+			action.add_theme_stylebox_override("normal",stamp if action==_report_jump_btn else StyleBoxEmpty.new())
+			action.add_theme_color_override("font_color",Color("fff0d6"))
+			action.add_theme_font_override("font",typewriter)
+			action.add_theme_font_size_override("font_size",14)
