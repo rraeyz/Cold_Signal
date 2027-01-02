@@ -285,6 +285,7 @@ func open_notebook() -> void:
 	_minutes.clear()
 	visible = true
 	refresh_notes()
+	_notes_log.scroll_to_line(0)
 	if _opening and _opening.is_valid():
 		_opening.kill()
 	pivot_offset = Vector2(size.x,size.y*.9)
@@ -331,7 +332,16 @@ func _on_add_note() -> void:
 	refresh_notes()
 	if _pair.visible:
 		_compare_button.button_pressed = false
-		_notes_log.scroll_to_line(_notes_log.get_line_count()-1)
+	# Rich text wraps only after the two sheets have collapsed to drawer width.
+	_reveal_entry()
+
+
+func _reveal_entry() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_open and _pages.visible:
+		var bar := _notes_log.get_v_scroll_bar()
+		bar.value = bar.max_value
 
 
 var _dispatch := DispatchHintService.new()

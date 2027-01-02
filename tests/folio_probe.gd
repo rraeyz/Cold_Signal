@@ -16,6 +16,7 @@ func check(ok: bool, label: String) -> void:
 func run() -> void:
 	var gs := root.get_node("GameSession")
 	var lang := root.get_node("I18n")
+	var storage := root.get_node("SaveManager")
 	gs.settings.guided_play = false
 	for locale in ["tr","en"]:
 		lang.set_locale(locale)
@@ -45,12 +46,21 @@ func run() -> void:
 				check(not book._pair.sheets[0].get_parsed_text().is_empty(),"Empty text")
 			var pair := book._pair.current()
 			check(st.action_seq==count,"Reading changed evidence")
-			book._note_input.text = "03.14 [test]"
+			book._note_input.text = "03.14 [test] ".repeat(90)
 			book._on_add_note()
 			check(not book._pair.visible,"Return")
+			for frame in 5:
+				await process_frame
+			var scroll := book._notes_log.get_v_scroll_bar()
+			check(scroll.value+scroll.page>=scroll.max_value-1.,"Citation below fold")
 			var idx := st.board_notes.size()-1
-			var save: Dictionary = JSON.parse_string(JSON.stringify(st.serialize()))
-			check(st.deserialize(save),"Restore")
+			var path := "user://folio_%s_%s.json" % [id,locale]
+			check(storage.save_state(st,path),"Save "+id)
+			var restored: CaseState = storage.load_state(st.case_data,path)
+			check(restored!=null and restored!=st and restored.field_work,"Restore "+id)
+			gs.case_state = restored
+			storage.delete_save(path)
+			lang.set_locale("en" if locale=="tr" else "tr")
 			book.free()
 			book = FieldNotebookOverlay.new()
 			root.add_child(book)
@@ -61,6 +71,7 @@ func run() -> void:
 			book.open_notebook()
 			check(not book._pair.visible and book.anchor_left>.5,"Drawer reset")
 			book.free()
+			lang.set_locale(locale)
 			await process_frame
 	await create_timer(.6).timeout
 	print("Folio failures: ",failures)

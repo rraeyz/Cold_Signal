@@ -1474,3 +1474,4 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] İzolasyon sorusu sahnedeki yatak sayısıyla tutarlı. Söküm belgesi sahte olduğunu başlığında ilan etmiyor. Koğuşta süre doğrulama ile kaynak karşılaştırma ayrıldı.
 - [x] Dört vakada TR/EN defter, yardım, not, JSON kaydı ve iki kaynağı yeniden açma testi. 1280 × 720 Godot görüntüleri tüm kanıtlar test verisi olarak yüklenerek karşılaştırıldı.
 - [ ] Yardım istemeden çözüm süresini yeni oyuncularla ölçmek ve not ekranını küçük monitörlerde uzun kullanıcı metinleriyle sınamak.
+- [x] 960 × 540 İngilizce koğuş ekranında uzun not iğnelendiğinde altta kalan kaynak satırı artık otomatik görünür. Deneme iki dilde ve dört vakada 1170 karakter, disk kaydı, dil değişikliği ve bağlantıdan yeniden açmayı içeriyor.
