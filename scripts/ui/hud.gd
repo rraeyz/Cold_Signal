@@ -240,10 +240,10 @@ func _build_hud() -> void:
 	_surge_banner.anchor_bottom = 0.11
 	_surge_banner.visible = false
 	var sb_style := StyleBoxFlat.new()
-	sb_style.bg_color = Color(0.55, 0.06, 0.08, 0.88)
-	sb_style.border_color = Color(1.0, 0.35, 0.35, 0.95)
-	sb_style.set_border_width_all(2)
-	sb_style.set_corner_radius_all(4)
+	sb_style.bg_color = Color("131711ce")
+	sb_style.border_color = Color("b77b52")
+	sb_style.border_width_left = 3
+	sb_style.set_content_margin_all(7.)
 	_surge_banner.add_theme_stylebox_override("panel", sb_style)
 	root_ctl.add_child(_surge_banner)
 
@@ -251,7 +251,9 @@ func _build_hud() -> void:
 	_surge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_surge_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_surge_lbl.add_theme_font_size_override("font_size", 18)
-	_surge_lbl.modulate = Color(1.0, 0.94, 0.92)
+	_surge_lbl.modulate = Color("e4c592")
+	_surge_lbl.add_theme_font_override("font",preload("res://assets/fonts/LiberationMono-Bold.ttf"))
+	_surge_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_surge_banner.add_child(_surge_lbl)
 
 	# Top-center Toast message.
@@ -497,7 +499,7 @@ func start_radio_transcript(clue_id: String = "clue_radio_tape") -> void:
 
 func show_toast(msg: String, is_alert: bool = false) -> void:
 	_toast_lbl.text = msg
-	_toast_lbl.modulate = Color(1.0, 0.52, 0.45) if is_alert else Color(0.72, 0.96, 0.86)
+	_toast_lbl.modulate = Color(1.0, 0.52, 0.45) if is_alert else Color("e8d7bb")
 	_toast_lbl.visible = true
 	_toast_timer = 4.2
 
@@ -790,6 +792,10 @@ func _process(delta: float) -> void:
 		_surge_banner.visible = st.surge_active or st.tension_phase==TensionDirector.PHASE_WARNING
 		if _surge_banner.visible:
 			var key := "hud.surge_prepare" if not st.surge_active else "hud.surge_warning"
+			if st.surge_active and not full:
+				key = "hud.hum" if not _player_ref or _player_ref.flashlight_on else "hud.hum_quiet"
+			_surge_banner.anchor_left = .18 if full else .35
+			_surge_banner.anchor_right = .82 if full else .65
 			if st.tension_director.recording:
 				key = "hud.surge_record"
 			_surge_lbl.text = get_node("/root/I18n").t(key)+"    %02d" % ceili(st.surge_timer)

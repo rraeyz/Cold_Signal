@@ -1,4 +1,6 @@
 {
+  "hud.hum_quiet": "DÖNÜŞ    /    [X] Kayıt",
+  "hud.hum": "PARAZİT    /    [X] Kayıt",
   "field.relay.read": "Arama fişi   /   Çıkış hattı belirsiz",
   "field.relay.seek": "Gelen çağrı   /   Ankesör, anten merdiveni",
   "field.relay.await": "“Kapıdayız. İçeri girince bu hat çekmez. Bakım hattını açık tut.”",
@@ -398,7 +400,7 @@
   "hud.interact_breaker_off": "Sigortayı KAPAT",
   "hud.interact_examine": "İncele: {title}",
   "hud.interact_play_radio": "Telsizi incele",
-  "hud.clue_discovered": "KANIT KEŞFEDİLDİ: {title}",
+  "hud.clue_discovered": "Defter   /   {title}",
   "hud.badge_unlocked": "DOĞRULAMA ROZETİ +{badge}: {title}",
   "receiver.recorded": "Kayıt  ·  İki vuruş, sonra uzaktan bir tane",
   "finale.skip": "Atla   [Esc]",

@@ -1,4 +1,6 @@
 {
+  "hud.hum_quiet": "RETURN    /    [X] Record",
+  "hud.hum": "STATIC    /    [X] Record",
   "field.relay.read": "Call slip   /   Origin unknown",
   "field.relay.seek": "Incoming call   /   Payphone, antenna stairs",
   "field.relay.await": "“At the door. We’ll lose reception inside. Keep the maintenance line open.”",
@@ -398,7 +400,7 @@
   "hud.interact_breaker_off": "Flip Breaker OFF",
   "hud.interact_examine": "Examine: {title}",
   "hud.interact_play_radio": "Inspect the radio",
-  "hud.clue_discovered": "CLUE DISCOVERED: {title}",
+  "hud.clue_discovered": "Journal   /   {title}",
   "hud.badge_unlocked": "VERIFICATION BADGE +{badge}: {title}",
   "receiver.recorded": "Tape  ·  Two knocks, then one distant reply",
   "finale.skip": "Skip   [Esc]",
