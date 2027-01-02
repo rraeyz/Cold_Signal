@@ -512,7 +512,7 @@ func _on_new_case() -> void:
 	var gs := get_node_or_null("/root/GameSession")
 	if gs != null:
 		gs.play_ui_sound("ui_click")
-		gs.start_case_by_id(_selected_case_id)
+		gs.deploy_investigation(_selected_case_id)
 	_ensure_loading_screen().start_threaded_load("res://scenes/game/case_4b_main.tscn")
 
 

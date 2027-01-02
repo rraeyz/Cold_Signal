@@ -242,6 +242,8 @@ func _ready() -> void:
 		preload("res://scripts/game/field_recording.gd").new().install(self)
 		if not session.squad_save and not get_node("/root/CoopNet").is_active:
 			preload("res://scripts/game/night_watch.gd").new().install(self)
+			if session.case_state.field_work and not session.case_state.report_submitted:
+				preload("res://scripts/game/field_incident.gd").new().install(self)
 	_install_autosave.call_deferred()
 	if session.squad_save and session.case_state.report_submitted:
 		get_meta("briefing_overlay").close_briefing()

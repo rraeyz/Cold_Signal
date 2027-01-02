@@ -1602,7 +1602,7 @@ func _show_card_detail(card_id: String, photo_rec: Dictionary = {}) -> void:
 	_select_none()
 	_selected_id = card_id
 	_cover.hide()
-	_delete_note.visible = card_id.begins_with("note:") and not card_id.begins_with("note:print_") and card_id!="note:answer_4b" and not card_id.begins_with("note:night_")
+	_delete_note.visible = card_id.begins_with("note:") and not card_id.begins_with("note:print_") and card_id not in ["note:answer_4b","note:double_bed","note:induction","note:reference"] and not card_id.begins_with("note:night_")
 	if _card_nodes.has(card_id):
 		_card_nodes[card_id].self_modulate = Color(1.0, 0.86, 0.63)
 	_refresh_selected_card_links(card_id)
@@ -1781,6 +1781,9 @@ func _rebuild_report_form() -> void:
 	title.add_theme_color_override("font_color",Color("d3c2a3"))
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.add_theme_font_size_override("font_size", 16)
+	var pending: String = gs.case_state.field_question()
+	if not pending.is_empty():
+		title.text = i18n.t("report.title")+"   /   "+i18n.t(pending)
 	_report_scroll_box.add_child(title)
 	if gs.settings.get("show_objectives", true) and (gs.active_case_id=="case_00_tutorial" or gs.settings.get("guided_play",false)) and not gs.case_state.report_submitted and not DeductionEngine.is_ready_to_deduce(gs.case_data, gs.case_state):
 		var tracker := ObjectiveRules.new()
@@ -2192,7 +2195,7 @@ func _on_submit_report(close_unconfirmed := false, confirm_squad := false) -> vo
 	for qid in _question_widgets.keys():
 		_sync_question_to_state(str(qid))
 
-	var fingerprint := JSON.stringify([DeductionEngine.extra_facts(gs.case_state),gs.case_state.ward_dates,gs.case_state.ward_gap_verified,gs.case_state.report_answers,gs.case_state.discovered_clues.keys(),i18n.get_locale()])
+	var fingerprint := JSON.stringify([gs.case_state.field_question(),DeductionEngine.extra_facts(gs.case_state),gs.case_state.ward_dates,gs.case_state.ward_gap_verified,gs.case_state.report_answers,gs.case_state.discovered_clues.keys(),i18n.get_locale()])
 	if _report_error_box.visible and _last_failure == fingerprint:
 		return
 	if gs.active_case_id=="case_03_relay" and not gs.case_state.report_submitted:

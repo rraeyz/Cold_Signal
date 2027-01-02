@@ -125,7 +125,7 @@ func _build_ui() -> void:
 	_again_btn.pressed.connect(func() -> void:
 		if has_node("/root/GameSession"):
 			var gs := get_node("/root/GameSession")
-			gs.start_case_by_id(str(gs.active_case_id))
+			gs.deploy_investigation(str(gs.active_case_id))
 		get_tree().change_scene_to_file("res://scenes/game/case_4b_main.tscn")
 	)
 	btn_row.add_child(_again_btn)

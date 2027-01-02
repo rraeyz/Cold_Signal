@@ -75,8 +75,9 @@ var _initial_window_mode: String = "windowed"
 
 func _ready() -> void:
 	BureauTheme.apply_to(self)
-	custom_minimum_size = Vector2(740, 580)
+	custom_minimum_size = Vector2(844, 612)
 	_build_ui()
+	_finish_panel()
 	load_from_session()
 	if has_node("/root/I18n"):
 		get_node("/root/I18n").locale_changed.connect(func(_l: String) -> void: refresh_text())
@@ -102,12 +103,22 @@ func _build_ui() -> void:
 	margin.add_child(vbox)
 
 	_archive_lbl = Label.new()
-	_archive_lbl.add_theme_font_size_override("font_size", 11)
+	_archive_lbl.add_theme_font_override("font", MONO)
+	_archive_lbl.add_theme_font_size_override("font_size", 14)
 	_archive_lbl.modulate = Color(0.82, 0.64, 0.34, 0.88)
-	vbox.add_child(_archive_lbl)
+	var mast := HBoxContainer.new()
+	vbox.add_child(mast)
+	_archive_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mast.add_child(_archive_lbl)
+	var code := Label.new()
+	code.text = "CS    /    07     1978"
+	code.add_theme_font_override("font", MONO)
+	code.add_theme_font_size_override("font_size",13)
+	code.add_theme_color_override("font_color",Color("a49881"))
+	mast.add_child(code)
 
 	_title_lbl = Label.new()
-	_title_lbl.add_theme_font_size_override("font_size", 24)
+	_title_lbl.add_theme_font_size_override("font_size", 30)
 	_title_lbl.modulate = Color(0.96, 0.88, 0.70)
 	vbox.add_child(_title_lbl)
 
@@ -150,9 +161,14 @@ func _build_ui() -> void:
 
 func _build_display_tab() -> void:
 	var v := VBoxContainer.new()
-	v.name = "DisplayTab"
-	v.add_theme_constant_override("separation", 8)
-	_tabs.add_child(v)
+	var sc := ScrollContainer.new()
+	sc.name = "DisplayTab"
+	sc.follow_focus = true
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_tabs.add_child(sc)
+	v.add_theme_constant_override("separation",10)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(v)
 
 	_gamma_lbl = Label.new()
 	v.add_child(_gamma_lbl)
@@ -275,6 +291,7 @@ func _build_audio_tab() -> void:
 func _build_controls_tab() -> void:
 	var sc := ScrollContainer.new()
 	sc.name = "ControlsTab"
+	sc.follow_focus = true
 	_tabs.add_child(sc)
 
 	var v := VBoxContainer.new()
@@ -345,9 +362,14 @@ func _build_controls_tab() -> void:
 
 func _build_mutators_tab() -> void:
 	var v := VBoxContainer.new()
-	v.name = "DifficultyTab"
-	v.add_theme_constant_override("separation", 8)
-	_tabs.add_child(v)
+	var sc := ScrollContainer.new()
+	sc.name = "DifficultyTab"
+	sc.follow_focus = true
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_tabs.add_child(sc)
+	v.add_theme_constant_override("separation",10)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(v)
 
 	v.add_child(_guided_play)
 	var drow := HBoxContainer.new()
@@ -516,10 +538,10 @@ func refresh_text() -> void:
 	if _archive_lbl != null:
 		_archive_lbl.text = i18n.t("settings.archive_banner")
 	_title_lbl.text = i18n.t("settings.title")
-	_tabs.set_tab_title(0, i18n.t("settings.tab_display"))
-	_tabs.set_tab_title(1, i18n.t("settings.tab_audio"))
-	_tabs.set_tab_title(2, i18n.t("settings.tab_controls"))
-	_tabs.set_tab_title(3, i18n.t("settings.tab_difficulty"))
+	_tabs.set_tab_title(0, "01   "+i18n.t("settings.tab_display").to_upper())
+	_tabs.set_tab_title(1, "02   "+i18n.t("settings.tab_audio").to_upper())
+	_tabs.set_tab_title(2, "03   "+i18n.t("settings.tab_controls").to_upper())
+	_tabs.set_tab_title(3, "04   "+i18n.t("settings.tab_difficulty").to_upper())
 
 	_gamma_lbl.text = "%s (%.2f)" % [i18n.t("settings.gamma"), _gamma_slider.value]
 	_fov_lbl.text = "%s (%.0f)" % [i18n.t("settings.fov"), _fov_slider.value]
@@ -633,3 +655,88 @@ func _on_apply() -> void:
 		gs.update_settings(patch)
 		gs.play_ui_sound("ui_click")
 	closed.emit()
+
+
+const MONO := preload("res://assets/fonts/LiberationMono-Bold.ttf")
+
+
+func _paper(color: String, x: int, y: int) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = Color(color)
+	b.content_margin_top = y
+	b.content_margin_bottom = y
+	b.content_margin_left = x
+	b.content_margin_right = x
+	return b
+
+
+func _level(caption: Label, slider: HSlider) -> void:
+	var parent := slider.get_parent()
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	parent.move_child(row,caption.get_index())
+	row.add_theme_constant_override("separation",16)
+	row.custom_minimum_size.y = 33
+	caption.reparent(row,false)
+	caption.custom_minimum_size.x = 270
+	slider.reparent(row,false)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.add_theme_stylebox_override("slider",_paper("0d1210",1,3))
+	slider.add_theme_stylebox_override("grabber_area",_paper("b19865",1,3))
+	slider.add_theme_stylebox_override("grabber_area_highlight",_paper("f3cf90",1,3))
+	var readout := Label.new()
+	readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	readout.custom_minimum_size.x = 76
+	readout.add_theme_font_override("font",MONO)
+	readout.add_theme_color_override("font_color",Color("eed9a8"))
+	row.add_child(readout)
+	var update := func(v: float) -> void:
+		readout.text = "%d%%" % roundi(v*100.) if slider.max_value==1. else "%d%%" % roundi(slider.ratio*100.)
+	slider.value_changed.connect(update)
+	update.call(slider.value)
+
+
+func _finish_panel() -> void:
+	var shell := _paper("101614",4,4)
+	shell.border_width_top = 4
+	shell.border_color = Color("b99864")
+	shell.shadow_color = Color("000000a0")
+	shell.shadow_size = 16
+	add_theme_stylebox_override("panel",shell)
+	var sheet := _paper("222924",20,15)
+	sheet.border_width_top = 2
+	sheet.border_color = Color("e1cda3")
+	_tabs.add_theme_stylebox_override("panel",sheet)
+	_tabs.add_theme_stylebox_override("tab_selected",_paper("e1cda3",20,10))
+	_tabs.add_theme_stylebox_override("tab_unselected",_paper("171e1b",20,10))
+	_tabs.add_theme_stylebox_override("tab_hovered",_paper("38443f",20,10))
+	_tabs.add_theme_color_override("font_selected_color",Color("251c16"))
+	_tabs.add_theme_color_override("font_unselected_color",Color("bcb6a3"))
+	_tabs.add_theme_font_override("font",MONO)
+	_tabs.add_theme_font_size_override("font_size",16)
+	_level(_master_lbl,_master_slider)
+	_level(_amb_lbl,_amb_slider)
+	_level(_sfx_lbl,_sfx_slider)
+	_level(_ui_lbl,_ui_slider)
+	_level(_vo_lbl,_vo_slider)
+	_level(_sens_lbl,_sens_slider)
+	for child in find_children("*","Button",true,false):
+		var button := child as Button
+		if button is CheckBox:
+			button.add_theme_stylebox_override("normal",_paper("00000000",5,4))
+			button.add_theme_stylebox_override("pressed",_paper("314037",5,4))
+			button.add_theme_color_override("font_pressed_color",Color("e5e9ca"))
+		else:
+			button.add_theme_stylebox_override("normal",_paper("121916",13,7))
+		button.add_theme_stylebox_override("hover",_paper("4b483a",10,6))
+		var focus := _paper("00000000",0,0)
+		focus.border_color = Color("dfbd7f")
+		focus.set_border_width_all(2)
+		button.add_theme_stylebox_override("focus",focus)
+		if button is OptionButton:
+			button.custom_minimum_size.x = 232
+	_apply_btn.add_theme_font_override("font",MONO)
+	_apply_btn.add_theme_stylebox_override("normal",_paper("87382c",16,9))
+	_apply_btn.add_theme_stylebox_override("hover",_paper("a44834",16,9))
+	_apply_btn.add_theme_color_override("font_color",Color("fff0d7"))

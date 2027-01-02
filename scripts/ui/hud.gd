@@ -425,7 +425,7 @@ func _connect_signals() -> void:
 		var gs := get_node("/root/GameSession")
 		gs.toast_requested.connect(show_toast)
 		gs.state_changed.connect(func(action: String, result: Dictionary) -> void:
-			if action in ["match_tower","relay_test","date_order","trace_call","dispatch_team","operator_reply","date_warning","trace_ash","match_ash","align_carbon","match_shipment","locate_fire","verify_ward_gap","set_radio_plug","present_evidence","set_door_open","load_case","submit_report"] or (action == "observe_source" and result.get("fresh", false)):
+			if action in ["add_note","record_photo","match_tower","relay_test","date_order","trace_call","dispatch_team","operator_reply","date_warning","trace_ash","match_ash","align_carbon","match_shipment","locate_fire","verify_ward_gap","set_radio_plug","present_evidence","set_door_open","load_case","submit_report"] or (action == "observe_source" and result.get("fresh", false)):
 				refresh_all()
 		)
 		gs.clue_discovered.connect(_on_clue_discovered)
@@ -501,7 +501,7 @@ func show_toast(msg: String, is_alert: bool = false) -> void:
 	_toast_lbl.text = msg
 	_toast_lbl.modulate = Color(1.0, 0.52, 0.45) if is_alert else Color("e8d7bb")
 	_toast_lbl.visible = true
-	_toast_timer = 4.2
+	_toast_timer = clampf(1.1+float(msg.length())/16.,2.1,7.5)
 
 
 func show_narrative_beat(tag_text: String, body_text: String, duration: float = 6.5) -> void:
@@ -801,7 +801,11 @@ func _process(delta: float) -> void:
 			_surge_lbl.text = get_node("/root/I18n").t(key)+"    %02d" % ceili(st.surge_timer)
 	_watch_elapsed += delta
 	if _toast_timer > 0.0:
-		_toast_timer -= delta
+		var blocked := _radio_playing or _narrative_timer>0. or _opening_mode or (_player_ref!=null and _player_ref.ui_locked)
+		_toast_lbl.visible = not blocked
+		if not blocked:
+			_toast_timer -= delta
+			_toast_lbl.modulate.a = smoothstep(0.,.35,_toast_timer)
 		if _toast_timer <= 0.0:
 			_toast_lbl.visible = false
 

@@ -54,8 +54,8 @@ func install(game: Case4BMain) -> void:
 	hud.add_child(label)
 	label.set_anchor(SIDE_LEFT,.18)
 	label.set_anchor(SIDE_RIGHT,.82)
-	label.set_anchor(SIDE_TOP,.66)
-	label.set_anchor(SIDE_BOTTOM,.81)
+	label.set_anchor(SIDE_TOP,.72)
+	label.set_anchor(SIDE_BOTTOM,.86)
 	game.get_meta("field_notebook").replay_voice.connect(replay)
 
 
@@ -97,7 +97,8 @@ func _process(delta: float) -> void:
 	if playing and not session.settings.get("field_voice",true):
 		stop()
 	elapsed += delta
-	if elapsed >= stream.get_length():
+	var duration := maxf(stream.get_length(),CUTS[code]+2.8)
+	if elapsed >= duration:
 		label.hide()
 		elapsed = -1.
 		return
@@ -105,4 +106,4 @@ func _process(delta: float) -> void:
 	if label.visible:
 		label.add_theme_font_size_override("font_size",25 if session.settings.get("large_subtitles",false) else 20)
 		label.text = get_node("/root/I18n").t("reel."+code+(".a" if elapsed < CUTS[code] else ".b"))
-		label.modulate.a = clampf(minf(elapsed,stream.get_length()-elapsed)*5.,0.,1.)
+		label.modulate.a = clampf(minf(elapsed,duration-elapsed)*5.,0.,1.)

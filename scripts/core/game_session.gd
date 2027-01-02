@@ -101,6 +101,13 @@ func _load_audio_manifest() -> void:
 				_audio_entries_by_id[str(entry["id"])] = entry
 
 
+func deploy_investigation(id: String) -> bool:
+	if not start_case_by_id(id):
+		return false
+	case_state.field_work = not free_roam and id!="case_00_tutorial"
+	return true
+
+
 func advance_story(custody := "") -> bool:
 	if case_state==null or not case_state.report_submitted:
 		return false
@@ -117,7 +124,11 @@ func advance_story(custody := "") -> bool:
 		return false
 	if not history.is_empty() and not get_node("/root/SaveManager").store_story(history):
 		return false
-	return start_new_case(get_case_entry(next_id).data_path,history)
+	var carry := case_state.field_work
+	if not start_new_case(get_case_entry(next_id).data_path,history):
+		return false
+	case_state.field_work = carry
+	return true
 
 
 func finalize_story(choice: String) -> bool:

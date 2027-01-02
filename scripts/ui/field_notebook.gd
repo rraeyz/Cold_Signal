@@ -388,11 +388,11 @@ func refresh_notes() -> void:
 	if gs != null and gs.case_state != null:
 		_leaf.text = i18n.t("leaf."+gs.active_case_id)+"     /     %02d" % gs.case_state.get_discovered_clue_count()
 		_note_input.placeholder_text = i18n.t("leaf.note")
-		if gs.active_case_id in ObjectiveRules.CASES and not gs.settings.get("guided_play",false) and not gs.case_state.report_submitted:
+		if gs.active_case_id in ObjectiveRules.CASES and (not gs.settings.get("guided_play",false) or not gs.case_state.field_question().is_empty()) and not gs.case_state.report_submitted:
 			lines.append("[i]"+i18n.t(question_key(gs.case_state))+"[/i]")
 			lines.append("")
 		var field_question := preload("res://scripts/game/night_watch.gd").question(gs.case_state)
-		if not field_question.is_empty() and not gs.free_roam and not gs.squad_save and not get_node("/root/CoopNet").is_active:
+		if gs.case_state.field_question().is_empty() and not field_question.is_empty() and not gs.free_roam and not gs.squad_save and not get_node("/root/CoopNet").is_active:
 			lines.append(i18n.t(field_question))
 			lines.append("")
 		var reel := preload("res://scripts/game/field_recording.gd").available(gs.case_state)
@@ -494,6 +494,9 @@ func _replay(kind: String) -> void:
 
 
 static func question_key(state: CaseState) -> String:
+	var pending := state.field_question()
+	if not pending.is_empty():
+		return pending
 	match state.case_id:
 		"case_00_tutorial":
 			return "leaf.intake"

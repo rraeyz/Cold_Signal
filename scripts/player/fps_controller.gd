@@ -815,14 +815,22 @@ func try_interact(force_peek: bool = false) -> Dictionary:
 func _update_emf_meter(delta: float) -> void:
 	var max_lvl := 1
 	var peak_clue := ""
+	var session := get_node_or_null("/root/GameSession")
+	var disconnected: bool = session and session.case_state and session.case_state.case_id=="case_01_4b" and not session.case_state.radio_test.connected
 	for node in get_tree().get_nodes_in_group("emf_sources"):
 		if node is EMFSource:
 			var src := node as EMFSource
+			if disconnected and src.clue_id=="clue_radio_tape":
+				continue
 			var lvl := src.sample_level(global_position)
 			if lvl > max_lvl:
 				max_lvl = lvl
 				peak_clue = src.clue_id
 
+	# A reading taken directly across the isolated receiver rejects room noise.
+	if disconnected and active_tool==TOOL_EMF and is_instance_valid(current_interactable) and current_interactable.target_id in ["radio_plug","clue_radio_tape"]:
+		max_lvl = 1
+		peak_clue = ""
 	if max_lvl != current_emf_level:
 		current_emf_level = max_lvl
 		emf_updated.emit(current_emf_level)

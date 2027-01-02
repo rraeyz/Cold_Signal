@@ -48,7 +48,7 @@ jobs:
       - name: Verify tape, relay doors, rescue checkpoints and campaign branches
         run: |
           set -eo pipefail
-          for probe in night_watch occupied variety discovery craft story_regression g3_matrix menu dossier field annex wayfinding handling tape relay safe feeder mast stair light_zones pacing overlay finale custody report instrument lead arslan dispatch rescue campaign proof console; do
+          for probe in field_work night_watch occupied variety discovery craft story_regression g3_matrix menu dossier field annex wayfinding handling tape relay safe feeder mast stair light_zones pacing overlay finale custody report instrument lead arslan dispatch rescue campaign proof console; do
             XDG_DATA_HOME="$(mktemp -d)" timeout 120 godot --headless --script "res://tests/${probe}_probe.gd" 2>&1 | tee "/tmp/$probe.log"
             ! grep -E 'SCRIPT ERROR|^ERROR:' "/tmp/$probe.log"
             grep -F 'failures: 0' "/tmp/$probe.log"
@@ -110,6 +110,8 @@ jobs:
 
       - name: Walk both 4B report routes through the physics world
         run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/routes_4b.gd
+      - name: Compare the isolated receiver and brass signal on foot
+        run: XDG_DATA_HOME="$(mktemp -d)" godot --headless --script res://tests/induction_route.gd
 
       - name: Walk the Karasu complex and submit all twelve clues
         run: |

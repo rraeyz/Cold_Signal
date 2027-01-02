@@ -113,6 +113,10 @@ static func evaluate(case_data: CaseData, state: CaseState) -> Dictionary:
 		if state.ward_dates.get("fire") != "1978" or state.ward_dates.get("shipment") != "1984":
 			errors.append({"question_id":"timeline","reason":"check_dates"})
 			hints.append("timeline.check")
+	var pending := state.field_question()
+	if not pending.is_empty():
+		errors.append({"question_id":"field","reason":"missing_experiment"})
+		hints.push_front(pending)
 	if not errors.is_empty():
 		return {
 			"accepted": false,
@@ -183,6 +187,8 @@ static func is_ready_to_deduce(case_data: CaseData, state: CaseState) -> bool:
 	if case_data.case_id == "case_02_karasu" and not state.report_submitted:
 		if not state.ward_gap_verified or not state.is_clue_discovered("clue_k2_salvage_manifest"):
 			return false
+	if not state.field_question().is_empty():
+		return false
 	var facts := extra_facts(state)
 	for q in case_data.final_questions:
 		if not supported(q,state.discovered_clues.keys(),facts):

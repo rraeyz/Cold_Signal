@@ -11,6 +11,7 @@ const SERIALIZATION_VERSION := 2
 var case_data: CaseData = null
 var tension_director: TensionDirector = null
 
+var field_work := false
 var story := {}
 var case_id: String = ""
 var observations := {}
@@ -1003,6 +1004,7 @@ func serialize() -> Dictionary:
 
 	return {
 		"version": SERIALIZATION_VERSION,
+		"field_work":field_work,
 		"case_id": case_id,
 		"story":story.duplicate(true),
 		"discovered_clues": clues_copy,
@@ -1066,6 +1068,9 @@ func deserialize(data: Dictionary) -> bool:
 		data = SaveMigrations.v1_to_v2(data)
 	if data.get("version") != SERIALIZATION_VERSION or not data.get("mechanisms") is Dictionary:
 		return false
+	if not data.get("field_work",false) is bool:
+		return false
+	field_work = data.get("field_work",false)
 	for id in data.mechanisms:
 		var record: Variant = data.mechanisms[id]
 		if not record is Dictionary or record.get("kind") not in ["door", "drawer", "parcel"]:
@@ -1312,3 +1317,37 @@ func deserialize(data: Dictionary) -> bool:
 	player_crouched = data.get("player_crouched", false)
 	action_seq = int(data.get("action_seq", 0))
 	return true
+
+
+## Every question refers to an unresolved physical observation. The order
+## here only controls what is written in the notebook, never what can be tried.
+func field_question() -> String:
+	if not field_work or report_submitted:
+		return ""
+	match case_id:
+		"case_01_4b":
+			if not is_clue_discovered("clue_radio_tape"): return "work.flat"
+			if radio_test.origin.is_empty():
+				if radio_test.connected: return "work.disconnect"
+				return "work.reset" if radio_test.elapsed<0. else "work.return"
+			if not board_cards.has("note:reference"):
+				return "work.disconnect" if radio_test.connected else "work.zero"
+			if not board_cards.has("note:induction"): return "work.induction"
+		"case_02_karasu":
+			if fire_origin_route.is_empty(): return "work.origin"
+			if not ward_gap_verified: return "work.interval"
+			if not attendant_cleared and not ash_verified: return "work.withdrawal"
+			if ward_dates.get("fire")!="1978" or ward_dates.get("shipment")!="1984": return "work.dates"
+		"case_03_relay":
+			if not is_clue_discovered(RelayTest.REEL): return "work.reel"
+			if not relay_test.verified: return "work.live"
+			if not traced_call: return "work.trace"
+			if rescue=="unresolved": return "work.rescue"
+		"case_complex_karasu":
+			if not board_cards.has("note:double_bed"): return "work.wrist"
+			if not is_clue_discovered("clue_cx_relay_log"): return "work.signal"
+			for photo in photos:
+				if photo.get("clue_id")=="clue_cx_mirror_echo" and photo.get("has_silhouette",false):
+					return ""
+			return "work.mirror"
+	return ""

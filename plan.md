@@ -1455,3 +1455,11 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] Godot sanal ekranında otomatik girişlerle eğitim 305 saniye, koğuş 306 saniye, Röle 306 saniye, kampüs 346 saniye. Sırasıyla 5, 9, 6 ve 12 keşif. Bu turlar geliştirme sırasında alındı. Röle’de otomatik rota bakır bobine ulaşamadı. Son görevler ayrı CI senaryolarıyla sınanıyor.
 - [x] Röle’de kasa kodunu girmeden ilerleyen otomatik tur kapalı verici odasında kaldı. 63a3a1a CI rotası kasayı açarak bobine ulaştı ve iki kampanyayı tamamladı. Varsayılan panel, belge ve çağrı mesajlarında 13 doğrudan tarif yerine eksik parça, hat durumu ve operatör konuşmaları var. İsteğe bağlı rehber metinleri iki dilde ayrıca sınandı.
 - [x] 4B turu 7 dakikayı geçti. Kapı, şalter, dosyalar, radyo kaydı, fiş, çekmece, ayna, gazete ve yatak odasını denedim. Banyoda kırmızı bant çözümü söylüyordu. Aynı 8 saniye kalmış durumda eski ve yeni HUD’u Godot’ta karşılaştırdım. Normal modda artık yalnızca parazit, kayıt tuşu ve süre beliriyor. Fenerin etkisi durum yazısından anlaşılabiliyor. Tam tarif rehber modunda kaldı.
+
+## Yeni tek oyunculu dosyalar · sahada doğrulama
+
+- [x] Ana menüden açılan yeni vakalarda ve bu kampanyaların devamında defterin ilk sorusu ve raporun kabul şartı ortak. Eski kayıt, eğitim, serbest dolaşım ve ekip sürümü önceki kuralları koruyor.
+- [x] 4B’de fişi çekilmiş alıcı ile açılmış paketteki pirinç gövde arasındaki EMF farkı. Ölçüm sırasında teması kaybetmek o örneği iptal ediyor. İki örnek ile dokuz saniyelik dönüş ayrı kaydediliyor. Fizik rotası 27,7 metre ve kabul edilen raporla tamamlandı.
+- [x] Koğuşta yangın kökeni, zaman aralığı ve görevlinin izini kül veya uyarı saatinden kanıtlama. Röle’de kaydı ayırma, iki farklı soruya yanıt alma ve ekip sevki. Kampüste çift bileklik, röle kaydı ve aynadaki kişiyi fotoğraflama. Sayaç doldurarak vaka süresi uzatılmadı.
+- [x] Koğuşta ve Röle’de hareketli silüetler, ayrı ses ve ışık. Ayarlarda dört sekme yenilendi. Metin uzunluğuna göre bildirim süresi ve konuşma sırasında bildirim erteleme eklendi.
+- [ ] İlk kez oynayan kişilerle doğal bölüm sürelerini ölçmek. Otomatik yürüyüş ve kurgu testlerinin süresi oyuncunun çözüm süresi sayılmıyor.
