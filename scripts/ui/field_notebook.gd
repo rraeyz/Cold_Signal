@@ -391,9 +391,14 @@ func refresh_notes() -> void:
 		if gs.active_case_id in ObjectiveRules.CASES and not gs.settings.get("guided_play",false) and not gs.case_state.report_submitted:
 			lines.append("[i]"+i18n.t(question_key(gs.case_state))+"[/i]")
 			lines.append("")
+		var field_question := preload("res://scripts/game/night_watch.gd").question(gs.case_state)
+		if not field_question.is_empty() and not gs.free_roam and not gs.squad_save and not get_node("/root/CoopNet").is_active:
+			lines.append(i18n.t(field_question))
+			lines.append("")
 		var reel := preload("res://scripts/game/field_recording.gd").available(gs.case_state)
 		_listen.visible = not reel.is_empty() and not gs.free_roam and not gs.case_state.report_submitted
-		_listen.text = i18n.t("reel.replay")
+		_listen.visible = _listen.visible and (gs.settings.get("field_voice",true) or gs.settings.get("speech_text",true))
+		_listen.text = i18n.t("reel.replay" if gs.settings.get("field_voice",true) else "reel.read")
 		album.collect(gs.case_state)
 		_album_button.visible = not album.codes.is_empty()
 		_album_button.text = i18n.t("keepsake.album")+"  %02d" % album.codes.size()

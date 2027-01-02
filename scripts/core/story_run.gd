@@ -30,7 +30,11 @@ static func valid(run: Variant) -> bool:
 		return false
 	if not run.get("attendant_cleared") is bool or not run.get("epilogue_seen") is bool:
 		return false
-	if run.solved_cases.size()<2 and run.attendant_cleared:
+	if not run.get("double_exposed",false) is bool or run.get("observation","") not in ["","open","sealed"]:
+		return false
+	if run.solved_cases.is_empty() and run.get("double_exposed",false):
+		return false
+	if run.solved_cases.size()<2 and (run.attendant_cleared or run.get("observation","")!=""):
 		return false
 	if run.solved_cases.size()<3 and (not run.final_choice.is_empty() or run.rescue!="unresolved"):
 		return false
@@ -46,7 +50,12 @@ static func record(state: CaseState) -> void:
 	if not valid(run) or CASES.find(state.case_id) != run.solved_cases.size():
 		return
 	run.solved_cases.append(state.case_id)
-	if state.case_id==CASES[1]:
+	if state.case_id==CASES[0]:
+		run.double_exposed = state.board_cards.has("note:night_steps")
+	elif state.case_id==CASES[1]:
+		for choice in ["open","sealed"]:
+			if state.board_cards.has("note:night_"+choice):
+				run.observation = choice
 		run.attendant_cleared = state.attendant_cleared
 	elif state.case_id==CASES[2]:
 		run.rescue = state.rescue
@@ -63,6 +72,8 @@ static func epilogue(run: Dictionary, i18n: Node) -> String:
 	var cards := [i18n.t("relay."+run.rescue),i18n.t("story."+run.final_choice+(".found" if run.rescue=="confirmed" else ".open"))]
 	if run.attendant_cleared:
 		cards.append(i18n.t("shift.correct"))
+	if run.get("observation","")!="":
+		cards.append(i18n.t("night.last_"+str(run.observation)))
 	return "\n\n".join(cards)
 
 

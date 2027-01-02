@@ -1442,3 +1442,12 @@ Bu bölüm, gerçek donanımda (RTX 4050 Laptop, Godot 4.8-stable, Wayland) yap�
 - [x] İngilizce dört saha kaydı üretildi ve dinlendi. 4B bandı, görevlinin aklanması, canlı hat sınaması ve mükerrer yatak bulgusu kayıtları açıyor. Defterden tekrar dinlenebiliyor. İngilizce ses tercihi ve konuşma altyazıları ayrı kalıyor.
 - [x] Tutma ve uzanma animasyonları için beş parmaklı eldiven, parmak eklemleri ve bilek hareketi eklendi. Eğitim turunda 5 bulgu, koğuş turunda 9 bulgu görüldü. Sanal ekran ve otomatik kontrol kullanıldı.
 - [ ] Vakalara özgü yeni olayları ve seçimleri sahada sınayıp kapanışa bağla. Cihazı kavrama ve elin yüzeye teması için ayrı kontrol yap. Görsel karşılaştırma ve temiz derlemeyi tekrar doğrula.
+
+## Gece vardiyası · 4B’den Röle’ye devamlılık
+
+- [x] Tek kişilik soruşturmalarda isteğe bağlı beş sahne. Eğitimde UV negatifi, 4B’de dokuz saniye geciken kendi yürüyüşün, koğuşta açık veya kapalı bırakılan gözlem kapısı, Röle’de parazitsiz kurtarma çağrısı ve kampüste içeriden kapatılan izolasyon. Raporu bu ek koşullara bağlamadım. İşbirliği modunun ağ protokolü aynı kaldı.
+- [x] Soruşturma defterine bağlama göre bir soru, kapanışa sahne sonucu eklendi. 4B’nin ikinci görüntüsü koğuşa, kapı seçimi Röle’ye ve arşivdeki sona taşınıyor. Eski kayıtlar bu ek alanlar olmadan açılıyor. Bir sahne sürerken yükleme yapılırsa sayaç baştan başlar. Sonuca ulaşıldığında not korunur.
+- [x] Girişte geçici yer, gerekçe ve defter bilgisi. Normal oyunda kalıcı görev kutusu kalktı. Eğitim, rehberli oyun ve rapor erişimi korunuyor. Dört İngilizce saha kaydı için ayrı ses seçeneği, iki dilde altyazı ve defterden tekrar oynatma var.
+- [x] Karanlıkta ve ışıkta farklı görünen eldivenin parmak eklemlerini saha cihazlarına bağladım. İlk denemede parmaklar ölçüm ibresini örtüyordu. Tutuşu indirip iki cihazı aynı açıdan yeniden kontrol ettim.
+- [x] Yeni karşılaşma testi beş kayıt dönüşünü, görüş ve ışık şartlarını, duraklamayı ve kurtarma onayını kapsıyor. Kampanya testi iki farklı kapı sonucunu ve 4B fotoğrafının yeni kampanyaya sızmamasını sınar.
+- [ ] Tüm alternatif sonları elle oynamak, bağımsız ilk oyuncu denemesi, hedef bilgisayarda 1080p yüksek ayar ölçümü. Saha sesleri dört kısa kayıtla sınırlı. Tam İngilizce dublaj ve tam vücut animasyonu açık.

@@ -1,6 +1,6 @@
 # Cold Signal — Paranormal Forensic Detective (Godot 4.8)
 
-**Cold Signal** is a first-person **3D Forensic Paranormal Detective + 2D Corkboard Deduction** thriller built in **Godot 4.8 (Standard, GDScript, Forward+, Jolt Physics)** for **1–4 players** (zero-cost Host Listen-Server Co-op over LAN / Radmin VPN / ZeroTier / IP), fully localized in **English & Turkish (1416/1416 keys)**.
+**Cold Signal** is a first-person **3D Forensic Paranormal Detective + 2D Corkboard Deduction** thriller built in **Godot 4.8 (Standard, GDScript, Forward+, Jolt Physics)** for **1–4 players** (zero-cost Host Listen-Server Co-op over LAN / Radmin VPN / ZeroTier / IP), fully localized in **English & Turkish (1453/1453 keys)**.
 
 ## Playable Content (5 Complete 3D Worlds)
 1. **Case 00 — Bureau Field Training** (*3-min interactive onboarding & calibration room*)
@@ -30,7 +30,7 @@ Use Godot 4.8-stable (Standard) and matching 4.8-stable export templates for Win
 python3 tools/fetch_assets.py        # Fetch visual assets (gitignored)
 python3 tools/verify_visual_assets.py # Verify pinned CC0 source sizes and SHA-256
 python3 tools/fetch_audio.py --locked # 21 verified CC0 effects, requires ffmpeg with libvorbis
-python3 tools/verify_project.py      # Verify manifests, 1416/1416 EN/TR parity & red lines
+python3 tools/verify_project.py      # Verify manifests, 1453/1453 EN/TR parity & red lines
 python3 tools/lint_gdscript.py       # Static GDScript quality & red-line linter
 python3 tools/analyze_cases.py       # Graph-theory zero-soft-lock verification across all 5 cases
 godot --headless --script tools/pack_decals.gd

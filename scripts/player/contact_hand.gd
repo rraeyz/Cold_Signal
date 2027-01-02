@@ -61,9 +61,6 @@ func _segment(joint: Node3D, length: float, width: float, last: bool) -> void:
 
 
 func _mount() -> void:
-	wrist = Node3D.new()
-	thumb = Node3D.new()
-	tip = Node3D.new()
 	key = DirectionalLight3D.new()
 	var layer := CanvasLayer.new()
 	layer.layer = 2
@@ -94,7 +91,14 @@ func _mount() -> void:
 	rim.light_color = Color("9ccae1")
 	rim.light_energy = .78
 	vp.add_child(rim)
-	vp.add_child(wrist)
+	build_glove(vp)
+
+
+func build_glove(socket: Node) -> void:
+	wrist = Node3D.new()
+	thumb = Node3D.new()
+	tip = Node3D.new()
+	socket.add_child(wrist)
 	_material(_leather,"57483c",.54)
 	_material(_grain,"251f1a",.77)
 	_material(_canvas,"39413c",.94)
@@ -158,7 +162,8 @@ func advance(delta: float, actor: FPSController) -> void:
 
 
 func pose(reach: float, grasp: float, lit: bool) -> void:
-	key.light_energy = 1.45 if lit else .42
+	if key:
+		key.light_energy = 1.45 if lit else .42
 	var pull := .055*grasp if pulling else 0.
 	wrist.position = Vector3(.11-.118*reach,-.235+.196*reach,-.215-.074*reach+pull)
 	wrist.rotation = Vector3(.44+reach*.24,.46+.07*reach,.24+.16*grasp)
@@ -172,3 +177,13 @@ func pose(reach: float, grasp: float, lit: bool) -> void:
 	thumb.rotation.y = .86-.47*grasp
 	thumb.rotation.x = -.3-.36*grasp
 	tip.rotation.y = -.48-.42*grasp
+
+
+func hold(slr: bool, pressure: float) -> void:
+	pose(1.,1.15,true)
+	wrist.position = Vector3(.111,-.092,.060) if slr else Vector3(.071,-.105,.076)
+	wrist.rotation = Vector3(.62,.12,-1.52)
+	if slr:
+		joints[0].rotation.x = -.31-.23*pressure
+		joints[1].rotation.x = -.72-.4*pressure
+		thumb.rotation.y = .48

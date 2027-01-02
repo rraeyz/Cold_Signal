@@ -28,6 +28,10 @@ var _palette := false
 var _query := PhysicsRayQueryParameters3D.new()
 
 
+const HAND := preload("res://scripts/player/contact_hand.gd")
+var grip: HAND
+
+
 func _ready() -> void:
 	aim.name = "AimSocket"
 	add_child(aim)
@@ -79,6 +83,9 @@ func _mount() -> void:
 	camera = CAMERA.instantiate()
 	offset.add_child(meter)
 	offset.add_child(camera)
+	grip = HAND.new()
+	add_child(grip)
+	grip.build_glove(offset)
 	camera.position.y = -.026
 	var needle := MeshInstance3D.new()
 	var line := BoxMesh.new()
@@ -143,6 +150,7 @@ func advance(dt: float, actor: FPSController) -> void:
 		return
 	meter.visible = shown==FPSController.TOOL_EMF
 	camera.visible = not meter.visible
+	grip.hold(camera.visible,smoothstep(0.,.22,actor._camera_cooldown))
 	_query.from = aim.global_position
 	_query.to = _query.from-aim.global_basis.z*RANGE
 	_query.exclude = [actor.get_rid()]

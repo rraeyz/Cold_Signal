@@ -1563,7 +1563,7 @@ func _show_card_detail(card_id: String, photo_rec: Dictionary = {}) -> void:
 	_select_none()
 	_selected_id = card_id
 	_cover.hide()
-	_delete_note.visible = card_id.begins_with("note:") and not card_id.begins_with("note:print_") and card_id!="note:answer_4b"
+	_delete_note.visible = card_id.begins_with("note:") and not card_id.begins_with("note:print_") and card_id!="note:answer_4b" and not card_id.begins_with("note:night_")
 	if _card_nodes.has(card_id):
 		_card_nodes[card_id].self_modulate = Color(1.0, 0.86, 0.63)
 	_refresh_selected_card_links(card_id)

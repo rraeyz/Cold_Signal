@@ -76,7 +76,7 @@ func _process(delta: float) -> void:
 		return
 	if delivered and elapsed < 0.:
 		return
-	var suspended := actor.ui_locked or hud._radio_playing or hud._narrative_timer > 0. or hud._surge_banner.visible or not hud.visible
+	var suspended := actor.ui_locked or hud._opening_mode or hud._radio_playing or hud._narrative_timer > 0. or hud._surge_banner.visible or not hud.visible
 	stream_paused = suspended
 	if suspended:
 		label.hide()
@@ -91,10 +91,10 @@ func _process(delta: float) -> void:
 		delivered = true
 		elapsed = 0.
 		stream = TAKES[code]
-		if session.settings.get("dispatch_voice",false) and DisplayServer.get_name()!="headless":
+		if session.settings.get("field_voice",true) and DisplayServer.get_name()!="headless":
 			play()
 	volume_db = linear_to_db(session.settings.get("vo_volume",.9))
-	if playing and not session.settings.get("dispatch_voice",false):
+	if playing and not session.settings.get("field_voice",true):
 		stop()
 	elapsed += delta
 	if elapsed >= stream.get_length():

@@ -240,6 +240,10 @@ func show_result(result: Dictionary) -> void:
 		_summary_lbl.text += "\n"+i18n.t("relay."+gs.case_state.rescue)
 		if gs.case_state.confirmed_statement("n_return"):
 			_summary_lbl.text += "\n"+i18n.t("interrog.n.finding")
+	if gs != null and gs.case_state != null:
+		var incident := preload("res://scripts/game/night_watch.gd").outcome(gs.case_state)
+		if not incident.is_empty():
+			_summary_lbl.text += "\n"+i18n.t("night.end."+incident)
 	_stats_lbl.text = i18n.t("closure.stats", {
 		"clues": int(result.get("clues_found", 0)),
 		"total_clues": int(result.get("total_clues", 10)),

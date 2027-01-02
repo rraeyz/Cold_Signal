@@ -42,6 +42,7 @@ var _fps_lbl: Label = null
 var _fps_opt: OptionButton = null
 var _vsync_chk: CheckBox = null
 var _dispatch_voice := CheckBox.new()
+var _field_voice := CheckBox.new()
 var _speech_text := CheckBox.new()
 var _guided_play := CheckBox.new()
 var _captions_chk: CheckBox = null
@@ -263,6 +264,7 @@ func _build_audio_tab() -> void:
 
 	_captions_chk = CheckBox.new()
 	v.add_child(_dispatch_voice)
+	v.add_child(_field_voice)
 	v.add_child(_speech_text)
 	v.add_child(_captions_chk)
 
@@ -469,6 +471,7 @@ func load_from_session() -> void:
 	_gamma_slider.value = float(s.get("gamma", 1.05))
 	_vsync_chk.button_pressed = bool(s.get("vsync", true))
 	_dispatch_voice.button_pressed = bool(s.get("dispatch_voice",false))
+	_field_voice.button_pressed = bool(s.get("field_voice",true))
 	_speech_text.button_pressed = bool(s.get("speech_text",true))
 	_guided_play.button_pressed = bool(s.get("guided_play",false))
 	_captions_chk.button_pressed = bool(s.get("closed_captions", true))
@@ -546,6 +549,7 @@ func refresh_text() -> void:
 	_vo_lbl.text = i18n.t("settings.vo_vol")
 	_audio_test_btn.text = i18n.t("settings.audio_test")
 	_dispatch_voice.text = i18n.t("settings.dispatch_voice")
+	_field_voice.text = i18n.t("settings.field_voice")
 	_speech_text.text = i18n.t("settings.speech_text")
 	_guided_play.text = i18n.t("settings.guided_play")
 	_captions_chk.text = i18n.t("settings.captions")
@@ -605,6 +609,7 @@ func _on_apply() -> void:
 			"fps_cap": int(_fps_opt.get_item_metadata(maxi(0, _fps_opt.selected))),
 			"vsync": _vsync_chk.button_pressed,
 			"dispatch_voice": _dispatch_voice.button_pressed,
+			"field_voice": _field_voice.button_pressed,
 			"speech_text": _speech_text.button_pressed,
 			"guided_play": _guided_play.button_pressed,
 			"closed_captions": _captions_chk.button_pressed,

@@ -56,6 +56,8 @@ func _run() -> void:
 	for custody in ["sealed","sampled"]:
 		gs.start_case_by_id("case_01_4b")
 		check(not gs.advance_story(custody),"Skipped first report")
+		if custody=="sampled":
+			gs.dispatch({"type":"add_note","note_id":"night_steps","text":"Double exposure"})
 		solve()
 		await shot("custody")
 		var restored := CaseState.new(gs.case_data)
@@ -70,9 +72,13 @@ func _run() -> void:
 		previous = id
 		check(gs.save_current_case() and gs.continue_case_by_id("case_02_karasu"),"Cannot resume second case")
 		check(gs.case_state.story.custody==custody,"Lost handoff")
+		check(gs.case_state.story.get("double_exposed",false)==(custody=="sampled"),"Lost negative")
+		var door := "open" if custody=="sampled" else "sealed"
+		gs.dispatch({"type":"add_note","note_id":"night_"+door,"text":door})
 		solve()
 		check(gs.advance_story(),"No tower")
 		var st: CaseState = gs.case_state
+		check(st.story.get("observation","")==door,"Lost ward door")
 		check(st.story.attendant_cleared and st.story.campaign_id==id,"Lost K06")
 		check(gs.save_current_case(),"No checkpoint")
 		for confirmed in [true,false]:

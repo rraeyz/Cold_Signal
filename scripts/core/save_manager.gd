@@ -290,6 +290,7 @@ func get_default_settings() -> Dictionary:
 		"window_mode": "windowed",
 		"fps_cap": 0,
 		"dispatch_voice": false,
+		"field_voice": true,
 		"speech_text": true,
 		"guided_play": false,
 		"closed_captions": true,

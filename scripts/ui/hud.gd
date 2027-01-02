@@ -13,6 +13,8 @@ var _flashlight_lbl: Label = null
 var _power_lbl: Label = null
 var _clues_lbl: Label = null
 var _board_hint_lbl: Label = null
+var _slate: VBoxContainer
+var _entrance_age := 0.
 var _gear_time := 9.
 var _snapshot: PanelContainer
 var _tool_labels: Array[Label] = []
@@ -780,6 +782,7 @@ func _process(delta: float) -> void:
 		if not _opening_mode and not (_player_ref and _player_ref.ui_locked):
 			_gear_time = maxf(0.,_gear_time-delta)
 		var full: bool = session.active_case_id=="case_00_tutorial" or session.settings.get("guided_play",false)
+		_entrance(delta,session,full)
 		var opacity := 1. if full else minf(_gear_time*2.,1.)
 		_flashlight_lbl.get_parent().modulate.a = opacity
 		_tool_labels[0].get_parent().modulate.a = opacity
@@ -868,3 +871,57 @@ func _preview_print(target: Interactable, progress: float) -> void:
 	_snapshot.position = screen*Vector2(.58,1.-.42*sqrt(progress))
 	_snapshot.rotation = -.23 + .18*progress
 	_snapshot.modulate.a = minf(progress*4.,1.)
+
+
+func _entrance(dt: float, session: Node, full: bool) -> void:
+	if full or session.free_roam or session.case_state.report_submitted:
+		_objective_card.modulate.a = 1.
+		if _slate:
+			_slate.hide()
+		return
+	# The report remains available even after the location caption fades.
+	_objective_card.modulate.a = 1. if _objective_report_lbl.visible else 0.
+	if _entrance_age>=9. or session.start_reason!=session.StartReason.NEW:
+		return
+	if _opening_mode or _narrative_timer>0. or _radio_playing or _surge_banner.visible or (_player_ref and _player_ref.ui_locked):
+		if _slate:
+			_slate.hide()
+		return
+	if not _slate:
+		var language := get_node("/root/I18n")
+		var location: String = session.active_case_id
+		if not language.has_key("arrival."+location):
+			_entrance_age = 9.
+			return
+		_slate = VBoxContainer.new()
+		_slate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_slate)
+		_slate.anchor_left = .06
+		_slate.anchor_right = .50
+		_slate.anchor_top = .27
+		_slate.add_theme_constant_override("separation",9)
+		var binding := InputRemapper.get_action_key_label("evidence_board").to_upper()
+		var run: Dictionary = session.case_state.story
+		var intro := location
+		if location=="case_02_karasu" and run.get("double_exposed",false):
+			intro = "follow"
+		if location=="case_03_relay" and run.get("observation","")!="":
+			intro = run.observation
+		var lines := [language.t("leaf."+location),language.t("arrival."+intro),language.t("arrival.tools") % binding]
+		for i in 3:
+			var line := Label.new()
+			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			line.add_theme_font_override("font",preload("res://assets/fonts/LiberationSans-Regular.ttf") if i==1 else preload("res://assets/fonts/LiberationMono-Bold.ttf"))
+			line.add_theme_font_size_override("font_size",[17,24,15][i])
+			line.add_theme_color_override("font_color",[Color("dfb584"),Color("fff3df"),Color("e2d5bf")][i])
+			line.add_theme_color_override("font_outline_color",Color(0.,0.,0.,.82))
+			line.add_theme_constant_override("outline_size",5)
+			line.text = lines[i]
+			_slate.add_child(line)
+	_slate.show()
+	_entrance_age += dt
+	_slate.modulate.a = smoothstep(0.,.8,_entrance_age)*(1.-smoothstep(7.,9.,_entrance_age))
+	if _entrance_age>=9.:
+		_slate.queue_free()
+		_slate = null

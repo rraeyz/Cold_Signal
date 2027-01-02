@@ -240,6 +240,8 @@ func _ready() -> void:
 	_wire_coop_net()
 	if not session.free_roam:
 		preload("res://scripts/game/field_recording.gd").new().install(self)
+		if not session.squad_save and not get_node("/root/CoopNet").is_active:
+			preload("res://scripts/game/night_watch.gd").new().install(self)
 	_install_autosave.call_deferred()
 	if session.squad_save and session.case_state.report_submitted:
 		get_meta("briefing_overlay").close_briefing()
